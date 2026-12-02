@@ -9,7 +9,7 @@ import (
 	"github.com/toshipon/context-atlas/internal/jsonx"
 )
 
-// A reason next to a value that changed while the reason did not may be out of date (ADR 0175):
+// A reason next to a value that changed while the reason did not may be out of date (ADR 0176):
 // context, inspect and the page say so beside the reason, with what the value was and is, run
 // after run, until the reason is written again or the value goes back.
 func TestAReasonWhoseValueChangedMayBeOutOfDate(t *testing.T) {

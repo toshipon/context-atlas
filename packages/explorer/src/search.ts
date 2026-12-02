@@ -472,6 +472,8 @@ export function searchEntities(lookup: Lookup, request: SearchRequest): SearchOu
   const hits: SearchHit[] = [];
   // The score of each hit before an exact name is added to it.
   const bases: number[] = [];
+  // The hits of the kind a term names.
+  const named = new Set<string>();
   for (const entry of indexed) {
     const matched = new Set<SearchField>();
     const claimIds: string[] = [];
@@ -561,6 +563,10 @@ export function searchEntities(lookup: Lookup, request: SearchRequest): SearchOu
     bases.push(score);
     const { id, name } = entry.entity;
     if (id.toLowerCase() === exact || name.toLowerCase() === exact) score += 1000;
+    // Of hits that count the same, what is of the kind a term names comes before what only names
+    // it, such as a setting that holds its ID (the seventh interviews).
+    const kinds = new Set(typeWords(entry.entity));
+    if (terms.some((term) => bestIn(vocabulary, term, kinds)[0] > 0)) named.add(entry.entity.id);
     hits.push({
       entity: entry.entity,
       score: Math.round(score * 1000) / 1000,
@@ -579,6 +585,11 @@ export function searchEntities(lookup: Lookup, request: SearchRequest): SearchOu
   const threshold = Math.round(top * WEAK_HIT * 1000);
   const kept = hits.filter((_, position) => Math.round((bases[position] ?? 0) * 1000) >= threshold);
 
-  kept.sort((a, b) => b.score - a.score || (a.entity.id < b.entity.id ? -1 : 1));
+  kept.sort(
+    (a, b) =>
+      b.score - a.score ||
+      Number(named.has(b.entity.id)) - Number(named.has(a.entity.id)) ||
+      (a.entity.id < b.entity.id ? -1 : 1),
+  );
   return { query, terms, hits: kept.slice(0, limit), total: kept.length };
 }

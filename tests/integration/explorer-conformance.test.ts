@@ -72,6 +72,7 @@ beforeAll(async () => {
       'security group',
       'キュー',
       'key_vault',
+      'セキュリティグループ',
     ];
     const ranked = [...queries, ...vocabulary, 'zzz-no-such-word', 'a the of'].flatMap((query) =>
       [5, 100].map((limit) => ({ query, limit })),
@@ -137,7 +138,7 @@ describe('the explorer searches as the command line does', () => {
   it.each(FIXTURES)('%s: the same hits, in the same order, for every curated query', (name) => {
     const { lookup, queries, ranked, answer } = get(name);
     expect(queries).toBe(20);
-    expect(ranked).toHaveLength((queries + 9) * 2);
+    expect(ranked).toHaveLength((queries + 10) * 2);
     for (const [position, request] of ranked.entries()) {
       expect({ ok: true, ...searchEntities(lookup, request) }).toEqual(answer.searches[position]);
     }

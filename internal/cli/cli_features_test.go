@@ -339,3 +339,43 @@ func TestTheCommandsOfTheReadmeAreTheFeatures(t *testing.T) {
 		}
 	}
 }
+
+// A command no file is named for is implemented by the code that defines it: the file whose
+// definition of a command says its usage, "kura index …" (the seventh interviews: init, index
+// and status of atlas were "not recorded" four times in a row).
+func TestACommandIsImplementedByTheCodeThatSaysItsUsage(t *testing.T) {
+	p := newProject(t, `{"version":1,"sources":[{"id":"src:project","adapter":"filesystem","root":".","description":"Project files","features":true}]}`,
+		"README.md", "# kura-synthetic\n\nkura keeps stock.\n\n## Usage\n\n```sh\nkura serve --port 8080   # serves the API\nkura index               # builds the index\nkura status              # says what is indexed\n```\n",
+		"go.mod", "module example.com/kura\n\ngo 1.26\n",
+		"internal/cli/serve.go", "package cli\n",
+		"internal/cli/commands.go", "package cli\n\nvar indexCommand = command{\n\tname:  \"index\",\n\tusage: \"kura index [--full]\",\n}\n\nvar statusCommand = command{\n\tname:  \"status\",\n\tusage: \"kura status [--json]\",\n}\n",
+		"internal/cli/cli_test.go", "package cli\n\nvar fake = command{usage: \"kura status\"}\n",
+		// A comment that shows a usage defines nothing.
+		"internal/docs/usage.go", "package docs\n\n// A command says its usage, as usage: \"kura index …\".\n",
+	)
+	p.with(nil, "index")
+	_, text := p.withText(nil, "features")
+	for _, line := range []string{
+		"kura index  [command]  capability:kura-synthetic/kura-index",
+		"  Package (inferred): internal/cli",
+		"  Main files (inferred): internal/cli/commands.go\n  Tests (inferred): not recorded",
+	} {
+		if !strings.Contains(text, line+"\n") {
+			t.Errorf("the text says %q:\n%s", line, text)
+		}
+	}
+	if strings.Contains(text, "not recorded: no file or directory of code is named for status") {
+		t.Errorf("status is defined in internal/cli/commands.go:\n%s", text)
+	}
+	// The edge cites the line of the usage, an inference.
+	_, data, _ := p.with(nil, "inspect", "capability:kura-synthetic/kura-status")
+	found := false
+	for _, connection := range at(data, "incoming").([]any) {
+		if at(connection, "entity.id") == "file:internal/cli/commands.go" && at(connection, "type") == "implements" {
+			found = true
+		}
+	}
+	if !found {
+		t.Errorf("no edge from the file that says its usage: %v", at(data, "incoming"))
+	}
+}

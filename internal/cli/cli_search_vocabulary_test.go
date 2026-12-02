@@ -30,3 +30,18 @@ func TestTheWordsOfOperationsFindTheRecordsInEnglish(t *testing.T) {
 		t.Errorf("does not say which word found it:\n%s", text)
 	}
 }
+
+// A search for a kind of resource puts the resources of that kind above the settings that name
+// it, and says the word of the table it found them by as the table writes it (the seventh
+// interviews: セキュリティグループ found the settings first, through "securitygroup").
+func TestASearchForAKindOfResourceFindsTheResourceFirst(t *testing.T) {
+	p := awsFixtureProject(t)
+	_, data := p.json("search", "セキュリティグループ")
+	if first := at(data, "hits.0.id"); first != "resource:infra/aws_security_group.db" {
+		t.Errorf("the first hit: %v", first)
+	}
+	_, text, _ := p.atlas("search", "セキュリティグループ")
+	if !strings.Contains(text, "Found through the vocabulary: セキュリティグループ → security group") {
+		t.Errorf("the word of the table:\n%s", text)
+	}
+}

@@ -1,6 +1,7 @@
 package query
 
 import (
+	"slices"
 	"sort"
 	"strings"
 
@@ -118,6 +119,22 @@ func vocabularyJSON() []any {
 // conceptWord is how a word of a group is written as a word of the index: a phrase written with
 // spaces is one word without them.
 func conceptWord(word string) string { return strings.ReplaceAll(word, " ", "") }
+
+// VocabularyWord is a word of the index that answered a term through the vocabulary, as the
+// table writes it: a phrase found joined (securitygroup) is the phrase (security group).
+func VocabularyWord(term, word string) string {
+	for _, group := range VocabularyGroups {
+		if !slices.Contains(group, term) {
+			continue
+		}
+		for _, entry := range group {
+			if entry != word && conceptWord(entry) == word {
+				return entry
+			}
+		}
+	}
+	return word
+}
 
 // A phrase of the vocabulary: the words it is written in (one, for a script without spaces) and
 // the word it stands for.

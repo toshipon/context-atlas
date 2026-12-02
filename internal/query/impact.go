@@ -203,7 +203,7 @@ func ImpactOf(index *core.Index, graph *core.Graph, request ImpactRequest) (*Imp
 	for _, id := range seeds {
 		seed[id] = true
 	}
-	// A constant is a line of its file and is not walked to (ADR 0175): the constants of a
+	// A constant is a line of its file and is not walked to (ADR 0176): the constants of a
 	// package would fill the walk before what depends on it.
 	follows := func(at *core.Entity, edge *core.Relationship) bool {
 		if from := graph.Entity(edge.From); from != nil && from.Type == constantType {
@@ -247,7 +247,7 @@ func ImpactOf(index *core.Index, graph *core.Graph, request ImpactRequest) (*Imp
 	groups := map[string][]string{GroupCode: {}, GroupTest: {}, GroupDocument: {}}
 	for _, entity := range walk.Entities {
 		steps, reached := distance[entity.ID]
-		// A constant of a file is a line of it, not something that depends on it (ADR 0175).
+		// A constant of a file is a line of it, not something that depends on it (ADR 0176).
 		if entity.ID == entityID || !reached || entity.Type == constantType {
 			continue
 		}
@@ -564,13 +564,13 @@ func (i *Impact) Incomplete() []Reason {
 	return out
 }
 
-// The most tests an impact names to look at first (ADR 0175).
+// The most tests an impact names to look at first (ADR 0176).
 const maxFirstTests = 10
 
 // Words of a name too common to tie a test to what is changed.
 var commonNameWords = map[string]bool{"main": true, "index": true, "test": true, "tests": true, "util": true, "utils": true, "doc": true, "types": true, "default": true}
 
-// FirstTests are the tests of an impact a reader looks at first (ADR 0175): those an edge leads
+// FirstTests are the tests of an impact a reader looks at first (ADR 0176): those an edge leads
 // from straight to the target, and those whose file name, or the names of the tests the file
 // declares, hold a word of the name of the target (`cli_ask_values_test.go` and `TestAsk…` for
 // `ask.go`), nearest first, at most maxFirstTests. A test that is only part of the same package is

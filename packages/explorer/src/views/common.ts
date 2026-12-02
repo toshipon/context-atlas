@@ -561,7 +561,7 @@ export function gapView(lookup: Lookup, gap: Gap): VElement {
 
 /**
  * That a reason may be out of date, when the value next to it changed while it did not (ADR
- * 0175): "(may be out of date: the value changed 30 → 60)"; nothing for any other record.
+ * 0176): "(may be out of date: the value changed 30 → 60)"; nothing for any other record.
  */
 export function staleNote(lookup: Lookup, recordId: string): Child {
   const stale = lookup.data.audit?.lastRun?.staleReasons?.find(

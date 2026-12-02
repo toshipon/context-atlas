@@ -239,6 +239,8 @@ export const ja: Words = {
       places: readonly string[],
     ): string =>
       `${kind === 'module' ? 'モジュール' : 'スタック'} ${names.join('・')} は${kind === 'module' ? '' : 'テンプレートを'}読んでいないため、宣言と出力は記録されていません${places.length > 0 ? `（${places.join('・')}）` : ''}。`,
+    fetchedFrom: (name: string, repository: string, path: string, ref: string): string =>
+      `${name}：リポジトリ ${repository}${path === '' ? '' : `、パス ${path}`}${ref === '' ? '' : `、固定版 ${ref}`}`,
     unreadRecords: (count: number): string => `レコード ${n(count)} 件`,
     unknownLine: '不明',
     decisionsNote: (bearing: number): string => `うち未解決の論点に関わるもの ${n(bearing)} 件`,
@@ -476,6 +478,8 @@ export const ja: Words = {
   },
 
   entity: {
+    implementsCommands: (names: readonly string[]): string =>
+      `${names.join('・')} を実装するファイル（推定）`,
     topFolder: '最上位のフォルダ',
     where: '位置',
     id: 'ID',
@@ -789,6 +793,7 @@ export const ja: Words = {
     resourceLevel: 'リソース単位の図',
   },
   explained: {
+    changedSources: (paths: readonly string[]): string => `変わった出典：${paths.join('、')}。`,
     withDetail: (detail: string): string => `（${detail}）`,
     gapsSummary: (left: number, failed: number): string =>
       `${left > 0 ? `${n(left)} 件の説明は上限で見送り、次回に回しました。` : ''}${failed > 0 ? `${n(failed)} 件は書けませんでした。` : ''}atlas summarize をもう一度実行すると続きを作ります。書けた説明はそのまま使います：`,
@@ -1025,6 +1030,7 @@ export const ja: Words = {
       `記録上、${from} と ${to} がつながっています（${what}）。`,
     joinsInferred: (from: string, to: string, what: string): string =>
       `推測では、${from} と ${to} がつながっています（${what}）。ソースにそう書かれてはいません。`,
+    contradictedBox: '：設定に矛盾する記述があります',
     inferredNote: '（推測）',
     allowedBy: (through: string, rule: string): string =>
       through === '' ? `${rule} が許可` : `${through}・${rule} が許可`,
@@ -1056,7 +1062,8 @@ export const ja: Words = {
       files: '出典のファイル',
       ofOperators: (count: number): string => `（運営 ${n(count)}）`,
     },
-    staleNote: '出典がその後変わっています。',
+    staleNote: (paths: readonly string[]): string =>
+      `出典がその後変わっています${paths.length > 0 ? `：${paths.join('、')}` : '。'}`,
     sentenceTitle:
       'モデルが書いた文で、引用した行に書かれていることを検査で確かめたものだけを残しています。推測です。番号から行を開いて確かめてください。',
     relatedTitle: '関連ページ',

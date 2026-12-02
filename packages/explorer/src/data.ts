@@ -281,6 +281,11 @@ export interface ExplanationJson {
   /** Present when what it was written from changed, or can no longer be read. */
   readonly stale?: 'changed' | 'unreadable' | 'missing';
   /**
+   * When it is stale: the documents it was written from whose lines changed, can no longer be
+   * read or are gone, each once. Absent in a document written before.
+   */
+  readonly changedSources?: readonly { readonly sourceId: string; readonly path: string }[];
+  /**
    * Of a feature the rules could not decide: what the model said its documents are, kept only
    * with a reason that passed the check (ADR 0031). An inference.
    */
@@ -564,6 +569,17 @@ export interface ExplorerData {
    */
   readonly unreadValueFiles?: readonly { readonly sourceId: string; readonly path: string }[];
   /**
+   * The module calls whose module is fetched from another repository, with that repository, the
+   * directory in it and the version it is fixed at (empty when none is). Absent when there is
+   * none, or in a document written before.
+   */
+  readonly remoteModules?: readonly {
+    readonly id: string;
+    readonly repository: string;
+    readonly path: string;
+    readonly ref: string;
+  }[];
+  /**
    * The categories of features in the order a reader is shown them, with who each is for
    * (ADR 0030). Absent when the index records none, or in a document written before.
    */
@@ -619,7 +635,7 @@ export interface AuditJson {
     readonly mode: 'full' | 'update';
     /** The values of settings the run changed (ADR 0172); absent in a page written before. */
     readonly values?: readonly ValueChangeJson[];
-    /** The reasons that may be out of date (ADR 0175); absent when none is. */
+    /** The reasons that may be out of date (ADR 0176); absent when none is. */
     readonly staleReasons?: readonly StaleReasonJson[];
   };
   readonly items: readonly AuditItemJson[];
@@ -639,7 +655,7 @@ export interface ValueChangeJson {
 }
 
 /**
- * A reason that may be out of date (ADR 0175): the claim of a comment next to a value that changed
+ * A reason that may be out of date (ADR 0176): the claim of a comment next to a value that changed
  * while the comment did not, the setting, the value it was written next to and the value now.
  */
 export interface StaleReasonJson {

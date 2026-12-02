@@ -75,12 +75,49 @@ function roleOf(lookup: Lookup, entity: EntityRecord): Child {
       lookup.claimsAbout(entity.id).find((claim) => claim.id === `claim:${entity.id}/${name}`) ??
       [],
   );
-  if (claims.length === 0) return null;
+  const own = ownRoleOf(lookup, entity, claims);
+  if (claims.length === 0 && own === null) return null;
   return h(
     'div',
     { class: 'role', 'data-role': claims[0]?.id },
+    own,
     claims.map((claim) =>
-      statementView(lookup, claim, withCode(shownSentence(lookup, claim, claim.statement))),
+      statementView(
+        lookup,
+        claim,
+        h('span', { class: 'sentence' }, withCode(shownSentence(lookup, claim, claim.statement))),
+      ),
+    ),
+  );
+}
+
+/**
+ * What a file does, said before what its directory is for when the file says nothing of itself
+ * (the seventh interviews): the commands it implements, an inference.
+ */
+function ownRoleOf(lookup: Lookup, entity: EntityRecord, claims: readonly ClaimRecord[]): Child {
+  if (
+    claims.some((claim) => claim.id.endsWith('/role') && !claim.statement.startsWith('It is in '))
+  )
+    return null;
+  const implemented = lookup
+    .relationshipsOf(entity.id)
+    .filter((edge) => edge.type === 'implements' && edge.from === entity.id);
+  const commands = implemented.flatMap((edge) => {
+    const command = lookup.entity(edge.to);
+    return command !== undefined && lookup.coreTypeOf(command.type) === 'capability'
+      ? [command.name]
+      : [];
+  });
+  const first = implemented[0];
+  if (commands.length === 0 || first === undefined) return null;
+  return statementView(
+    lookup,
+    first,
+    h(
+      'span',
+      { class: 'sentence', 'data-file-role': 'implements' },
+      lookup.words.entity.implementsCommands(commands),
     ),
   );
 }
@@ -333,7 +370,10 @@ function claimsSection(lookup: Lookup, entity: EntityRecord): VElement {
   return sectionView(
     'claims',
     words.entity.claims,
-    groups.length + history.length === 0 && h('p', { class: 'notice' }, words.entity.noClaim),
+    // Nothing is said to be missing that the head of the page says.
+    groups.length + history.length === 0 &&
+      !about.some((claim) => atTheHead.has(claim.id)) &&
+      h('p', { class: 'notice' }, words.entity.noClaim),
     groups.map((group) =>
       h(
         'div',

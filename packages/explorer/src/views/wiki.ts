@@ -20,7 +20,7 @@ import { largestEnvironment } from './architecture.ts';
 import { apartView, unreadValueFilesView } from './compare.ts';
 import { entityRef, shownSentence, sourceHref, staleNote, withCode } from './common.ts';
 import { recordSentenceInJapanese } from '../i18n/sentences.ts';
-import { explanationOf, oneLineOf } from './explanations.ts';
+import { changedPaths, explanationOf, oneLineOf } from './explanations.ts';
 import { icon, statusGlyph } from './icons.ts';
 import { projectName } from './projects.ts';
 import { serviceDecisions } from './why.ts';
@@ -223,7 +223,14 @@ function generatedNote(lookup: Lookup, explanation: ExplanationJson): VElement {
       {},
       statusGlyph('inference'),
       words.wiki.generatedNote,
-      explanation.stale !== undefined && [' ', h('strong', {}, words.wiki.staleNote)],
+      explanation.stale !== undefined && [
+        ' ',
+        h(
+          'strong',
+          { 'data-changed-sources': explanation.changedSources?.length ?? 0 },
+          words.wiki.staleNote(changedPaths(explanation)),
+        ),
+      ],
     ),
     h('p', {}, words.explained.markMeaning),
     h('p', {}, words.explained.by(explanation.generatedBy.id, explanation.generatedAt)),

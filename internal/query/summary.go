@@ -52,12 +52,12 @@ type ContextSummary struct {
 	// Of a question that asks what a change breaks: what depends on what it names (ADR 0151).
 	Change *ChangeImpact
 	// Of the records of Reasons, those that may be out of date: the value they are next to
-	// changed after them (ADR 0175).
+	// changed after them (ADR 0176).
 	Stale []ValueChange
 	// What the claims named above say, those left out too; not part of the JSON.
 	Statements map[string]string
 	// The claims and the edges of the walk the summary was judged on, by ID, for saying what
-	// those it names say (ADR 0175); not part of the JSON.
+	// those it names say (ADR 0176); not part of the JSON.
 	Claims map[string]*core.Claim
 	Edges  map[string]*core.Relationship
 }

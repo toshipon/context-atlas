@@ -49,7 +49,7 @@ type stateHeader struct {
 	// The values of settings this run changed (ADR 0172).
 	values []query.ValueChange
 	// The reasons that may be out of date: a comment next to a value that changed while the
-	// comment did not, carried from run to run (ADR 0175).
+	// comment did not, carried from run to run (ADR 0176).
 	stale []query.ValueChange
 }
 
@@ -323,7 +323,7 @@ var indexCommand = command{
 		// state goes: it belongs to an index that is no longer there.
 		documents := report.Documents
 		changes := valueChangesOfRun(in.project, previous, index)
-		// The reasons the run before found may be out of date, carried on (ADR 0175).
+		// The reasons the run before found may be out of date, carried on (ADR 0176).
 		var earlier []query.ValueChange
 		if text, found := storage.LoadState(in.project.atlasDirectory); found {
 			if last, _, ok := readState(text); ok {

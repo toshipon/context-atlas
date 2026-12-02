@@ -1,10 +1,12 @@
 package domainfeatures
 
 import (
+	"regexp"
 	"sort"
 	"strings"
 
 	"github.com/toshipon/context-atlas/internal/core"
+	"github.com/toshipon/context-atlas/internal/jsonx"
 	"github.com/toshipon/context-atlas/internal/jstext"
 	"github.com/toshipon/context-atlas/internal/pipeline"
 )
@@ -156,6 +158,31 @@ func linkCommands(input pipeline.LinkInput, evidenceByID map[string]core.Evidenc
 	for _, item := range input.Items {
 		itemOf[item.Locator.SourceID+"\n"+item.Locator.Path] = item
 	}
+	// The files of code that say the usage of a command, "<program> <word> …", where it is
+	// defined: worked out of each file once and kept by the run.
+	usages := map[string][]usageAt{}
+	for _, entity := range entities {
+		if entity.Type != "code:file" || len(entity.EvidenceIDs) == 0 {
+			continue
+		}
+		evidence, found := evidenceByID[entity.EvidenceIDs[0]]
+		if _, isCode := codeName(evidence.Locator.Path); !found || !isCode {
+			continue
+		}
+		item, listed := itemOf[evidence.Locator.SourceID+"\n"+evidence.Locator.Path]
+		if !listed {
+			continue
+		}
+		value, readable := input.Facts(item.Locator, scanUsages)
+		if !readable {
+			continue
+		}
+		for _, said := range usagesFrom(value) {
+			said.id, said.item = entity.ID, item
+			key := said.program + " " + said.word
+			usages[key] = append(usages[key], said)
+		}
+	}
 	var out core.ExtractionResult
 	for _, command := range commands {
 		shown, found := evidenceByID[command.entity.EvidenceIDs[0]]
@@ -164,18 +191,88 @@ func linkCommands(input pipeline.LinkInput, evidenceByID map[string]core.Evidenc
 			continue
 		}
 		builder := pipeline.NewRecordBuilder(linkerID, item, "")
+		linked := map[string]bool{}
 		for _, list := range [][]code{directories[command.word()], files[command.word()]} {
 			sort.SliceStable(list, func(i, j int) bool { return jstext.Less(list[i].path, list[j].path) })
 			for _, implementing := range list {
 				if implementing.evidence.Locator.SourceID != shown.Locator.SourceID {
 					continue
 				}
+				linked[implementing.id] = true
 				builder.Relationship("implements", implementing.id, command.entity.ID, inferred(confidenceImplements, shown, implementing.evidence))
 			}
+		}
+		words := strings.Fields(command.entity.Name)
+		for _, said := range usages[words[0]+" "+words[1]] {
+			if linked[said.id] || said.item.Locator.SourceID != shown.Locator.SourceID {
+				continue
+			}
+			linked[said.id] = true
+			defined := pipeline.NewRecordBuilder(linkerID, said.item, "")
+			usage := defined.EvidenceAt(&core.Lines{Start: said.line, End: said.line}, said.hash, pipeline.SafeText("usage of "+command.entity.Name, 300))
+			out.Evidence = append(out.Evidence, defined.Result().Evidence...)
+			builder.Relationship("implements", said.id, command.entity.ID, inferred(confidenceImplements, shown, usage))
 		}
 		result := builder.Result()
 		out.Relationships = append(out.Relationships, result.Relationships...)
 		out.Evidence = append(out.Evidence, result.Evidence...)
+	}
+	return out
+}
+
+// A line of code that says the usage of a command where the command is defined, as
+// `usage: "atlas init [--adapter <name>]"`: its program and its word.
+var usageLine = regexp.MustCompile(`\busage\s*[:=]\s*["'\x60]([A-Za-z][\w.-]*) ([a-z][\w-]*)`)
+
+// usageAt is a usage a file of code says, at a line whose hash is kept.
+type usageAt struct {
+	program, word, hash string
+	line                int
+	id                  string
+	item                core.SourceItem
+}
+
+// scanUsages works a file of code through for the usages of commands it says: the program,
+// the word, the line and the hash of the line. Nothing else of the file is kept.
+func scanUsages(text core.UntrustedText) any {
+	usages := []any{}
+	for position, line := range strings.Split(string(text), "\n") {
+		// A comment that shows a usage defines nothing.
+		if trimmed := strings.TrimSpace(line); strings.HasPrefix(trimmed, "//") || strings.HasPrefix(trimmed, "#") || strings.HasPrefix(trimmed, "*") || strings.HasPrefix(trimmed, "/*") {
+			continue
+		}
+		if found := usageLine.FindStringSubmatch(line); found != nil && len(usages) < maxUsagesPerFile {
+			usages = append(usages, []any{found[1], found[2], position + 1, core.ContentHashOf(line)})
+		}
+	}
+	return jsonx.Object{{Key: "usages", Value: usages}}
+}
+
+// How many usages of one file are kept.
+const maxUsagesPerFile = 200
+
+// usagesFrom reads what scanUsages returned, as a run hands it back; what has another shape
+// says none.
+func usagesFrom(value any) []usageAt {
+	object, isObject := value.(jsonx.Object)
+	if !isObject {
+		return nil
+	}
+	list, _ := object.Get("usages")
+	items, _ := list.([]any)
+	var out []usageAt
+	for _, item := range items {
+		fields, isList := item.([]any)
+		if !isList || len(fields) != 4 {
+			continue
+		}
+		program, okProgram := fields[0].(string)
+		word, okWord := fields[1].(string)
+		line, okLine := fields[2].(float64)
+		hash, okHash := fields[3].(string)
+		if okProgram && okWord && okLine && okHash && line >= 1 {
+			out = append(out, usageAt{program: program, word: word, line: int(line), hash: hash})
+		}
 	}
 	return out
 }

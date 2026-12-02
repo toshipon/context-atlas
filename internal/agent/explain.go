@@ -1173,6 +1173,35 @@ func Staleness(explanation *Explanation, graph *core.Graph) string {
 	return why
 }
 
+// ChangedSources are the documents an explanation was written from whose lines changed, can no
+// longer be read or are no longer in the index, each once in the order of its inputs: what a
+// reader is told changed when the explanation is stale (the seventh interviews). A document
+// whose lines are as they were is not one of them.
+func ChangedSources(explanation *Explanation, graph *core.Graph) []core.Locator {
+	cited := map[string]core.Locator{}
+	for _, sentence := range explanation.Sentences {
+		for _, citation := range sentence.Citations {
+			cited[citation.EvidenceID] = core.Locator{SourceID: citation.SourceID, Path: citation.Path}
+		}
+	}
+	var out []core.Locator
+	add := func(at core.Locator) {
+		if at.Path != "" && !slices.ContainsFunc(out, func(known core.Locator) bool { return known.SourceID == at.SourceID && known.Path == at.Path }) {
+			out = append(out, core.Locator{SourceID: at.SourceID, Path: at.Path})
+		}
+	}
+	for _, input := range explanation.Inputs {
+		resolved := graph.Evidence(input.EvidenceID)
+		switch {
+		case resolved == nil:
+			add(cited[input.EvidenceID])
+		case resolved.Record.ContentHash != input.ContentHash || resolved.Availability != "available":
+			add(resolved.Record.Locator)
+		}
+	}
+	return out
+}
+
 // ExplanationsForExplorer is what the explorer's data document holds of the explanations: what
 // a reader sees, with whether each still stands for the index, and no content hash.
 func ExplanationsForExplorer(explanations []*Explanation, graph *core.Graph, gaps []Gap) jsonx.Object {
@@ -1194,6 +1223,11 @@ func ExplanationsForExplorer(explanations []*Explanation, graph *core.Graph, gap
 		}
 		if stale != "" {
 			entry = append(entry, jsonx.Member{Key: "stale", Value: stale})
+			changed := []any{}
+			for _, at := range ChangedSources(explanation, graph) {
+				changed = append(changed, jsonx.Object{{Key: "sourceId", Value: at.SourceID}, {Key: "path", Value: at.Path}})
+			}
+			entry = append(entry, jsonx.Member{Key: "changedSources", Value: changed})
 		}
 		if explanation.Verdict != "" {
 			entry = append(entry, jsonx.Member{Key: "verdict", Value: explanation.Verdict})

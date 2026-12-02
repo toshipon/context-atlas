@@ -570,6 +570,60 @@ func TestARoleAndADecisionTitleAreSummarizedOnlyWhenAsked(t *testing.T) {
 	}
 }
 
+// What was written from lines that changed since says which sources changed, and only what was
+// written from them says so (the seventh interviews: the wiki said its sources changed on 19
+// pages, and never which).
+func TestAnExplanationSaysWhichOfItsSourcesChanged(t *testing.T) {
+	p := summarizeProject(t, true)
+	p.with(nil, "index")
+	if code, data, _ := p.with(agent.NewFakeExplainer(), "summarize", "--provider", "fake"); code != 0 {
+		t.Fatalf("summarize: %v", data)
+	}
+	changed := func() map[string]string {
+		p.with(nil, "export", "--out", "explorer.html")
+		_, document := p.embedded("explorer.html")
+		out := map[string]string{}
+		items, _ := at(document, "explanations.items").([]any)
+		for _, item := range items {
+			key := at(item, "kind").(string) + ":" + at(item, "subject").(string)
+			sources, _ := at(item, "changedSources").([]any)
+			if (at(item, "stale") == nil) != (sources == nil) {
+				t.Errorf("%s: stale %v, changed sources %v", key, at(item, "stale"), sources)
+			}
+			if sources != nil {
+				out[key] = jsonx.Stringify(sources, 0)
+			}
+		}
+		return out
+	}
+	for key, sources := range changed() {
+		if sources != "" {
+			t.Errorf("%s says %s changed before anything did", key, sources)
+		}
+	}
+	// A full rebuild of what did not change changes no source.
+	p.with(nil, "index", "--full")
+	for key, sources := range changed() {
+		if sources != "" {
+			t.Errorf("%s says %s changed after a full rebuild", key, sources)
+		}
+	}
+	p.write("docs/spec.md", strings.Replace(summarizeSpec, "`worker` が `orders` から受け取る。", "`worker` が `orders` から 2 件ずつ受け取る。", 1))
+	p.with(nil, "index")
+	stale := 0
+	for key, sources := range changed() {
+		if sources != "" {
+			stale++
+			if sources != `[{"sourceId":"src:docs","path":"spec.md"}]` {
+				t.Errorf("%s says %s changed", key, sources)
+			}
+		}
+	}
+	if stale == 0 {
+		t.Error("nothing says that spec.md changed")
+	}
+}
+
 // What a decision record decides was shown as the English of its source, twice marked as the
 // original (the interviews of 2026-12-03). A run that names `decision-line` asks for one sentence
 // of what each decision record decides or proposes, from the lines of its decision, cited and

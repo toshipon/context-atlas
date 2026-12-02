@@ -30,7 +30,7 @@ func TestAnImpactSaysFirstTheEnvironmentsItReaches(t *testing.T) {
 	}
 }
 
-// A file or a variable reaches environments too (ADR 0175): one in an environment reaches that
+// A file or a variable reaches environments too (ADR 0176): one in an environment reaches that
 // environment, and one of a module reaches the environments that call the module.
 func TestAnImpactOfAFileOrAVariableSaysTheEnvironmentsItReaches(t *testing.T) {
 	p := exampleProject(t, "synthetic-multi-environment-project")

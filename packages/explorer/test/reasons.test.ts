@@ -75,7 +75,7 @@ describe('the reasons of a setting', () => {
   });
 });
 
-describe('a reason that may be out of date (ADR 0175)', () => {
+describe('a reason that may be out of date (ADR 0176)', () => {
   const comment = 'claim:config:infra/envs/stg/terraform.tfvars/log_retention_days/comment';
   const golden = JSON.parse(readFileSync(GOLDEN + 'multienv.data.json', 'utf8')) as ExplorerData;
   const data: ExplorerData = {

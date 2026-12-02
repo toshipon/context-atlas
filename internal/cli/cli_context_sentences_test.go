@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// What a context answers is said in sentences, whatever the budget (ADR 0175): the value, the
+// What a context answers is said in sentences, whatever the budget (ADR 0176): the value, the
 // decision and the conflict each on a line of its own with where it is written, when reading the
 // sources whole costs less too. The IDs are for --json.
 func TestAContextSaysItsAnswerAndItsConflictsInSentences(t *testing.T) {

@@ -53,7 +53,7 @@ func TestTheImpactSaysTheDecisionThatNamesItFirstInOneLineAndCountsTestsByDirect
 		t.Errorf("the first sentence of a decision, without its marks:\n%s", text)
 	}
 	// The tests that import it straight are looked at first, and the rest counted by directory
-	// (ADR 0175).
+	// (ADR 0176).
 	if !strings.Contains(text, "  Look at first (5):\n    internal/stock/stock_test.go\n    internal/stock/a/a_test.go") || !strings.Contains(text, "    internal/stock/: 4 tests (a/, b/, c/, …)") || strings.Contains(text, "  1  internal/stock/a/a_test.go") {
 		t.Errorf("the tests counted by directory:\n%s", text)
 	}

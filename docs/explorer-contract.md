@@ -146,6 +146,7 @@ compares the two; the documents kept as files (below) are what both are tested w
 | `environments`     | Absent unless the configuration of a source names its environments (ADR 0025). Source ID to `{ <family>: [<directory>, …] }`: the name of each family and the directories of its environments, relative to the root of the source, as `.atlas/config.json` says them. The explorer sets exactly these side by side and works out no environment of such a source.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `freshness`        | Absent in a document written before ADR 0073. `{ indexedAt?, sources, changes? }`: when the index was written (from the state the run kept, when it belongs to this index); for each source `{ id, remote, revision?, dirty?, capturedAt?, fetchedAt?, stale? }` (the revision most of its evidence was read at, for a Git working tree; `dirty` when a file differed from it; the latest time any of its evidence was read; for a remote source, when `atlas sync` or `atlas index --allow-network` last read it to the end, and `stale` when that is longer ago than `staleDays` or never, ADR 0078); `staleDays`, from `sync.staleDays` of the configuration (7 by default), only when there is a remote source; and what `atlas status --changes` counts, told without the network, when it can be told. The page says under the bar which remote sources are out of date and names `atlas sync --allow-network`. |
 | `unreadValueFiles` | Absent when there is none, and in a document written before ADR 0084. `[{ sourceId, path }]`: the files of values of Terraform (`*.tfvars`, `*.tfvars.json`) a local source holds and does not read, because it says `"tfvars": false` (ADR 0095). Listed by name only; nothing of them is read. The comparison of a family of environments and of one entity say above the table which of them are in the directories of its environments.                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `remoteModules`    | Absent when there is none, and in a document written before. `[{ id, repository, path, ref }]`: the module calls whose `source` fetches the module with `git::`, by the ID of the call, with the repository, the directory in it (empty when none is named) and the version it is fixed at (`ref`, empty when none is). Worked out by the command line from the value of the argument `source`; the gaps say them under the modules that are not read.                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 
 | `architecture` | The components of every environment and the flows between them, worked out from the index by `internal/components` (ADR 0027; below). Written by `atlas explore` and `atlas export`; absent in a document written before it. |
 | `explanations` | What a model wrote with `atlas summarize`, after the citation check, read from `.atlas/atlas-explanations.json` (ADR 0027; below). Absent when nothing was written. |
@@ -349,7 +350,8 @@ and has no field (ADR 0083, decisions 9 and 10).
       ],
       "proposed": 8,
       "dropped": 2,
-      "stale": "changed"
+      "stale": "changed",
+      "changedSources": [{ "sourceId": "src:kumo", "path": "docs/spec/01-システム概要.md" }]
     }
   ]
 }
@@ -359,7 +361,10 @@ and has no field (ADR 0083, decisions 9 and 10).
 `environments` or `pointers`. `status` is always `inference`. Every sentence has at least one
 citation, inside the evidence record it names; `stale` is present when the content hash of an
 evidence record it was written from changed since (`changed`), when it is not `available`
-(`unreadable`) or when the index holds it no more (`missing`). The page shows an explanation in
+(`unreadable`) or when the index holds it no more (`missing`), and with it `changedSources`,
+`[{ sourceId, path }]`: the documents of those evidence records, each once, which the page names
+next to the note that the sources changed. A document whose lines are as they were is not one
+of them, also after a full rebuild of the index. The page shows an explanation in
 its own language when there is one and otherwise in the other, saying so; it marks every
 sentence as an inference and links its citations. The document holds no content hash.
 
@@ -530,7 +535,7 @@ in its title).
 Since ADR 0077, the data document has `audit`: `lastRun` (`at`, `mode` `full` or `update`, when the state of the last run
 belongs to the index; since ADR 0172 also `values`, each value of a setting the run changed: `claimId`, `at`
 (`path:line`), `setting`, and `from` and `to`, or `withheld: true` for a value that is withheld, which is never said;
-since ADR 0175 also `staleReasons` when some reason may be out of date: `claimId` (the claim of a comment next to a
+since ADR 0176 also `staleReasons` when some reason may be out of date: `claimId` (the claim of a comment next to a
 value that changed while the comment did not), `setting`, `from` (the value it was written next to) and `to` (the
 value now), said beside that reason on the page of a setting, in the comparison of environments and on page 6 of
 the wiki) and `items`, each a conflict, proposal or unknown (`kind`) by `recordId`,

@@ -100,6 +100,9 @@ type ExplorerDocumentOptions struct {
 	// The files of values a source holds and does not read, as JSON (ADR 0084): the source and
 	// the path of each. Nil when there is none.
 	UnreadValueFiles any
+	// The module calls whose module is fetched from another repository, as JSON: the ID of each
+	// call, the repository, the directory in it and the version. Nil when there is none.
+	RemoteModules any
 }
 
 // SourceEnvironments is what the configuration of one source says its environments are.
@@ -236,6 +239,9 @@ func ExplorerDocument(index *core.Index, graph *core.Graph, options ExplorerDocu
 	}
 	if options.UnreadValueFiles != nil {
 		document = append(document, jsonx.Member{Key: "unreadValueFiles", Value: options.UnreadValueFiles})
+	}
+	if options.RemoteModules != nil {
+		document = append(document, jsonx.Member{Key: "remoteModules", Value: options.RemoteModules})
 	}
 	if options.EvidenceText != nil {
 		document = append(document, jsonx.Member{Key: "evidenceText", Value: options.EvidenceText.JSON()})

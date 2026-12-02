@@ -23,7 +23,7 @@ const wholeBudget = 200_000.0
 func JudgeContext(index *core.Index, graph *core.Graph, request ContextRequest, found *GroundedContext, prepare func(*GroundedContext), withholds func(*core.Claim) bool) ContextSummary {
 	summary := judgeContext(index, graph, request, found, prepare, withholds)
 	leaveOutNotes(index, graph, &summary)
-	// A question that asks how long or how many is answered by the value (ADR 0175).
+	// A question that asks how long or how many is answered by the value (ADR 0176).
 	if claims := valuesAnswering(index, graph, found.Question); len(claims) > 0 {
 		// The values first, then what answered before about the same settings (a decision of
 		// the value).
@@ -46,7 +46,7 @@ func JudgeContext(index *core.Index, graph *core.Graph, request ContextRequest, 
 		summary.LeftOut = append(summary.LeftOut, found.takeIn(graph, &GroundedContext{Claims: claims}, summary.AnswerClaimIDs)...)
 	}
 	// A question that asks what a change breaks is answered by what depends on it (ADR 0151),
-	// from a start that is certain, or asks where to start (ADR 0175).
+	// from a start that is certain, or asks where to start (ADR 0176).
 	if AsksImpact(found.Question) {
 		if change := changeImpactOf(index, graph, found); change != nil {
 			summary.Change = change
@@ -59,7 +59,7 @@ func JudgeContext(index *core.Index, graph *core.Graph, request ContextRequest, 
 }
 
 // notesPath is a folder of notes of measurements, of evaluations or of what was learned
-// (ADR 0175): what such a note says of a change is about the run it measured, not about the
+// (ADR 0176): what such a note says of a change is about the run it measured, not about the
 // project, and is never the answer to a question or where a change starts.
 var notesPath = regexp.MustCompile(`(?i)(^|/)(measurements?|evaluations?|benchmarks?|notes|測定|計測|評価)(/|$)`)
 
@@ -98,11 +98,11 @@ func leaveOutNotes(index *core.Index, graph *core.Graph, summary *ContextSummary
 	}
 }
 
-// Words of a question that ask for an amount: how long, how many, how much (ADR 0175).
+// Words of a question that ask for an amount: how long, how many, how much (ADR 0176).
 var asksAmount = regexp.MustCompile(`(?i)何(秒|分|日|時間|件|個|回|台|本|人|割|倍|バイト|ミリ秒)|いくつ|いくら|どのくらい|どれくらい|\bhow (long|many|much|often)\b`)
 
 // valuesAnswering are the confirmed facts that say the value a question that asks for an amount
-// asks about (ADR 0175): of the constants and the settings search finds by the words that name
+// asks about (ADR 0176): of the constants and the settings search finds by the words that name
 // what is asked, those whose name, ID and description hold every one of them. A document that
 // quotes the question holds its words too, and says no value. Nil for any other question.
 func valuesAnswering(index *core.Index, graph *core.Graph, question string) []*core.Claim {
@@ -145,7 +145,7 @@ func valuesAnswering(index *core.Index, graph *core.Graph, question string) []*c
 var changeWords = map[string]bool{"change": true, "changes": true, "changed": true, "changing": true, "break": true, "breaks": true,
 	"impact": true, "affect": true, "affects": true, "影響": true, "変更": true, "壊れ": true}
 
-// changeStart is where a question that asks what a change breaks starts (ADR 0175): an entity a
+// changeStart is where a question that asks what a change breaks starts (ADR 0176): an entity a
 // word of the question names (a path, an ID); else, of the entities search found, the first
 // whose name, ID and description hold every word that names what is changed, a value (a constant,
 // a setting) before anything else and a test last. A constant starts from the file it is
@@ -200,7 +200,7 @@ func changeStart(index *core.Index, graph *core.Graph, found *GroundedContext) s
 	return start
 }
 
-// constantType is the type of a constant of the code (ADR 0175).
+// constantType is the type of a constant of the code (ADR 0176).
 const constantType = "code:constant"
 
 func judgeContext(index *core.Index, graph *core.Graph, request ContextRequest, found *GroundedContext, prepare func(*GroundedContext), withholds func(*core.Claim) bool) ContextSummary {
@@ -321,7 +321,7 @@ type ChangeImpact struct {
 	Complete               bool
 }
 
-// changeImpactOf is what a change of the thing a question names reaches (ADR 0151, 0175): the
+// changeImpactOf is what a change of the thing a question names reaches (ADR 0151, 0176): the
 // first word of the question that names an entity (a path, an ID), else what changeStart finds.
 // Nil when the question does not ask it, or when nothing it names is found: a count of what a
 // change reaches is said only of a start that is certain.
@@ -346,7 +346,7 @@ func changeImpactOf(index *core.Index, graph *core.Graph, found *GroundedContext
 		return out
 	}
 	counts := impact.Counts()
-	// The tests to look at first, when some are, else the nearest (ADR 0175).
+	// The tests to look at first, when some are, else the nearest (ADR 0176).
 	tests := first(GroupTest)
 	if named := FirstTests(graph, impact); len(named) > 0 {
 		tests = []string{}
