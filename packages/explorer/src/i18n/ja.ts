@@ -239,6 +239,8 @@ export const ja: Words = {
       places: readonly string[],
     ): string =>
       `${kind === 'module' ? 'モジュール' : 'スタック'} ${names.join('・')} は${kind === 'module' ? '' : 'テンプレートを'}読んでいないため、宣言と出力は記録されていません${places.length > 0 ? `（${places.join('・')}）` : ''}。`,
+    fetchedFrom: (name: string, repository: string, path: string, ref: string): string =>
+      `${name}：リポジトリ ${repository}${path === '' ? '' : `、パス ${path}`}${ref === '' ? '' : `、固定版 ${ref}`}`,
     unreadRecords: (count: number): string => `レコード ${n(count)} 件`,
     unknownLine: '不明',
     decisionsNote: (bearing: number): string => `うち未解決の論点に関わるもの ${n(bearing)} 件`,

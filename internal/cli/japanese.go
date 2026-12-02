@@ -756,6 +756,24 @@ var labelLines = []struct {
 	{regexp.MustCompile(`^Environments it reaches: (.+) \((\d+) callers?\)$`), func(f []string) string {
 		return "影響する環境：" + strings.ReplaceAll(f[1], ", ", "・") + "（呼び出し元 " + f[2] + " 件）"
 	}},
+	// Where a module fetched with git:: comes from, and the environments that call such a
+	// version instead of the target of an impact (the seventh interviews).
+	{regexp.MustCompile(`^Fetched from: the repository (\S+)(?:, path (\S+))?(?:, fixed at (\S+))?$`), func(f []string) string {
+		said := "取得元：リポジトリ " + f[1]
+		if f[2] != "" {
+			said += "、パス " + f[2]
+		}
+		if f[3] != "" {
+			said += "、固定版 " + f[3]
+		}
+		return said
+	}},
+	{regexp.MustCompile(`^Not reached: (.+) \(they call the version of the remote repository fixed at (\S+)\)$`), func(f []string) string {
+		return strings.ReplaceAll(f[1], ", ", "・") + " はリモートの固定版（" + f[2] + "）を参照しているため対象外"
+	}},
+	{regexp.MustCompile(`^Not reached: (.+) \(they call the remote repository (\S+) instead\)$`), func(f []string) string {
+		return strings.ReplaceAll(f[1], ", ", "・") + " はリモートのリポジトリ " + f[2] + " を参照しているため対象外"
+	}},
 	// The gaps of an index, by their kinds in the words of the table (ADR 0096).
 	{regexp.MustCompile(`^Gaps: (\d+ \w+(?:, \d+ \w+)*)$`), func(f []string) string {
 		counts := strings.Split(f[1], ", ")

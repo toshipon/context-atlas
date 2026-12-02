@@ -563,6 +563,17 @@ export interface ExplorerData {
    */
   readonly unreadValueFiles?: readonly { readonly sourceId: string; readonly path: string }[];
   /**
+   * The module calls whose module is fetched from another repository, with that repository, the
+   * directory in it and the version it is fixed at (empty when none is). Absent when there is
+   * none, or in a document written before.
+   */
+  readonly remoteModules?: readonly {
+    readonly id: string;
+    readonly repository: string;
+    readonly path: string;
+    readonly ref: string;
+  }[];
+  /**
    * The categories of features in the order a reader is shown them, with who each is for
    * (ADR 0030). Absent when the index records none, or in a document written before.
    */

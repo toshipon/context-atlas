@@ -24203,6 +24203,44 @@
       }
     ]
   },
+  "remoteModules": [
+    {
+      "id": "module:infra/envs/dev/module.dns",
+      "repository": "https://git.example.invalid/kumo/infra.git",
+      "path": "infra/modules/dns",
+      "ref": "v1.4.0"
+    },
+    {
+      "id": "module:infra/envs/dev/module.keyvault",
+      "repository": "https://git.example.invalid/kumo/infra.git",
+      "path": "infra/modules/keyvault",
+      "ref": "v1.4.0"
+    },
+    {
+      "id": "module:infra/envs/prod/module.dns",
+      "repository": "https://git.example.invalid/kumo/infra.git",
+      "path": "infra/modules/dns",
+      "ref": "v1.4.0"
+    },
+    {
+      "id": "module:infra/envs/prod/module.keyvault",
+      "repository": "https://git.example.invalid/kumo/infra.git",
+      "path": "infra/modules/keyvault",
+      "ref": "v1.4.0"
+    },
+    {
+      "id": "module:infra/envs/stg/module.dns",
+      "repository": "https://git.example.invalid/kumo/infra.git",
+      "path": "infra/modules/dns",
+      "ref": "v1.4.0"
+    },
+    {
+      "id": "module:infra/envs/stg/module.keyvault",
+      "repository": "https://git.example.invalid/kumo/infra.git",
+      "path": "infra/modules/keyvault",
+      "ref": "v1.4.0"
+    }
+  ],
   "freshness": {
     "indexedAt": "2026-11-27T00:00:00Z",
     "sources": [
