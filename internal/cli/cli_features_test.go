@@ -350,13 +350,15 @@ func TestACommandIsImplementedByTheCodeThatSaysItsUsage(t *testing.T) {
 		"internal/cli/serve.go", "package cli\n",
 		"internal/cli/commands.go", "package cli\n\nvar indexCommand = command{\n\tname:  \"index\",\n\tusage: \"kura index [--full]\",\n}\n\nvar statusCommand = command{\n\tname:  \"status\",\n\tusage: \"kura status [--json]\",\n}\n",
 		"internal/cli/cli_test.go", "package cli\n\nvar fake = command{usage: \"kura status\"}\n",
+		// A comment that shows a usage defines nothing.
+		"internal/docs/usage.go", "package docs\n\n// A command says its usage, as usage: \"kura index …\".\n",
 	)
 	p.with(nil, "index")
 	_, text := p.withText(nil, "features")
 	for _, line := range []string{
 		"kura index  [command]  capability:kura-synthetic/kura-index",
 		"  Package (inferred): internal/cli",
-		"  Main files (inferred): internal/cli/commands.go",
+		"  Main files (inferred): internal/cli/commands.go\n  Tests (inferred): not recorded",
 	} {
 		if !strings.Contains(text, line+"\n") {
 			t.Errorf("the text says %q:\n%s", line, text)
