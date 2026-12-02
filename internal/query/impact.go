@@ -203,7 +203,12 @@ func ImpactOf(index *core.Index, graph *core.Graph, request ImpactRequest) (*Imp
 	for _, id := range seeds {
 		seed[id] = true
 	}
+	// A constant is a line of its file and is not walked to (ADR 0175): the constants of a
+	// package would fill the walk before what depends on it.
 	follows := func(at *core.Entity, edge *core.Relationship) bool {
+		if from := graph.Entity(edge.From); from != nil && from.Type == constantType {
+			return false
+		}
 		return edge.To == at.ID && (seed[at.ID] || edge.Type != "references" || !isDocument(at))
 	}
 	walk, failure := core.RetrieveContext(graph, core.RetrievalRequest{SeedIDs: seeds, Direction: core.DirectionIncoming, Limits: limits, Follows: follows})

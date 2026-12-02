@@ -54,8 +54,8 @@ fixture (M).
 internal/cli/ask.go.`; on A, "how long are database backups kept" by the default of
    `var.backup_retention_days` (14), where it was the decision and the risk before.
 4. **The constants of a file are not what depends on it.** An impact of a file lists no constant
-   of it: they are its lines.
-
+   of it, and its walk does not go to a constant: they are its lines, and the constants of a
+   package would fill the walk (`maxEntities`) before what depends on it.
 5. **A context says what answers and what disagrees in sentences.** On A, `atlas context
 "バックアップの保持期間は何日" --max-tokens 1500` (2000, 3000) said only that reading the sources
    whole costs less and listed the documents; the value, the decision and the conflict were

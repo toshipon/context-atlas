@@ -1,6 +1,8 @@
 package cli
 
 import (
+	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -92,5 +94,28 @@ func TestAnImpactSaysWhichTestsToLookAtFirst(t *testing.T) {
 	_, data = p.json("context", "ask のタイムアウトを変えると何が壊れるか")
 	if got := strings.Join(texts(at(data, "summary.changeImpact.firstTests")), ","); got != "internal/cli/cli_ask_timeout_test.go" {
 		t.Errorf("the context names %q first", got)
+	}
+}
+
+// The constants of a package take no part of the walk of an impact (ADR 0175): a package with
+// more constants than the walk holds entities still reaches the document that names the file.
+func TestTheConstantsOfAPackageDoNotFillTheWalkOfAnImpact(t *testing.T) {
+	var constants strings.Builder
+	constants.WriteString("package cli\n\nconst (\n")
+	for i := range 250 {
+		constants.WriteString("\tlimit" + strconv.Itoa(i) + " = " + strconv.Itoa(i) + "\n")
+	}
+	constants.WriteString(")\n")
+	files := append(slices.Clone(changeStartFiles),
+		"internal/cli/limits.go", constants.String(),
+		"docs/guide.md", "# Guide\n\nThe questions are asked in `internal/cli/ask.go`.\n")
+	p := builtProject(t, files...)
+	_, data := p.json("impact", "internal/cli/ask.go")
+	if hit := texts(at(data, "truncation.limitsHit")); len(hit) > 0 {
+		t.Errorf("the walk was cut by %v", hit)
+	}
+	documents := strings.Join(texts(at(data, "groups.document")), ",")
+	if !strings.Contains(documents, "file:docs/guide.md") {
+		t.Errorf("the document that names the file is not reached: %s", documents)
 	}
 }
