@@ -5,7 +5,7 @@ it was decided, and what the evidence is. Infrastructure as code is the first do
 with an AWS and an Azure vocabulary, and AWS CloudFormation, with the same AWS vocabulary. The
 core is domain-independent.
 
-**Status:** private, work in progress. Phases 0 (foundation), 1 (core), 2 (adapters, index
+**Status:** work in progress. Phases 0 (foundation), 1 (core), 2 (adapters, index
 pipeline, CLI), 3 (explorer, Context Bridge), 4 (learning), 5 (incremental updates) and the
 agent integration of phase 6 (a local MCP server, integrations, and providers of a model: a
 program of this machine such as `claude -p`, or the Messages API) exist. The GitHub adapter was
@@ -307,5 +307,5 @@ See `AGENTS.md` for the working rules.
 
 ## License
 
-[MIT](LICENSE). The repository is private, the packages are marked `private` and the Go packages
-are all `internal`; choosing a license does not publish anything.
+[MIT](LICENSE). The packages are marked `private`, so npm refuses to publish them, and the Go
+packages are all `internal`, so no other module can import them.
