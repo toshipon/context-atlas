@@ -43,9 +43,11 @@ secret らしい語（`password`、`passwd`、`pwd`、`secret`、`token`、`api_
 
 変数の description、CloudFormation の Description、コメント、文書の見出しなど、ソースが自分の言葉で書いた文が秘密らしいとき（既知の秘密の形、または上の語のあとに値が続くもの。例：`Master password Inv3nted-77`、`Use api_key Abc-12 to reach`）は、インデックスにも保存しません（ADR 0099 の決定 6）。インデックスには「説明は秘密らしいため出しません」とだけ残すので、explorer、`atlas export` のすべての形式、`search`・`inspect`・`context`、`atlas mcp`、モデルに送る抜粋のどこにも出ません。判定はコードの 1 か所（`pipeline.ReadsAsSecret`）です。
 
-**この版より前の index は作り直してください。** 以前の版が書いたインデックスと explorer には、こうした文がそのまま入っていることがあります。`atlas doctor` の `index-secrets` は、インデックスと `.atlas/explorer.html` を同じ判定で調べ、見つかれば「要対応」と場所（レコードの ID と欄。本文は出しません）を出します。そのあいだは `atlas explore` などもそのインデックスを読みません。`atlas index` と `atlas explore` を実行すると、前回の記憶（`.atlas/atlas-state.jsonl`）にかかわらず、その文を含まないものに書き直されます。以前に `atlas export` で書き出して共有したファイルは、atlas からは直せないので、書き出し直して差し替えてください。
+**この版より前の index は作り直してください。** 以前の版が書いたインデックスと explorer には、こうした文がそのまま入っていることがあります。`atlas doctor` の `index-secrets` は、インデックス、`.atlas/atlas-state.jsonl`、`.atlas/explorer.html`、`.atlas/atlas-explanations.json` を同じ判定で調べ、見つかれば「要対応」と件数と場所（レコードの ID と欄、または行。本文は出しません）を出します。見つからないときも、調べた規則の一覧と、調べていない形を出します。以前に書き出した snapshot、ページ、wiki、監査パックは `atlas doctor --scan <ファイルかディレクトリ>` で同じように調べられ、見つかれば `atlas export` で書き出し直すよう言います。そのあいだは `atlas explore` などもそのインデックスを読みません。`atlas index` と `atlas explore` を実行すると、前回の記憶（`.atlas/atlas-state.jsonl`）にかかわらず、その文を含まないものに書き直されます。以前に `atlas export` で書き出して共有したファイルは、atlas からは直せないので、書き出し直して差し替えてください。
 
-宣言がなく、名前にも特徴がなく、行にも上の語を含まない値は対象外です。記録も引用もされます。
+語を伴わなくても、形で秘密と分かるものは同じように扱います（ADR 0099 の決定 7）。JWT、`ghp_`・`gho_`・`ghu_`・`ghs_`・`github_pat_` などの GitHub のトークン、Azure の `AccountKey=`・`SharedAccessKey=`・`SharedAccessSignature`・URL の `sig=`、`Authorization:` ヘッダと `Basic`・`Bearer` の値、PEM の `BEGIN … KEY` のブロック、`login admin/…` や `user:pass@host` のようなユーザーとパスワードの組、AWS のアクセスキー ID（`AKIA` などで始まる 20 字以上）、長いランダムな英数字列（大文字・小文字・数字が混ざった 24 字以上）です。インデックスでは `[redacted]` に置き換え、そうした行は `secret_like_word` として引用せず、モデルにも送りません。誤って伏せる行が出ることがあります（オーナーの判断です）。`sensitive = true` の変数と output、`NoEcho` のパラメータは、description もインデックスに保存せず、「説明は出しません。sensitive と宣言されているためです。」とだけ残します。判定はコードの 1 か所です。形の規則は `pipeline` の 1 つの表にあり、保存する文は `pipeline.ReadsAsSecret`、引用・送信する行は `pipeline.SuggestsSecret`（語か、`ReadsAsSecret`）で判定します。インデックスの保存、`ask`・`summarize` の除外、`atlas mcp`、explorer、`atlas export`、`doctor`、監査パックのすべてがこれを使います。
+
+宣言がなく、名前にも特徴がなく、行にも上の語を含まず、上のどの形でもない値は対象外です。記録も引用もされます。
 
 ## 送る前に確かめる（承認資料）
 
@@ -74,7 +76,7 @@ atlas diff old/snapshot.json audit-2026-11-30/snapshot.json   # 2 つの snapsho
 
 監査パックには `explorer.html`、`wiki/`、`structure.drawio`、`snapshot.json`、`doctor.json`（`doctor --json` の出力）、
 `send-log.json`（直近の `summarize` の送信ログのパス・サイズ・SHA-256。ログ自体はプロンプトを含むので写しません）と、
-それらの `SHA256SUMS` が入ります。書き出したファイルは、`doctor.json` と `SHA256SUMS` を書く前に秘密らしい文がないか同じ判定で読み直し、見つかればパックを空に戻して、ファイルと場所を出して止まります。`doctor.json` の `packSecrets` に、調べたファイルを残します。snapshot（バージョン 2）は、本文を含めずに、全レコードの ID・種類・状態・根拠の ID と、
+それらの `SHA256SUMS` が入ります。書き出したファイルは、`doctor.json` と `SHA256SUMS` を書く前に秘密らしい文がないか同じ判定で読み直し、見つかればパックを空に戻して、ファイルと場所を出して止まります（`--force` を付けたときだけ、そのまま書き出し、`doctor.json` の `packSecrets` に「要対応」と場所を残します）。`doctor.json` の `packSecrets` に、調べたファイルと規則を残します。snapshot（バージョン 2）は、本文を含めずに、全レコードの ID・種類・状態・根拠の ID と、
 全根拠の場所と照合結果（`fetched` / `stale` / `inaccessible`）を持ちます。`atlas diff` は、追加・削除・状態が変わった
 レコードと、状態が変わった根拠を、ID と `ファイル:行` つきで出します（ADR 0109）。
 
@@ -90,8 +92,8 @@ atlas diff old/snapshot.json audit-2026-11-30/snapshot.json   # 2 つの snapsho
 状態は `atlas doctor` の `offline` と `model` の行で確かめられます（ADR 0071、0108）。`model` の行は、今の環境で
 `ask`・`serve`・`summarize` のプロンプトがどこへ行くか（なし／このマシンのプログラム／このマシンの外のアドレス）と、
 `--allow-network` が要るかを 1 行で言います。`--json` では `sendsTo` に同じことがコマンドごとにあります。
-各行の次の行は、その行が保証すること・しないことです（たとえば `index-secrets` は既知の形と「secret らしい語＋値」による
-検出で、インデックスと `.atlas/explorer.html` だけを調べます。ほかの形の秘密情報がないことや、`atlas export` で書き出したファイルの中身は保証しません）。
+各行の次の行は、その行が保証すること・しないことです（たとえば `index-secrets` はメッセージに挙げた形と「secret らしい語＋値」による
+検出で、`.atlas/` のインデックス・実行の記憶・explorer・説明だけを調べます。ほかの形の秘密情報がないことや、`atlas export` で書き出したファイルの中身は保証しません。後者は `--scan` で調べます）。
 
 ## 配布物の確認
 

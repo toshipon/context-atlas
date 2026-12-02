@@ -84,6 +84,9 @@ func valueChangesOfRun(p *project, before, after *core.Index) []query.ValueChang
 	if before == nil || failure != nil {
 		return nil
 	}
+	// The index before may be one an earlier version wrote, with what is withheld now (ADR 0099,
+	// decision 7): what it said is read by the judgment the index is written with.
+	before, _ = pipeline.RedactSecrets(before)
 	old, issues := core.BuildGraph(before, registry)
 	now, nowIssues := core.BuildGraph(after, registry)
 	if issues != nil || nowIssues != nil {

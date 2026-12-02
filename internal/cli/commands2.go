@@ -855,13 +855,27 @@ var doctorCommand = command{
 	name:       "doctor",
 	standalone: true,
 	summary:    "Check the configuration, the sources and the index",
-	usage:      "atlas doctor [--verify-build <SHA256SUMS> [--snapshot <file>]]",
-	options:    map[string]option{"verify-build": {takesValue: true}, "snapshot": {takesValue: true}},
+	usage:      "atlas doctor [--verify-build <SHA256SUMS> [--snapshot <file>]] [--scan <file|directory>]",
+	options:    map[string]option{"verify-build": {takesValue: true}, "snapshot": {takesValue: true}, "scan": {takesValue: true}},
 	run: func(in input) (*output, *core.Failure) {
 		sums, _ := in.arguments.value("verify-build")
 		snapshotFile, _ := in.arguments.value("snapshot")
 		if snapshotFile != "" && sums == "" {
 			return nil, fail(usage, "--snapshot is for --verify-build: the build it records is looked for in that file")
+		}
+		// What an export wrote, read by the judgment the index is written with (ADR 0099, decision
+		// 7): a snapshot, a page or a pack an earlier version wrote may hold what is now withheld.
+		var scanned *check
+		if target, given := in.arguments.value("scan"); given {
+			places, count, err := scanSecretPlaces(resolve(in.io.Cwd, target), target)
+			switch {
+			case err != nil:
+				return nil, fail(usage, "--scan names a file or a directory that could not be read: "+target)
+			case count == 0:
+				scanned = &check{id: "export-secrets", status: "ok", message: "No text of " + target + " reads as a secret. " + rulesLookedFor()}
+			default:
+				scanned = &check{id: "export-secrets", status: "failed", message: "Text that reads as a secret, in " + number(count) + " places: " + strings.Join(places, "; ") + `. Write it again with "atlas export" and delete the copy an earlier version wrote.`}
+			}
 		}
 		var checks []check
 		done := func() (*output, *core.Failure) {
@@ -1065,12 +1079,15 @@ var doctorCommand = command{
 			add("index-private", "warning", "Others on this machine can read the index. It summarizes the sources.")
 		}
 
-		// The index and the explorer an earlier run wrote, by the judgment the index is written
-		// with (ADR 0099, decision 6): an earlier version wrote what it now withholds.
-		if places := secretPlaces(index.index, opened.atlasDirectory); len(places) == 0 {
-			add("index-secrets", "ok", "No secret detected")
+		// The files of .atlas/ an earlier run wrote, by the judgment the index is written with (ADR
+		// 0099, decisions 6 and 7): an earlier version wrote what it now withholds.
+		if places, count, read := secretPlaces(index.index, opened.atlasDirectory); count == 0 {
+			add("index-secrets", "ok", "No text of "+strings.Join(read, ", ")+" reads as a secret. "+rulesLookedFor())
 		} else {
-			add("index-secrets", "failed", "Text that reads as a secret, in "+strings.Join(places, "; ")+`. Run "atlas index" and "atlas explore" to write them again.`)
+			add("index-secrets", "failed", "Text that reads as a secret, in "+number(count)+" places: "+strings.Join(places, "; ")+`. Run "atlas index" and "atlas explore" to write them again.`)
+		}
+		if scanned != nil {
+			checks = append(checks, *scanned)
 		}
 		return done()
 	},

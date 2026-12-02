@@ -7292,7 +7292,7 @@
         "id": "config:env/prod/var.ops_contact",
         "type": "configuration",
         "name": "var.ops_contact",
-        "description": "Who is called first when production alerts",
+        "description": "The description is not shown: what it describes is declared sensitive.",
         "status": "confirmed_fact",
         "evidenceIds": [
           "ev:env/prod/variables.tf#L43-47"
@@ -8750,7 +8750,7 @@
         "id": "config:modules/monitoring/var.alert_webhook_url",
         "type": "configuration",
         "name": "var.alert_webhook_url",
-        "description": "Webhook the action group calls",
+        "description": "The description is not shown: what it describes is declared sensitive.",
         "status": "confirmed_fact",
         "evidenceIds": [
           "ev:modules/monitoring/variables.tf#L31-35"

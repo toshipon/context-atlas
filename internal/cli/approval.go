@@ -311,13 +311,13 @@ var leftOutWords = map[string]map[string]string{
 		"title": "Lines left out, with the reason; their text is not shown:", "why": "Why", "whole": "whole file",
 		leftOutWithheld: "value withheld (sensitive)", "withheldAt": "value withheld on lines {lines} (sensitive)",
 		leftOutNotOptedIn: "source without agentExtraction",
-		leftOutSecretWord: "holds a word that suggests a secret", leftOutInstruction: "reads as an instruction to a model",
+		leftOutSecretWord: "holds a word or a form that suggests a secret", leftOutInstruction: "reads as an instruction to a model",
 	},
 	"ja": {
 		"title": "除いた行（理由つき。本文は表示しません）：", "why": "理由", "whole": "ファイル全体",
 		leftOutWithheld: "値を伏せている（sensitive）", "withheldAt": "{lines} 行で値を伏せている（sensitive）",
 		leftOutNotOptedIn: "agentExtraction のないソース",
-		leftOutSecretWord: "secret らしい語を含む", leftOutInstruction: "モデルへの指示らしい文を含む",
+		leftOutSecretWord: "secret らしい語か形を含む", leftOutInstruction: "モデルへの指示らしい文を含む",
 	},
 }
 

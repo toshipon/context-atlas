@@ -1,7 +1,9 @@
 package pipeline
 
 import (
+	"math"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -18,6 +20,10 @@ type secretRule struct {
 	expression *regexp.Regexp
 	// The capture group that holds the secret. Zero: the whole match is the secret.
 	group int
+	// When set, what the group holds is a secret only if accept says so.
+	accept func(string) bool
+	// A broad rule: a match of it that meets one of a narrower rule is that match, not another.
+	broad bool
 }
 
 // Values that stand for a secret without being one: a reference, an interpolation, a
@@ -28,16 +34,32 @@ var placeholder = jstext.MustCompile(`^(?:\$\{[^}]*\}|\$[A-Z_][A-Z0-9_]*|(?:var|
 
 var secretRules = []secretRule{
 	{
+		// Any block of PEM that holds a key: a private key, an encrypted one, one of OpenSSH.
 		id:         "private-key-block",
-		expression: jstext.MustCompile(`-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----[\s\S]*?(?:-----END [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----|$)`, "g"),
+		expression: jstext.MustCompile(`-----BEGIN [A-Z0-9 ]*KEY(?: BLOCK)?-----[\s\S]*?(?:-----END [A-Z0-9 ]*KEY(?: BLOCK)?-----|$)`, "g"),
 	},
-	{id: "aws-access-key-id", expression: jstext.MustCompile(`\b(?:AKIA|ASIA|AGPA|AIDA|AROA|ANPA)[0-9A-Z]{16}\b`, "g")},
-	{id: "github-token", expression: jstext.MustCompile(`\b(?:gh[pousr]_[A-Za-z0-9]{36,255}|github_pat_[A-Za-z0-9_]{22,255})\b`, "g")},
+	{id: "aws-access-key-id", expression: jstext.MustCompile(`\b(?:AKIA|ASIA|AGPA|AIDA|AROA|ANPA)[0-9A-Z]{16,}\b`, "g")},
+	{id: "github-token", expression: jstext.MustCompile(`\b(?:gh[pousr]_[A-Za-z0-9_]{16,255}|github_pat_[A-Za-z0-9_]{16,255})`, "g")},
 	{id: "slack-token", expression: jstext.MustCompile(`\bxox[abprs]-[A-Za-z0-9-]{10,}`, "g")},
 	{id: "stripe-key", expression: jstext.MustCompile(`\b[sr]k_(?:live|test)_[0-9A-Za-z]{16,}\b`, "g")},
 	{id: "google-api-key", expression: jstext.MustCompile(`\bAIza[0-9A-Za-z_-]{35}\b`, "g")},
-	{id: "jwt", expression: jstext.MustCompile(`\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}`, "g")},
+	// The header and the claims of a token, with or without its signature.
+	{id: "jwt", expression: jstext.MustCompile(`\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}(?:\.[A-Za-z0-9_-]*)?`, "g")},
 	{id: "url-credentials", expression: jstext.MustCompile(`\b[a-z][a-z0-9+.-]*:\/\/[^\s/:@]+:([^\s/@]{3,})@`, "gi"), group: 1},
+	// A key of a connection string of Azure Storage or of Service Bus.
+	{id: "azure-account-key", expression: jstext.MustCompile(`\b(?:AccountKey|SharedAccessKey)\s*=\s*([^;\s"'<>]{8,})`, "gi"), group: 1},
+	// A shared access signature: the token whole, or its signature in a URL.
+	{id: "azure-sas", expression: jstext.MustCompile(`\bSharedAccessSignature\s*[=:]?\s*[^\s"'<>;]+`, "gi")},
+	{id: "azure-sas", expression: jstext.MustCompile(`\bsig=([A-Za-z0-9%+/=_-]{8,})`, "gi"), group: 1},
+	// What an Authorization header carries, and a Basic or Bearer credential where it is written.
+	{id: "auth-header", expression: jstext.MustCompile(`\bAuthorization["']?\s*[:=]\s*["']?[A-Za-z]+\s+([^\s"'<>]{6,})`, "gi"), group: 1},
+	{id: "auth-header", expression: jstext.MustCompile(`\b(?:Basic|Bearer)\s+([A-Za-z0-9+/=._~-]{8,})`, "g"), group: 1, accept: digitOrSign},
+	// A user and a password given together: `login admin/…`, `user:password@host`.
+	{id: "login-pair", expression: jstext.MustCompile(`\blog ?in\s+[^\s/]{1,64}/([^\s/]{4,})`, "gi"), group: 1, accept: digitOrSign},
+	{id: "user-pass-at", expression: jstext.MustCompile(`\b[A-Za-z0-9._%+-]{1,64}:([^\s/@:"'<>]{3,})@[A-Za-z0-9-]+\.[A-Za-z0-9.-]+`, "g"), group: 1, broad: true},
+	// A long string of letters and digits that looks random. Some that are not secrets are taken
+	// for one: the owner chose a line withheld wrongly over a secret kept (ADR 0099, decision 7).
+	{id: "high-entropy", expression: jstext.MustCompile(`[A-Za-z0-9+_-]{`+highEntropyLength+`,}={0,2}`, "g"), accept: looksRandom, broad: true},
 	{
 		// A name and a value given as a pair, as in a list of environment variables.
 		id:         "named-secret-pair",
@@ -59,6 +81,54 @@ var secretRules = []secretRule{
 
 const redactedMarker = "[redacted]"
 
+// highEntropyMinimum is how long a run of letters and digits must be to be taken for a random
+// string, and highEntropyLength the same in a pattern.
+const (
+	highEntropyMinimum = 24
+	highEntropyLength  = "24"
+)
+
+// looksRandom says whether a long run of letters and digits looks random rather than like a name:
+// it mixes capitals, small letters and digits, at least two of each, its letters are spread (at
+// least four bits of entropy a character), and `_` and `-` are rare in it. A hash in hexadecimal
+// has no capitals; a name in camel case has few digits; words joined by `_` or `-` (a key made of
+// a sentence) have one every few letters.
+func looksRandom(value string) bool {
+	value = strings.TrimRight(value, "=")
+	if separators := strings.Count(value, "_") + strings.Count(value, "-"); separators*12 > len(value) {
+		return false
+	}
+	var upper, lower, digits int
+	counts := map[rune]int{}
+	for _, r := range value {
+		switch {
+		case r >= 'A' && r <= 'Z':
+			upper++
+		case r >= 'a' && r <= 'z':
+			lower++
+		case r >= '0' && r <= '9':
+			digits++
+		}
+		counts[r]++
+	}
+	if upper < 2 || lower < 2 || digits < 2 {
+		return false
+	}
+	entropy, length := 0.0, float64(len(value))
+	for _, count := range counts {
+		p := float64(count) / length
+		entropy -= p * math.Log2(p)
+	}
+	return entropy >= 4
+}
+
+// digitOrSign says whether a value holds a digit or a sign: a word of prose holds neither.
+func digitOrSign(value string) bool {
+	return strings.ContainsFunc(value, func(r rune) bool {
+		return r >= '0' && r <= '9' || strings.ContainsRune("+/=._~!@#$%^&*", r)
+	})
+}
+
 type secretMatch struct {
 	rule       string
 	start, end int
@@ -77,6 +147,11 @@ var secretMarks = []string{
 	"eyj",                                                 // jwt
 	"://",                                                 // url-credentials
 	"pass", "pwd", "secret", "token", "key", "credential", // the three rules that go by a name
+	"sharedaccess", "sig=", // azure-account-key (by "key"), azure-sas
+	"authorization", "basic", "bearer", // auth-header
+	"login", "log in", // login-pair
+	"@", // user-pass-at
+	// high-entropy: a run of highEntropyLength letters and digits, looked for apart
 }
 
 // marksByFirst lists the marks by their first byte.
@@ -91,8 +166,16 @@ var marksByFirst = func() (table [256][]string) {
 // yes for text that holds no secret, and never says no for text that holds one: letters are
 // compared without regard to case, which is at least what any rule allows.
 func mayHoldSecret(text string) bool {
+	run := 0
 	for i := 0; i < len(text); i++ {
 		c := text[i]
+		if c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '+' || c == '_' || c == '-' {
+			if run++; run >= highEntropyMinimum {
+				return true
+			}
+		} else {
+			run = 0
+		}
 		if c >= 'A' && c <= 'Z' {
 			c |= 0x20
 		}
@@ -119,22 +202,50 @@ func mayHoldSecret(text string) bool {
 	return false
 }
 
-func findSecrets(text string) []secretMatch {
+// ruleMatch is where a rule found a secret (start, end) and the text around it that makes it
+// recognizable (from, to).
+type ruleMatch struct {
+	rule                 *secretRule
+	start, end, from, to int
+}
+
+// ruleMatches lists what every rule finds in a text. A match of a broad rule that meets one of a
+// narrower rule is left out: the narrower rule says what it is.
+func ruleMatches(text string) []ruleMatch {
 	if !mayHoldSecret(text) {
 		return nil
 	}
-	var matches []secretMatch
-	for _, rule := range secretRules {
+	var narrow, broad []ruleMatch
+	for i := range secretRules {
+		rule := &secretRules[i]
 		for _, found := range rule.expression.FindAllStringSubmatchIndex(text, -1) {
 			start, end := found[2*rule.group], found[2*rule.group+1]
 			if start < 0 {
 				continue
 			}
-			if rule.group != 0 && placeholder.MatchString(text[start:end]) {
+			if rule.group != 0 && placeholder.MatchString(text[start:end]) || rule.accept != nil && !rule.accept(text[start:end]) {
 				continue
 			}
-			matches = append(matches, secretMatch{rule.id, start, end})
+			match := ruleMatch{rule, start, end, found[0], found[1]}
+			if rule.broad {
+				broad = append(broad, match)
+			} else {
+				narrow = append(narrow, match)
+			}
 		}
+	}
+	for _, match := range broad {
+		if !slices.ContainsFunc(narrow, func(other ruleMatch) bool { return other.start < match.end && match.start < other.end }) {
+			narrow = append(narrow, match)
+		}
+	}
+	return narrow
+}
+
+func findSecrets(text string) []secretMatch {
+	var matches []secretMatch
+	for _, found := range ruleMatches(text) {
+		matches = append(matches, secretMatch{found.rule.id, found.start, found.end})
 	}
 	sort.SliceStable(matches, func(i, j int) bool {
 		if matches[i].start != matches[j].start {
@@ -149,20 +260,23 @@ func findSecrets(text string) []secretMatch {
 // recognizable (a name, quotes, the end of a URL's credentials): cut anywhere inside a span and
 // the secret may no longer be found.
 func secretSpans(text string) [][2]int {
-	if !mayHoldSecret(text) {
-		return nil
-	}
 	var spans [][2]int
-	for _, rule := range secretRules {
-		for _, found := range rule.expression.FindAllStringSubmatchIndex(text, -1) {
-			start, end := found[2*rule.group], found[2*rule.group+1]
-			if start < 0 || (rule.group != 0 && placeholder.MatchString(text[start:end])) {
-				continue
-			}
-			spans = append(spans, [2]int{found[0], found[1]})
-		}
+	for _, found := range ruleMatches(text) {
+		spans = append(spans, [2]int{found.from, found.to})
 	}
 	return spans
+}
+
+// SecretRuleNames are the names of what the scan looks for, each once, in order, and last the rule
+// of text that reads as a secret by a word and a value: what doctor says it checked.
+func SecretRuleNames() []string {
+	var names []string
+	for _, rule := range secretRules {
+		if !slices.Contains(names, rule.id) {
+			names = append(names, rule.id)
+		}
+	}
+	return append(names, secretLikeRule)
 }
 
 // RedactText replaces every detected secret. The rules returned name what was found, in order
@@ -254,6 +368,9 @@ var withheldWhole = map[string]map[string]string{
 const (
 	WithheldDescription = "The description is not shown: it reads as if it gave a secret."
 	WithheldText        = "The text is not shown: it reads as if it gave a secret."
+	// WithheldSensitiveDescription is the description of a variable or an output declared
+	// sensitive, or of a parameter declared NoEcho, that has one (ADR 0099, decision 7).
+	WithheldSensitiveDescription = "The description is not shown: what it describes is declared sensitive."
 )
 
 // secretLikeRule is the rule a finding names when a text reads as a secret by a word and a value.
@@ -423,6 +540,46 @@ func ReadsAsSecret(text string) bool {
 		}
 	}
 	return false
+}
+
+// SuggestsSecret is the judgment of a text read behind evidence (lines of a document, a section):
+// it holds a word of SecretWords, or it reads as a secret (ReadsAsSecret). Such a text is never
+// quoted, never sent to a model and keeps no words for search (ADR 0099, decisions 5 and 7). Every
+// place that quotes or sends such a text asks this and nothing else.
+func SuggestsSecret(text string) bool {
+	return SecretWord.MatchString(text) || ReadsAsSecret(text)
+}
+
+// SecretLines are the numbers of the lines of a text, from 1, that SuggestsSecret says of, and of
+// every line a secret of a known form spans: the lines of a key in PEM between its first and its
+// last.
+func SecretLines(text string) []int {
+	lines := strings.Split(text, "\n")
+	secret := make([]bool, len(lines))
+	for n, line := range lines {
+		secret[n] = SuggestsSecret(line)
+	}
+	starts := make([]int, len(lines))
+	for n, position := 1, 0; n < len(lines); n++ {
+		position += len(lines[n-1]) + 1
+		starts[n] = position
+	}
+	lineAt := func(offset int) int {
+		n, _ := slices.BinarySearch(starts, offset+1)
+		return n - 1
+	}
+	for _, span := range secretSpans(text) {
+		for n := lineAt(span[0]); n <= lineAt(max(span[0], span[1]-1)); n++ {
+			secret[n] = true
+		}
+	}
+	var numbers []int
+	for n, held := range secret {
+		if held {
+			numbers = append(numbers, n+1)
+		}
+	}
+	return numbers
 }
 
 // inARN reports whether the word at start is part of an ARN, which names a secret without giving it.

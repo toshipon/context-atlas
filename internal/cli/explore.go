@@ -86,11 +86,11 @@ func withheldLinesMeeting(graph *core.Graph) func(sourceID, path string, lines *
 	}
 }
 
-// secretLike says whether a text read behind evidence holds a word that suggests a secret
-// (pipeline.SecretWords). Such a text is never quoted, never sent to a model and keeps no words
-// for search, as the lines a declaration withholds (ADR 0099, amended); the reason is
-// secretLikeWord. A text with no secret in it is withheld all the same.
-func secretLike(text string) bool { return pipeline.SecretWord.MatchString(text) }
+// secretLike says whether a text read behind evidence is never quoted, never sent to a model and
+// keeps no words for search: pipeline.SuggestsSecret, a word that suggests a secret or a secret of a
+// known form (ADR 0099, decisions 5 and 7); the reason is secretLikeWord. A text with no secret in
+// it is withheld all the same.
+func secretLike(text string) bool { return pipeline.SuggestsSecret(text) }
 
 // secretLikeWord is the reason a text is withheld for a word that suggests a secret.
 const secretLikeWord = "secret_like_word"
@@ -327,7 +327,7 @@ func writeExplorer(in input, target explorerTarget) (*output, *core.Failure) {
 		holds = []string{"It holds metadata, locators and the quoted text of " + number(counts[core.OutcomeFetched]+counts[core.OutcomeStale]) +
 			" evidence records. " + number(counts["withheld"]-mayBeSecret) + " were withheld: their source is not authorized for agent access."}
 		if mayBeSecret > 0 {
-			holds = append(holds, number(mayBeSecret)+" more were withheld: a declaration withholds what their lines hold, or they hold a word that suggests a secret (ADR 0099).")
+			holds = append(holds, number(mayBeSecret)+" more were withheld: a declaration withholds what their lines hold, or they hold a word or a form that suggests a secret (ADR 0099).")
 		}
 	}
 	gaps, _ := document.Get("gaps")
@@ -576,9 +576,9 @@ var exploreCommand = command{
 var exportCommand = command{
 	name:    "export",
 	summary: "Write the explorer as one file to share, with no link to this machine, or the structure for draw.io",
-	usage:   "atlas export --out <file|directory> [--format html|drawio|feature-map|wiki|snapshot|audit-pack] [--confirmed-only] [--level components|resources] [--evidence-text] [--seed <id>]... [--depth <n>] [--max-entities <n>]",
+	usage:   "atlas export --out <file|directory> [--format html|drawio|feature-map|wiki|snapshot|audit-pack] [--confirmed-only] [--level components|resources] [--evidence-text] [--seed <id>]... [--depth <n>] [--max-entities <n>] [--force]",
 	options: map[string]option{
-		"evidence-text": {}, "confirmed-only": {}, "out": {takesValue: true}, "format": {takesValue: true}, "level": {takesValue: true},
+		"evidence-text": {}, "confirmed-only": {}, "force": {}, "out": {takesValue: true}, "format": {takesValue: true}, "level": {takesValue: true},
 		"seed": {takesValue: true, multiple: true}, "depth": {takesValue: true}, "max-entities": {takesValue: true},
 	},
 	run: func(in input) (*output, *core.Failure) {
@@ -592,6 +592,9 @@ var exportCommand = command{
 		}
 		if format != "html" && format != "drawio" && format != "feature-map" && format != "wiki" && format != "snapshot" && format != "audit-pack" {
 			return nil, fail(usage, "--format is html, drawio, feature-map, wiki, snapshot or audit-pack")
+		}
+		if in.arguments.flags["force"] && format != "audit-pack" {
+			return nil, fail(usage, "--force is for --format audit-pack")
 		}
 		confirmedOnly := in.arguments.flags["confirmed-only"]
 		if confirmedOnly && format == "feature-map" {

@@ -61,6 +61,8 @@ a resolution narrows or extends the spec, it says so explicitly.
 | D4  | **TypeScript is pinned to 6.0** until the type-aware linter accepts 7.                                                                                                                                                                                                                                           | ADR 0001    |
 | D5  | **Agent-asserted records cannot be `confirmed_*`** (B2). **Provisional.** It is adopted so that work can proceed; the owner has not explicitly approved it, and it can be revisited. The known alternative is to allow confirmation once a deterministic quote check has matched the claim against its evidence. | ADR 0004    |
 
+D1's "The repository stays private" is superseded by ADR 0174: the repository is public. The rest of D1 stands.
+
 D2 to D5 proceed as proposed, on the owner's instruction.
 
 ### Still open
