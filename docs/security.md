@@ -9,9 +9,10 @@ machine, when, and how it is stopped (ADR 0072).
 
 - Local-first. No telemetry. No network access unless a caller authorizes it.
 - External integrations are read-only.
-- Nothing is published, pushed or exported to a third party without the owner's explicit
-  authorization.
-- No credentials, tokens or private project data in Git. Fixtures are synthetic.
+- The repository is public (ADR 0174). No release (a tag, a package, a binary) is published,
+  and nothing is exported to a third party, without the owner's explicit authorization.
+- No credentials, tokens or data of a real project in Git, a commit message, a pull request or an
+  issue. Fixtures are synthetic.
 - Storing the index locally does not make agent processing local. Text placed in a prompt for a
   hosted model has left the machine.
 
