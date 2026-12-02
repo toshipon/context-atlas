@@ -8,6 +8,7 @@ import (
 	"github.com/toshipon/context-atlas/internal/core"
 	"github.com/toshipon/context-atlas/internal/domaincode"
 	"github.com/toshipon/context-atlas/internal/jsonx"
+	"github.com/toshipon/context-atlas/internal/jstext"
 	"github.com/toshipon/context-atlas/internal/pipeline"
 	"github.com/toshipon/context-atlas/internal/query"
 	"github.com/toshipon/context-atlas/internal/storage"
@@ -202,12 +203,14 @@ func summaryLines(p *project, graph *core.Graph, ja bool, found *query.GroundedC
 		lines = append(lines, startNotFoundLine)
 	case summary.Value != "":
 		// A question that asks why: the value, then the reason (ADR 0105).
-		lines = append(lines, valueLines(found, summary)...)
+		lines = append(lines, valueLines(graph, ja, summary)...)
 		lines = append(lines, reasonLines(graph, ja, found, summary)...)
 	case summary.Answer == "withheld":
 		lines = append(lines, "Direct answer: the value is withheld ("+withheldBecause(found, summary.AnswerClaimIDs)+")")
 	case summary.Answer == "found":
-		lines = append(lines, "Direct answer: yes ("+strings.Join(summary.AnswerClaimIDs, ", ")+")")
+		// What answers, in sentences; the IDs are for --json (ADR 0174).
+		lines = append(lines, "Direct answer: yes")
+		lines = append(lines, recordLines(graph, ja, summary, summary.AnswerClaimIDs)...)
 	case summary.Reason == "over_budget":
 		lines = append(lines, overBudgetLine)
 	case summary.Reason == "not_the_answer":
@@ -223,7 +226,9 @@ func summaryLines(p *project, graph *core.Graph, ja bool, found *query.GroundedC
 	case len(summary.Conflicts) == 0:
 		lines = append(lines, "Conflicts about it: none")
 	default:
-		lines = append(lines, "Conflicts about it: "+strings.Join(summary.Conflicts, ", "))
+		said := conflictsSaid(summary)
+		lines = append(lines, "Conflicts about it ("+number(len(said))+"):")
+		lines = append(lines, recordLines(graph, ja, summary, said)...)
 	}
 	if len(summary.LeftOut) > 0 {
 		lines = append(lines, "Named above and not held by the budget ("+number(len(summary.LeftOut))+"): ask again with a larger --max-tokens to read their records")
@@ -251,18 +256,84 @@ const overBudgetLine = "Direct answer: not included (the budget did not hold it;
 
 // valueLines say the value a question that asks why asks about: whether the records say it, and
 // the claims that do, each with its statement (ADR 0105).
-func valueLines(found *query.GroundedContext, summary query.ContextSummary) []string {
+func valueLines(graph *core.Graph, ja bool, summary query.ContextSummary) []string {
 	switch summary.Value {
 	case "over_budget":
 		return []string{"Value (fact): not included (the budget did not hold it; ask again with a larger --max-tokens)"}
 	case "not_found":
 		return []string{"Value (fact): no (nothing confirmed about it)"}
 	}
-	lines := []string{"Value (fact): yes"}
-	for _, id := range summary.ValueClaimIDs {
-		lines = append(lines, "  "+id+"  "+summary.Statements[id])
+	return append([]string{"Value (fact): yes"}, recordLines(graph, ja, summary, summary.ValueClaimIDs)...)
+}
+
+// The longest a sentence of a record is said in a summary, in UTF-16 code units.
+const maxSaid = 240
+
+// recordLines say what some records a summary names say, a line each with where its lines are
+// (ADR 0174): "  - docs/runbook.md says 7 days at line 5; the configuration sets 14. (source
+// docs/runbook.md:5, infra/main.tf:22)". What an extractor wrote is said in Japanese by its
+// pattern when ja; what a source says is not translated. An edge is said by what it joins.
+func recordLines(graph *core.Graph, ja bool, summary query.ContextSummary, ids []string) []string {
+	words := recordWords{japanese: ja, graph: graph}
+	var lines []string
+	for _, id := range ids {
+		text, evidence := summary.Statements[id], []string(nil)
+		if claim := summary.Claims[id]; claim != nil {
+			text, evidence = words.claim(claim), claim.EvidenceIDs
+		} else if edge := summary.Edges[id]; edge != nil {
+			text, evidence = nameOf(graph, edge.From)+" and "+nameOf(graph, edge.To)+" disagree ("+edge.Type+")", edge.EvidenceIDs
+		}
+		if text == "" {
+			continue
+		}
+		if jstext.Len16(text) > maxSaid {
+			text = jstext.Slice16(text, maxSaid) + "…"
+		}
+		line := "  - " + strings.Join(strings.Fields(text), " ")
+		var at []string
+		for _, evidenceID := range evidence {
+			if cited := graph.Evidence(evidenceID); cited != nil && !slices.Contains(at, locatorText(cited.Record.Locator)) && len(at) < maxSources {
+				at = append(at, locatorText(cited.Record.Locator))
+			}
+		}
+		if len(at) > 0 {
+			line += " (source " + strings.Join(at, ", ") + ")"
+		}
+		lines = append(lines, line)
 	}
 	return lines
+}
+
+// The most lines of evidence a record is said with.
+const maxSources = 3
+
+// nameOf is the name of an entity, or its ID when it is not in the graph.
+func nameOf(graph *core.Graph, id string) string {
+	if entity := graph.Entity(id); entity != nil {
+		return entity.Name
+	}
+	return id
+}
+
+// conflictsSaid are the conflicts of a summary a reader is told of: an edge that disputes what a
+// claim among them already says is about is one disagreement, the claim's (ADR 0084).
+func conflictsSaid(summary query.ContextSummary) []string {
+	claimed := map[string]bool{}
+	for _, id := range summary.Conflicts {
+		if claim := summary.Claims[id]; claim != nil {
+			for _, subject := range claim.SubjectIDs {
+				claimed[subject] = true
+			}
+		}
+	}
+	var out []string
+	for _, id := range summary.Conflicts {
+		if edge := summary.Edges[id]; edge != nil && claimed[edge.To] {
+			continue
+		}
+		out = append(out, id)
+	}
+	return out
 }
 
 // reasonLines say whether the reason of a question that asks why is recorded (ADR 0105): a
@@ -271,7 +342,7 @@ func valueLines(found *query.GroundedContext, summary query.ContextSummary) []st
 func reasonLines(graph *core.Graph, ja bool, found *query.GroundedContext, summary query.ContextSummary) []string {
 	switch {
 	case summary.Answer == "found":
-		return []string{"Reason: yes (" + strings.Join(summary.AnswerClaimIDs, ", ") + ")"}
+		return append([]string{"Reason: yes"}, recordLines(graph, ja, summary, summary.AnswerClaimIDs)...)
 	case len(summary.Reasons) > 0:
 		return reasonsSaid(graph, ja, summary.Reasons)
 	case summary.Reason == "over_budget":

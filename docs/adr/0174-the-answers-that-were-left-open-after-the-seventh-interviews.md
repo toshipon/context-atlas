@@ -56,10 +56,26 @@ fixture (M).
 4. **The constants of a file are not what depends on it.** An impact of a file lists no constant
    of it: they are its lines.
 
+5. **A context says what answers and what disagrees in sentences.** On A, `atlas context
+   "バックアップの保持期間は何日" --max-tokens 1500` (2000, 3000) said only that reading the sources
+   whole costs less and listed the documents; the value, the decision and the conflict were
+   IDs (「1000 の方が情報が多い」, 小林), and the conflict was
+   「これについての矛盾：claim:…/conflict/file:docs/runbook.md/7, rel:20/…」. The direct answer, the
+   value and the reason of a question that asks why, and each conflict are now a line each, what
+   the record says (an extractor's sentence by its pattern in Japanese, ADR 0106; a source's own
+   words as they are) with the lines it rests on: 「直接の答え：あり」 then
+   「  - docs/runbook.md の 5 行目は 7 days としていますが、設定は 14 です。（出典 docs/runbook.md:5, …）」
+   under 「これについての矛盾（1 件）：」. This is said whatever the budget, when reading the
+   sources whole costs less too. An edge that disputes what a conflicting claim is about is the
+   same disagreement, said once by the claim (ADR 0084); an edge said alone is "<one> and <other>
+   disagree (<type>)". A sentence is cut at 240 characters. The IDs stay in `--json`
+   (`summary.answerClaimIds`, `summary.conflicts`).
+
 ## Consequences
 
 - An index of a project of Go holds an entity and a claim more for each such constant.
 - The vocabulary of the code domain the command line writes has the type `code:constant`: the
   data documents of the explorer and the recorded outputs where the page is written change, and
   are written again with `-update` and `-accept`.
-- The recorded outputs of `context "how long are database backups kept"` change (decision 3).
+- The recorded outputs of `context "how long are database backups kept"` change (decision 3), and
+  every recorded text of a context that has a direct answer or a conflict (decision 5).

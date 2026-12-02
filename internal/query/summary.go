@@ -53,6 +53,10 @@ type ContextSummary struct {
 	Change *ChangeImpact
 	// What the claims named above say, those left out too; not part of the JSON.
 	Statements map[string]string
+	// The claims and the edges of the walk the summary was judged on, by ID, for saying what
+	// those it names say (ADR 0174); not part of the JSON.
+	Claims map[string]*core.Claim
+	Edges  map[string]*core.Relationship
 }
 
 // Words of a question that ask for a reason.
@@ -229,6 +233,8 @@ func SummarizeContext(found *GroundedContext, withholds func(*core.Claim) bool) 
 	slices.SortFunc(summary.Conflicts, jstext.Compare)
 	slices.SortFunc(summary.ReferenceConflicts, jstext.Compare)
 	summary.Statements = map[string]string{}
+	summary.Claims = claims
+	summary.Edges = edges
 	for _, claim := range found.Claims {
 		summary.Statements[claim.ID] = claim.Statement
 	}

@@ -57,7 +57,7 @@ func TestAValueIsSaidFirstApartFromItsReason(t *testing.T) {
 	lines := strings.Split(text, "\n")
 	want := []string{
 		"値（事実）：あり",
-		"  claim:config:infra/envs/prod/terraform.tfvars/log_retention_days/value  log_retention_days is 365 in infra/envs/prod/terraform.tfvars.",
+		"  - infra/envs/prod/terraform.tfvars では log_retention_days は 365。（出典 infra/envs/prod/terraform.tfvars:7）",
 		"理由：なし（理由の記録なし）",
 	}
 	if len(lines) < 4 || strings.Join(lines[1:4], "\n") != strings.Join(want, "\n") {

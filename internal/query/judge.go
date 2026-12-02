@@ -32,6 +32,7 @@ func JudgeContext(index *core.Index, graph *core.Graph, request ContextRequest, 
 		for _, claim := range claims {
 			summary.AnswerClaimIDs = append(summary.AnswerClaimIDs, claim.ID)
 			summary.Statements[claim.ID] = claim.Statement
+			summary.Claims[claim.ID] = claim
 			about[claim.SubjectIDs[0]] = true
 		}
 		for i := range index.Claims {
