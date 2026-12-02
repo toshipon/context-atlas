@@ -7,7 +7,9 @@
 - Date: 2026-11-30. Decision 5 added on 2026-11-30 by the owner's decision; it replaces the
   exception for a mention in decision 1. Decision 6 added on 2026-11-30 after the sixth round of
   interviews (main 0dbe466); it extends the sentence of `docs/architecture.md` on what is never
-  stored to the free text of a record, flagged here for the owner.
+  stored to the free text of a record, flagged here for the owner. Decision 7 added on 2026-12-03
+  after the seventh round of canaries; it extends the same sentence to secrets known by their form
+  alone and to the description of what is declared sensitive, flagged here for the owner.
 - Changes: ADR 0095, decision 2 (only the lines of a file of values were withheld) and the item
   it left open; ADR 0015, decision on module calls (what a call gives a module was stated by the
   extractor).
@@ -200,6 +202,75 @@ word and a value after "is". One condition fewer is stated (5 of 6) and the quer
 sentences grew. A comment such as "the password is changeme", unquoted, is not repeated, as
 before; quoted, the scan redacts it as before.
 
+### 7. A secret known by its form is withheld whatever word stands near it, and judged in one place
+
+Added on 2026-12-03 after the seventh round of canaries, which were put into copies of the invented
+AWS project and of the multi-environment fixture, and reproduced here with an invented project
+(`shapedSecretsProject`): secrets that no word of `pipeline.SecretWords`
+names: `Bearer` and a token of three parts, a `ghp_` token shorter than 36 characters, an
+`AccountKey=` of a connection string, `Authorization: Basic …`, `login admin/…`, the `sig=` of a
+shared access signature, an access key ID of 21 characters, the description `Primary key: …` of an
+output declared `sensitive = true`, and the default `Bearer …` of a variable. Each was in the index,
+in what the run remembers, in the explorer, in `search`, `context`, `inspect`, the tools of `atlas
+mcp`, every format of `atlas export`, the audit pack and the snapshot. Lines that held a word were
+withheld; the judgment of `ask` left out a line the index kept, because each place asked its own.
+
+- **The forms.** The table of rules of `internal/pipeline/secretscan.go` is the one place a form is
+  written. It now knows a token of two or three parts that starts with `eyJ`; `ghp_`, `gho_`,
+  `ghu_`, `ghs_`, `ghr_` and `github_pat_` with 16 characters or more; `AccountKey=` and
+  `SharedAccessKey=`; `SharedAccessSignature` and `sig=`; what an `Authorization` header carries,
+  and a value of `Basic` or `Bearer` that holds a digit or a sign; any block of PEM that holds a key
+  (`BEGIN … KEY`, not only a private one); `login user/password` whose password holds a digit or a
+  sign, and `user:password@host`; an access key ID of 20 characters or more; and a run of 24
+  letters, digits, `+`, `_` or `-` that mixes at least two capitals, two small letters and two
+  digits, holds `_` or `-` at most once in twelve characters, and has four bits of entropy a
+  character or more (`high-entropy`). A broad rule (`high-entropy`, `user:password@host`) does not
+  add a match where a narrower one already found it. A hash in hexadecimal, a UUID, a path, a key
+  made of a sentence and a name in camel case are not taken; some text that is no secret is, which
+  the owner chose ("誤って伏せる行が出てもよい").
+- **One judgment.** `pipeline.ReadsAsSecret` (a form, or a word and a value) judges what is stored:
+  the boundary of the index and what the run remembers, doctor, the audit pack, and every output
+  built from the index. `pipeline.SuggestsSecret` (a word, or `ReadsAsSecret`) judges a text read
+  behind evidence: `context --evidence-text`, the explorer and `atlas export` with evidence text, the
+  tools of `atlas mcp`, the words kept for search, and what `ask` and `summarize` send. A text that
+  holds a secret of a known form is now `withheld` (`secret_like_word`) where it was quoted with the
+  marker. `ask` leaves out the lines `pipeline.SecretLines` names: those of `SuggestsSecret`, and every
+  line a secret of a known form spans (the lines of a key in PEM between its first and its last).
+  The reason a dry run and a sheet give is "holds a word or a form that suggests a secret".
+- **What is declared sensitive.** The description of a Terraform variable or output declared
+  sensitive, and of a CloudFormation parameter declared `NoEcho`, is not stored: the entity says
+  "The description is not shown: what it describes is declared sensitive." (in Japanese 「説明は出しま
+  せん。sensitive と宣言されているためです。」, pattern `withheld-sensitive-description`).
+- **doctor.** `index-secrets` reads the index, `.atlas/atlas-state.jsonl` (line by line),
+  `.atlas/explorer.html` and `.atlas/atlas-explanations.json` by `ReadsAsSecret`. Found, it says
+  `failed` with how many places and where (an ID and a field, or a line), never the text. Not found,
+  it no longer says "No secret detected": it names the files read, every rule looked for, and what is
+  not looked for. `atlas doctor --scan <file|directory>` reads what an export wrote (a snapshot, a
+  page, a drawing, a wiki, a pack) the same way, as the check `export-secrets`, and asks for it to be
+  written again with `atlas export`: a snapshot or a page an earlier version wrote is found so.
+- **The audit pack** still stops and leaves its directory empty when a file of it reads as a
+  secret, and says that `--force` writes it all the same; with `--force`, `doctor.json` says
+  `packSecrets` `failed` and where. Its message names the rules looked for. `--force` is refused for
+  any other format.
+
+`TestASecretKnownByItsFormReachesNoOutput` holds every output to fourteen canaries built at run
+time; `TestASecretIsKnownByItsForm` and `TestAKeyMadeOfASentenceIsNoSecret` hold the rules;
+`TestDoctorNamesTheRulesAndFindsWhatAnEarlierVersionWrote`,
+`TestDoctorFindsASecretInAFileAnEarlierExportWrote` and `TestAnAuditPackWithASecretNeedsForce` hold
+doctor and the pack.
+
+What it costs: `redactText` of the recorded vectors differs for 174 of 1,500 generated inputs
+(`-accept-vectors`), all made of credential-like pieces: 101 found by `high-entropy`, the others by
+the longer GitHub tokens and access key IDs and `user:password@host`. The built indexes of the
+fixtures and the measures of ADR 0056 do not move. The data document of the Azure fixture says the
+new sentence for the two variables declared sensitive that have a description
+(`azure.data.json`). The recorded outputs of the command line differ in 69 of 1,945 steps: those of
+`doctor`, which says what `index-secrets` read and looked for; `help` and the usage of `export` and
+`doctor`, which name `--force` and `--scan`; the size and the hash of the explorer file, whose table
+of Japanese sentences grew; and `explore --evidence-text` of the scenario of errors, which says
+"a word or a form". `TestEvidenceTextInTheExplorer` and `TestAToolWithholdsASecretInWhatItQuotes`
+now expect a text with a known form to be withheld, not quoted with the marker.
+
 ## Consequences
 
 - The built indexes of the fixtures hold the same records: the explorer documents of six fixtures
@@ -212,9 +283,9 @@ before; quoted, the scan redacts it as before.
 -accept`), because its table of Japanese sentences grew.
 - `TestCommentsAreClaims` reads a call of a module from a registry: a comment on an argument of a
   call of a local module is the linker's now (`TestWhatACallGivesAModuleIsStatedAsTheModuleAllows`).
-- Open: a description that gives a secret without a word of `pipeline.SecretWords` before it, or
-  right after the word with a value of letters alone and no `=`, `:`, "is", "was" or "to"
-  ("password hunter-shaped"), is stored, as `docs/security.md` says.
+- Open: a description that gives a secret of no form decision 7 knows without a word of
+  `pipeline.SecretWords` before it, or right after the word with a value of letters alone and no
+  `=`, `:`, "is", "was" or "to" ("password hunter-shaped"), is stored, as `docs/security.md` says.
 - Open: a value under a name that gives no hint, in a variable not declared sensitive, on a line
   that holds no word of `pipeline.SecretWords`, is stated and quoted, as `docs/security.md` says.
   A sentence an earlier `summarize` kept that repeats the value of such a line without the word,
