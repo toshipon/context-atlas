@@ -648,6 +648,11 @@ export interface AuditItemJson {
   readonly fillable?: boolean;
   /** Of a claim: the relationships that draw what it says, listed in its row (ADR 0084). */
   readonly relationshipIds?: readonly string[];
+  /**
+   * Of an entity: its claims of the same status about it alone, which are its row, as what a
+   * proposed decision would decide is the proposal (the interviews of 2026-12-03).
+   */
+  readonly claimIds?: readonly string[];
 }
 
 /** The five counts of a project (ADR 0077), as the command line works them out (ADR 0083). */

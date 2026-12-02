@@ -528,6 +528,9 @@ about what the tool did not read).
 Since ADR 0084, a relationship and a claim of the same status (`conflict`, `proposal`) are one item when every
 subject of the claim is an end of the relationship and the claim cites every line the relationship cites: the
 item is the claim's, and `relationshipIds` names the relationships it stands for.
+Likewise, a claim of the same status (`conflict`, `proposal`) whose one subject is an entity of that
+status is the entity's item, not one of its own: `claimIds` of the entity's item names it (a proposed
+decision record and the claim of what it would decide are one proposal).
 
 Since ADR 0047, no box stands for a layer whole (`kind` is never `layer:<role>`): past 15 boxes the
 drawing shows more. `context` draws its systems outside one by one up to 16.

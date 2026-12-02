@@ -244,8 +244,14 @@ export const ja: Words = {
     decisionsNote: (bearing: number): string => `うち未解決の論点に関わるもの ${n(bearing)} 件`,
     countedOnce: '論点ごとに 1 件（言っている記録の数ではありません）',
     shared: (conflicts: number, proposals: number): string =>
-      `${conflicts === 1 ? '矛盾' : `矛盾 ${n(conflicts)} 件`} + ${proposals === 1 ? '未決の提案' : `未決の提案 ${n(proposals)} 件`}`,
-    sharedLead: '同じ決定とチケットに関わるので、まとめて示します。',
+      [
+        conflicts === 0 ? '' : conflicts === 1 ? '矛盾' : `矛盾 ${n(conflicts)} 件`,
+        proposals === 0 ? '' : proposals === 1 ? '未決の提案' : `未決の提案 ${n(proposals)} 件`,
+      ]
+        .filter((part) => part !== '')
+        .join('と'),
+    sharedLead: (count: number): string =>
+      `上のカードに数えた論点のうち、同じ決定とチケットに関わる ${n(count)} 件です。まとめて示します。`,
     sharedAbove: (title: string): string =>
       `同じ決定とチケットに関わるものと一緒に、上の「${title}」に示しました。`,
     unknownsLead: (total: number, fillable: number, coverage: number): string =>

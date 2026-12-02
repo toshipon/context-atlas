@@ -287,9 +287,20 @@ export const en = {
     unknownLine: 'Not known',
     decisionsNote: (bearing: number): string => `${n(bearing)} of them bear on what is open`,
     countedOnce: 'an item each, however many records say it',
-    shared: (conflicts: number, proposals: number): string =>
-      `${conflicts === 1 ? 'Disagreement' : `${n(conflicts)} disagreements`} + ${proposals === 1 ? 'proposal not decided' : `${n(proposals)} proposals not decided`}`,
-    sharedLead: 'They are about the same decisions and tickets, so they are said together.',
+    shared: (conflicts: number, proposals: number): string => {
+      const said = [
+        conflicts === 0 ? '' : conflicts === 1 ? 'Disagreement' : `${n(conflicts)} disagreements`,
+        proposals === 0
+          ? ''
+          : proposals === 1
+            ? 'proposal not decided'
+            : `${n(proposals)} proposals not decided`,
+      ].filter((part) => part !== '');
+      const title = said.join(' and ');
+      return title.charAt(0).toUpperCase() + title.slice(1);
+    },
+    sharedLead: (count: number): string =>
+      `${n(count)} of the items counted in the cards above, about the same decisions and tickets, so they are said together.`,
     sharedAbove: (title: string): string =>
       `Said above, in “${title}”, with what it shares its decisions and tickets with.`,
     unknownsLead: (total: number, fillable: number, coverage: number): string =>

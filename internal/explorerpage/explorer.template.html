@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9lG8BaH+os5xAFxJZRh0kSUc10ZwfsksTZP4KO9rqCM='; style-src 'sha256-itDi8Bdvnzzik4eClUeZ5EWqA3rh9yjdvnM5SVYT7Xc='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QUOzvxVltz2NEjvW2ImpDfxtPAunm5VaaUE7OOnByAg='; style-src 'sha256-itDi8Bdvnzzik4eClUeZ5EWqA3rh9yjdvnM5SVYT7Xc='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Context Atlas</title>
@@ -3094,8 +3094,11 @@ footer {
 			unknownLine: "Not known",
 			decisionsNote: (bearing) => `${n$1(bearing)} of them bear on what is open`,
 			countedOnce: "an item each, however many records say it",
-			shared: (conflicts, proposals) => `${conflicts === 1 ? "Disagreement" : `${n$1(conflicts)} disagreements`} + ${proposals === 1 ? "proposal not decided" : `${n$1(proposals)} proposals not decided`}`,
-			sharedLead: "They are about the same decisions and tickets, so they are said together.",
+			shared: (conflicts, proposals) => {
+				const title = [conflicts === 0 ? "" : conflicts === 1 ? "Disagreement" : `${n$1(conflicts)} disagreements`, proposals === 0 ? "" : proposals === 1 ? "proposal not decided" : `${n$1(proposals)} proposals not decided`].filter((part) => part !== "").join(" and ");
+				return title.charAt(0).toUpperCase() + title.slice(1);
+			},
+			sharedLead: (count) => `${n$1(count)} of the items counted in the cards above, about the same decisions and tickets, so they are said together.`,
 			sharedAbove: (title) => `Said above, in “${title}”, with what it shares its decisions and tickets with.`,
 			unknownsLead: (total, fillable, coverage) => `${plural(total, "thing is", "things are")} recorded as not known. Someone who knows can fill ${n$1(fillable)} of them by writing the answer in a document of the project, which the next index reads; they are listed first. The other ${n$1(coverage)} are about what the tool does not read (such as the imports of files no extractor covers): no document can fill them.`,
 			lastRun: (at, mode) => `last run ${at}, ${mode === "full" ? "a full rebuild" : "an update"}`,
@@ -4748,8 +4751,8 @@ footer {
 			unknownLine: "不明",
 			decisionsNote: (bearing) => `うち未解決の論点に関わるもの ${n(bearing)} 件`,
 			countedOnce: "論点ごとに 1 件（言っている記録の数ではありません）",
-			shared: (conflicts, proposals) => `${conflicts === 1 ? "矛盾" : `矛盾 ${n(conflicts)} 件`} + ${proposals === 1 ? "未決の提案" : `未決の提案 ${n(proposals)} 件`}`,
-			sharedLead: "同じ決定とチケットに関わるので、まとめて示します。",
+			shared: (conflicts, proposals) => [conflicts === 0 ? "" : conflicts === 1 ? "矛盾" : `矛盾 ${n(conflicts)} 件`, proposals === 0 ? "" : proposals === 1 ? "未決の提案" : `未決の提案 ${n(proposals)} 件`].filter((part) => part !== "").join("と"),
+			sharedLead: (count) => `上のカードに数えた論点のうち、同じ決定とチケットに関わる ${n(count)} 件です。まとめて示します。`,
 			sharedAbove: (title) => `同じ決定とチケットに関わるものと一緒に、上の「${title}」に示しました。`,
 			unknownsLead: (total, fillable, coverage) => `分からないこととして記録されたものが ${n(total)} 件あります。そのうち ${n(fillable)} 件は、知っている人がプロジェクトの文書に答えを書けば、次の index で埋まります。これを先に並べています。残る ${n(coverage)} 件はツールが読まない部分（どの抽出器も扱わないファイルの import など）についてのもので、文書では埋まりません。`,
 			lastRun: (at, mode) => `前回の実行 ${at}（${mode === "full" ? "全件を作り直した実行" : "差分の更新"}）`,
@@ -11282,7 +11285,7 @@ footer {
 		return h("div", {
 			class: "audit-row audit-row--shared",
 			"data-audit-shared": items.length
-		}, h("p", { class: "label" }, title), h("p", { class: "meaning" }, lookup.words.audit.sharedLead), items.flatMap((item) => {
+		}, h("p", { class: "label" }, title), h("p", { class: "meaning" }, lookup.words.audit.sharedLead(items.length)), items.flatMap((item) => {
 			const record = recordOf(lookup, item.recordId);
 			return record === void 0 ? [] : [h("div", {
 				class: `audit-row__record audit-row--${item.kind}`,

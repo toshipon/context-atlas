@@ -351,7 +351,7 @@ function sharedRow(lookup: Lookup, items: readonly AuditItemJson[]): VElement {
     'div',
     { class: 'audit-row audit-row--shared', 'data-audit-shared': items.length },
     h('p', { class: 'label' }, title),
-    h('p', { class: 'meaning' }, lookup.words.audit.sharedLead),
+    h('p', { class: 'meaning' }, lookup.words.audit.sharedLead(items.length)),
     items.flatMap((item) => {
       const record = recordOf(lookup, item.recordId);
       return record === undefined

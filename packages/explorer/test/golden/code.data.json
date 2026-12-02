@@ -3080,15 +3080,9 @@
         "openIssues": [],
         "evidence": [
           "ev:docs/adr/0002-worker-queue.md"
-        ]
-      },
-      {
-        "recordId": "claim:decision:adr-0002/decision",
-        "kind": "proposal",
-        "decisions": [],
-        "openIssues": [],
-        "evidence": [
-          "ev:docs/adr/0002-worker-queue.md#L6-8"
+        ],
+        "claimIds": [
+          "claim:decision:adr-0002/decision"
         ]
       },
       {

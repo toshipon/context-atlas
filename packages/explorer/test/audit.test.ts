@@ -337,6 +337,16 @@ function countChanged(data: ExplorerData): number {
 }
 
 describe('what is open, counted and said once (ADR 0112)', () => {
+  it('names no kind it counts none of, in the title of a card of what shares its decisions', () => {
+    const words = createLookup(built, 'ja').words.audit;
+    expect(words.shared(0, 2)).toBe('未決の提案 2 件');
+    expect(words.shared(1, 1)).toBe('矛盾と未決の提案');
+    expect(createLookup(built).words.audit.shared(0, 2)).toBe('2 proposals not decided');
+    expect(createLookup(built).words.audit.shared(1, 1)).toBe(
+      'Disagreement and proposal not decided',
+    );
+  });
+
   const cardOf = (tree: VElement, name: string): string =>
     textOf(elementsOf(tree).find((e) => e.attrs['data-status-card'] === name) ?? '');
 
@@ -356,7 +366,11 @@ describe('what is open, counted and said once (ADR 0112)', () => {
       expect(shared).toHaveLength(1);
       const card = shared[0];
       if (card === undefined) throw new Error('no card');
-      expect(textOf(card)).toContain('矛盾 + 未決の提案');
+      expect(textOf(card)).toContain('矛盾と未決の提案');
+      // What the card is to the counts above, in one line (the interviews of 2026-12-03).
+      expect(textOf(card)).toContain(
+        '上のカードに数えた論点のうち、同じ決定とチケットに関わる 2 件です。',
+      );
       const kinds = elementsOf(card)
         .filter((e) => e.attrs['data-audit-record'] !== undefined)
         .map((e) => e.attrs['data-audit-kind']);
@@ -370,7 +384,7 @@ describe('what is open, counted and said once (ADR 0112)', () => {
       expect(once('Raise database backup retention to 35 days')).toBe(1);
       expect(textOf(card)).toContain('Set the backup retention period to 14 days.');
       // The section of the proposals says where it is.
-      expect(text).toContain('上の「矛盾 + 未決の提案」に示しました');
+      expect(text).toContain('上の「矛盾と未決の提案」に示しました');
     }
     // A section on its own holds the whole card.
     const proposals = pageView(createLookup(built), { page: 'audit', section: 'proposals' });
