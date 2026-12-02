@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4j7E9ExlhMmAtTH2CwIV0MiZvHtCnCiXhFPhA0UeDx0='; style-src 'sha256-ARtERAbj9WBnhSHsiM/vRSNfZrQ5/jJvk3zy02irf6I='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GZgofI9qSLaP1hKAxsnyr6pwIzXGYUapqAyMHpYgNao='; style-src 'sha256-itDi8Bdvnzzik4eClUeZ5EWqA3rh9yjdvnM5SVYT7Xc='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Context Atlas</title>
@@ -2499,6 +2499,10 @@ footer {
 .atlas-legend__name {
   font-size: var(--text-4);
   font-weight: 700;
+}
+.atlas-legend__subname {
+  color: var(--ink-faint);
+  font-size: var(--text-2);
 }
 .atlas-legend__line {
   max-width: 48rem;
@@ -12335,6 +12339,76 @@ footer {
 		}, h("summary", {}, h("span", { class: "records__title" }, words.overview.recordsTitle)), h("p", { class: "meaning" }, words.overview.recordsMeaning), sections);
 	}
 
+// packages/explorer/src/views/projects.ts
+	function shownName(project) {
+		return project.title ?? project.described ?? project.name;
+	}
+	function projectName(lookup) {
+		const served = lookup.data.projects;
+		const current = served?.list.find((project) => project.name === served.current);
+		const described = lookup.entitiesOfCoreType("project")[0]?.name;
+		if (current !== void 0) return current.title ?? described ?? shownName(current);
+		return described ?? lookup.words.page.product;
+	}
+	function projectSwitch(lookup) {
+		const projects = lookup.data.projects;
+		if (projects === void 0) return null;
+		const { words } = lookup;
+		return h("nav", {
+			class: "projects",
+			"data-projects": true,
+			"aria-label": words.projects.label
+		}, projects.list.map((project) => h("a", {
+			class: "projects__link",
+			href: project.href,
+			"aria-current": project.name === projects.current ? "page" : void 0
+		}, shownName(project))));
+	}
+	function label(words, name) {
+		switch (name) {
+			case "decisions": return words.audit.decisions;
+			case "proposals": return words.audit.proposals;
+			case "conflicts": return words.audit.conflicts;
+			case "changed": return words.audit.changes;
+			case "fillable": return words.audit.unknowns;
+		}
+	}
+	function hrefOfCount(name) {
+		switch (name) {
+			case "decisions": return hrefOf({
+				page: "decisions",
+				from: 0
+			});
+			case "proposals": return hrefOf({
+				page: "audit",
+				section: "proposals"
+			});
+			case "conflicts": return hrefOf({
+				page: "audit",
+				section: "conflicts"
+			});
+			case "changed": return hrefOf({
+				page: "audit",
+				section: "changes"
+			});
+			case "fillable": return hrefOf({
+				page: "audit",
+				section: "unknowns"
+			});
+		}
+	}
+	function seenView(words, project, change) {
+		const said = words.projects;
+		return h("div", {
+			class: "seen",
+			"data-seen": change.kind
+		}, h("p", { class: "seen__lead" }, said.since(project)), change.kind === "first" && h("p", {}, said.first), change.kind === "same" && h("p", {}, said.same), change.kind === "changed" && [change.indexedAgain && h("p", {}, said.indexedAgain), change.counts.length > 0 && h("ul", { class: "seen__counts" }, change.counts.map((count) => h("li", {}, h("a", { href: hrefOfCount(count.name) }, `${label(words, count.name)}${said.colon}${String(count.before)} → ${String(count.after)}`))))], h("button", {
+			type: "button",
+			class: "seen__close",
+			"data-action": "seen-close"
+		}, said.close));
+	}
+
 // packages/explorer/src/views/wiki.ts
 	function wikiOf(lookup) {
 		const wiki = lookup.data.wiki;
@@ -12506,6 +12580,7 @@ footer {
 		const { words } = lookup;
 		const summary = explanationOf(lookup, "project")?.explanation.sentences[0];
 		const project = lookup.data.index.entities.find((candidate) => candidate.type === "project");
+		const heading = project === void 0 && lookup.data.projects === void 0 ? void 0 : projectName(lookup);
 		const outside = (wiki.context ?? wiki.architecture).boxes.filter((box) => (wiki.context ?? wiki.architecture).layers.some((layer) => layer.id === box.layer && layer.role === "external"));
 		const parts = wiki.architecture.boxes.filter((box) => wiki.architecture.layers.some((layer) => layer.id === box.layer && layer.role !== "external" && layer.role !== "users"));
 		const files = new Set(lookup.data.index.evidence.map((evidence) => evidence.locator.path));
@@ -12563,7 +12638,7 @@ footer {
 			class: "atlas-legend",
 			"data-legend": "true",
 			"aria-label": words.wiki.legendTitle
-		}, h("div", { class: "atlas-legend__head" }, icon("north"), h("span", { class: "atlas-legend__title" }, words.wiki.legendTitle), project !== void 0 && h("span", { class: "atlas-legend__name" }, project.name)), line, h("dl", { class: "atlas-legend__facts" }, facts.filter(([, items]) => items.length > 0).map(([label, items]) => h("div", {}, h("dt", {}, label), h("dd", {}, items)))), h("dl", { class: "atlas-legend__counts" }, counts.filter(([count]) => count > 0).map(([count, label]) => h("div", {}, h("dt", {}, label), h("dd", {}, String(count))))), h("div", { class: "atlas-legend__key" }, h("span", { class: "atlas-legend__key-label" }, words.wiki.legendKey), h("ul", {}, CLAIM_STATUSES.map((status) => h("li", {
+		}, h("div", { class: "atlas-legend__head" }, icon("north"), h("span", { class: "atlas-legend__title" }, words.wiki.legendTitle), heading !== void 0 && h("span", { class: "atlas-legend__name" }, heading), project !== void 0 && project.name !== heading && h("span", { class: "atlas-legend__subname" }, project.name)), line, h("dl", { class: "atlas-legend__facts" }, facts.filter(([, items]) => items.length > 0).map(([label, items]) => h("div", {}, h("dt", {}, label), h("dd", {}, items)))), h("dl", { class: "atlas-legend__counts" }, counts.filter(([count]) => count > 0).map(([count, label]) => h("div", {}, h("dt", {}, label), h("dd", {}, String(count))))), h("div", { class: "atlas-legend__key" }, h("span", { class: "atlas-legend__key-label" }, words.wiki.legendKey), h("ul", {}, CLAIM_STATUSES.map((status) => h("li", {
 			class: "legend-mark",
 			"data-status": status,
 			title: words.statusMeaning[status]
@@ -13212,66 +13287,6 @@ footer {
 		}, h("h2", {}, words.wiki.relatedTitle), h("ul", {}, related.map((other) => h("li", {}, pageLink(lookup, other))), next !== void 0 && !related.includes(next) && h("li", {}, words.wiki.nextPage, " ", pageLink(lookup, next)))));
 	}
 
-// packages/explorer/src/views/projects.ts
-	function projectSwitch(lookup) {
-		const projects = lookup.data.projects;
-		if (projects === void 0) return null;
-		const { words } = lookup;
-		return h("nav", {
-			class: "projects",
-			"data-projects": true,
-			"aria-label": words.projects.label
-		}, projects.list.map((project) => h("a", {
-			class: "projects__link",
-			href: project.href,
-			"aria-current": project.name === projects.current ? "page" : void 0
-		}, project.title ?? project.name)));
-	}
-	function label(words, name) {
-		switch (name) {
-			case "decisions": return words.audit.decisions;
-			case "proposals": return words.audit.proposals;
-			case "conflicts": return words.audit.conflicts;
-			case "changed": return words.audit.changes;
-			case "fillable": return words.audit.unknowns;
-		}
-	}
-	function hrefOfCount(name) {
-		switch (name) {
-			case "decisions": return hrefOf({
-				page: "decisions",
-				from: 0
-			});
-			case "proposals": return hrefOf({
-				page: "audit",
-				section: "proposals"
-			});
-			case "conflicts": return hrefOf({
-				page: "audit",
-				section: "conflicts"
-			});
-			case "changed": return hrefOf({
-				page: "audit",
-				section: "changes"
-			});
-			case "fillable": return hrefOf({
-				page: "audit",
-				section: "unknowns"
-			});
-		}
-	}
-	function seenView(words, project, change) {
-		const said = words.projects;
-		return h("div", {
-			class: "seen",
-			"data-seen": change.kind
-		}, h("p", { class: "seen__lead" }, said.since(project)), change.kind === "first" && h("p", {}, said.first), change.kind === "same" && h("p", {}, said.same), change.kind === "changed" && [change.indexedAgain && h("p", {}, said.indexedAgain), change.counts.length > 0 && h("ul", { class: "seen__counts" }, change.counts.map((count) => h("li", {}, h("a", { href: hrefOfCount(count.name) }, `${label(words, count.name)}${said.colon}${String(count.before)} → ${String(count.after)}`))))], h("button", {
-			type: "button",
-			class: "seen__close",
-			"data-action": "seen-close"
-		}, said.close));
-	}
-
 // packages/explorer/src/views/page.ts
 	const SEARCH_LIMIT = 30;
 	const SEARCH_ASKED = 100;
@@ -13348,12 +13363,6 @@ footer {
 		if (route.page === "architecture") return architectureView(lookup, route.environment);
 		if (route.page === "component") return componentView(lookup, route.id);
 		return overviewView(lookup);
-	}
-	function projectName(lookup) {
-		const served = lookup.data.projects;
-		const current = served?.list.find((project) => project.name === served.current);
-		if (current !== void 0) return current.title ?? current.name;
-		return projectRecord(lookup)?.name ?? lookup.words.page.product;
 	}
 	function projectRecord(lookup) {
 		return lookup.data.projects === void 0 ? lookup.entitiesOfCoreType("project")[0] : void 0;

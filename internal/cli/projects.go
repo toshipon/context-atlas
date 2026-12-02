@@ -236,6 +236,23 @@ func addProject(in input, projects []registered, home, name string) (*output, *c
 	}, nil
 }
 
+// describedName is the name the documents of a project give it: the name of its record of type
+// project, or "" when it has none or its index cannot be read.
+func describedName(directory string, io IO) string {
+	p, failure := openProject(directory, io)
+	if failure != nil {
+		return ""
+	}
+	opened, failure := openIndex(p)
+	if failure != nil {
+		return ""
+	}
+	if found := opened.graph.EntitiesOfCoreType("project"); len(found) > 0 {
+		return found[0].Name
+	}
+	return ""
+}
+
 // cardsOfProject opens a project on its own and counts its cards.
 func cardsOfProject(directory string, io IO) (query.Cards, *core.Failure) {
 	p, failure := openProject(directory, io)
@@ -313,6 +330,9 @@ type projectsShown struct {
 	names   []string
 	// The names the projects are shown by, "" for one shown by its ID.
 	titles []string
+	// The names the documents of each project give it, "" where none is recorded: what one
+	// registered without a name is shown by (the interviews of 2026-12-03).
+	described []string
 	// Why the questions of this project are off, or "" when it is asked (ADR 0083, amended).
 	questionsOff string
 }
@@ -327,6 +347,9 @@ func (p *projectsShown) JSON(cards query.Cards) jsonx.Object {
 		entry := jsonx.Object{{Key: "name", Value: name}, {Key: "href", Value: "../" + name + "/"}}
 		if i < len(p.titles) && p.titles[i] != "" {
 			entry = append(entry, jsonx.Member{Key: "title", Value: p.titles[i]})
+		}
+		if i < len(p.described) && p.described[i] != "" {
+			entry = append(entry, jsonx.Member{Key: "described", Value: p.described[i]})
 		}
 		listed[i] = entry
 	}

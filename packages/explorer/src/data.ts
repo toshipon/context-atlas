@@ -686,6 +686,11 @@ export interface ProjectsJson {
     readonly name: string;
     readonly href: string;
     readonly title?: string;
+    /**
+     * The name the documents of the project give it (its record of type project), shown when it
+     * was registered without a name of its own.
+     */
+    readonly described?: string;
   }[];
   readonly cards: ProjectCardsJson;
   /**

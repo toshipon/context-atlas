@@ -187,8 +187,12 @@ func runServe(in input) (*output, *core.Failure) {
 	} else {
 		names := make([]string, len(registeredProjects))
 		titles := make([]string, len(registeredProjects))
+		described := make([]string, len(registeredProjects))
 		for i, project := range registeredProjects {
 			names[i], titles[i] = project.name, project.title
+			if project.title == "" {
+				described[i] = describedName(project.directory, in.io)
+			}
 		}
 		for _, project := range registeredProjects {
 			// Each project is opened, read, watched and answered on its own.
@@ -202,7 +206,7 @@ func runServe(in input) (*output, *core.Failure) {
 			if failure == nil {
 				run.project = opened
 				var site *servedSite
-				if site, failure = startSite(run, explorerTarget{shown: "the explorer", chatKey: key, projects: &projectsShown{current: project.name, names: names, titles: titles}}, newKey, every, refresh); failure == nil {
+				if site, failure = startSite(run, explorerTarget{shown: "the explorer", chatKey: key, projects: &projectsShown{current: project.name, names: names, titles: titles, described: described}}, newKey, every, refresh); failure == nil {
 					started = append(started, site)
 					options.Projects = append(options.Projects, serve.Project{Name: project.name, Site: site.site})
 					continue

@@ -3,11 +3,33 @@
  * name, and the band that says what changed since this browser last showed the project. A page
  * of one project holds the names of the others and nothing else of them.
  */
+import type { ProjectsJson } from '../data.ts';
 import type { Words } from '../i18n/index.ts';
 import type { Lookup } from '../lookup.ts';
 import { hrefOf } from '../routes.ts';
 import type { SeenChange, SeenCount } from '../seen.ts';
 import { h, type Child, type VElement } from '../vnode.ts';
+
+/**
+ * The name a project of the server is shown by: the name it was registered under, else the name
+ * its documents give it, else its ID.
+ */
+export function shownName(project: ProjectsJson['list'][number]): string {
+  return project.title ?? project.described ?? project.name;
+}
+
+/**
+ * The name the project of a page is shown by: the name it was registered under on a server of
+ * several, else the project its documents describe, else its ID on a server and the name of the
+ * product on a page of its own.
+ */
+export function projectName(lookup: Lookup): string {
+  const served = lookup.data.projects;
+  const current = served?.list.find((project) => project.name === served.current);
+  const described = lookup.entitiesOfCoreType('project')[0]?.name;
+  if (current !== undefined) return current.title ?? described ?? shownName(current);
+  return described ?? lookup.words.page.product;
+}
 
 /** The links to the projects of the server, or nothing in a page of one project. */
 export function projectSwitch(lookup: Lookup): Child {
@@ -25,7 +47,7 @@ export function projectSwitch(lookup: Lookup): Child {
           href: project.href,
           'aria-current': project.name === projects.current ? 'page' : undefined,
         },
-        project.title ?? project.name,
+        shownName(project),
       ),
     ),
   );

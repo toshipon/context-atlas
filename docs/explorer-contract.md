@@ -301,14 +301,18 @@ Present only in a page `atlas serve --projects` serves (ADR 0083):
 The page asks every request of the server under `base` (`/p/beta/api/ask`, …), so it asks its
 own project only. The bar lists `list` as links, the one named `current` marked; `name` is the ID
 of a project, which its path holds, and `title`, present when the project was registered with
-`--name`, is what the link says (ADR 0083, decision 11). `cards` are the
+`--name`, is what the link says (ADR 0083, decision 11); `described`, present when a project
+registered without `--name` has a record of type project, is the name its documents give it,
+which the link says instead of the ID. The bar and the card of the map of the wiki name the
+project as its link does, the name its documents give standing under the card's heading when it
+differs. `cards` are the
 five counts of the cards (ADR 0077) as the command line works them out (`query.CardsOf`, the same
 as `atlas projects list`): a proposal and a disagreement are counted as the page of what is open
 lists them, an item each, and `bearing` is how many of the decisions bear on one (ADR 0112);
 `indexedAt` and `mode` are absent when the last run is not known. The
 page keeps the cards it showed in the local storage of the browser under `atlas-seen:<current>`,
 and says, when it opens, which counts differ from what was kept and whether `indexedAt` did. No
-member holds anything of another project but its name. `questionsOff` is present, as `"no_source_opted_in"`, when no source of
+member holds anything of another project but its names. `questionsOff` is present, as `"no_source_opted_in"`, when no source of
 this project may be sent to a model, and as `"network_not_allowed"` when its model is off this
 machine and the server was not allowed the network: the panel then says why and how to allow it,
 and has no field (ADR 0083, decisions 9 and 10).

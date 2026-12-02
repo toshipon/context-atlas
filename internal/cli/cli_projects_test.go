@@ -536,3 +536,25 @@ func TestAProjectRegisteredWithTheNetworkIsAskedWithoutTheOption(t *testing.T) {
 		t.Errorf("gamma's questions are not off: %v", off)
 	}
 }
+
+// A project registered without a name is shown on a server of several by the name its documents
+// give it, not by its ID (the interviews of 2026-12-03); one registered with a name keeps it.
+func TestAProjectRegisteredWithoutANameIsShownByTheNameOfItsDocuments(t *testing.T) {
+	config := home(t)
+	orders := fixture(t, "synthetic-aws-project", "")
+	orders.catalog = BuiltInDomains
+	named := askProject(t, false)
+	named.with(nil, "index")
+	if code, _, stderr := orders.inHome(config, "projects", "add", "alpha-multi"); code != 0 {
+		t.Fatal(stderr)
+	}
+	orders.inHome(config, "projects", "add", "beta", "--name", "Beta 社", "--dir", named.directory)
+	address := servingWith(t, newProject(t, ""), inHomeEnv(config), agent.NewFakeExplainer(), "--projects", "--watch", "0")
+	list, _ := at(serverGet(t, address, "/p/beta"+serve.DataPath), "projects.list").([]any)
+	if len(list) != 2 || at(list[0], "described") != "Orders service (synthetic)" || at(list[0], "title") != nil {
+		t.Errorf("alpha-multi is not shown by the name its documents give: %v", list)
+	}
+	if len(list) == 2 && at(list[1], "title") != "Beta 社" {
+		t.Errorf("beta lost its name: %v", list[1])
+	}
+}
