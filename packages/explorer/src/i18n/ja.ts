@@ -1042,6 +1042,8 @@ export const ja: Words = {
     legendNoRole: '説明の記録なし（書くなら package のコメントに）',
     legendLayer: (layer: string, n: number): string => `${layer}（${String(n)} 件）`,
     generatedLine: '（生成した要約・推測）',
+    sourceFolded: '原文',
+    decidedBy: (decision: string): string => `${decision} の決定：`,
     legendParts: '主な部品',
     legendGenerated: '破線の帯：モデルが書いた文。引用した行で確かめられた文だけを載せています',
     legendCounts: {

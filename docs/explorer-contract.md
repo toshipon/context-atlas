@@ -396,6 +396,13 @@ wiki, by the ID of the page as `subject`) and `wiki-section` (a flow or a featur
 `feature:<id>`), ADR 0039. Each of their sentences has `heading` (of its section) and `paragraph`
 (its place in it, from 1); a sentence that says what a document is is not shown.
 
+`kind` is also `role` and `decision-title` (ADR 0120) and `decision-line`: what a decision
+record (`subject`) decides or proposes, in one sentence from the lines of its claim of what it
+decides, asked only by `atlas summarize --kind decision-line`. Where a decision record or the
+decision of a setting is shown, such a sentence in the language of the page that is not stale is
+said first, marked as generated, and the source is folded under it; without one, the source is
+said once.
+
 ### `wiki`: the pages of the wiki and its diagrams
 
 Planned by the command line from the records (ADR 0039); absent in a document written before.

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9NyqlFQy+/2WLL2Ssp66HCrgG0GU8nDooGx5/FOc4aI='; style-src 'sha256-itDi8Bdvnzzik4eClUeZ5EWqA3rh9yjdvnM5SVYT7Xc='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-o01atITNhbWw9C2UIJreYiLodhRWsE9OqjOLot4PMiA='; style-src 'sha256-itDi8Bdvnzzik4eClUeZ5EWqA3rh9yjdvnM5SVYT7Xc='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Context Atlas</title>
@@ -3758,6 +3758,8 @@ footer {
 			legendNoRole: "no description recorded (write one as the comment of its package)",
 			legendLayer: (layer, n) => `${layer} (${String(n)})`,
 			generatedLine: "(a generated summary, an inference)",
+			sourceFolded: "As the source says it",
+			decidedBy: (decision) => `${decision} decided: `,
 			legendParts: "Main parts",
 			legendGenerated: "Dashed band: written by a model, kept only where the lines it cites hold it",
 			legendCounts: {
@@ -4430,7 +4432,7 @@ footer {
 		{
 			id: "decided",
 			of: claimAbout("configuration"),
-			quoted: [0, 1],
+			quoted: [1],
 			english: /^(.+?) decided: (.+)$/s,
 			japanese: (decision, decided) => `${decision} の決定：${decided}`
 		},
@@ -5409,6 +5411,8 @@ footer {
 			legendNoRole: "説明の記録なし（書くなら package のコメントに）",
 			legendLayer: (layer, n) => `${layer}（${String(n)} 件）`,
 			generatedLine: "（生成した要約・推測）",
+			sourceFolded: "原文",
+			decidedBy: (decision) => `${decision} の決定：`,
 			legendParts: "主な部品",
 			legendGenerated: "破線の帯：モデルが書いた文。引用した行で確かめられた文だけを載せています",
 			legendCounts: {
@@ -7157,6 +7161,152 @@ footer {
 		};
 	}
 
+// packages/explorer/src/views/explanations.ts
+	const SUMMARIZE_COMMAND = "atlas summarize --provider command --allow-network";
+	function explanationOf(lookup, kind, subject = "") {
+		const matching = (lookup.data.explanations?.items ?? []).filter((item) => item.kind === kind && item.subject === subject);
+		const own = matching.find((item) => item.language === lookup.language);
+		if (own) return {
+			explanation: own,
+			otherLanguage: false
+		};
+		const other = matching[0];
+		return other && {
+			explanation: other,
+			otherLanguage: true
+		};
+	}
+	function oneLineOf(lookup, kind, subject) {
+		const found = explanationOf(lookup, kind, subject);
+		if (found === void 0 || found.otherLanguage || found.explanation.stale !== void 0) return;
+		return found.explanation.sentences[0];
+	}
+	function explanationsOfKind(lookup, kind) {
+		return [...new Set((lookup.data.explanations?.items ?? []).filter((item) => item.kind === kind).map((item) => item.subject))].sort().flatMap((subject) => explanationOf(lookup, kind, subject) ?? []);
+	}
+	function sentenceBody(lookup, sentence) {
+		const { words } = lookup;
+		return [
+			badge(words, "inference"),
+			" ",
+			h("span", { class: "sentence__text" }, withCode(sentence.text)),
+			" ",
+			h("span", {
+				class: "evidence",
+				"data-citations": sentence.citations.length
+			}, h("span", { class: "label" }, words.explained.cites), " ", sentence.citations.map((citation) => {
+				const lines = citation.lines.start === citation.lines.end ? String(citation.lines.start) : `${String(citation.lines.start)}-${String(citation.lines.end)}`;
+				const text = `${citation.path}:${lines}`;
+				const href = sourceHref(lookup, {
+					sourceId: citation.sourceId,
+					path: citation.path
+				});
+				const attrs = {
+					class: "locator",
+					"data-citation": citation.evidenceId,
+					title: citation.quote === void 0 ? `${citation.sourceId} ${text}` : `${citation.sourceId} ${text}: ${citation.quote}`
+				};
+				return [href !== void 0 && isSafeHref(href) ? h("a", {
+					...attrs,
+					href
+				}, text) : h("span", attrs, text), " "];
+			}))
+		];
+	}
+	function explanationView(lookup, found) {
+		const { explanation, otherLanguage } = found;
+		const { words } = lookup;
+		const dropped = explanation.dropped;
+		return h("div", {
+			class: "explanation",
+			"data-explanation": `${explanation.kind}:${explanation.subject}`,
+			"data-status": "inference",
+			"data-stale": explanation.stale,
+			lang: explanation.language
+		}, h("p", { class: "explanation__head" }, h("span", { class: "label" }, words.explained.generated), " ", h("span", {
+			class: "chip",
+			title: words.explained.markMeaning
+		}, words.explained.mark), " ", h("span", { class: "type" }, words.explained.by(explanation.generatedBy.id, explanation.generatedAt))), explanation.stale !== void 0 && h("p", {
+			class: "notice",
+			"data-explanation-stale": explanation.stale
+		}, words.explained.stale[explanation.stale], explanation.stale === "changed" && [" ", h("code", {}, SUMMARIZE_COMMAND)]), otherLanguage && h("p", { class: "notice" }, words.explained.otherLanguage), h("ol", { class: "sentences" }, explanation.sentences.map((sentence, position) => h("li", {
+			class: "sentence",
+			"data-sentence": position,
+			"data-status": "inference"
+		}, sentenceBody(lookup, sentence)))), dropped > 0 && h("p", {
+			class: "notice",
+			"data-dropped": dropped
+		}, words.explained.dropped(dropped, explanation.proposed)));
+	}
+	function explained(lookup, kind, subject = "") {
+		const found = explanationOf(lookup, kind, subject);
+		return found && explanationView(lookup, found);
+	}
+	const HEAD_KINDS = /* @__PURE__ */ new Set(["project", "architecture"]);
+	const LIMITS = /* @__PURE__ */ new Set([
+		"max_tokens",
+		"max_requests",
+		"max_files"
+	]);
+	function gapsOfPage(lookup) {
+		return (lookup.data.explanations?.gaps ?? []).filter((gap) => gap.language === lookup.language);
+	}
+	function gapList(lookup, gaps) {
+		const { words } = lookup;
+		return h("ul", {}, gaps.map((gap) => h("li", {
+			"data-gap": `${gap.kind}:${gap.subject}`,
+			"data-reason": gap.reason
+		}, h("span", { class: "chip" }, words.explained.kindName[gap.kind]), gap.subject !== "" && [" ", h("code", {}, gap.subject)], " ", words.explained.gapReason[gap.reason], gap.detail !== void 0 && words.explained.withDetail(words.explained.gapDetail[gap.detail]))));
+	}
+	function explanationGapsView(lookup) {
+		const { words } = lookup;
+		const gaps = gapsOfPage(lookup).filter((gap) => HEAD_KINDS.has(gap.kind));
+		if (gaps.length === 0) return null;
+		return h("div", {
+			class: "explanation-gaps",
+			"data-explanation-gaps": gaps.length
+		}, h("h3", {}, words.explained.gapsTitle), h("p", { class: "meaning" }, words.explained.gapsMeaning), gapList(lookup, gaps));
+	}
+	function explanationGapsSection(lookup) {
+		const { words } = lookup;
+		const gaps = gapsOfPage(lookup).filter((gap) => !HEAD_KINDS.has(gap.kind));
+		if (gaps.length === 0) return null;
+		const left = gaps.filter((gap) => LIMITS.has(gap.reason)).length;
+		return sectionView("explanation-gaps", words.explained.gapsTitle, h("p", {
+			class: "notice",
+			"data-gaps-summary": gaps.length,
+			"data-left": left
+		}, words.explained.gapsSummary(left, gaps.length - left), " ", h("code", {}, SUMMARIZE_COMMAND)), h("details", {
+			class: "explanation-gaps",
+			"data-explanation-gaps-list": gaps.length
+		}, h("summary", {}, words.explained.gapsDetails(gaps.length)), h("p", { class: "meaning" }, words.explained.gapsMeaning), gapList(lookup, gaps)));
+	}
+	function generatedSummarySection(lookup) {
+		const { words } = lookup;
+		const found = explanationOf(lookup, "project");
+		return sectionView("generated-summary", words.explained.summaryTitle, h("p", { class: "meaning" }, words.explained.summaryMeaning), found ? explanationView(lookup, found) : [h("p", {
+			class: "notice",
+			"data-no-summary": true
+		}, words.explained.noSummary), h("pre", { class: "command" }, SUMMARIZE_COMMAND)], h("p", { class: "notice" }, words.explained.marks), explanationGapsView(lookup));
+	}
+	const COMPONENTS_SHOWN = 6;
+	function componentExplanationsSection(lookup, hrefOfKey) {
+		const { words } = lookup;
+		const found = explanationsOfKind(lookup, "component");
+		return sectionView("component-explanations", words.explained.componentsTitle, h("p", { class: "meaning" }, words.explained.componentsMeaning), found.length === 0 && h("p", { class: "notice" }, words.explained.noComponents), found.slice(0, COMPONENTS_SHOWN).map((item) => {
+			const href = hrefOfKey(item.explanation.subject);
+			return h("div", {
+				class: "component-explanation",
+				"data-component-key": item.explanation.subject
+			}, h("h3", {}, href ? h("a", { href }, item.explanation.subject) : item.explanation.subject), explanationView(lookup, item));
+		}), found.length > COMPONENTS_SHOWN && h("p", { class: "notice" }, words.explained.moreComponents(found.length - COMPONENTS_SHOWN)));
+	}
+	function pointersSection(lookup) {
+		const found = explanationOf(lookup, "pointers");
+		const { words } = lookup;
+		return found && sectionView("pointers", words.explained.pointersTitle, h("p", { class: "meaning" }, words.explained.pointersMeaning), explanationView(lookup, found));
+	}
+
 // packages/explorer/src/views/common.ts
 	const MAX_LISTED = 200;
 	const EVIDENCE_SHOWN = 2;
@@ -7297,7 +7447,25 @@ footer {
 		}, text);
 		return said === text ? lookup.words.sourceText(text) : said;
 	}
+	function decisionLine$1(lookup, decisionId, source) {
+		const line = oneLineOf(lookup, "decision-line", decisionId);
+		if (line === void 0) return void 0;
+		const { words } = lookup;
+		return [
+			h("span", {
+				class: "generated-line",
+				"data-generated": "true"
+			}, statusGlyph("inference"), " ", withCode(line.text), " ", h("span", { class: "generated-line__tag" }, words.wiki.generatedLine)),
+			" ",
+			h("details", {
+				class: "more",
+				"data-source-folded": "true"
+			}, h("summary", {}, words.wiki.sourceFolded), source)
+		];
+	}
 	function entityLine(lookup, entity, description) {
+		const said = description === void 0 && lookup.coreTypeOf(entity.type) === "decision" ? decisionLine$1(lookup, entity.id, withCode(shownSentence(lookup, entity, entity.description))) : void 0;
+		if (said !== void 0) description = h("span", { class: "description" }, said);
 		return statementView(lookup, entity, entityRef(lookup.words, entity), placeView(lookup, entity), h("span", { class: "type" }, lookup.words.typeName(entity.type)), entity.configPath !== void 0 && h("code", { class: "config-path" }, entity.configPath), description === void 0 ? h("span", { class: "description" }, withCode(shownSentence(lookup, entity, entity.description))) : description);
 	}
 	function projectLine(lookup, project) {
@@ -7308,7 +7476,10 @@ footer {
 	}
 	function claimLine(lookup, claim, aboutId) {
 		const others = claim.subjectIds.filter((id) => id !== aboutId).flatMap((id) => lookup.entity(id) ?? []);
-		return statementView(lookup, claim, h("span", { class: "claim-text" }, withCode(shownSentence(lookup, claim, claim.statement))), others.length > 0 && h("span", { class: "about" }, lookup.words.about, others.map((entity) => [entityRef(lookup.words, entity, lookup), " "])));
+		const source = withCode(shownSentence(lookup, claim, claim.statement));
+		const decision = lookup.entitiesOfCoreType("decision").find((entity) => claim.statement.startsWith(`${entity.name} decided: `));
+		const line = decision === void 0 ? void 0 : decisionLine$1(lookup, decision.id, source);
+		return statementView(lookup, claim, h("span", { class: "claim-text" }, line === void 0 || decision === void 0 ? source : [lookup.words.wiki.decidedBy(decision.name), ...line]), others.length > 0 && h("span", { class: "about" }, lookup.words.about, others.map((entity) => [entityRef(lookup.words, entity, lookup), " "])));
 	}
 	function connectionLine(lookup, connection) {
 		const { edge, other, direction } = connection;
@@ -9733,152 +9904,6 @@ footer {
 			}, cut.limitsHit.length === 0 ? words.diagram.complete(diagram.nodes.length, diagram.edges.length) : words.diagram.cut(words.list(cut.limitsHit.map((limit) => words.limit[limit])), limits.maxDepth, limits.maxEntities, diagram.nodes.length, cut.frontier.length)),
 			beyond.length > 0 && h("details", { class: "more" }, h("summary", {}, words.diagram.further), h("p", {}, beyond.slice(0, 60).map((entity) => [entityRef(words, entity), " "])))
 		];
-	}
-
-// packages/explorer/src/views/explanations.ts
-	const SUMMARIZE_COMMAND = "atlas summarize --provider command --allow-network";
-	function explanationOf(lookup, kind, subject = "") {
-		const matching = (lookup.data.explanations?.items ?? []).filter((item) => item.kind === kind && item.subject === subject);
-		const own = matching.find((item) => item.language === lookup.language);
-		if (own) return {
-			explanation: own,
-			otherLanguage: false
-		};
-		const other = matching[0];
-		return other && {
-			explanation: other,
-			otherLanguage: true
-		};
-	}
-	function oneLineOf(lookup, kind, subject) {
-		const found = explanationOf(lookup, kind, subject);
-		if (found === void 0 || found.otherLanguage || found.explanation.stale !== void 0) return;
-		return found.explanation.sentences[0];
-	}
-	function explanationsOfKind(lookup, kind) {
-		return [...new Set((lookup.data.explanations?.items ?? []).filter((item) => item.kind === kind).map((item) => item.subject))].sort().flatMap((subject) => explanationOf(lookup, kind, subject) ?? []);
-	}
-	function sentenceBody(lookup, sentence) {
-		const { words } = lookup;
-		return [
-			badge(words, "inference"),
-			" ",
-			h("span", { class: "sentence__text" }, withCode(sentence.text)),
-			" ",
-			h("span", {
-				class: "evidence",
-				"data-citations": sentence.citations.length
-			}, h("span", { class: "label" }, words.explained.cites), " ", sentence.citations.map((citation) => {
-				const lines = citation.lines.start === citation.lines.end ? String(citation.lines.start) : `${String(citation.lines.start)}-${String(citation.lines.end)}`;
-				const text = `${citation.path}:${lines}`;
-				const href = sourceHref(lookup, {
-					sourceId: citation.sourceId,
-					path: citation.path
-				});
-				const attrs = {
-					class: "locator",
-					"data-citation": citation.evidenceId,
-					title: citation.quote === void 0 ? `${citation.sourceId} ${text}` : `${citation.sourceId} ${text}: ${citation.quote}`
-				};
-				return [href !== void 0 && isSafeHref(href) ? h("a", {
-					...attrs,
-					href
-				}, text) : h("span", attrs, text), " "];
-			}))
-		];
-	}
-	function explanationView(lookup, found) {
-		const { explanation, otherLanguage } = found;
-		const { words } = lookup;
-		const dropped = explanation.dropped;
-		return h("div", {
-			class: "explanation",
-			"data-explanation": `${explanation.kind}:${explanation.subject}`,
-			"data-status": "inference",
-			"data-stale": explanation.stale,
-			lang: explanation.language
-		}, h("p", { class: "explanation__head" }, h("span", { class: "label" }, words.explained.generated), " ", h("span", {
-			class: "chip",
-			title: words.explained.markMeaning
-		}, words.explained.mark), " ", h("span", { class: "type" }, words.explained.by(explanation.generatedBy.id, explanation.generatedAt))), explanation.stale !== void 0 && h("p", {
-			class: "notice",
-			"data-explanation-stale": explanation.stale
-		}, words.explained.stale[explanation.stale], explanation.stale === "changed" && [" ", h("code", {}, SUMMARIZE_COMMAND)]), otherLanguage && h("p", { class: "notice" }, words.explained.otherLanguage), h("ol", { class: "sentences" }, explanation.sentences.map((sentence, position) => h("li", {
-			class: "sentence",
-			"data-sentence": position,
-			"data-status": "inference"
-		}, sentenceBody(lookup, sentence)))), dropped > 0 && h("p", {
-			class: "notice",
-			"data-dropped": dropped
-		}, words.explained.dropped(dropped, explanation.proposed)));
-	}
-	function explained(lookup, kind, subject = "") {
-		const found = explanationOf(lookup, kind, subject);
-		return found && explanationView(lookup, found);
-	}
-	const HEAD_KINDS = /* @__PURE__ */ new Set(["project", "architecture"]);
-	const LIMITS = /* @__PURE__ */ new Set([
-		"max_tokens",
-		"max_requests",
-		"max_files"
-	]);
-	function gapsOfPage(lookup) {
-		return (lookup.data.explanations?.gaps ?? []).filter((gap) => gap.language === lookup.language);
-	}
-	function gapList(lookup, gaps) {
-		const { words } = lookup;
-		return h("ul", {}, gaps.map((gap) => h("li", {
-			"data-gap": `${gap.kind}:${gap.subject}`,
-			"data-reason": gap.reason
-		}, h("span", { class: "chip" }, words.explained.kindName[gap.kind]), gap.subject !== "" && [" ", h("code", {}, gap.subject)], " ", words.explained.gapReason[gap.reason], gap.detail !== void 0 && words.explained.withDetail(words.explained.gapDetail[gap.detail]))));
-	}
-	function explanationGapsView(lookup) {
-		const { words } = lookup;
-		const gaps = gapsOfPage(lookup).filter((gap) => HEAD_KINDS.has(gap.kind));
-		if (gaps.length === 0) return null;
-		return h("div", {
-			class: "explanation-gaps",
-			"data-explanation-gaps": gaps.length
-		}, h("h3", {}, words.explained.gapsTitle), h("p", { class: "meaning" }, words.explained.gapsMeaning), gapList(lookup, gaps));
-	}
-	function explanationGapsSection(lookup) {
-		const { words } = lookup;
-		const gaps = gapsOfPage(lookup).filter((gap) => !HEAD_KINDS.has(gap.kind));
-		if (gaps.length === 0) return null;
-		const left = gaps.filter((gap) => LIMITS.has(gap.reason)).length;
-		return sectionView("explanation-gaps", words.explained.gapsTitle, h("p", {
-			class: "notice",
-			"data-gaps-summary": gaps.length,
-			"data-left": left
-		}, words.explained.gapsSummary(left, gaps.length - left), " ", h("code", {}, SUMMARIZE_COMMAND)), h("details", {
-			class: "explanation-gaps",
-			"data-explanation-gaps-list": gaps.length
-		}, h("summary", {}, words.explained.gapsDetails(gaps.length)), h("p", { class: "meaning" }, words.explained.gapsMeaning), gapList(lookup, gaps)));
-	}
-	function generatedSummarySection(lookup) {
-		const { words } = lookup;
-		const found = explanationOf(lookup, "project");
-		return sectionView("generated-summary", words.explained.summaryTitle, h("p", { class: "meaning" }, words.explained.summaryMeaning), found ? explanationView(lookup, found) : [h("p", {
-			class: "notice",
-			"data-no-summary": true
-		}, words.explained.noSummary), h("pre", { class: "command" }, SUMMARIZE_COMMAND)], h("p", { class: "notice" }, words.explained.marks), explanationGapsView(lookup));
-	}
-	const COMPONENTS_SHOWN = 6;
-	function componentExplanationsSection(lookup, hrefOfKey) {
-		const { words } = lookup;
-		const found = explanationsOfKind(lookup, "component");
-		return sectionView("component-explanations", words.explained.componentsTitle, h("p", { class: "meaning" }, words.explained.componentsMeaning), found.length === 0 && h("p", { class: "notice" }, words.explained.noComponents), found.slice(0, COMPONENTS_SHOWN).map((item) => {
-			const href = hrefOfKey(item.explanation.subject);
-			return h("div", {
-				class: "component-explanation",
-				"data-component-key": item.explanation.subject
-			}, h("h3", {}, href ? h("a", { href }, item.explanation.subject) : item.explanation.subject), explanationView(lookup, item));
-		}), found.length > COMPONENTS_SHOWN && h("p", { class: "notice" }, words.explained.moreComponents(found.length - COMPONENTS_SHOWN)));
-	}
-	function pointersSection(lookup) {
-		const found = explanationOf(lookup, "pointers");
-		const { words } = lookup;
-		return found && sectionView("pointers", words.explained.pointersTitle, h("p", { class: "meaning" }, words.explained.pointersMeaning), explanationView(lookup, found));
 	}
 
 // packages/explorer/src/views/architecture.ts

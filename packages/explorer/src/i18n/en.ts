@@ -1136,6 +1136,8 @@ export const en = {
     legendNoRole: 'no description recorded (write one as the comment of its package)',
     legendLayer: (layer: string, n: number): string => `${layer} (${String(n)})`,
     generatedLine: '(a generated summary, an inference)',
+    sourceFolded: 'As the source says it',
+    decidedBy: (decision: string): string => `${decision} decided: `,
     legendParts: 'Main parts',
     legendGenerated: 'Dashed band: written by a model, kept only where the lines it cites hold it',
     legendCounts: {

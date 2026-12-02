@@ -251,7 +251,8 @@ export type ExplanationKind =
   | 'wiki-page'
   | 'wiki-section'
   | 'role'
-  | 'decision-title';
+  | 'decision-title'
+  | 'decision-line';
 
 /** A sentence a model wrote, with the lines it cites. */
 export interface SentenceJson {
