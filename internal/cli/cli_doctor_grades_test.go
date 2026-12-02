@@ -126,11 +126,11 @@ func TestEveryCheckOfDoctorSaysWhatItAssures(t *testing.T) {
 	if !strings.Contains(at(secrets, "doesNotAssure").(string), "another form") {
 		t.Errorf("index-secrets: %v", secrets)
 	}
-	if !strings.Contains(text, "        Shows: no text of the index or of .atlas/explorer.html reads as a secret: a known form, or a word such as password and a value after it. Does not show: that they hold no secret in another form, or what a file atlas export wrote holds.") {
+	if !strings.Contains(text, "        Shows: no text of the index, of what the run remembers, of .atlas/explorer.html or of the explanations kept reads as a secret: a form the message names, or a word such as password and a value after it. Does not show: that they hold no secret of another form, or what a file atlas export wrote holds; --scan reads such a file.") {
 		t.Errorf("what index-secrets assures:\n%s", text)
 	}
 	_, _, text = doctorIn(t, p, nil, "ja")
-	if !strings.Contains(text, "        保証すること：インデックスと .atlas/explorer.html の文に、秘密らしいもの（既知の形か、password などの語と値）がないこと。保証しないこと：ほかの形の秘密情報がないことや、atlas export が書き出したファイルの中身。") {
+	if !strings.Contains(text, "        保証すること：インデックス、実行の記憶、.atlas/explorer.html、保存した説明の文に、秘密らしいもの（メッセージに挙げた形か、password などの語と値）がないこと。保証しないこと：ほかの形の秘密情報がないことや、atlas export が書き出したファイルの中身（--scan で読めます）。") {
 		t.Errorf("in Japanese:\n%s", text)
 	}
 	for _, line := range strings.Split(text, "\n") {

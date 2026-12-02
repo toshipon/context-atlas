@@ -228,13 +228,13 @@ func TestADryRunOfSummarizeNamesWhatItLeftOut(t *testing.T) {
 			t.Errorf("offline %v: a text that is sent is left out: %s", offline, left)
 		}
 		sheet := p.read("sheet.md")
-		if !strings.Contains(sheet, "| src:repo | setup.md | 1-3 | holds a word that suggests a secret |") ||
+		if !strings.Contains(sheet, "| src:repo | setup.md | 1-3 | holds a word or a form that suggests a secret |") ||
 			!strings.Contains(sheet, "| reads as an instruction to a model |") || strings.Contains(sheet+printed, "Hunter") {
 			t.Errorf("offline %v: the sheet:\n%s", offline, sheet)
 		}
 	}
 	_, text, _ := p.atlas("summarize", "--provider", "fake", "--dry-run", "--lang", "ja")
-	if !strings.Contains(text, "除いた行：src:repo setup.md 1-3 行（secret らしい語を含む）") {
+	if !strings.Contains(text, "除いた行：src:repo setup.md 1-3 行（secret らしい語か形を含む）") {
 		t.Errorf("in Japanese:\n%s", text)
 	}
 }

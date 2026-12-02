@@ -314,6 +314,11 @@ var sentencePatterns = []sentencePattern{
 		japanese: said(func([]string) string { return "説明は秘密らしいため出しません。" })},
 	{id: "withheld-text", of: func(SentenceOf) bool { return true }, english: regexp.MustCompile(`^The text is not shown: it reads as if it gave a secret\.$`),
 		japanese: said(func([]string) string { return "秘密らしい文のため出しません。" })},
+	// The description of what is declared sensitive or NoEcho (ADR 0099, decision 7).
+	{id: "withheld-sensitive-description", of: func(s SentenceOf) bool { return s.Record == "entity" }, english: regexp.MustCompile(`^The description is not shown: what it describes is declared sensitive\.$`),
+		japanese: said(func([]string) string {
+			return "説明は出しません。sensitive と宣言されているためです。"
+		})},
 }
 
 var (

@@ -812,20 +812,17 @@ func (a *asker) pointed(question string, subjects []subject, wanted []agent.Want
 	return append(append(slices.Clone(wanted[:values]), held...), rest...)
 }
 
-// withoutSecretLines is a text with every line made empty that holds a word that suggests a
-// secret (secretLike, ADR 0099 amended) or reads as if it gave one (pipeline.ReadsAsSecret), and
-// the numbers of those lines, from 1 (ADR 0161): the line, not the whole text, is left out.
+// withoutSecretLines is a text with every line made empty that pipeline.SecretLines names (a word
+// that suggests a secret, text that reads as one, a line a secret of a known form spans), and the
+// numbers of those lines, from 1 (ADR 0161, ADR 0099): the line, not the whole text, is left out.
 func withoutSecretLines(text string) (string, []int) {
-	lines := strings.Split(text, "\n")
-	var secret []int
-	for n, line := range lines {
-		if secretLike(line) || pipeline.ReadsAsSecret(line) {
-			lines[n] = ""
-			secret = append(secret, n+1)
-		}
-	}
+	secret := pipeline.SecretLines(text)
 	if secret == nil {
 		return text, nil
+	}
+	lines := strings.Split(text, "\n")
+	for _, n := range secret {
+		lines[n-1] = ""
 	}
 	return strings.Join(lines, "\n"), secret
 }
