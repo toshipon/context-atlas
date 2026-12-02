@@ -289,9 +289,20 @@ export const en = {
     unknownLine: 'Not known',
     decisionsNote: (bearing: number): string => `${n(bearing)} of them bear on what is open`,
     countedOnce: 'an item each, however many records say it',
-    shared: (conflicts: number, proposals: number): string =>
-      `${conflicts === 1 ? 'Disagreement' : `${n(conflicts)} disagreements`} + ${proposals === 1 ? 'proposal not decided' : `${n(proposals)} proposals not decided`}`,
-    sharedLead: 'They are about the same decisions and tickets, so they are said together.',
+    shared: (conflicts: number, proposals: number): string => {
+      const said = [
+        conflicts === 0 ? '' : conflicts === 1 ? 'Disagreement' : `${n(conflicts)} disagreements`,
+        proposals === 0
+          ? ''
+          : proposals === 1
+            ? 'proposal not decided'
+            : `${n(proposals)} proposals not decided`,
+      ].filter((part) => part !== '');
+      const title = said.join(' and ');
+      return title.charAt(0).toUpperCase() + title.slice(1);
+    },
+    sharedLead: (count: number): string =>
+      `${n(count)} of the items counted in the cards above, about the same decisions and tickets, so they are said together.`,
     sharedAbove: (title: string): string =>
       `Said above, in “${title}”, with what it shares its decisions and tickets with.`,
     unknownsLead: (total: number, fillable: number, coverage: number): string =>
@@ -1131,6 +1142,8 @@ export const en = {
     legendNoRole: 'no description recorded (write one as the comment of its package)',
     legendLayer: (layer: string, n: number): string => `${layer} (${String(n)})`,
     generatedLine: '(a generated summary, an inference)',
+    sourceFolded: 'As the source says it',
+    decidedBy: (decision: string): string => `${decision} decided: `,
     legendParts: 'Main parts',
     legendGenerated: 'Dashed band: written by a model, kept only where the lines it cites hold it',
     legendCounts: {
@@ -1347,6 +1360,24 @@ export const en = {
     nearDocuments: 'Documents near the question:',
     notConnected: (name: string, holds: string): string =>
       `Not consulted, as it is not connected: ${name} (${holds})`,
+    whole: (
+      counts: readonly { kind: 'proposal' | 'conflict' | 'unknown' | 'decision'; count: number }[],
+    ): string => {
+      const of = {
+        proposal: (count: number) => `${plural(count, 'proposal', 'proposals')} not decided`,
+        conflict: (count: number) => plural(count, 'disagreement', 'disagreements'),
+        unknown: (count: number) => plural(count, 'unknown', 'unknowns'),
+        decision: (count: number) => plural(count, 'decision', 'decisions'),
+      };
+      const and = (items: readonly string[]): string =>
+        items.length < 2
+          ? items.join('')
+          : `${items.slice(0, -1).join(', ')} and ${items.at(-1) ?? ''}`;
+      const places = [
+        ...new Set(counts.map((item) => (item.kind === 'decision' ? '#/decisions' : '#/gaps'))),
+      ];
+      return `This answer may name only some of them: the records hold ${and(counts.map((item) => of[item.kind](item.count)))}. Every one is listed on ${and(places)}.`;
+    },
     connect: (name: string, adapter: string): string =>
       `To connect ${name}, add a source with \`"adapter": "${adapter}"\` to \`.atlas/config.json\`.`,
     send: 'Ask',
@@ -1371,7 +1402,7 @@ export const en = {
     offNetwork:
       'Questions are off for this project: its model is off this machine, and this server was not allowed the network. The other projects of this server are asked as before.',
     offNetworkHow:
-      'To allow them, start `atlas serve --projects --allow-network` again, or name a model of this machine in the environment: `ATLAS_MODEL_PROVIDER=command ATLAS_MODEL_COMMAND="<program>" ATLAS_MODEL_LOCAL=1`.',
+      'To allow them, set `"allowNetwork": true` in the line of this project in `projects.json` (or register it with `atlas projects add <id> --allow-network`), or start `atlas serve --projects --allow-network` again, or name a model of this machine in the environment: `ATLAS_MODEL_PROVIDER=command ATLAS_MODEL_COMMAND="<program>" ATLAS_MODEL_LOCAL=1`.',
     inferred: (by: string): string => `Inferred by ${by} from the lines it cites; not a record.`,
     sources: 'Sources',
     citationTitle: (number: number): string => `Source ${n(number)}`,

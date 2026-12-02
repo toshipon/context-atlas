@@ -39,7 +39,7 @@ export function explanationOf(
  */
 export function oneLineOf(
   lookup: Lookup,
-  kind: 'role' | 'decision-title',
+  kind: 'role' | 'decision-title' | 'decision-line',
   subject: string,
 ): SentenceJson | undefined {
   const found = explanationOf(lookup, kind, subject);

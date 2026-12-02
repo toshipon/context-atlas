@@ -2,6 +2,7 @@ package query
 
 import (
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -147,5 +148,35 @@ func TestADisagreementSaidByAClaimAndARelationshipIsOneItemThatNamesBoth(t *test
 	index.Relationships[4].EvidenceIDs = []string{"ev:runbook", "ev:adr"}
 	if paired := SaidTwice(index); len(paired) != 0 {
 		t.Fatalf("paired %v", paired)
+	}
+}
+
+// A decision record that is a proposal and the claim of what it would decide were two items, so
+// that the page counted 192 proposals for 96 records and said each twice, under the heading of
+// its card and in it (the interviews of 2026-12-03). The claim is the record's row.
+func TestAProposalAndTheClaimOfWhatItWouldDecideAreOneItem(t *testing.T) {
+	index := auditFixture()
+	said := claim("claim:decision:adr-2/decision", core.Proposal, "Keep 30 days.", "decision:adr-2")
+	said.Assertion = assertion(core.Proposal, "ev:adr")
+	index.Claims = append(index.Claims, said)
+	_, graph := explorerDocumentOf(t, index, ExplorerDocumentOptions{})
+	items, _ := Audit(index, graph, auditRules, nil).Get("items")
+	proposals := []string{}
+	for _, item := range items.([]any) {
+		if kind, _ := item.(jsonx.Object).Get("kind"); kind == core.Proposal {
+			id, _ := item.(jsonx.Object).Get("recordId")
+			proposals = append(proposals, id.(string))
+			if id == "decision:adr-2" {
+				if got, _ := item.(jsonx.Object).Get("claimIds"); !reflect.DeepEqual(got, []any{"claim:decision:adr-2/decision"}) {
+					t.Errorf("claimIds = %v", got)
+				}
+			}
+		}
+	}
+	if !slices.Contains(proposals, "decision:adr-2") || slices.Contains(proposals, "claim:decision:adr-2/decision") {
+		t.Errorf("the proposal is not one item: %v", proposals)
+	}
+	if cards := CardsOf(index, graph, auditRules, nil); cards.Proposals != len(proposals) {
+		t.Errorf("the card counts %d proposals, the page lists %d", cards.Proposals, len(proposals))
 	}
 }

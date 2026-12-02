@@ -62,7 +62,7 @@ var (
 // system is, how it is built, how the environments differ and where to look come first, and
 // the components after them, the largest first, so that a run short of tokens leaves out the
 // smallest components and never the environments.
-var AskOrder = []string{ExplainProject, ExplainArchitecture, ExplainEnvironments, ExplainPointers, ExplainFeature, ExplainWikiPage, ExplainWikiSection, ExplainComponent, ExplainRole, ExplainDecisionTitle}
+var AskOrder = []string{ExplainProject, ExplainArchitecture, ExplainEnvironments, ExplainPointers, ExplainFeature, ExplainWikiPage, ExplainWikiSection, ExplainComponent, ExplainRole, ExplainDecisionTitle, ExplainDecisionLine}
 
 // planner holds what every task is planned from.
 type planner struct {
@@ -107,6 +107,7 @@ func PlanExplanations(index *core.Index, graph *core.Graph, architecture compone
 		ExplainFeature:       p.features,
 		ExplainRole:          p.roles,
 		ExplainDecisionTitle: p.decisionTitles,
+		ExplainDecisionLine:  p.decisionLines,
 	}
 	var out []ExplanationTask
 	for _, kind := range AskOrder {
@@ -765,6 +766,30 @@ func (p *planner) roles(components.Architecture) []ExplanationTask {
 // decisionType is the core type of a decision record; a decision a section of a document
 // states extends it and has no title of its own.
 const decisionType = "decision"
+
+// decisionLines are planned one for each decision record whose claim of what it decides cites
+// lines, from those lines (the interviews of 2026-12-03).
+func (p *planner) decisionLines(components.Architecture) []ExplanationTask {
+	decided := map[string]*core.Claim{}
+	for i := range p.index.Claims {
+		claim := &p.index.Claims[i]
+		if len(claim.SubjectIDs) == 1 && len(claim.EvidenceIDs) > 0 && claim.ID == "claim:"+claim.SubjectIDs[0]+"/decision" {
+			decided[claim.SubjectIDs[0]] = claim
+		}
+	}
+	var out []ExplanationTask
+	for i := range p.index.Entities {
+		entity := &p.index.Entities[i]
+		claim := decided[entity.ID]
+		if entity.Type != decisionType || claim == nil {
+			continue
+		}
+		out = append(out, ExplanationTask{Kind: ExplainDecisionLine, Subject: entity.ID, Title: entity.Name, Facts: jsonx.Object{{Key: "decision", Value: entity.Name}, {Key: "status", Value: entity.Status}},
+			Evidence: []Wanted{{EvidenceID: claim.EvidenceIDs[0], Label: entity.Name}}})
+	}
+	sort.SliceStable(out, func(i, j int) bool { return jstext.Less(out[i].Subject, out[j].Subject) })
+	return out
+}
 
 // decisionTitles are planned one for each decision record, from the first line of its first
 // evidence, its title (ADR 0120).

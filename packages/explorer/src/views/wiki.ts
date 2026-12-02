@@ -22,6 +22,7 @@ import { entityRef, shownSentence, sourceHref, withCode } from './common.ts';
 import { recordSentenceInJapanese } from '../i18n/sentences.ts';
 import { changedPaths, explanationOf, oneLineOf } from './explanations.ts';
 import { icon, statusGlyph } from './icons.ts';
+import { projectName } from './projects.ts';
 import { serviceDecisions } from './why.ts';
 import {
   architectureDiagram,
@@ -381,6 +382,8 @@ function legendBand(lookup: Lookup, wiki: WikiJson): VElement {
   const { words } = lookup;
   const summary = explanationOf(lookup, 'project')?.explanation.sentences[0];
   const project = lookup.data.index.entities.find((candidate) => candidate.type === 'project');
+  const heading =
+    project === undefined && lookup.data.projects === undefined ? undefined : projectName(lookup);
   const outside = (wiki.context ?? wiki.architecture).boxes.filter((box) =>
     (wiki.context ?? wiki.architecture).layers.some(
       (layer) => layer.id === box.layer && layer.role === 'external',
@@ -503,7 +506,12 @@ function legendBand(lookup: Lookup, wiki: WikiJson): VElement {
       { class: 'atlas-legend__head' },
       icon('north'),
       h('span', { class: 'atlas-legend__title' }, words.wiki.legendTitle),
-      project !== undefined && h('span', { class: 'atlas-legend__name' }, project.name),
+      // Headed by the name of the bar; the name the documents give stands under it when it
+      // differs (the interviews of 2026-12-03).
+      heading !== undefined && h('span', { class: 'atlas-legend__name' }, heading),
+      project !== undefined &&
+        project.name !== heading &&
+        h('span', { class: 'atlas-legend__subname' }, project.name),
     ),
     line,
     h(

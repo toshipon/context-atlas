@@ -516,6 +516,7 @@ var statusCommand = command{
 			"Index: " + indexFile,
 			number(len(index.Entities)) + " entities, " + number(len(index.Relationships)) + " relationships, " + number(len(index.Claims)) + " claims, " + number(len(index.Evidence)) + " evidence from " + number(len(index.Sources)) + " source(s)",
 			"Gaps: " + strings.Join(gapText, ", "),
+			decisionsLine(query.CardsOf(index, graph, auditRules, nil)),
 			countedOnce,
 		}
 		if notAnalysed, counted := summary.Get("notAnalysed"); counted {

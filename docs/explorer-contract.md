@@ -42,7 +42,10 @@ checked, and a citation may carry `kind` (`research`, `requirement`, `design`, `
 ADR 0050). `unverified` is true when excerpts were sent and nothing written from them passed,
 and a sentence carries `shown`, what a reader is shown after the sentence before, when it differs
 from `text` (ADR 0051). Each kind of source of `notConnected` carries `name`, `holds` and
-`adapter`, which the page names as the adapter of a source to connect (ADR 0090). The page of a
+`adapter`, which the page names as the adapter of a source to connect (ADR 0090). `whole`, present when
+the question asks for every one of a kind of record (which, all, list), counts what the records
+hold of each kind it names (`kind`: `proposal`, `conflict`, `unknown` or `decision`; `count`), which
+the page says after the answer with where they are all listed. The page of a
 file has no `chat` and asks nothing.
 
 `atlas explore` writes `.atlas/explorer.html` and fills `sourceLinks`. `atlas export --out <file>`
@@ -302,14 +305,18 @@ Present only in a page `atlas serve --projects` serves (ADR 0083):
 The page asks every request of the server under `base` (`/p/beta/api/ask`, …), so it asks its
 own project only. The bar lists `list` as links, the one named `current` marked; `name` is the ID
 of a project, which its path holds, and `title`, present when the project was registered with
-`--name`, is what the link says (ADR 0083, decision 11). `cards` are the
+`--name`, is what the link says (ADR 0083, decision 11); `described`, present when a project
+registered without `--name` has a record of type project, is the name its documents give it,
+which the link says instead of the ID. The bar and the card of the map of the wiki name the
+project as its link does, the name its documents give standing under the card's heading when it
+differs. `cards` are the
 five counts of the cards (ADR 0077) as the command line works them out (`query.CardsOf`, the same
 as `atlas projects list`): a proposal and a disagreement are counted as the page of what is open
 lists them, an item each, and `bearing` is how many of the decisions bear on one (ADR 0112);
 `indexedAt` and `mode` are absent when the last run is not known. The
 page keeps the cards it showed in the local storage of the browser under `atlas-seen:<current>`,
 and says, when it opens, which counts differ from what was kept and whether `indexedAt` did. No
-member holds anything of another project but its name. `questionsOff` is present, as `"no_source_opted_in"`, when no source of
+member holds anything of another project but its names. `questionsOff` is present, as `"no_source_opted_in"`, when no source of
 this project may be sent to a model, and as `"network_not_allowed"` when its model is off this
 machine and the server was not allowed the network: the panel then says why and how to allow it,
 and has no field (ADR 0083, decisions 9 and 10).
@@ -393,6 +400,13 @@ summary.
 wiki, by the ID of the page as `subject`) and `wiki-section` (a flow or a feature, `flow:<id>` or
 `feature:<id>`), ADR 0039. Each of their sentences has `heading` (of its section) and `paragraph`
 (its place in it, from 1); a sentence that says what a document is is not shown.
+
+`kind` is also `role` and `decision-title` (ADR 0120) and `decision-line`: what a decision
+record (`subject`) decides or proposes, in one sentence from the lines of its claim of what it
+decides, asked only by `atlas summarize --kind decision-line`. Where a decision record or the
+decision of a setting is shown, such a sentence in the language of the page that is not stale is
+said first, marked as generated, and the source is folded under it; without one, the source is
+said once.
 
 ### `wiki`: the pages of the wiki and its diagrams
 
@@ -529,6 +543,9 @@ about what the tool did not read).
 Since ADR 0084, a relationship and a claim of the same status (`conflict`, `proposal`) are one item when every
 subject of the claim is an end of the relationship and the claim cites every line the relationship cites: the
 item is the claim's, and `relationshipIds` names the relationships it stands for.
+Likewise, a claim of the same status (`conflict`, `proposal`) whose one subject is an entity of that
+status is the entity's item, not one of its own: `claimIds` of the entity's item names it (a proposed
+decision record and the claim of what it would decide are one proposal).
 
 Since ADR 0047, no box stands for a layer whole (`kind` is never `layer:<role>`): past 15 boxes the
 drawing shows more. `context` draws its systems outside one by one up to 16.

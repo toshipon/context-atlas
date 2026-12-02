@@ -137,6 +137,8 @@ var japaneseLines = []lineRule{
 	rule(`  not indexed: run "atlas index --project (\S+)"`, `  未インデックス："atlas index --project ${1}" を実行してください`),
 	rule(`The name of a project must be 1-64 lower-case letters, digits, - and _, starting with a letter or a digit`, "案件の名前は、英小文字・数字・-・_ でできた 1〜64 文字にして、英小文字か数字で始めてください"),
 	rule(`Where your projects and your answers are kept is not known: neither XDG_CONFIG_HOME nor HOME is an absolute path`, "案件の登録と回答の記録をどこに置くか分かりません：XDG_CONFIG_HOME も HOME も絶対パスではありません"),
+	rule(`No project is registered as "(.*)"\. Registered: (.*)\.`, "「${1}」という名前で登録した案件はありません。登録済み：${2}。"),
+	rule("Name the project to read with `project`: the ID of one registered project\\. Registered: (.*)\\.", "読む案件を `project` で指定してください。登録した案件 1 つの ID です。登録済み：${1}。"),
 	rule(`No project is registered\. Add one with "atlas projects add <name>" in its directory\.`, `登録した案件はありません。案件のディレクトリで "atlas projects add <名前>" を実行して登録してください。`),
 
 	// init and index.
@@ -178,6 +180,7 @@ var japaneseLines = []lineRule{
 
 	// status.
 	rule(`Index: (\S+)`, "インデックス：${1}"),
+	rule(`Decisions: (\d+) confirmed, (\d+) proposals? not decided \(the explorer lists them on #/decisions and #/gaps\)\.`, "決定：確定 ${1} 件、未決の提案 ${2} 件（explorer の #/decisions と #/gaps に一覧があります）。"),
 	rule(`A disagreement or a proposal is counted once, as an item of the list of the explorer, however many records say it\.`, "矛盾と提案は、言っている記録の数ではなく、エクスプローラーの一覧の 1 項目を 1 件と数えます。"),
 	rule(`Not analysed, apart from the gaps: the imports of (\d+) files, which no extractor read\. No record can answer them\.`, "ギャップとは別に、解析していないもの：import を読む抽出器のない ${1} 件のファイル。記録を書いても埋まりません。"),
 	rule(`Indexed at (\S+): (\d+) documents listed, (\d+) read, (\d+) as they were before \((\w+)\)`, "${1} にインデックス：文書の一覧 ${2} 件、読み取り ${3} 件、前回のまま ${4} 件（${5}）"),
@@ -221,7 +224,7 @@ var japaneseLines = []lineRule{
 	rule(`Questions are answered by (\S+); conversations are kept in memory only\.`, "質問には ${1} が答えます。会話はメモリにだけ置き、ディスクには書きません。"),
 	rule(`  ([a-z0-9][a-z0-9_-]*): (http://\S+)`, "  ${1}：${2}"),
 	rule(`  ([a-z0-9][a-z0-9_-]*): (http://\S+) \(questions off: no source may be sent to a model\)`, "  ${1}：${2}（質問は無効：モデルに送ってよいソースがありません）"),
-	rule(`  ([a-z0-9][a-z0-9_-]*): (http://\S+) \(questions off: its model is off this machine; serve again with --allow-network to ask it\)`, "  ${1}：${2}（質問は無効：モデルがこのマシンの外にあります。質問するには --allow-network を付けて起動し直してください）"),
+	rule(`  ([a-z0-9][a-z0-9_-]*): (http://\S+) \(questions off: its model is off this machine; serve again with --allow-network, or set "allowNetwork": true in its line of projects\.json\)`, "  ${1}：${2}（質問は無効：モデルがこのマシンの外にあります。質問するには --allow-network を付けて起動し直すか、projects.json のこの案件の行に \"allowNetwork\": true を書いてください）"),
 	rule(`Questions are off in every project: its line says why\.`, "どの案件でも質問は無効です。理由は各案件の行にあります。"),
 	rule(`It listens on this machine only\. Stop it with Ctrl\+C\.`, "この PC だけで待ち受けます。止めるには Ctrl+C を押してください。"),
 	rule(`It looks at the local sources every (\S+) and indexes again when a document changed\.`, "ローカルのソースを ${1} ごとに確かめ、文書が変わったらインデックスを作り直します。"),
@@ -603,6 +606,7 @@ var japaneseLines = []lineRule{
 	rule(`--evidence-text is for the explorer: a draw.io file quotes no evidence`, "--evidence-text は explorer 用です。draw.io のファイルは根拠を引用しません"),
 
 	// impact.
+	rule(`(  )the walk was cut by (.+); next: (.*), and (\d+) more`, "${1}たどるのを ${2} で打ち切りました。続き：${3}、ほか ${4} 件"),
 	rule(`(  )the walk was cut by (.+); next: (.*)`, "${1}たどるのを ${2} で打ち切りました。続き：${3}"),
 
 	// The configuration, the index and the files a command writes.

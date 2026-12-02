@@ -13,6 +13,7 @@ import { statementOf, type Connection } from '../model.ts';
 import { placesOf } from '../places.ts';
 import { hrefOf } from '../routes.ts';
 import { h, isSafeHref, type Child, type VElement } from '../vnode.ts';
+import { oneLineOf } from './explanations.ts';
 import { statusGlyph } from './icons.ts';
 
 /** Lists longer than this are cut, and say so. Search reaches the rest. */
@@ -278,7 +279,41 @@ export function shownSentence(
 }
 
 /** An entity with its description, or with what is shown in place of it when one is given. */
+/**
+ * What a decision record decides, said first by the line `atlas summarize --kind decision-line`
+ * wrote in the language of the page, as an inference, with the source folded under it (the
+ * interviews of 2026-12-03); undefined when there is no such line, and the source is shown once.
+ */
+function decisionLine(lookup: Lookup, decisionId: string, source: Child): Child[] | undefined {
+  const line = oneLineOf(lookup, 'decision-line', decisionId);
+  if (line === undefined) return undefined;
+  const { words } = lookup;
+  return [
+    h(
+      'span',
+      { class: 'generated-line', 'data-generated': 'true' },
+      statusGlyph('inference'),
+      ' ',
+      withCode(line.text),
+      ' ',
+      h('span', { class: 'generated-line__tag' }, words.wiki.generatedLine),
+    ),
+    ' ',
+    h(
+      'details',
+      { class: 'more', 'data-source-folded': 'true' },
+      h('summary', {}, words.wiki.sourceFolded),
+      source,
+    ),
+  ];
+}
+
 export function entityLine(lookup: Lookup, entity: EntityRecord, description?: Child): VElement {
+  const said =
+    description === undefined && lookup.coreTypeOf(entity.type) === 'decision'
+      ? decisionLine(lookup, entity.id, withCode(shownSentence(lookup, entity, entity.description)))
+      : undefined;
+  if (said !== undefined) description = h('span', { class: 'description' }, said);
   return statementView(
     lookup,
     entity,
@@ -319,10 +354,22 @@ export function claimLine(lookup: Lookup, claim: ClaimRecord, aboutId?: string):
   const others = claim.subjectIds
     .filter((id) => id !== aboutId)
     .flatMap((id) => lookup.entity(id) ?? []);
+  const source = withCode(shownSentence(lookup, claim, claim.statement));
+  // A setting's decision, "<record> decided: <what>", said by the record's line when there is one.
+  const decision = lookup
+    .entitiesOfCoreType('decision')
+    .find((entity) => claim.statement.startsWith(`${entity.name} decided: `));
+  const line = decision === undefined ? undefined : decisionLine(lookup, decision.id, source);
   return statementView(
     lookup,
     claim,
-    h('span', { class: 'claim-text' }, withCode(shownSentence(lookup, claim, claim.statement))),
+    h(
+      'span',
+      { class: 'claim-text' },
+      line === undefined || decision === undefined
+        ? source
+        : [lookup.words.wiki.decidedBy(decision.name), ...line],
+    ),
     others.length > 0 &&
       h(
         'span',
