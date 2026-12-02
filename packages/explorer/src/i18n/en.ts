@@ -524,6 +524,8 @@ export const en = {
   },
 
   entity: {
+    implementsCommands: (names: readonly string[]): string =>
+      `The file that implements ${names.join(', ')} (inferred)`,
     topFolder: 'Top folder',
     where: 'Where this is',
     id: 'ID',
