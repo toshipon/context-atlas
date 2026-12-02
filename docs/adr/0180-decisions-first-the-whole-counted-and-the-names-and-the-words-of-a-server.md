@@ -22,9 +22,11 @@ name was shown by its ID. `serve --projects` needed `--allow-network` at every s
 
 ## Decisions
 
-1. **Confirmed decisions first.** The text of an impact names each confirmed decision the walk
-   reaches, the most named first, three without `--full` whether or not it names the target, then
-   the proposals that name it, then the open tickets.
+1. **Confirmed decisions first.** The text of an impact names the confirmed decisions first, the
+   most named first, then the proposals, then the open tickets. Without `--full` it names at most
+   three of each: a record that names the target or a part of it, and a confirmed decision that a
+   relationship other than a mention leads from to the target (ADR 0003 mitigates a risk of the
+   file); a decision that only mentions what holds the target is counted, as before.
 2. **The whole, after an answer that names some.** A question that asks for every one of a kind
    (which, all, list; どれ, すべて, 一覧) and names proposals, disagreements, unknowns or decisions is
    told how many the records hold of each and that `#/gaps` and `#/decisions` list them (`whole` in

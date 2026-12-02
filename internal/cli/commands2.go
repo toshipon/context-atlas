@@ -720,8 +720,18 @@ func bearingOnTheChange(impact *query.Impact, index *core.Index, graph *core.Gra
 		return ids
 	}()...)
 	// Confirmed decisions first, then proposals, then open tickets (the interviews of
-	// 2026-12-03): a decision the walk reaches is named without --full, the most named first; a
-	// proposal only when it names the target or a part of it.
+	// 2026-12-03). Without --full a record is named when it names the target or a part of it, and
+	// a confirmed decision also when a relationship other than a mention leads from it to the
+	// target (ADR 0003 mitigates a risk of the file); one that only mentions what holds the target
+	// (ADR 0010, of every package) is counted.
+	related := map[string]bool{}
+	for _, dependent := range impact.Dependents {
+		for _, edge := range dependent.Via {
+			if edge.Type != "references" {
+				related[dependent.ID] = true
+			}
+		}
+	}
 	var decided, proposed, tickets []string
 	decisions, shownDecided, shownProposed := 0, 0, 0
 	share := namingShare(graph, impact.TargetID)
@@ -738,7 +748,7 @@ func bearingOnTheChange(impact *query.Impact, index *core.Index, graph *core.Gra
 			switch entity.Status {
 			case core.ConfirmedDecision:
 				decisions++
-				if full || shownDecided < maxDecisionsShown {
+				if full || (shownDecided < maxDecisionsShown && (share(id) > 0 || related[id])) {
 					shownDecided++
 					decided = append(decided, line("Decided in"))
 				}
