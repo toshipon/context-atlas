@@ -268,4 +268,5 @@ Status: **enforced** means code and tests exist now. **planned (n)** names the o
 
 ## Reporting
 
-The repository is private. Report issues directly to the owner.
+Report a vulnerability privately through the Security tab of the repository (Report a
+vulnerability), not in a public issue.
