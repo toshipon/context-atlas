@@ -137,6 +137,8 @@ var japaneseLines = []lineRule{
 	rule(`  not indexed: run "atlas index --project (\S+)"`, `  未インデックス："atlas index --project ${1}" を実行してください`),
 	rule(`The name of a project must be 1-64 lower-case letters, digits, - and _, starting with a letter or a digit`, "案件の名前は、英小文字・数字・-・_ でできた 1〜64 文字にして、英小文字か数字で始めてください"),
 	rule(`Where your projects and your answers are kept is not known: neither XDG_CONFIG_HOME nor HOME is an absolute path`, "案件の登録と回答の記録をどこに置くか分かりません：XDG_CONFIG_HOME も HOME も絶対パスではありません"),
+	rule(`No project is registered as "(.*)"\. Registered: (.*)\.`, "「${1}」という名前で登録した案件はありません。登録済み：${2}。"),
+	rule("Name the project to read with `project`: the ID of one registered project\\. Registered: (.*)\\.", "読む案件を `project` で指定してください。登録した案件 1 つの ID です。登録済み：${1}。"),
 	rule(`No project is registered\. Add one with "atlas projects add <name>" in its directory\.`, `登録した案件はありません。案件のディレクトリで "atlas projects add <名前>" を実行して登録してください。`),
 
 	// init and index.
@@ -602,6 +604,7 @@ var japaneseLines = []lineRule{
 	rule(`--evidence-text is for the explorer: a draw.io file quotes no evidence`, "--evidence-text は explorer 用です。draw.io のファイルは根拠を引用しません"),
 
 	// impact.
+	rule(`(  )the walk was cut by (.+); next: (.*), and (\d+) more`, "${1}たどるのを ${2} で打ち切りました。続き：${3}、ほか ${4} 件"),
 	rule(`(  )the walk was cut by (.+); next: (.*)`, "${1}たどるのを ${2} で打ち切りました。続き：${3}"),
 
 	// The configuration, the index and the files a command writes.

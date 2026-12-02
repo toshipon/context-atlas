@@ -264,12 +264,19 @@ var agentTools = []agentTool{
 }
 
 // result is what an agent reads: the tool's own words, then the data between its two markers.
-func result(tool agentTool, opening string, reading []string, data jsonx.Object) string {
-	lines := []string{"Context Atlas, " + tool.name + ": " + opening, "", dataNotice, ""}
-	for _, line := range reading {
-		lines = append(lines, line, "")
+// With --lang ja what the server says in its own voice is said in Japanese (mcpSentence); the
+// data is the same.
+func result(tool agentTool, lang, opening string, reading []string, data jsonx.Object) string {
+	say := func(sentence string) string { return mcpSentence(sentence, lang) }
+	lead := "Context Atlas, " + tool.name + ": "
+	if lang == "ja" {
+		lead = "Context Atlas、" + tool.name + "："
 	}
-	return strings.Join(append(lines, query.DataBlock(data), "", "The data ends here."), "\n")
+	lines := []string{lead + opening, "", say(dataNotice), ""}
+	for _, line := range reading {
+		lines = append(lines, say(line), "")
+	}
+	return strings.Join(append(lines, query.DataBlock(data), "", say("The data ends here.")), "\n")
 }
 
 // answer runs one call of a tool, from the arguments an agent sent to the text it reads. The
@@ -277,7 +284,7 @@ func result(tool agentTool, opening string, reading []string, data jsonx.Object)
 // now, and a configuration that may not be served is refused before anything is read. among is
 // the registered project the call named when one server serves them all (ADR 0116), nil when the
 // server serves one project: then every result says which project it was read from.
-func answer(tool agentTool, directory string, io IO, given jsonx.Object, among *registered) mcp.Result {
+func answer(tool agentTool, directory string, io IO, given jsonx.Object, among *registered, lang string) mcp.Result {
 	named := func(data jsonx.Object) jsonx.Object {
 		if among == nil {
 			return data
@@ -285,14 +292,18 @@ func answer(tool agentTool, directory string, io IO, given jsonx.Object, among *
 		return append(jsonx.Object{{Key: "project", Value: projectShown(*among)}}, data...)
 	}
 	opening := func(words string) string {
-		if among == nil {
+		words = mcpSentence(words, lang)
+		switch {
+		case among == nil:
 			return words
+		case lang == "ja":
+			return "プロジェクト「" + shownName(*among) + "」（" + among.name + "）：" + words
 		}
 		return "project " + jsonx.Stringify(shownName(*among), 0) + " (" + among.name + "): " + words
 	}
 	failed := func(failure *core.Failure) mcp.Result {
 		// What went wrong may repeat an argument or name a record: it is data too.
-		return mcp.Result{IsError: true, Text: result(tool, opening("the call failed. `error.code` and `error.message` in the data say why."), nil, named(jsonx.Object{{Key: "error", Value: errorObject(failure)}}))}
+		return mcp.Result{IsError: true, Text: result(tool, lang, opening("the call failed. `error.code` and `error.message` in the data say why."), nil, named(jsonx.Object{{Key: "error", Value: mcpError(failure, lang)}}))}
 	}
 	parsed, issues := schema.Parse(tool.arguments, given)
 	if len(issues) > 0 {
@@ -315,7 +326,7 @@ func answer(tool agentTool, directory string, io IO, given jsonx.Object, among *
 	if failure != nil {
 		return failed(failure)
 	}
-	return mcp.Result{Text: result(tool, opening(tool.document), reading, named(data))}
+	return mcp.Result{Text: result(tool, lang, opening(tool.document), reading, named(data))}
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -343,14 +354,14 @@ var projectArgument = schema.Field{Key: "project", Schema: projectNameSchema}
 // answerAmong runs one call of a tool of the server of every project. The file of projects is
 // read for every call, so a project registered or forgotten since the server started is served
 // or refused at once. The call reads the one project it names, by that project's configuration.
-func answerAmong(tool agentTool, io IO, given jsonx.Object) mcp.Result {
+func answerAmong(tool agentTool, io IO, given jsonx.Object, lang string) mcp.Result {
 	refused := func(failure *core.Failure, projects []registered) mcp.Result {
 		listed := []any{}
 		for _, project := range projects {
 			listed = append(listed, projectShown(project))
 		}
-		return mcp.Result{IsError: true, Text: result(tool, "the call failed. `error.code` and `error.message` in the data say why; `projects` lists the projects a call may name.", nil,
-			jsonx.Object{{Key: "error", Value: errorObject(failure)}, {Key: "projects", Value: listed}})}
+		return mcp.Result{IsError: true, Text: result(tool, lang, mcpSentence("the call failed. `error.code` and `error.message` in the data say why; `projects` lists the projects a call may name.", lang), nil,
+			jsonx.Object{{Key: "error", Value: mcpError(failure, lang)}, {Key: "projects", Value: listed}})}
 	}
 	projects, _, failure := loadProjects(io)
 	if failure != nil {
@@ -370,11 +381,14 @@ func answerAmong(tool agentTool, io IO, given jsonx.Object) mcp.Result {
 					own = append(own, member)
 				}
 			}
-			return answer(tool, project.directory, io, own, &project)
+			return answer(tool, project.directory, io, own, &project, lang)
 		}
 	}
 	return refused(fail("unknown_project", "No project is registered as "+jsonx.Stringify(id, 0)+". Registered: "+namesOfProjects(projects)+"."), projects)
 }
+
+// cardsReading says what each count of `cards` is, as the page of what is open counts it.
+const cardsReading = "`cards` counts as the explorer's page of what is open does: `decisions` the confirmed decisions, `bearing` those of them that bear on a disagreement or a proposal, `proposals` the proposals not settled, `conflicts` the disagreements, `unknowns` what is recorded as unknown, `fillable` those of them a document could answer; `changed`, `added` and `removed` the records the last run made or changed, made, and dropped; `mode` whether it was `full` or an update, and `first` whether it was the first."
 
 // listProjectsTool names the registered projects, with when each was indexed and what it holds.
 var listProjectsTool = agentTool{
@@ -386,10 +400,10 @@ var listProjectsTool = agentTool{
 	arguments: schema.Object(),
 }
 
-func listProjectsAmong(io IO) mcp.Result {
+func listProjectsAmong(io IO, lang string) mcp.Result {
 	projects, _, failure := loadProjects(io)
 	if failure != nil {
-		return mcp.Result{IsError: true, Text: result(listProjectsTool, "the call failed. `error.code` and `error.message` in the data say why.", nil, jsonx.Object{{Key: "error", Value: errorObject(failure)}})}
+		return mcp.Result{IsError: true, Text: result(listProjectsTool, lang, mcpSentence("the call failed. `error.code` and `error.message` in the data say why.", lang), nil, jsonx.Object{{Key: "error", Value: mcpError(failure, lang)}})}
 	}
 	listed := []any{}
 	for _, project := range projects {
@@ -400,7 +414,7 @@ func listProjectsAmong(io IO) mcp.Result {
 			opened, failure = openIndex(p)
 		}
 		if failure != nil {
-			listed = append(listed, append(entry, jsonx.Member{Key: "error", Value: errorObject(failure)}))
+			listed = append(listed, append(entry, jsonx.Member{Key: "error", Value: mcpError(failure, lang)}))
 			continue
 		}
 		cards := query.CardsOf(opened.index, opened.graph, auditRules, lastRunOf(p))
@@ -420,8 +434,9 @@ func listProjectsAmong(io IO) mcp.Result {
 	reading := []string{
 		"`projects` are the projects registered for this server, in the order they were registered. Give the `id` of one as `project` to every other tool; a call reads that project and no other.",
 		"A project whose index cannot be read is listed with `error`, which says why. No project registered means that none was added with `atlas projects add`.",
+		cardsReading,
 	}
-	return mcp.Result{Text: result(listProjectsTool, listProjectsTool.document, reading, jsonx.Object{{Key: "projects", Value: listed}})}
+	return mcp.Result{Text: result(listProjectsTool, lang, mcpSentence(listProjectsTool.document, lang), reading, jsonx.Object{{Key: "projects", Value: listed}})}
 }
 
 // withoutDialect is a JSON Schema without the key that names its dialect, which some clients
@@ -525,7 +540,7 @@ var mcpCommand = command{
 				Title:       title,
 				Description: description,
 				InputSchema: inputSchemaOf(listProjectsTool.arguments),
-				Call:        func(jsonx.Object) mcp.Result { return listProjectsAmong(in.io) },
+				Call:        func(jsonx.Object) mcp.Result { return listProjectsAmong(in.io, lang) },
 			})
 		}
 		for _, tool := range agentTools {
@@ -535,7 +550,9 @@ var mcpCommand = command{
 				Title:       title,
 				Description: description,
 				InputSchema: inputSchemaOf(tool.arguments),
-				Call:        func(arguments jsonx.Object) mcp.Result { return answer(tool, in.directory, in.io, arguments, nil) },
+				Call: func(arguments jsonx.Object) mcp.Result {
+					return answer(tool, in.directory, in.io, arguments, nil, lang)
+				},
 			}
 			if in.arguments.flags["projects"] {
 				// The project comes first, and must be given: a call reads one project (ADR 0116).
@@ -544,7 +561,7 @@ var mcpCommand = command{
 					entry.Description = readsOneProjectJa + description
 				}
 				entry.InputSchema = inputSchemaOf(schema.Object(append([]schema.Field{projectArgument}, tool.arguments.Fields()...)...))
-				entry.Call = func(arguments jsonx.Object) mcp.Result { return answerAmong(tool, in.io, arguments) }
+				entry.Call = func(arguments jsonx.Object) mcp.Result { return answerAmong(tool, in.io, arguments, lang) }
 			}
 			server.Tools = append(server.Tools, entry)
 		}
