@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lxe1anxZLf8MJXVFleKPsrEUfh9aFWAPPnY1S61R2Nw='; style-src 'sha256-ARtERAbj9WBnhSHsiM/vRSNfZrQ5/jJvk3zy02irf6I='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PzxsrXXwcF4YYYfKCe2NJ4NupkQ7oVKgqhgHAQVzn4E='; style-src 'sha256-ARtERAbj9WBnhSHsiM/vRSNfZrQ5/jJvk3zy02irf6I='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Context Atlas</title>
@@ -8128,6 +8128,7 @@ footer {
 		const exact = query.toLowerCase();
 		const hits = [];
 		const bases = [];
+		const named = /* @__PURE__ */ new Set();
 		for (const entry of indexed) {
 			const matched = /* @__PURE__ */ new Set();
 			const claimIds = [];
@@ -8221,6 +8222,8 @@ footer {
 			bases.push(score);
 			const { id, name } = entry.entity;
 			if (id.toLowerCase() === exact || name.toLowerCase() === exact) score += 1e3;
+			const kinds = new Set(typeWords(entry.entity));
+			if (terms.some((term) => bestIn(vocabulary, term, kinds)[0] > 0)) named.add(entry.entity.id);
 			hits.push({
 				entity: entry.entity,
 				score: Math.round(score * 1e3) / 1e3,
@@ -8233,7 +8236,7 @@ footer {
 		const top = bases.reduce((best, base) => Math.max(best, base), 0);
 		const threshold = Math.round(top * WEAK_HIT * 1e3);
 		const kept = hits.filter((_, position) => Math.round((bases[position] ?? 0) * 1e3) >= threshold);
-		kept.sort((a, b) => b.score - a.score || (a.entity.id < b.entity.id ? -1 : 1));
+		kept.sort((a, b) => b.score - a.score || Number(named.has(b.entity.id)) - Number(named.has(a.entity.id)) || (a.entity.id < b.entity.id ? -1 : 1));
 		return {
 			query,
 			terms,
