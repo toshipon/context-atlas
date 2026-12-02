@@ -1110,6 +1110,7 @@ export const en = {
       `The records join ${from} and ${to}: ${what}.`,
     joinsInferred: (from: string, to: string, what: string): string =>
       `An inference of the records joins ${from} and ${to}: ${what}. No source says so.`,
+    contradictedBox: ': the sources contradict one of its settings',
     inferredNote: ' (inference)',
     allowedBy: (through: string, rule: string): string =>
       through === '' ? `allowed by ${rule}` : `${through}, allowed by ${rule}`,

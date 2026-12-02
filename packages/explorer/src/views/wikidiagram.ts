@@ -2,6 +2,7 @@ import type { WikiArchitectureJson, WikiFlowJson, WikiLayerNamed, WikiRole } fro
 import type { Lookup } from '../lookup.ts';
 import { h, type Child, type VElement } from '../vnode.ts';
 import { componentHrefOfKey } from './architecture.ts';
+import { statusGlyph } from './icons.ts';
 import { arrangeRows, pathsOfLines, standingOf } from './wikilayout.ts';
 
 /**
@@ -122,10 +123,11 @@ function fitWords(kind: string, size: number, width: number): string {
 }
 
 /**
- * The lines a box of a resource says in a drawing (2026-11-30 interviews): its kind, its type
- * without the word of its provider (`security_group` of `aws_security_group.db`), and its own name
- * (`db`), so that a group named for the database is not read as the database (ADR 0125). Any other
- * box says its name on one line or two. Its full name is its title.
+ * The lines a box of a resource says in a drawing (2026-11-30 interviews): its type and its own
+ * name in the order of its address (`aws_security_group` and `.db`; the seventh interviews), so
+ * that a group named for the database is not read as the database (ADR 0125). A type too wide
+ * loses its first words. Any other box says its name on one line or two. Its full name is its
+ * title.
  */
 function drawnLines(
   lookup: Lookup,
@@ -137,8 +139,8 @@ function drawnLines(
   if (address === null) return nameLines(name, boxWidth);
   const type = address[1] ?? name;
   return [
-    fitWords(type.slice(type.indexOf('_') + 1), LABEL_SIZE - 2, boxWidth - 4),
-    fit(address[2] ?? name, LABEL_SIZE - 1, boxWidth - 6),
+    fitWords(type, LABEL_SIZE - 2, boxWidth - 4),
+    fit(`.${address[2] ?? name}`, LABEL_SIZE - 1, boxWidth - 6),
   ];
 }
 
@@ -229,6 +231,36 @@ export function boxName(lookup: Lookup, box: WikiArchitectureJson['boxes'][numbe
     : label;
 }
 
+/**
+ * The words of a rule said on a line, on one line where they fit and otherwise on two, broken
+ * before the name of the rule (`TCP 5432・` and `aws_security_group.db が許可`), each cut to the
+ * width.
+ */
+function wordsOfARule(said: string, rule: string, width: number): string[] {
+  if (widthOf(said, ARROW_SIZE) <= width) return [said];
+  const at = rule === '' ? -1 : said.indexOf(rule);
+  if (at <= 0) return [fit(said, ARROW_SIZE, width)];
+  return [said.slice(0, at), said.slice(at)].map((text) => fit(text, ARROW_SIZE, width));
+}
+
+/**
+ * Whether the sources contradict the record a box stands for, or one of its settings: a claim or
+ * a relationship of status conflict about it or a part of it (the seventh interviews).
+ */
+function contradicted(lookup: Lookup, boxId: string): boolean {
+  if (!boxId.startsWith('box:')) return false;
+  const id = boxId.slice('box:'.length);
+  const parts = lookup
+    .relationshipsOf(id)
+    .filter((edge) => edge.type === 'part_of' && edge.to === id)
+    .map((edge) => edge.from);
+  return [id, ...parts].some(
+    (one) =>
+      lookup.claimsAbout(one).some((claim) => claim.status === 'conflict') ||
+      lookup.relationshipsOf(one).some((edge) => edge.status === 'conflict'),
+  );
+}
+
 /** A rule that lets in what it names, of any vocabulary: a type ending in `allows` (ADR 0119). */
 export const letsIn = (relation: string): boolean =>
   relation.slice(relation.lastIndexOf(':') + 1) === 'allows';
@@ -247,22 +279,18 @@ export function ruleName(lookup: Lookup, arrow: WikiArchitectureJson['arrows'][n
 /**
  * The words on an arrow: those of the document or the message, the relationships recorded between
  * its ends (ADR 0079), or what it carries. Of a rule said on a line, what it lets through and the
- * rule; of a line of a rule, its word and what it lets through (ADR 0125). With `short`, the
- * words drawn on the line of a rule said on it: what it lets through, the rule left to the title.
+ * rule; of a line of a rule, its word and what it lets through (ADR 0125).
  */
 export function arrowWords(
   lookup: Lookup,
   arrow: WikiArchitectureJson['arrows'][number],
-  short = false,
 ): string | undefined {
   if (arrow.label !== undefined) return arrow.label;
   if (arrow.relations !== undefined && arrow.relations.length > 0) {
     const through = letThrough(arrow);
     const said =
       arrow.rule !== undefined
-        ? short && through !== ''
-          ? through
-          : lookup.words.wiki.allowedBy(through, ruleName(lookup, arrow))
+        ? lookup.words.wiki.allowedBy(through, ruleName(lookup, arrow))
         : lookup.words.wiki.relationsSaid(arrow.relations) +
           (through !== '' && arrow.relations.some(letsIn) ? ` ${through}` : '');
     // A line of inferences says it is one, not only by its dash (ADR 0119).
@@ -416,13 +444,17 @@ export function architectureDiagram(
       last[1] + (to[1] - last[1]) * t,
     ];
     const said = arrowWords(lookup, arrow);
-    const onLine = arrowWords(lookup, arrow, true);
-    // What a rule lets through may take a little more than a box (ADR 0125).
+    // The words on the line are those of its title and of the wiki (the seventh interviews): of
+    // a rule, what it lets through and the rule, on two lines where one is too wide (ADR 0125).
     const shown =
-      onLine === undefined
+      said === undefined
         ? undefined
-        : fit(onLine, ARROW_SIZE, arrow.rule === undefined ? CBOX_W - 10 : CBOX_W + 20);
-    const labelWidth = shown === undefined ? 0 : widthOf(shown, ARROW_SIZE) + 8;
+        : arrow.rule === undefined
+          ? [fit(said, ARROW_SIZE, CBOX_W - 10)]
+          : wordsOfARule(said, ruleName(lookup, arrow), CBOX_W * 2 + 24);
+    const labelWidth =
+      shown === undefined ? 0 : Math.max(...shown.map((text) => widthOf(text, ARROW_SIZE))) + 8;
+    const labelLines = shown?.length ?? 1;
     // Where on its line the words go: the nearest place to its middle that no other words and no
     // box take, on the line or just beside it; nowhere, when there is no such place: the words are
     // then in its title and in the list of connections (ADR 0047).
@@ -449,10 +481,15 @@ export function architectureDiagram(
               [0, -12, 12].map((lift) => [x + shift, y + lift] as const),
             );
           });
-    const place = places.find(([x, y]) => free(x, y, labelWidth));
+    const place = places.find(
+      ([x, y]) => free(x, y, labelWidth) && (labelLines === 1 || free(x, y + 13, labelWidth)),
+    );
     const [mx, my] = place ?? [0, 0];
     const wordsShown = shown !== undefined && place !== undefined && !options.compact;
-    if (wordsShown) labels.push({ x: mx, y: my, w: labelWidth });
+    if (wordsShown) {
+      labels.push({ x: mx, y: my, w: labelWidth });
+      if (labelLines > 1) labels.push({ x: mx, y: my + 13, w: labelWidth });
+    }
     const line = h(
       'g',
       {
@@ -491,19 +528,21 @@ export function architectureDiagram(
             x: round(mx - labelWidth / 2),
             y: round(my - 8),
             width: round(labelWidth),
-            height: 15,
+            height: 15 + 13 * (labelLines - 1),
             rx: 3,
           }),
-          h(
-            'text',
-            {
-              class: 'wiki-diagram__label',
-              x: round(mx),
-              y: round(my + 3),
-              'text-anchor': 'middle',
-              'font-size': ARROW_SIZE,
-            },
-            shown,
+          shown.map((text, n) =>
+            h(
+              'text',
+              {
+                class: 'wiki-diagram__label',
+                x: round(mx),
+                y: round(my + 3 + 13 * n),
+                'text-anchor': 'middle',
+                'font-size': ARROW_SIZE,
+              },
+              text,
+            ),
           ),
         ),
       );
@@ -516,11 +555,15 @@ export function architectureDiagram(
     const layer = architecture.layers.find((candidate) => candidate.id === box.layer);
     const href =
       box.component === undefined ? undefined : componentHrefOfKey(lookup, box.component);
+    const disputed = contradicted(lookup, box.id);
     const body: Child[] = [
       h(
         'title',
         {},
-        box.detail === undefined ? boxName(lookup, box) : `${boxName(lookup, box)} (${box.detail})`,
+        (box.detail === undefined
+          ? boxName(lookup, box)
+          : `${boxName(lookup, box)} (${box.detail})`) +
+          (disputed ? lookup.words.wiki.contradictedBox : ''),
       ),
       h('rect', {
         class: 'wiki-diagram__box',
@@ -530,6 +573,7 @@ export function architectureDiagram(
         height: BOX_H,
         rx: 6,
       }),
+      disputed && statusGlyph('conflict', { x: round(at.x + CBOX_W - 15), y: round(at.y + 3) }),
       drawnLines(lookup, box, CBOX_W).map((line, n, lines) =>
         h(
           'text',
@@ -565,6 +609,7 @@ export function architectureDiagram(
         {
           class: 'wiki-diagram__part',
           'data-box': box.id,
+          'data-conflict': disputed && 'true',
           'data-role': layer?.role ?? 'other',
           'data-label': box.kind === undefined ? box.label : `kind:${box.kind}`,
         },

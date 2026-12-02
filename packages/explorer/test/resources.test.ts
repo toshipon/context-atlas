@@ -82,8 +82,17 @@ describe('the lines of a drawing by resource', () => {
 
   it('draw the rule on the line it lets through, with what it lets through', () => {
     for (const [language, onLine, title] of [
-      ['en', 'TCP 5432 (inference)', 'TCP 5432, allowed by aws_security_group.db (inference)'],
-      ['ja', 'TCP 5432（推測）', 'TCP 5432・aws_security_group.db が許可（推測）'],
+      // The words on the line are those of the wiki, not a part of them (the seventh interviews).
+      [
+        'en',
+        'TCP 5432, allowed by aws_security_group.db (inference)',
+        'TCP 5432, allowed by aws_security_group.db (inference)',
+      ],
+      [
+        'ja',
+        'TCP 5432・aws_security_group.db が許可（推測）',
+        'TCP 5432・aws_security_group.db が許可（推測）',
+      ],
     ] as const) {
       for (const page of ['overview', 'architecture']) {
         const tree = pageView(createLookup(built, language), { page: 'wiki', id: page });
@@ -160,10 +169,10 @@ const textsOfBoxes = (data: ExplorerData, language: 'en' | 'ja'): Map<string, st
  */
 describe('the boxes of a drawing by resource', () => {
   it('say the kind and the name, the full name in their title', () => {
-    expect([...textsOfBoxes(built, 'ja').values()]).toEqual([
-      ['ecs_service', 'api', 'containers'],
-      ['db_instance', 'orders', 'database'],
-    ]);
+    // In the order of the address of Terraform (the seventh interviews), the detail last.
+    expect(
+      [...textsOfBoxes(built, 'ja').values()].map((texts) => texts.slice(0, -1).join('')),
+    ).toEqual(['aws_ecs_service.api', 'aws_db_instance.orders']);
     const tree = pageView(createLookup(built, 'ja'), { page: 'wiki', id: 'architecture' });
     const titles = elementsOf(tree)
       .filter((element) => typeof element.attrs['data-box'] === 'string')
@@ -180,8 +189,8 @@ describe('the boxes of a drawing by resource', () => {
     for (const box of boxes) {
       const [kind = '', name = ''] = said.get(box.id) ?? [];
       const label = box.label;
-      const type = label.slice(label.indexOf('_') + 1, label.lastIndexOf('.'));
-      expect(name, label).toBe(label.slice(label.lastIndexOf('.') + 1));
+      const type = label.slice(0, label.lastIndexOf('.'));
+      expect(name, label).toBe(label.slice(label.lastIndexOf('.')));
       const tail = kind.replace(/^…/, '');
       expect(type.endsWith(tail), `${label}: ${kind}`).toBe(true);
       // What is left out is whole words.
@@ -189,5 +198,24 @@ describe('the boxes of a drawing by resource', () => {
         expect(type.slice(0, type.length - tail.length).endsWith('_'), kind).toBe(true);
     }
     expect([...said.values()].map(([kind]) => kind)).toContain('…firewall_policy');
+  });
+});
+
+/**
+ * A box of a resource whose settings the sources contradict is marked (the seventh interviews):
+ * docs/runbook.md says 7 days where the configuration of aws_db_instance.orders sets 14.
+ */
+describe('a box of a resource whose settings are contradicted', () => {
+  it('is marked, and says so in its title', () => {
+    const tree = pageView(createLookup(built, 'ja'), { page: 'wiki', id: 'architecture' });
+    const boxes = elementsOf(tree).filter(
+      (element) => typeof element.attrs['data-box'] === 'string',
+    );
+    const marked = boxes.filter((box) => box.attrs['data-conflict'] !== undefined);
+    expect(marked.map((box) => box.attrs['data-box'])).toEqual([
+      'box:resource:infra/aws_db_instance.orders',
+    ]);
+    const title = elementsOf(marked[0] ?? tree).find((element) => element.tag === 'title');
+    expect(textOf(title ?? tree)).toContain('矛盾する記述があります');
   });
 });

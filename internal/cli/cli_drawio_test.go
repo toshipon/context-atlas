@@ -264,3 +264,13 @@ func TestAtlasExportDrawsResourcesWhenThePartsAreFew(t *testing.T) {
 		t.Fatalf("--level components: %d %v", code, output)
 	}
 }
+
+// What a drawing by resource says of a drawing cut by a limit is said in Japanese too (the
+// seventh interviews: "Cut by …" was left in English).
+func TestADrawingCutByALimitSaysSoInJapanese(t *testing.T) {
+	p := exampleProject(t, "synthetic-multi-environment-project")
+	_, text, _ := p.atlas("--lang", "ja", "export", "--format", "drawio", "--level", "resources", "--max-entities", "3", "--out", "cut.drawio")
+	if !strings.Contains(text, "上限（maxEntities）で途中までを描きました。ほかの部分を描くには --seed・--depth・--max-entities を付けてください。") || strings.Contains(text, "Cut by") {
+		t.Errorf("the drawing cut by a limit:\n%s", text)
+	}
+}

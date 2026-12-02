@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-b9DckZaeq8gNlCJSKTtiI79CsfdbizJ9Zqr0BcbAJos='; style-src 'sha256-ARtERAbj9WBnhSHsiM/vRSNfZrQ5/jJvk3zy02irf6I='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9DuQ21Sih0e9i5k6SXCBUWygwwfVjsEGs8Lg8nVQdUQ='; style-src 'sha256-ZCN1hVDNcqOeWu9qaozlX61/Jd15vumMZ6rHq8iPOWE='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Context Atlas</title>
@@ -2868,6 +2868,12 @@ footer {
   color: var(--ink-muted);
   font-size: 0.85em;
 }
+
+/* A box of a resource whose settings the sources contradict: the dash of a disputed record */
+.wiki-diagram__part[data-conflict] .wiki-diagram__box {
+  stroke: var(--disputed);
+  stroke-dasharray: 5 3;
+}
 </style>
 </head>
 <body>
@@ -3737,6 +3743,7 @@ footer {
 			relationsSaid: (relations) => relations.map((relation) => relationWord(EN_RELATIONS, relation)).join(" / "),
 			joins: (from, to, what) => `The records join ${from} and ${to}: ${what}.`,
 			joinsInferred: (from, to, what) => `An inference of the records joins ${from} and ${to}: ${what}. No source says so.`,
+			contradictedBox: ": the sources contradict one of its settings",
 			inferredNote: " (inference)",
 			allowedBy: (through, rule) => through === "" ? `allowed by ${rule}` : `${through}, allowed by ${rule}`,
 			connects: (from, to, ports, rule, inferred) => `${from} can connect to ${to}${ports === "" ? "" : ` on ${ports}`}, by the rule of ${rule}${inferred ? ": an inference; no source says so" : ""}.`,
@@ -5380,6 +5387,7 @@ footer {
 			relationsSaid: (relations) => relations.map((relation) => relationWord(RELATIONSHIPS, relation)).join(" / "),
 			joins: (from, to, what) => `記録上、${from} と ${to} がつながっています（${what}）。`,
 			joinsInferred: (from, to, what) => `推測では、${from} と ${to} がつながっています（${what}）。ソースにそう書かれてはいません。`,
+			contradictedBox: "：設定に矛盾する記述があります",
 			inferredNote: "（推測）",
 			allowedBy: (through, rule) => through === "" ? `${rule} が許可` : `${through}・${rule} が許可`,
 			connects: (from, to, ports, rule, inferred) => `${from} は ${to} に${ports === "" ? "" : ` ${ports} で`}接続できます（${rule} の規則から${inferred ? "。推測で、ソースにそう書かれてはいません" : ""}）。`,
@@ -8796,8 +8804,7 @@ footer {
 		const name = boxName(lookup, box);
 		const address = box.kind === void 0 ? ADDRESS.exec(name) : null;
 		if (address === null) return nameLines(name, boxWidth);
-		const type = address[1] ?? name;
-		return [fitWords(type.slice(type.indexOf("_") + 1), 11, boxWidth - 4), fit(address[2] ?? name, 12, boxWidth - 6)];
+		return [fitWords(address[1] ?? name, 11, boxWidth - 4), fit(`.${address[2] ?? name}`, 12, boxWidth - 6)];
 	}
 	function nameSize(lines, boxWidth) {
 		if (lines.length === 2) return lines.every((line) => widthOf(line, 12) <= boxWidth - 10) ? 12 : 11;
@@ -8839,6 +8846,17 @@ footer {
 		const label = box.kind === void 0 ? box.label : box.kind.startsWith("layer:") ? lookup.words.wiki.role[box.kind.slice(6)] : box.kind in lookup.words.wiki.kindOfParts ? lookup.words.wiki.kindOfParts[box.kind] : box.label;
 		return box.members !== void 0 && box.members > 1 ? lookup.words.wiki.grouped(label, box.members) : label;
 	}
+	function wordsOfARule(said, rule, width) {
+		if (widthOf(said, ARROW_SIZE) <= width) return [said];
+		const at = rule === "" ? -1 : said.indexOf(rule);
+		if (at <= 0) return [fit(said, ARROW_SIZE, width)];
+		return [said.slice(0, at), said.slice(at)].map((text) => fit(text, ARROW_SIZE, width));
+	}
+	function contradicted(lookup, boxId) {
+		if (!boxId.startsWith("box:")) return false;
+		const id = boxId.slice(4);
+		return [id, ...lookup.relationshipsOf(id).filter((edge) => edge.type === "part_of" && edge.to === id).map((edge) => edge.from)].some((one) => lookup.claimsAbout(one).some((claim) => claim.status === "conflict") || lookup.relationshipsOf(one).some((edge) => edge.status === "conflict"));
+	}
 	const letsIn = (relation) => relation.slice(relation.lastIndexOf(":") + 1) === "allows";
 	function letThrough(arrow) {
 		return `${(arrow.protocols ?? []).map((protocol) => protocol.toUpperCase()).join("/")} ${(arrow.ports ?? []).join(", ")}`.trim();
@@ -8846,11 +8864,11 @@ footer {
 	function ruleName(lookup, arrow) {
 		return arrow.rule === void 0 ? "" : lookup.entity(arrow.rule)?.name ?? arrow.rule;
 	}
-	function arrowWords(lookup, arrow, short = false) {
+	function arrowWords(lookup, arrow) {
 		if (arrow.label !== void 0) return arrow.label;
 		if (arrow.relations !== void 0 && arrow.relations.length > 0) {
 			const through = letThrough(arrow);
-			return (arrow.rule !== void 0 ? short && through !== "" ? through : lookup.words.wiki.allowedBy(through, ruleName(lookup, arrow)) : lookup.words.wiki.relationsSaid(arrow.relations) + (through !== "" && arrow.relations.some(letsIn) ? ` ${through}` : "")) + (arrow.inferred === true ? lookup.words.wiki.inferredNote : "");
+			return (arrow.rule !== void 0 ? lookup.words.wiki.allowedBy(through, ruleName(lookup, arrow)) : lookup.words.wiki.relationsSaid(arrow.relations) + (through !== "" && arrow.relations.some(letsIn) ? ` ${through}` : "")) + (arrow.inferred === true ? lookup.words.wiki.inferredNote : "");
 		}
 		return arrow.carries === void 0 ? void 0 : lookup.words.wiki.carries[arrow.carries];
 	}
@@ -8945,9 +8963,9 @@ footer {
 			const last = points[points.length - 2] ?? from;
 			const along = (t) => [last[0] + (to[0] - last[0]) * t, last[1] + (to[1] - last[1]) * t];
 			const said = arrowWords(lookup, arrow);
-			const onLine = arrowWords(lookup, arrow, true);
-			const shown = onLine === void 0 ? void 0 : fit(onLine, ARROW_SIZE, arrow.rule === void 0 ? 98 : 128);
-			const labelWidth = shown === void 0 ? 0 : widthOf(shown, ARROW_SIZE) + 8;
+			const shown = said === void 0 ? void 0 : arrow.rule === void 0 ? [fit(said, ARROW_SIZE, 98)] : wordsOfARule(said, ruleName(lookup, arrow), 240);
+			const labelWidth = shown === void 0 ? 0 : Math.max(...shown.map((text) => widthOf(text, ARROW_SIZE))) + 8;
+			const labelLines = shown?.length ?? 1;
 			const place = (a.y === b.y ? [
 				.5,
 				.3,
@@ -8987,14 +9005,21 @@ footer {
 					-12,
 					12
 				].map((lift) => [x + shift, y + lift]));
-			})).find(([x, y]) => free(x, y, labelWidth));
+			})).find(([x, y]) => free(x, y, labelWidth) && (labelLines === 1 || free(x, y + 13, labelWidth)));
 			const [mx, my] = place ?? [0, 0];
 			const wordsShown = shown !== void 0 && place !== void 0 && !options.compact;
-			if (wordsShown) labels.push({
-				x: mx,
-				y: my,
-				w: labelWidth
-			});
+			if (wordsShown) {
+				labels.push({
+					x: mx,
+					y: my,
+					w: labelWidth
+				});
+				if (labelLines > 1) labels.push({
+					x: mx,
+					y: my + 13,
+					w: labelWidth
+				});
+			}
 			const line = h("g", {
 				class: "wiki-diagram__arrow",
 				"data-arrow": `${arrow.from} ${arrow.to}`,
@@ -9016,15 +9041,15 @@ footer {
 				x: round(mx - labelWidth / 2),
 				y: round(my - 8),
 				width: round(labelWidth),
-				height: 15,
+				height: 15 + 13 * (labelLines - 1),
 				rx: 3
-			}), h("text", {
+			}), shown.map((text, n) => h("text", {
 				class: "wiki-diagram__label",
 				x: round(mx),
-				y: round(my + 3),
+				y: round(my + 3 + 13 * n),
 				"text-anchor": "middle",
 				"font-size": ARROW_SIZE
-			}, shown)));
+			}, text))));
 			return line;
 		});
 		const boxes = architecture.boxes.flatMap((box) => {
@@ -9032,8 +9057,9 @@ footer {
 			if (at === void 0) return [];
 			const layer = architecture.layers.find((candidate) => candidate.id === box.layer);
 			const href = box.component === void 0 ? void 0 : componentHrefOfKey(lookup, box.component);
+			const disputed = contradicted(lookup, box.id);
 			const body = [
-				h("title", {}, box.detail === void 0 ? boxName(lookup, box) : `${boxName(lookup, box)} (${box.detail})`),
+				h("title", {}, (box.detail === void 0 ? boxName(lookup, box) : `${boxName(lookup, box)} (${box.detail})`) + (disputed ? lookup.words.wiki.contradictedBox : "")),
 				h("rect", {
 					class: "wiki-diagram__box",
 					x: round(at.x),
@@ -9041,6 +9067,10 @@ footer {
 					width: CBOX_W,
 					height: BOX_H,
 					rx: 6
+				}),
+				disputed && statusGlyph("conflict", {
+					x: round(at.x + CBOX_W - 15),
+					y: round(at.y + 3)
 				}),
 				drawnLines(lookup, box, CBOX_W).map((line, n, lines) => h("text", {
 					class: "wiki-diagram__name",
@@ -9060,6 +9090,7 @@ footer {
 			return [h("g", {
 				class: "wiki-diagram__part",
 				"data-box": box.id,
+				"data-conflict": disputed && "true",
 				"data-role": layer?.role ?? "other",
 				"data-label": box.kind === void 0 ? box.label : `kind:${box.kind}`
 			}, href === void 0 ? body : h("a", { href }, body))];

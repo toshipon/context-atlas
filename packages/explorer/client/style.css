@@ -2860,3 +2860,9 @@ footer {
   color: var(--ink-muted);
   font-size: 0.85em;
 }
+
+/* A box of a resource whose settings the sources contradict: the dash of a disputed record */
+.wiki-diagram__part[data-conflict] .wiki-diagram__box {
+  stroke: var(--disputed);
+  stroke-dasharray: 5 3;
+}
