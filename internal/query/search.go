@@ -51,6 +51,8 @@ type SearchHit struct {
 	PartClaimIDs []string
 	// For each term that was found, where it was found best.
 	Why []Why
+	// Whether, for a reader, the entity is of the kind a term of the query names.
+	named bool
 }
 
 // Why says where a term of a query was found best: the field, the word of the index that
@@ -590,6 +592,16 @@ func SearchIndex(index *core.Index, request SearchRequest) (*SearchResult, *core
 			score += 1000
 		}
 		hit := SearchHit{Entity: entry.entity, Score: jsmath.Round(float64(score*1000)) / 1000, Matched: []string{}, ClaimIDs: claimIDs, PartClaimIDs: partClaimIDs, Why: why}
+		// Of hits that count the same for a reader, what is of the kind a term names comes before
+		// what only names it, such as a setting that holds its ID (the seventh interviews).
+		if request.ForReader {
+			for i, term := range terms {
+				if quality, _, _ := bestIn(term, termLengths[i], typeWords(entry.entity)); quality > 0 {
+					hit.named = true
+					break
+				}
+			}
+		}
 		for field, found := range matched {
 			if found {
 				hit.Matched = append(hit.Matched, fieldOrder[field])
@@ -618,6 +630,9 @@ func SearchIndex(index *core.Index, request SearchRequest) (*SearchResult, *core
 	sort.SliceStable(hits, func(i, j int) bool {
 		if hits[i].Score != hits[j].Score {
 			return hits[i].Score > hits[j].Score
+		}
+		if hits[i].named != hits[j].named {
+			return hits[i].named
 		}
 		return jstext.Less(hits[i].Entity.ID, hits[j].Entity.ID)
 	})

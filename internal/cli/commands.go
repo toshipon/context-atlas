@@ -666,6 +666,11 @@ func throughTheVocabulary(result *query.SearchResult) []string {
 			}
 		}
 	}
+	// A phrase found only joined (securitygroup) is said as the table writes it.
+	for i, pair := range out {
+		term, word, _ := strings.Cut(pair, " → ")
+		out[i] = term + " → " + query.VocabularyWord(term, word)
+	}
 	return out
 }
 
