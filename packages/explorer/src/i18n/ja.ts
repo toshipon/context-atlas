@@ -1273,7 +1273,7 @@ export const ja: Words = {
     offNetwork:
       'この案件では質問は無効です。この案件のモデルはこのマシンの外にあり、このサーバーはネットワークの利用を許されていません。このサーバーのほかの案件では、これまでどおり質問できます。',
     offNetworkHow:
-      '有効にするには、`atlas serve --projects --allow-network` で起動し直すか、このマシンのモデルを環境変数で指定してください：`ATLAS_MODEL_PROVIDER=command ATLAS_MODEL_COMMAND="<program>" ATLAS_MODEL_LOCAL=1`。',
+      '有効にするには、`projects.json` のこの案件の行に `"allowNetwork": true` を書く（`atlas projects add <id> --allow-network` で登録しても同じです）か、`atlas serve --projects --allow-network` で起動し直すか、このマシンのモデルを環境変数で指定してください：`ATLAS_MODEL_PROVIDER=command ATLAS_MODEL_COMMAND="<program>" ATLAS_MODEL_LOCAL=1`。',
     inferred: (by: string): string => `${by} が引用した行から推測したもので、記録ではありません。`,
     sources: '出典',
     citationTitle: (number: number): string => `出典 ${n(number)}`,

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GZgofI9qSLaP1hKAxsnyr6pwIzXGYUapqAyMHpYgNao='; style-src 'sha256-itDi8Bdvnzzik4eClUeZ5EWqA3rh9yjdvnM5SVYT7Xc='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9lG8BaH+os5xAFxJZRh0kSUc10ZwfsksTZP4KO9rqCM='; style-src 'sha256-itDi8Bdvnzzik4eClUeZ5EWqA3rh9yjdvnM5SVYT7Xc='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Context Atlas</title>
@@ -3934,7 +3934,7 @@ footer {
 			off: "Questions are off for this project: none of its sources may be sent to a model. The other projects of this server are asked as before.",
 			offHow: "To allow them, set `\"agentExtraction\": true` on the sources whose text may be sent, in `.atlas/config.json` of this project, and start `atlas serve --projects` again.",
 			offNetwork: "Questions are off for this project: its model is off this machine, and this server was not allowed the network. The other projects of this server are asked as before.",
-			offNetworkHow: "To allow them, start `atlas serve --projects --allow-network` again, or name a model of this machine in the environment: `ATLAS_MODEL_PROVIDER=command ATLAS_MODEL_COMMAND=\"<program>\" ATLAS_MODEL_LOCAL=1`.",
+			offNetworkHow: "To allow them, set `\"allowNetwork\": true` in the line of this project in `projects.json` (or register it with `atlas projects add <id> --allow-network`), or start `atlas serve --projects --allow-network` again, or name a model of this machine in the environment: `ATLAS_MODEL_PROVIDER=command ATLAS_MODEL_COMMAND=\"<program>\" ATLAS_MODEL_LOCAL=1`.",
 			inferred: (by) => `Inferred by ${by} from the lines it cites; not a record.`,
 			sources: "Sources",
 			citationTitle: (number) => `Source ${n$1(number)}`,
@@ -5574,7 +5574,7 @@ footer {
 			off: "この案件では質問は無効です。モデルに送ってよいソースがありません。このサーバーのほかの案件では、これまでどおり質問できます。",
 			offHow: "有効にするには、この案件の `.atlas/config.json` で、本文を送ってよいソースに `\"agentExtraction\": true` を設定し、`atlas serve --projects` を起動し直してください。",
 			offNetwork: "この案件では質問は無効です。この案件のモデルはこのマシンの外にあり、このサーバーはネットワークの利用を許されていません。このサーバーのほかの案件では、これまでどおり質問できます。",
-			offNetworkHow: "有効にするには、`atlas serve --projects --allow-network` で起動し直すか、このマシンのモデルを環境変数で指定してください：`ATLAS_MODEL_PROVIDER=command ATLAS_MODEL_COMMAND=\"<program>\" ATLAS_MODEL_LOCAL=1`。",
+			offNetworkHow: "有効にするには、`projects.json` のこの案件の行に `\"allowNetwork\": true` を書く（`atlas projects add <id> --allow-network` で登録しても同じです）か、`atlas serve --projects --allow-network` で起動し直すか、このマシンのモデルを環境変数で指定してください：`ATLAS_MODEL_PROVIDER=command ATLAS_MODEL_COMMAND=\"<program>\" ATLAS_MODEL_LOCAL=1`。",
 			inferred: (by) => `${by} が引用した行から推測したもので、記録ではありません。`,
 			sources: "出典",
 			citationTitle: (number) => `出典 ${n(number)}`,

@@ -1364,7 +1364,7 @@ export const en = {
     offNetwork:
       'Questions are off for this project: its model is off this machine, and this server was not allowed the network. The other projects of this server are asked as before.',
     offNetworkHow:
-      'To allow them, start `atlas serve --projects --allow-network` again, or name a model of this machine in the environment: `ATLAS_MODEL_PROVIDER=command ATLAS_MODEL_COMMAND="<program>" ATLAS_MODEL_LOCAL=1`.',
+      'To allow them, set `"allowNetwork": true` in the line of this project in `projects.json` (or register it with `atlas projects add <id> --allow-network`), or start `atlas serve --projects --allow-network` again, or name a model of this machine in the environment: `ATLAS_MODEL_PROVIDER=command ATLAS_MODEL_COMMAND="<program>" ATLAS_MODEL_LOCAL=1`.',
     inferred: (by: string): string => `Inferred by ${by} from the lines it cites; not a record.`,
     sources: 'Sources',
     citationTitle: (number: number): string => `Source ${n(number)}`,
