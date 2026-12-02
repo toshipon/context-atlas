@@ -92,11 +92,29 @@ func Audit(index *core.Index, graph *core.Graph, rules AuditRules, last *LastRun
 			pairsOf[claimID] = append(pairsOf[claimID], relationship.ID)
 		}
 	}
+	// A claim of what a record that is itself open says, of the same status and about it alone,
+	// is the record's row (the interviews of 2026-12-03): a proposed decision and what it would
+	// decide are one proposal.
+	ownClaims := map[string][]string{}
+	folded := map[string]bool{}
+	for _, claim := range claims {
+		if len(claim.SubjectIDs) != 1 || (claim.Status != core.Conflict && claim.Status != core.Proposal) {
+			continue
+		}
+		if subject := graph.Entity(claim.SubjectIDs[0]); subject != nil && subject.Status == claim.Status {
+			ownClaims[subject.ID] = append(ownClaims[subject.ID], claim.ID)
+			folded[claim.ID] = true
+		}
+	}
 	items := []any{}
 	for _, kind := range auditKinds {
 		for _, entity := range entities {
 			if entity.Status == kind {
-				items = append(items, fillable(item(entity.ID, kind, entity.EvidenceIDs, entity.ID), kind, true))
+				row := item(entity.ID, kind, entity.EvidenceIDs, entity.ID)
+				if own := ownClaims[entity.ID]; len(own) > 0 {
+					row = append(row, jsonx.Member{Key: "claimIds", Value: anyOf(own)})
+				}
+				items = append(items, fillable(row, kind, true))
 			}
 		}
 		for _, relationship := range relationships {
@@ -105,7 +123,7 @@ func Audit(index *core.Index, graph *core.Graph, rules AuditRules, last *LastRun
 			}
 		}
 		for _, claim := range claims {
-			if claim.Status != kind {
+			if claim.Status != kind || folded[claim.ID] {
 				continue
 			}
 			row := item(claim.ID, kind, claim.EvidenceIDs, claim.SubjectIDs...)

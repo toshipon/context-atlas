@@ -45,10 +45,13 @@ const (
 	// when a run names them.
 	ExplainRole          = "role"
 	ExplainDecisionTitle = "decision-title"
+	// What a decision record decides or proposes, in one sentence in the language of the reader,
+	// from the lines of its decision (the interviews of 2026-12-03). Asked only when named.
+	ExplainDecisionLine = "decision-line"
 )
 
 // OnlyWhenNamed are the kinds a run asks for only when it names them (ADR 0120).
-var OnlyWhenNamed = map[string]bool{ExplainRole: true, ExplainDecisionTitle: true}
+var OnlyWhenNamed = map[string]bool{ExplainRole: true, ExplainDecisionTitle: true, ExplainDecisionLine: true}
 
 // oneLineVersion changes when the question of a role or a title changes: those are asked again,
 // and nothing else is.
@@ -56,10 +59,12 @@ const oneLineVersion = "2"
 
 // OneLine says whether an explanation of a kind is one sentence, which stands for a line of the
 // source in the language of the reader (ADR 0120).
-func OneLine(kind string) bool { return kind == ExplainRole || kind == ExplainDecisionTitle }
+func OneLine(kind string) bool {
+	return kind == ExplainRole || kind == ExplainDecisionTitle || kind == ExplainDecisionLine
+}
 
 // ExplanationKinds in the order a run asks for them.
-var ExplanationKinds = []string{ExplainProject, ExplainArchitecture, ExplainComponent, ExplainEnvironments, ExplainPointers, ExplainFeature, ExplainWikiPage, ExplainWikiSection, ExplainRole, ExplainDecisionTitle}
+var ExplanationKinds = []string{ExplainProject, ExplainArchitecture, ExplainComponent, ExplainEnvironments, ExplainPointers, ExplainFeature, ExplainWikiPage, ExplainWikiSection, ExplainRole, ExplainDecisionTitle, ExplainDecisionLine}
 
 // IsWiki says whether a kind is a page of the wiki.
 func IsWiki(kind string) bool { return kind == ExplainWikiPage || kind == ExplainWikiSection }
@@ -230,6 +235,7 @@ func ExplanationKey(task ExplanationTask, excerpts []Excerpt, language string) s
 
 var explanationTasks = map[string]string{
 	ExplainRole:          "Say in one sentence what this directory of code is for, as the cited lines (its package comment or its README) say it, for a reader who does not read their language. Do not write the name of the directory or of the package: the sentence is shown next to it, and a name the lines do not write fails the check. Say nothing they do not say. Copy the phrase of the lines your sentence rests on, exactly, as the quote.",
+	ExplainDecisionLine:  "Say in one short sentence what this decision record decides, or proposes when it is a proposal, as its cited lines say it, for a reader who does not read their language. Keep its number. Say nothing the lines do not say. Copy the phrase of the lines your sentence rests on, exactly, as the quote.",
 	ExplainDecisionTitle: "Say the title of this decision record in one sentence, as its cited line says it, for a reader who does not read its language: what was decided, in a short phrase. Keep its number. Say nothing the line does not say. Copy the phrase of the line your sentence rests on, exactly, as the quote.",
 	ExplainProject:       "Explain the big picture of this system to someone new to it, in three to five sentences organised by what a newcomer needs. The first sentence names the service and says what it is and for whom, as the excerpts say it, and cites the line of the title that names it with the lines that say what it is. Never write how a repository is built or kept (how its documents are generated, its tools, its folders). Then: who uses it and through what (the clients), its main features and its main flows, then where the parts of the system live at a high level. Say why only when the excerpts give a reason; otherwise do not invent rationale. A sentence may draw on several excerpts at once. Stay at that level: leave out the details of one interface (headers, status codes, fields) and of one feature.",
 	ExplainComponent:     "Explain this component by covering the topics a newcomer needs, in this order when the excerpts support them: purpose (what it is for), responsibilities (what it does), dependencies (what it depends on and what depends on it, from `facts.around` and the excerpts), implementation (its key settings and how it is wired), and rationale (why, only when the excerpts say it). When `facts.topics` marks rationale missing, say that the reason is not recorded; never invent why. Organise as short paragraphs under those headings, or as a short sequence of sentences in that order when one topic has little to say.",

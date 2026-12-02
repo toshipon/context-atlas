@@ -244,8 +244,14 @@ export const ja: Words = {
     decisionsNote: (bearing: number): string => `うち未解決の論点に関わるもの ${n(bearing)} 件`,
     countedOnce: '論点ごとに 1 件（言っている記録の数ではありません）',
     shared: (conflicts: number, proposals: number): string =>
-      `${conflicts === 1 ? '矛盾' : `矛盾 ${n(conflicts)} 件`} + ${proposals === 1 ? '未決の提案' : `未決の提案 ${n(proposals)} 件`}`,
-    sharedLead: '同じ決定とチケットに関わるので、まとめて示します。',
+      [
+        conflicts === 0 ? '' : conflicts === 1 ? '矛盾' : `矛盾 ${n(conflicts)} 件`,
+        proposals === 0 ? '' : proposals === 1 ? '未決の提案' : `未決の提案 ${n(proposals)} 件`,
+      ]
+        .filter((part) => part !== '')
+        .join('と'),
+    sharedLead: (count: number): string =>
+      `上のカードに数えた論点のうち、同じ決定とチケットに関わる ${n(count)} 件です。まとめて示します。`,
     sharedAbove: (title: string): string =>
       `同じ決定とチケットに関わるものと一緒に、上の「${title}」に示しました。`,
     unknownsLead: (total: number, fillable: number, coverage: number): string =>
@@ -1038,6 +1044,8 @@ export const ja: Words = {
     legendNoRole: '説明の記録なし（書くなら package のコメントに）',
     legendLayer: (layer: string, n: number): string => `${layer}（${String(n)} 件）`,
     generatedLine: '（生成した要約・推測）',
+    sourceFolded: '原文',
+    decidedBy: (decision: string): string => `${decision} の決定：`,
     legendParts: '主な部品',
     legendGenerated: '破線の帯：モデルが書いた文。引用した行で確かめられた文だけを載せています',
     legendCounts: {
@@ -1251,6 +1259,20 @@ export const ja: Words = {
     nearDocuments: '質問に近い文書：',
     notConnected: (name: string, holds: string): string =>
       `接続していないため参照していません：${name}（${holds}）`,
+    whole: (
+      counts: readonly { kind: 'proposal' | 'conflict' | 'unknown' | 'decision'; count: number }[],
+    ): string => {
+      const of = {
+        proposal: '未決の提案',
+        conflict: '矛盾',
+        unknown: '不明',
+        decision: '確定した決定',
+      };
+      const places = [
+        ...new Set(counts.map((item) => (item.kind === 'decision' ? '#/decisions' : '#/gaps'))),
+      ];
+      return `この答えは一部かもしれません。記録には${counts.map((item) => `${of[item.kind]}が ${n(item.count)} 件`).join('、')}あります。すべては ${places.join(' と ')} にあります。`;
+    },
     connect: (name: string, adapter: string): string =>
       `${name} を接続するには、\`.atlas/config.json\` の sources に \`"adapter": "${adapter}"\` のソースを足します。`,
     send: '質問する',
@@ -1275,7 +1297,7 @@ export const ja: Words = {
     offNetwork:
       'この案件では質問は無効です。この案件のモデルはこのマシンの外にあり、このサーバーはネットワークの利用を許されていません。このサーバーのほかの案件では、これまでどおり質問できます。',
     offNetworkHow:
-      '有効にするには、`atlas serve --projects --allow-network` で起動し直すか、このマシンのモデルを環境変数で指定してください：`ATLAS_MODEL_PROVIDER=command ATLAS_MODEL_COMMAND="<program>" ATLAS_MODEL_LOCAL=1`。',
+      '有効にするには、`projects.json` のこの案件の行に `"allowNetwork": true` を書く（`atlas projects add <id> --allow-network` で登録しても同じです）か、`atlas serve --projects --allow-network` で起動し直すか、このマシンのモデルを環境変数で指定してください：`ATLAS_MODEL_PROVIDER=command ATLAS_MODEL_COMMAND="<program>" ATLAS_MODEL_LOCAL=1`。',
     inferred: (by: string): string => `${by} が引用した行から推測したもので、記録ではありません。`,
     sources: '出典',
     citationTitle: (number: number): string => `出典 ${n(number)}`,

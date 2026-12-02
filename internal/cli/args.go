@@ -2,7 +2,10 @@
 // domains and languages are wired in.
 package cli
 
-import "strings"
+import (
+	"maps"
+	"strings"
+)
 
 // option describes one option of a command.
 type option struct {
@@ -20,6 +23,17 @@ type parsed struct {
 	values      map[string]string
 	lists       map[string][]string
 	positionals []string
+}
+
+// with is the same arguments with one more flag given.
+func (p *parsed) with(flag string) *parsed {
+	copied := *p
+	copied.flags = maps.Clone(p.flags)
+	if copied.flags == nil {
+		copied.flags = map[string]bool{}
+	}
+	copied.flags[flag] = true
+	return &copied
 }
 
 func (p *parsed) value(name string) (string, bool) {

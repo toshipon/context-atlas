@@ -499,3 +499,62 @@ func TestAProjectWhoseProviderNeedsTheNetworkIsServedWithoutQuestions(t *testing
 		t.Errorf("alpha was asked: %v", answer)
 	}
 }
+
+// Questions of a project whose model is off this machine are allowed by its line in the file of
+// projects, so that `atlas serve --projects` needs no --allow-network each time it starts (the
+// interviews of 2026-12-03). A project registered without it is served as before.
+func TestAProjectRegisteredWithTheNetworkIsAskedWithoutTheOption(t *testing.T) {
+	config := home(t)
+	alpha := askProject(t, true)
+	gamma := askProject(t, true)
+	for _, p := range []*testProject{alpha, gamma} {
+		p.with(nil, "index")
+	}
+	if code, _, stderr := alpha.inHome(config, "projects", "add", "alpha", "--allow-network"); code != 0 {
+		t.Fatal(stderr)
+	}
+	alpha.inHome(config, "projects", "add", "gamma", "--dir", gamma.directory)
+	bytes, err := os.ReadFile(filepath.Join(config, "context-atlas", "projects.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	saved := string(bytes)
+	if !strings.Contains(saved, `"allowNetwork": true`) || strings.Count(saved, "allowNetwork") != 1 {
+		t.Errorf("the file of projects does not say which project may use the network:\n%s", saved)
+	}
+	getenv := func(name string) string {
+		if name == "XDG_CONFIG_HOME" {
+			return config
+		}
+		return ""
+	}
+	address := servingWith(t, newProject(t, ""), getenv, nil, "--projects", "--watch", "0")
+	if off := at(serverGet(t, address, "/p/alpha"+serve.DataPath), "projects.questionsOff"); off != nil {
+		t.Errorf("alpha's questions are off: %v", off)
+	}
+	if off := at(serverGet(t, address, "/p/gamma"+serve.DataPath), "projects.questionsOff"); off != "network_not_allowed" {
+		t.Errorf("gamma's questions are not off: %v", off)
+	}
+}
+
+// A project registered without a name is shown on a server of several by the name its documents
+// give it, not by its ID (the interviews of 2026-12-03); one registered with a name keeps it.
+func TestAProjectRegisteredWithoutANameIsShownByTheNameOfItsDocuments(t *testing.T) {
+	config := home(t)
+	orders := fixture(t, "synthetic-aws-project", "")
+	orders.catalog = BuiltInDomains
+	named := askProject(t, false)
+	named.with(nil, "index")
+	if code, _, stderr := orders.inHome(config, "projects", "add", "alpha-multi"); code != 0 {
+		t.Fatal(stderr)
+	}
+	orders.inHome(config, "projects", "add", "beta", "--name", "Beta 社", "--dir", named.directory)
+	address := servingWith(t, newProject(t, ""), inHomeEnv(config), agent.NewFakeExplainer(), "--projects", "--watch", "0")
+	list, _ := at(serverGet(t, address, "/p/beta"+serve.DataPath), "projects.list").([]any)
+	if len(list) != 2 || at(list[0], "described") != "Orders service (synthetic)" || at(list[0], "title") != nil {
+		t.Errorf("alpha-multi is not shown by the name its documents give: %v", list)
+	}
+	if len(list) == 2 && at(list[1], "title") != "Beta 社" {
+		t.Errorf("beta lost its name: %v", list[1])
+	}
+}

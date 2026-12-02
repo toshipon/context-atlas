@@ -80,6 +80,24 @@ describe('the switch of projects', () => {
     ]);
   });
 
+  // A project registered without a name was shown by its ID ("alpha-multi"), though its documents
+  // name it (the interviews of 2026-12-03): the name its documents give comes before the ID.
+  it('shows a project registered without a name by the name its documents give', () => {
+    const described: ExplorerData = {
+      ...served,
+      projects: {
+        ...projects,
+        list: [
+          { name: 'alpha', href: '../alpha/', described: 'Alpha platform' },
+          { name: 'beta', href: '../beta/', title: '勤怠', described: 'Attendance' },
+        ],
+      },
+    };
+    const tree = pageView(createLookup(described, 'ja'), { page: 'overview' });
+    const links = elementsOf(tree).filter((element) => element.attrs['class'] === 'projects__link');
+    expect(links.map((link) => textOf(link))).toEqual(['Alpha platform', '勤怠']);
+  });
+
   it('is not there in a page of one project', () => {
     const tree = pageView(createLookup(data, 'en'), { page: 'overview' });
     expect(elementsOf(tree).some((element) => element.attrs['data-projects'] !== undefined)).toBe(
@@ -118,6 +136,45 @@ describe('the name in the bar', () => {
     expect(elementsOf(tree).some((element) => element.attrs['class'] === 'bar__project')).toBe(
       false,
     );
+  });
+});
+
+describe('the name of the map of the wiki', () => {
+  // The bar said the name the project was registered under and the card of the map the name of
+  // its README ("Orders service (synthetic)"), as though they were two projects (the interviews
+  // of 2026-12-03): the card is headed by the name of the bar, and the README's stands under it.
+  const legend = (tree: ReturnType<typeof pageView>) =>
+    elementsOf(tree)
+      .filter((element) => /^atlas-legend__(name|subname)$/.test(String(element.attrs['class'])))
+      .map((element) => [element.attrs['class'], textOf(element)]);
+
+  it('is the name the project was registered under, the name of its documents under it', () => {
+    const named: ExplorerData = {
+      ...served,
+      projects: {
+        ...projects,
+        list: [
+          { name: 'alpha', href: '../alpha/' },
+          { name: 'beta', href: '../beta/', title: '受注基盤' },
+        ],
+      },
+    };
+    expect(legend(pageView(createLookup(named, 'ja'), { page: 'wiki', id: 'overview' }))).toEqual([
+      ['atlas-legend__name', '受注基盤'],
+      ['atlas-legend__subname', 'Orders service (synthetic)'],
+    ]);
+  });
+
+  it('is the name of the documents alone when the bar says it too', () => {
+    expect(legend(pageView(createLookup(data, 'ja'), { page: 'wiki', id: 'overview' }))).toEqual([
+      ['atlas-legend__name', 'Orders service (synthetic)'],
+    ]);
+  });
+
+  it('is the name of the documents when the project was registered without a name', () => {
+    expect(legend(pageView(createLookup(served, 'ja'), { page: 'wiki', id: 'overview' }))).toEqual([
+      ['atlas-legend__name', 'Orders service (synthetic)'],
+    ]);
   });
 });
 

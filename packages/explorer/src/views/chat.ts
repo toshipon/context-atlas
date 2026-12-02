@@ -221,6 +221,8 @@ function afterAnswer(lookup: Lookup, answer: AnswerJson): Child[] {
           ),
         ),
       ),
+    answer.whole !== undefined &&
+      h('p', { class: 'notice', 'data-whole': '' }, words.chat.whole(answer.whole)),
     answer.notConnected.length > 0 &&
       h(
         'div',

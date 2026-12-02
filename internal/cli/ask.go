@@ -77,6 +77,8 @@ type asked struct {
 	notConnected []int
 	// The words of the question searched for through the vocabulary, as "term → word".
 	through []string
+	// How many records the index holds of each kind the question asks for every one of.
+	whole []wholeCount
 }
 
 // newAsker reads what every question of a run needs: the provider, the index and the sources
@@ -198,6 +200,7 @@ func (a *asker) askTelling(question string, history []agent.Turn, written func(s
 	graph := a.opened.graph
 	progress(stepSearching)
 	out := &asked{notOptedIn: map[string]int{}}
+	out.whole = wholeOf(question, query.CardsOf(a.opened.index, graph, auditRules, nil))
 	var wanted []agent.Wanted
 	valueCount := 0
 	facts := []any{}
@@ -484,6 +487,9 @@ func (a *asked) JSON() jsonx.Object {
 	if len(a.through) > 0 {
 		out = append(out, jsonx.Member{Key: "throughVocabulary", Value: a.through})
 	}
+	if len(a.whole) > 0 {
+		out = append(out, jsonx.Member{Key: "whole", Value: wholeJSON(a.whole)})
+	}
 	return append(out, jsonx.Member{Key: "notConnected", Value: notConnectedJSON(a.notConnected, a.reply.Language)})
 }
 
@@ -554,6 +560,9 @@ func (a *asked) text() []string {
 	}
 	if reply.Partial {
 		lines = append(lines, "Only part of the answer could be checked: what is shown may leave out what the dropped sentences said.")
+	}
+	if len(a.whole) > 0 {
+		lines = append(lines, wholeSentence(a.whole, reply.Language))
 	}
 	for _, source := range sortedKeys(a.notOptedIn) {
 		lines = append(lines, "Not sent, its source did not opt in: "+number(a.notOptedIn[source])+" excerpts of "+source)

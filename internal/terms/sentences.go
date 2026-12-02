@@ -311,7 +311,7 @@ var sentencePatterns = []sentencePattern{
 		japanese: said(func(p []string) string {
 			return p[0] + " は " + p[1] + " " + p[2] + " を求めていて、閉じていません。設定は " + p[3] + " です。"
 		})},
-	{id: "decided", of: claimAbout("configuration"), quoted: []int{0, 1}, english: regexp.MustCompile(`(?s)^(.+?) decided: (.+)$`),
+	{id: "decided", of: claimAbout("configuration"), quoted: []int{1}, english: regexp.MustCompile(`(?s)^(.+?) decided: (.+)$`),
 		japanese: said(func(p []string) string { return p[0] + " の決定：" + p[1] })},
 	// What the scan writes in place of free text that reads as if it gave a secret (ADR 0099).
 	{id: "withheld-description", of: func(s SentenceOf) bool { return s.Record == "entity" }, english: regexp.MustCompile(`^The description is not shown: it reads as if it gave a secret\.$`),

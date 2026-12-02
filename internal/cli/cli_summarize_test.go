@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -566,5 +567,47 @@ func TestARoleAndADecisionTitleAreSummarizedOnlyWhenAsked(t *testing.T) {
 	}
 	if roles != 1 {
 		t.Errorf("one prompt of a role, not %d", roles)
+	}
+}
+
+// What a decision record decides was shown as the English of its source, twice marked as the
+// original (the interviews of 2026-12-03). A run that names `decision-line` asks for one sentence
+// of what each decision record decides or proposes, from the lines of its decision, cited and
+// checked as every explanation is; a run that does not name it sends nothing of it.
+func TestWhatADecisionDecidesIsSummarizedOnlyWhenAsked(t *testing.T) {
+	p := newProject(t, `{"version":1,"sources":[{"id":"src:project","adapter":"filesystem","root":".","description":"Project files","agentExtraction":true}]}`,
+		"docs/adr/0001-one-port.md", "# ADR 0001: The server listens on one port\n\n## Status\n\nAccepted.\n\n## Decision\n\nThe server listens on one port, 8080, for every request.\n",
+		"docs/adr/0002-two-ports.md", "# ADR 0002: A second port for health checks\n\n## Status\n\nProposed.\n\n## Decision\n\nHealth checks get a port of their own.\n",
+	)
+	p.with(nil, "index")
+	fake := agent.NewFakeExplainer()
+	if code, data, _ := p.with(fake, "summarize", "--provider", "fake", "--lang", "ja"); code != 0 {
+		t.Fatalf("exit %d %v", code, data)
+	}
+	for _, explanation := range p.explanationsFile() {
+		if explanation.Kind == agent.ExplainDecisionLine {
+			t.Errorf("a run that does not name it asks for it: %+v", explanation)
+		}
+	}
+	if code, data, _ := p.with(agent.NewFakeExplainer(), "summarize", "--provider", "fake", "--lang", "ja", "--kind", "decision-line"); code != 0 {
+		t.Fatalf("exit %d %v", code, data)
+	}
+	subjects := map[string]string{}
+	for _, explanation := range p.explanationsFile() {
+		if explanation.Kind != agent.ExplainDecisionLine {
+			continue
+		}
+		if len(explanation.Sentences) != 1 || len(explanation.Sentences[0].Citations) == 0 {
+			t.Errorf("one sentence, cited: %+v", explanation)
+			continue
+		}
+		citation := explanation.Sentences[0].Citations[0]
+		subjects[explanation.Subject] = citation.Path + ":" + strconv.Itoa(citation.Start)
+	}
+	if subjects["decision:adr-0001"] == "" || subjects["decision:adr-0002"] == "" {
+		t.Errorf("a line of each decision record, the proposed one too: %v", subjects)
+	}
+	if strings.HasSuffix(subjects["decision:adr-0001"], ":1") {
+		t.Errorf("the line rests on the decision, not on the title: %v", subjects)
 	}
 }

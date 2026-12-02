@@ -21,6 +21,10 @@ import (
 // the name it is shown by, or "" when that is its ID (ADR 0083, decision 11).
 type registered struct {
 	name, directory, title string
+	// Whether its questions may reach a model off this machine when every project is served,
+	// as --allow-network allows them (the interviews of 2026-12-03). Off unless the person who
+	// registered it said so: the file is theirs, never a project's.
+	allowNetwork bool
 }
 
 const projectsFile = "projects.json"
@@ -38,6 +42,7 @@ var projectsSchema = schema.Object(
 		schema.Field{Key: "name", Schema: projectNameSchema},
 		schema.Field{Key: "title", Schema: schema.Optional(projectTitleSchema)},
 		schema.Field{Key: "directory", Schema: schema.String().Min(1).Max(4096).Refine(filepath.IsAbs, "must be an absolute path")},
+		schema.Field{Key: "allowNetwork", Schema: schema.Default(schema.Bool(), false)},
 	)).Max(200)},
 )
 
@@ -93,7 +98,8 @@ func loadProjects(io IO) ([]registered, string, *core.Failure) {
 		path, _ := object.Get("directory")
 		title, _ := object.Get("title")
 		shown, _ := title.(string)
-		out = append(out, registered{name.(string), filepath.Clean(path.(string)), shown})
+		network, _ := object.Get("allowNetwork")
+		out = append(out, registered{name.(string), filepath.Clean(path.(string)), shown, network == true})
 	}
 	return out, directory, nil
 }
@@ -105,7 +111,11 @@ func saveProjects(directory string, projects []registered) *core.Failure {
 		if project.title != "" {
 			entry = append(entry, jsonx.Member{Key: "title", Value: project.title})
 		}
-		listed[i] = append(entry, jsonx.Member{Key: "directory", Value: project.directory})
+		entry = append(entry, jsonx.Member{Key: "directory", Value: project.directory})
+		if project.allowNetwork {
+			entry = append(entry, jsonx.Member{Key: "allowNetwork", Value: true})
+		}
+		listed[i] = entry
 	}
 	text := jsonx.Stringify(jsonx.Object{{Key: "version", Value: 1}, {Key: "projects", Value: listed}}, 2) + "\n"
 	if err := storage.SaveProjects(directory, text); err != nil {
@@ -142,8 +152,8 @@ func projectNamed(io IO, name string) (string, *core.Failure) {
 var projectsCommand = command{
 	name:       "projects",
 	summary:    "Register projects by name, list how each stands, and forget one",
-	usage:      "atlas projects add <id> [--name <name shown>] | list | remove <id>",
-	options:    map[string]option{"name": {takesValue: true}},
+	usage:      "atlas projects add <id> [--name <name shown>] [--allow-network] | list | remove <id>",
+	options:    map[string]option{"name": {takesValue: true}, "allow-network": {}},
 	standalone: true,
 	run: func(in input) (*output, *core.Failure) {
 		if len(in.positionals) == 0 {
@@ -212,7 +222,7 @@ func addProject(in input, projects []registered, home, name string) (*output, *c
 			return nil, fail("project_exists", "This directory is registered as "+project.name+" already")
 		}
 	}
-	added := registered{name, in.directory, title}
+	added := registered{name, in.directory, title, in.arguments.flags["allow-network"]}
 	if failure := saveProjects(home, append(projects, added)); failure != nil {
 		return nil, failure
 	}
@@ -224,6 +234,23 @@ func addProject(in input, projects []registered, home, name string) (*output, *c
 		data: append(data, jsonx.Member{Key: "directory", Value: in.directory}),
 		text: []string{"Registered " + listedName(added) + ": " + in.directory, `Name it with --project ` + name + ` in any command, or serve every project with "atlas serve --projects".`},
 	}, nil
+}
+
+// describedName is the name the documents of a project give it: the name of its record of type
+// project, or "" when it has none or its index cannot be read.
+func describedName(directory string, io IO) string {
+	p, failure := openProject(directory, io)
+	if failure != nil {
+		return ""
+	}
+	opened, failure := openIndex(p)
+	if failure != nil {
+		return ""
+	}
+	if found := opened.graph.EntitiesOfCoreType("project"); len(found) > 0 {
+		return found[0].Name
+	}
+	return ""
 }
 
 // cardsOfProject opens a project on its own and counts its cards.
@@ -303,6 +330,9 @@ type projectsShown struct {
 	names   []string
 	// The names the projects are shown by, "" for one shown by its ID.
 	titles []string
+	// The names the documents of each project give it, "" where none is recorded: what one
+	// registered without a name is shown by (the interviews of 2026-12-03).
+	described []string
 	// Why the questions of this project are off, or "" when it is asked (ADR 0083, amended).
 	questionsOff string
 }
@@ -317,6 +347,9 @@ func (p *projectsShown) JSON(cards query.Cards) jsonx.Object {
 		entry := jsonx.Object{{Key: "name", Value: name}, {Key: "href", Value: "../" + name + "/"}}
 		if i < len(p.titles) && p.titles[i] != "" {
 			entry = append(entry, jsonx.Member{Key: "title", Value: p.titles[i]})
+		}
+		if i < len(p.described) && p.described[i] != "" {
+			entry = append(entry, jsonx.Member{Key: "described", Value: p.described[i]})
 		}
 		listed[i] = entry
 	}

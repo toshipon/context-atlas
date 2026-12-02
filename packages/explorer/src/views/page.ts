@@ -17,7 +17,7 @@ import { decisionsView, gapsPageView, structureView, typeView } from './lists.ts
 import { auditView } from './audit.ts';
 import { overviewView } from './overview.ts';
 import { pageTitle, wikiNav, wikiOf, wikiPage, wikiView } from './wiki.ts';
-import { projectSwitch } from './projects.ts';
+import { projectName, projectSwitch } from './projects.ts';
 
 /** Results a search page shows: each is one entity, with the same one in other environments. */
 const SEARCH_LIMIT = 30;
@@ -159,17 +159,6 @@ function main(lookup: Lookup, route: Route, learner: Learner): Child {
   if (route.page === 'architecture') return architectureView(lookup, route.environment);
   if (route.page === 'component') return componentView(lookup, route.id);
   return overviewView(lookup);
-}
-
-/**
- * The name a project is shown by: the name it was registered under on a server of several, else
- * the project the documents describe, else the name of the product.
- */
-function projectName(lookup: Lookup): string {
-  const served = lookup.data.projects;
-  const current = served?.list.find((project) => project.name === served.current);
-  if (current !== undefined) return current.title ?? current.name;
-  return projectRecord(lookup)?.name ?? lookup.words.page.product;
 }
 
 /** The project the documents describe, when the name in the bar is its name. */

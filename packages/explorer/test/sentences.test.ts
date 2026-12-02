@@ -64,7 +64,8 @@ describe('a sentence an extractor wrote, in Japanese', () => {
       type: 'configuration',
     } as const;
     expect(sentencePatternOf(decision, 'ADR 0003: Backups decided: Keep 14 days.')?.said).toBe(
-      `${inEnglishQuote('ADR 0003: Backups')} の決定：${inEnglishQuote('Keep 14 days.')}`,
+      // The title is a name and is said as it is; what was decided once, as the original.
+      `ADR 0003: Backups の決定：${inEnglishQuote('Keep 14 days.')}`,
     );
     expect(sentencePatternOf(decision, 'ADR 0003: バックアップ decided: 14 日にする。')?.said).toBe(
       'ADR 0003: バックアップ の決定：14 日にする。',

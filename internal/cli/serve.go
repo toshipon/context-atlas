@@ -187,18 +187,26 @@ func runServe(in input) (*output, *core.Failure) {
 	} else {
 		names := make([]string, len(registeredProjects))
 		titles := make([]string, len(registeredProjects))
+		described := make([]string, len(registeredProjects))
 		for i, project := range registeredProjects {
 			names[i], titles[i] = project.name, project.title
+			if project.title == "" {
+				described[i] = describedName(project.directory, in.io)
+			}
 		}
 		for _, project := range registeredProjects {
 			// Each project is opened, read, watched and answered on its own.
 			run := in
 			run.directory = project.directory
+			if project.allowNetwork {
+				// Its line in the file of projects allows what --allow-network allows.
+				run.arguments = run.arguments.with("allow-network")
+			}
 			opened, failure := openProject(project.directory, in.io)
 			if failure == nil {
 				run.project = opened
 				var site *servedSite
-				if site, failure = startSite(run, explorerTarget{shown: "the explorer", chatKey: key, projects: &projectsShown{current: project.name, names: names, titles: titles}}, newKey, every, refresh); failure == nil {
+				if site, failure = startSite(run, explorerTarget{shown: "the explorer", chatKey: key, projects: &projectsShown{current: project.name, names: names, titles: titles, described: described}}, newKey, every, refresh); failure == nil {
 					started = append(started, site)
 					options.Projects = append(options.Projects, serve.Project{Name: project.name, Site: site.site})
 					continue
@@ -223,7 +231,7 @@ func runServe(in input) (*output, *core.Failure) {
 			case started[i].off == noSourceOptedIn:
 				off = " (questions off: no source may be sent to a model)"
 			default:
-				off = " (questions off: its model is off this machine; serve again with --allow-network to ask it)"
+				off = " (questions off: its model is off this machine; serve again with --allow-network, or set \"allowNetwork\": true in its line of " + projectsFile + ")"
 			}
 			served += "  " + project.Name + ": http://" + address + serve.ProjectPath(project.Name) + off + "\n"
 		}

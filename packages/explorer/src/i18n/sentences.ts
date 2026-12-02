@@ -676,7 +676,9 @@ export const JAPANESE_PATTERNS: readonly SentencePattern[] = [
   {
     id: 'decided',
     of: claimAbout('configuration'),
-    quoted: [0, 1],
+    // The title is a name, said as it is; what was decided once, as the original (the
+    // interviews of 2026-12-03).
+    quoted: [1],
     english: /^(.+?) decided: (.+)$/s,
     japanese: (decision, decided) => `${decision} の決定：${decided}`,
   },

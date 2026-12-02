@@ -297,9 +297,10 @@ func TestJapaneseChangesOnlyTheTextForAPerson(t *testing.T) {
 	// 4428 and 4052 before ADR 0142: impact says what is proposed besides what was decided.
 	// 4438 and 4062 before ADR 0143: doctor says which kinds of remote source are not connected,
 	// and the help lists --version.
-	// 4544 and 4168 before ADR 0175: a context says what answers and each conflict in a line of
+	// 4544 and 4168 before status counted the decisions and the proposals, in 28 runs.
+	// 4572 and 4196 before ADR 0175: a context says what answers and each conflict in a line of
 	// its own instead of their IDs, 118 more lines, every one said in Japanese.
-	if want := (struct{ Lines, Said int }{4662, 4286}); same != want {
+	if want := (struct{ Lines, Said int }{4690, 4314}); same != want {
 		t.Errorf("lines of text, and those said in Japanese: %+v, want %+v", same, want)
 	}
 }

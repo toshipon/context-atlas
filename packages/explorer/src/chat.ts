@@ -73,6 +73,15 @@ export interface NotConnected {
   readonly adapter: string;
 }
 
+/** How many records of a kind the index holds, of a question that asks for every one of them. */
+export interface WholeCount {
+  readonly kind: WholeKind;
+  readonly count: number;
+}
+
+export const WHOLE_KINDS = ['proposal', 'conflict', 'unknown', 'decision'] as const;
+export type WholeKind = (typeof WHOLE_KINDS)[number];
+
 /** An answer, as the page is given it. */
 export interface AnswerJson {
   readonly conversation: string;
@@ -95,6 +104,8 @@ export interface AnswerJson {
   readonly offSubject?: readonly string[];
   /** The kinds of source the answer could not consult, as none is connected. */
   readonly notConnected: readonly NotConnected[];
+  /** Of a question that asks for every one of a kind of record: how many the records hold. */
+  readonly whole?: readonly WholeCount[];
 }
 
 /** A question of the conversation, and what became of it. */
@@ -224,6 +235,8 @@ export function readAnswer(value: unknown): AnswerJson | undefined {
   if (value['suggestions'] !== undefined && suggestions === undefined) return undefined;
   const notConnected = readNotConnected(value['notConnected']);
   if (notConnected === undefined) return undefined;
+  const whole = value['whole'] === undefined ? undefined : readWhole(value['whole']);
+  if (value['whole'] !== undefined && whole === undefined) return undefined;
   const offSubject = value['offSubject'];
   if (
     offSubject !== undefined &&
@@ -246,7 +259,25 @@ export function readAnswer(value: unknown): AnswerJson | undefined {
     ...(suggestions === undefined ? {} : { suggestions }),
     ...(offSubject === undefined || offSubject.length === 0 ? {} : { offSubject: offSubject }),
     notConnected,
+    ...(whole === undefined || whole.length === 0 ? {} : { whole }),
   };
+}
+
+function readWhole(value: unknown): readonly WholeCount[] | undefined {
+  if (!Array.isArray(value) || value.length > WHOLE_KINDS.length) return undefined;
+  const read = value.map((item): WholeCount | undefined => {
+    if (!isObject(item)) return undefined;
+    const { kind, count } = item;
+    return WHOLE_KINDS.some((known) => known === kind) &&
+      typeof count === 'number' &&
+      Number.isInteger(count) &&
+      count >= 0
+      ? { kind: kind as WholeKind, count }
+      : undefined;
+  });
+  return read.some((item) => item === undefined)
+    ? undefined
+    : read.filter((item) => item !== undefined);
 }
 
 /** A citation of an answer with the number it is shown with, from 1. */
