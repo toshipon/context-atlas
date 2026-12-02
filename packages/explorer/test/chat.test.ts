@@ -454,6 +454,29 @@ describe('what the panel offers while and after it answers (ADR 0076)', () => {
     expect(readAnswer(sent({ suggestions: { rephrasings: [3], documents: [] } }))).toBeUndefined();
   });
 
+  // A question that asks for every one of a kind of record is told how many the records hold and
+  // where they are all listed, as ask says it (the interviews of 2026-12-03).
+  it('says how many the records hold when a question asks for every one of them', async () => {
+    const data = await loadData('aws');
+    const answer = readAnswer(
+      sent({
+        whole: [
+          { kind: 'proposal', count: 192 },
+          { kind: 'decision', count: 37 },
+        ],
+      }),
+    );
+    expect(answer?.whole).toHaveLength(2);
+    const turns = one([{ question: 'Which?', ...(answer ? { answer } : {}) }]);
+    expect(textOf(chatView(createLookup({ ...data, chat: { key: 'k' } }, 'ja'), turns))).toContain(
+      'この答えは一部かもしれません。記録には未決の提案が 192 件、確定した決定が 37 件あります。すべては #/gaps と #/decisions にあります。',
+    );
+    expect(textOf(chatView(createLookup({ ...data, chat: { key: 'k' } }, 'en'), turns))).toContain(
+      'This answer may name only some of them: the records hold 192 proposals not decided and 37 decisions. Every one is listed on #/gaps and #/decisions.',
+    );
+    expect(readAnswer(sent({ whole: [{ kind: 'dance', count: 1 }] }))).toBeUndefined();
+  });
+
   it('says what an answer did not cite and where a reason would be written, as ask does (ADR 0098)', async () => {
     const data = await loadData('aws');
     const answer = readAnswer(

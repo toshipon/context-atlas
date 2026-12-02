@@ -42,7 +42,10 @@ checked, and a citation may carry `kind` (`research`, `requirement`, `design`, `
 ADR 0050). `unverified` is true when excerpts were sent and nothing written from them passed,
 and a sentence carries `shown`, what a reader is shown after the sentence before, when it differs
 from `text` (ADR 0051). Each kind of source of `notConnected` carries `name`, `holds` and
-`adapter`, which the page names as the adapter of a source to connect (ADR 0090). The page of a
+`adapter`, which the page names as the adapter of a source to connect (ADR 0090). `whole`, present when
+the question asks for every one of a kind of record (which, all, list), counts what the records
+hold of each kind it names (`kind`: `proposal`, `conflict`, `unknown` or `decision`; `count`), which
+the page says after the answer with where they are all listed. The page of a
 file has no `chat` and asks nothing.
 
 `atlas explore` writes `.atlas/explorer.html` and fills `sourceLinks`. `atlas export --out <file>`

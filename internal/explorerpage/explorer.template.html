@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QUOzvxVltz2NEjvW2ImpDfxtPAunm5VaaUE7OOnByAg='; style-src 'sha256-itDi8Bdvnzzik4eClUeZ5EWqA3rh9yjdvnM5SVYT7Xc='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9NyqlFQy+/2WLL2Ssp66HCrgG0GU8nDooGx5/FOc4aI='; style-src 'sha256-itDi8Bdvnzzik4eClUeZ5EWqA3rh9yjdvnM5SVYT7Xc='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Context Atlas</title>
@@ -3918,6 +3918,17 @@ footer {
 			notNear: "Nothing recorded is near the question. Writing the reason into a decision record (ADR) or a comment next to the setting would let it be answered.",
 			nearDocuments: "Documents near the question:",
 			notConnected: (name, holds) => `Not consulted, as it is not connected: ${name} (${holds})`,
+			whole: (counts) => {
+				const of = {
+					proposal: (count) => `${plural(count, "proposal", "proposals")} not decided`,
+					conflict: (count) => plural(count, "disagreement", "disagreements"),
+					unknown: (count) => plural(count, "unknown", "unknowns"),
+					decision: (count) => plural(count, "decision", "decisions")
+				};
+				const and = (items) => items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1) ?? ""}`;
+				const places = [...new Set(counts.map((item) => item.kind === "decision" ? "#/decisions" : "#/gaps"))];
+				return `This answer may name only some of them: the records hold ${and(counts.map((item) => of[item.kind](item.count)))}. Every one is listed on ${and(places)}.`;
+			},
 			connect: (name, adapter) => `To connect ${name}, add a source with \`"adapter": "${adapter}"\` to \`.atlas/config.json\`.`,
 			send: "Ask",
 			you: "Question",
@@ -5558,6 +5569,16 @@ footer {
 			notNear: "質問に近い記録はありません。理由を ADR（設計の記録）か設定のコメントに書くと答えられます。",
 			nearDocuments: "質問に近い文書：",
 			notConnected: (name, holds) => `接続していないため参照していません：${name}（${holds}）`,
+			whole: (counts) => {
+				const of = {
+					proposal: "未決の提案",
+					conflict: "矛盾",
+					unknown: "不明",
+					decision: "確定した決定"
+				};
+				const places = [...new Set(counts.map((item) => item.kind === "decision" ? "#/decisions" : "#/gaps"))];
+				return `この答えは一部かもしれません。記録には${counts.map((item) => `${of[item.kind]}が ${n(item.count)} 件`).join("、")}あります。すべては ${places.join(" と ")} にあります。`;
+			},
 			connect: (name, adapter) => `${name} を接続するには、\`.atlas/config.json\` の sources に \`"adapter": "${adapter}"\` のソースを足します。`,
 			send: "質問する",
 			you: "質問",
@@ -13516,6 +13537,12 @@ footer {
 		"reading",
 		"asking"
 	];
+	const WHOLE_KINDS = [
+		"proposal",
+		"conflict",
+		"unknown",
+		"decision"
+	];
 	const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
 	const isText = (value, most = 1e4) => typeof value === "string" && value.length <= most;
 	const isLine = (value) => typeof value === "number" && Number.isInteger(value) && value >= 1;
@@ -13609,6 +13636,8 @@ footer {
 		if (value["suggestions"] !== void 0 && suggestions === void 0) return void 0;
 		const notConnected = readNotConnected(value["notConnected"]);
 		if (notConnected === void 0) return void 0;
+		const whole = value["whole"] === void 0 ? void 0 : readWhole(value["whole"]);
+		if (value["whole"] !== void 0 && whole === void 0) return void 0;
 		const offSubject = value["offSubject"];
 		if (offSubject !== void 0 && (!Array.isArray(offSubject) || offSubject.length > 10 || !offSubject.every((name) => isText(name, 200)))) return;
 		return {
@@ -13623,8 +13652,21 @@ footer {
 			...failed === void 0 ? {} : { failed },
 			...suggestions === void 0 ? {} : { suggestions },
 			...offSubject === void 0 || offSubject.length === 0 ? {} : { offSubject },
-			notConnected
+			notConnected,
+			...whole === void 0 || whole.length === 0 ? {} : { whole }
 		};
+	}
+	function readWhole(value) {
+		if (!Array.isArray(value) || value.length > WHOLE_KINDS.length) return void 0;
+		const read = value.map((item) => {
+			if (!isObject(item)) return void 0;
+			const { kind, count } = item;
+			return WHOLE_KINDS.some((known) => known === kind) && typeof count === "number" && Number.isInteger(count) && count >= 0 ? {
+				kind,
+				count
+			} : void 0;
+		});
+		return read.some((item) => item === void 0) ? void 0 : read.filter((item) => item !== void 0);
 	}
 	function numberCitations(said) {
 		const citations = [];
@@ -13921,6 +13963,10 @@ footer {
 				class: "locator",
 				title: document.sourceId
 			}, document.path))))),
+			answer.whole !== void 0 && h("p", {
+				class: "notice",
+				"data-whole": ""
+			}, words.chat.whole(answer.whole)),
 			answer.notConnected.length > 0 && h("div", {
 				class: "chat__not-connected",
 				"data-not-connected": ""

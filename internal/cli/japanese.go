@@ -180,6 +180,7 @@ var japaneseLines = []lineRule{
 
 	// status.
 	rule(`Index: (\S+)`, "インデックス：${1}"),
+	rule(`Decisions: (\d+) confirmed, (\d+) proposals? not decided \(the explorer lists them on #/decisions and #/gaps\)\.`, "決定：確定 ${1} 件、未決の提案 ${2} 件（explorer の #/decisions と #/gaps に一覧があります）。"),
 	rule(`A disagreement or a proposal is counted once, as an item of the list of the explorer, however many records say it\.`, "矛盾と提案は、言っている記録の数ではなく、エクスプローラーの一覧の 1 項目を 1 件と数えます。"),
 	rule(`Not analysed, apart from the gaps: the imports of (\d+) files, which no extractor read\. No record can answer them\.`, "ギャップとは別に、解析していないもの：import を読む抽出器のない ${1} 件のファイル。記録を書いても埋まりません。"),
 	rule(`Indexed at (\S+): (\d+) documents listed, (\d+) read, (\d+) as they were before \((\w+)\)`, "${1} にインデックス：文書の一覧 ${2} 件、読み取り ${3} 件、前回のまま ${4} 件（${5}）"),

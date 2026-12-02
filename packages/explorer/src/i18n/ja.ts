@@ -1255,6 +1255,20 @@ export const ja: Words = {
     nearDocuments: '質問に近い文書：',
     notConnected: (name: string, holds: string): string =>
       `接続していないため参照していません：${name}（${holds}）`,
+    whole: (
+      counts: readonly { kind: 'proposal' | 'conflict' | 'unknown' | 'decision'; count: number }[],
+    ): string => {
+      const of = {
+        proposal: '未決の提案',
+        conflict: '矛盾',
+        unknown: '不明',
+        decision: '確定した決定',
+      };
+      const places = [
+        ...new Set(counts.map((item) => (item.kind === 'decision' ? '#/decisions' : '#/gaps'))),
+      ];
+      return `この答えは一部かもしれません。記録には${counts.map((item) => `${of[item.kind]}が ${n(item.count)} 件`).join('、')}あります。すべては ${places.join(' と ')} にあります。`;
+    },
     connect: (name: string, adapter: string): string =>
       `${name} を接続するには、\`.atlas/config.json\` の sources に \`"adapter": "${adapter}"\` のソースを足します。`,
     send: '質問する',

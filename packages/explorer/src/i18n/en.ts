@@ -1351,6 +1351,24 @@ export const en = {
     nearDocuments: 'Documents near the question:',
     notConnected: (name: string, holds: string): string =>
       `Not consulted, as it is not connected: ${name} (${holds})`,
+    whole: (
+      counts: readonly { kind: 'proposal' | 'conflict' | 'unknown' | 'decision'; count: number }[],
+    ): string => {
+      const of = {
+        proposal: (count: number) => `${plural(count, 'proposal', 'proposals')} not decided`,
+        conflict: (count: number) => plural(count, 'disagreement', 'disagreements'),
+        unknown: (count: number) => plural(count, 'unknown', 'unknowns'),
+        decision: (count: number) => plural(count, 'decision', 'decisions'),
+      };
+      const and = (items: readonly string[]): string =>
+        items.length < 2
+          ? items.join('')
+          : `${items.slice(0, -1).join(', ')} and ${items.at(-1) ?? ''}`;
+      const places = [
+        ...new Set(counts.map((item) => (item.kind === 'decision' ? '#/decisions' : '#/gaps'))),
+      ];
+      return `This answer may name only some of them: the records hold ${and(counts.map((item) => of[item.kind](item.count)))}. Every one is listed on ${and(places)}.`;
+    },
     connect: (name: string, adapter: string): string =>
       `To connect ${name}, add a source with \`"adapter": "${adapter}"\` to \`.atlas/config.json\`.`,
     send: 'Ask',

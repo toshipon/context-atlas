@@ -150,7 +150,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "Index: .atlas/atlas-index.json\n26 entities, 21 relationships, 7 claims, 26 evidence from 1 source(s)\nGaps: 0 unknown, 0 conflict, 0 insufficient_evidence, 0 stale_evidence, 0 inaccessible_evidence\nA disagreement or a proposal is counted once, as an item of the list of the explorer, however many records say it.\nNot analysed, apart from the gaps: the imports of 6 files, which no extractor read. No record can answer them.\nIndexed at 2026-11-28T09:30:00.000Z: 8 documents listed, 6 read, 8 as they were before (incremental)\nReading the indexed sources whole costs about 461 tokens.\n",
+  "stdout": "Index: .atlas/atlas-index.json\n26 entities, 21 relationships, 7 claims, 26 evidence from 1 source(s)\nGaps: 0 unknown, 0 conflict, 0 insufficient_evidence, 0 stale_evidence, 0 inaccessible_evidence\nDecisions: 0 confirmed, 0 proposals not decided (the explorer lists them on #/decisions and #/gaps).\nA disagreement or a proposal is counted once, as an item of the list of the explorer, however many records say it.\nNot analysed, apart from the gaps: the imports of 6 files, which no extractor read. No record can answer them.\nIndexed at 2026-11-28T09:30:00.000Z: 8 documents listed, 6 read, 8 as they were before (incremental)\nReading the indexed sources whole costs about 461 tokens.\n",
   "stderr": ""
  },
  {
@@ -173,7 +173,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "Index: .atlas/atlas-index.json\n26 entities, 21 relationships, 7 claims, 26 evidence from 1 source(s)\nGaps: 0 unknown, 0 conflict, 0 insufficient_evidence, 0 stale_evidence, 0 inaccessible_evidence\nA disagreement or a proposal is counted once, as an item of the list of the explorer, however many records say it.\nNot analysed, apart from the gaps: the imports of 6 files, which no extractor read. No record can answer them.\nIndexed at 2026-11-28T09:30:00.000Z: 8 documents listed, 6 read, 8 as they were before (incremental)\nReading the indexed sources whole costs about 461 tokens.\nEvidence verified: 26 of 26 (0 stale, 0 inaccessible)\nConfirmed records with unverified evidence: 0 of 48\n",
+  "stdout": "Index: .atlas/atlas-index.json\n26 entities, 21 relationships, 7 claims, 26 evidence from 1 source(s)\nGaps: 0 unknown, 0 conflict, 0 insufficient_evidence, 0 stale_evidence, 0 inaccessible_evidence\nDecisions: 0 confirmed, 0 proposals not decided (the explorer lists them on #/decisions and #/gaps).\nA disagreement or a proposal is counted once, as an item of the list of the explorer, however many records say it.\nNot analysed, apart from the gaps: the imports of 6 files, which no extractor read. No record can answer them.\nIndexed at 2026-11-28T09:30:00.000Z: 8 documents listed, 6 read, 8 as they were before (incremental)\nReading the indexed sources whole costs about 461 tokens.\nEvidence verified: 26 of 26 (0 stale, 0 inaccessible)\nConfirmed records with unverified evidence: 0 of 48\n",
   "stderr": ""
  },
  {
@@ -184,11 +184,11 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"file\": \".atlas/explorer.html\",\n  \"bytes\": 695666,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 26,\n    \"entities\": 26,\n    \"relationships\": 21,\n    \"claims\": 7\n  },\n  \"gaps\": 6,\n  \"sourceLinks\": 1,\n  \"evidenceText\": null\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"file\": \".atlas/explorer.html\",\n  \"bytes\": 697807,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 26,\n    \"entities\": 26,\n    \"relationships\": 21,\n    \"claims\": 7\n  },\n  \"gaps\": 6,\n  \"sourceLinks\": 1,\n  \"evidenceText\": null\n}\n",
   "stderr": "",
   "written": {
    "path": ".atlas/explorer.html",
-   "sha256": "d8fcaf9ef5dcdaf307af1c4352bd18b6280ef2ffbe4012b936b0b264d3673fbd"
+   "sha256": "59f371f3d0745dfcd6a3536eddbb146ff2cad58795a48e6c992993c1ac289fc6"
   }
  },
  {
@@ -202,7 +202,7 @@
   "stderr": "",
   "written": {
    "path": ".atlas/explorer.html",
-   "sha256": "d8fcaf9ef5dcdaf307af1c4352bd18b6280ef2ffbe4012b936b0b264d3673fbd"
+   "sha256": "59f371f3d0745dfcd6a3536eddbb146ff2cad58795a48e6c992993c1ac289fc6"
   }
  },
  {
@@ -215,11 +215,11 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"file\": \"shared/atlas.html\",\n  \"bytes\": 695617,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 26,\n    \"entities\": 26,\n    \"relationships\": 21,\n    \"claims\": 7\n  },\n  \"gaps\": 6,\n  \"sourceLinks\": 0,\n  \"evidenceText\": null\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"file\": \"shared/atlas.html\",\n  \"bytes\": 697758,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 26,\n    \"entities\": 26,\n    \"relationships\": 21,\n    \"claims\": 7\n  },\n  \"gaps\": 6,\n  \"sourceLinks\": 0,\n  \"evidenceText\": null\n}\n",
   "stderr": "",
   "written": {
    "path": "shared/atlas.html",
-   "sha256": "d9931905e30436f012b76ad958185333e18a6df0c5f2c2a1f8b6d2b0ec1ad397"
+   "sha256": "ddadb44ec41cc5135fa5e79e924c955084af3485af41197eccd5f9c377c3c99a"
   }
  },
  {
@@ -235,7 +235,7 @@
   "stderr": "",
   "written": {
    "path": "shared/atlas.html",
-   "sha256": "9308fbad48ecdb7c09ad18ead055fa29ed36dfe8813a19e10565c8a8dcee6da9"
+   "sha256": "0ed2734f587b9307be4d7d5717ca0b9bb9ec7c3489c2a784f0a3e469945bf35a"
   }
  },
  {
@@ -2128,11 +2128,11 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"file\": \".atlas/explorer.html\",\n  \"bytes\": 701616,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 26,\n    \"entities\": 26,\n    \"relationships\": 21,\n    \"claims\": 7\n  },\n  \"gaps\": 6,\n  \"sourceLinks\": 1,\n  \"evidenceText\": {\n    \"fetched\": 24,\n    \"stale\": 0,\n    \"withheld\": 0,\n    \"inaccessible\": 2,\n    \"skipped\": 0\n  }\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"file\": \".atlas/explorer.html\",\n  \"bytes\": 703757,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 26,\n    \"entities\": 26,\n    \"relationships\": 21,\n    \"claims\": 7\n  },\n  \"gaps\": 6,\n  \"sourceLinks\": 1,\n  \"evidenceText\": {\n    \"fetched\": 24,\n    \"stale\": 0,\n    \"withheld\": 0,\n    \"inaccessible\": 2,\n    \"skipped\": 0\n  }\n}\n",
   "stderr": "",
   "written": {
    "path": ".atlas/explorer.html",
-   "sha256": "9f217d8855dec0b2d8a145caa08e65929e04015f9944656f05ae94f2706dcd16"
+   "sha256": "e9250bc83a4855d2a141f0fefa166c77c9363cbeb3cc8b92dc55014b273e317b"
   }
  },
  {
@@ -2147,7 +2147,7 @@
   "stderr": "",
   "written": {
    "path": ".atlas/explorer.html",
-   "sha256": "9f217d8855dec0b2d8a145caa08e65929e04015f9944656f05ae94f2706dcd16"
+   "sha256": "e9250bc83a4855d2a141f0fefa166c77c9363cbeb3cc8b92dc55014b273e317b"
   }
  },
  {
@@ -2161,11 +2161,11 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"file\": \"quoted.html\",\n  \"bytes\": 701567,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 26,\n    \"entities\": 26,\n    \"relationships\": 21,\n    \"claims\": 7\n  },\n  \"gaps\": 6,\n  \"sourceLinks\": 0,\n  \"evidenceText\": {\n    \"fetched\": 24,\n    \"stale\": 0,\n    \"withheld\": 0,\n    \"inaccessible\": 2,\n    \"skipped\": 0\n  }\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"file\": \"quoted.html\",\n  \"bytes\": 703708,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 26,\n    \"entities\": 26,\n    \"relationships\": 21,\n    \"claims\": 7\n  },\n  \"gaps\": 6,\n  \"sourceLinks\": 0,\n  \"evidenceText\": {\n    \"fetched\": 24,\n    \"stale\": 0,\n    \"withheld\": 0,\n    \"inaccessible\": 2,\n    \"skipped\": 0\n  }\n}\n",
   "stderr": "",
   "written": {
    "path": "quoted.html",
-   "sha256": "e0521567b8fb4b5bdb678de94f8b1b0d0729e6e016e31e1aa6ea3cdfd3f4afa7"
+   "sha256": "516652db2659d8d931499f82390c9639781ff0ed4f54b03fc350803a8674dea6"
   }
  },
  {
@@ -2182,7 +2182,7 @@
   "stderr": "",
   "written": {
    "path": "quoted.html",
-   "sha256": "dfdc6fc4263c38a4db791b575f0cecdbbf52e4d71c01ca9590183ce3df87643d"
+   "sha256": "12480b326ca23299470ad7d00bae9cabe188dde7c6ef7c40aace83b016bb7457"
   }
  },
  {
@@ -2214,7 +2214,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "Index: .atlas/atlas-index.json\n26 entities, 21 relationships, 7 claims, 26 evidence from 1 source(s)\nGaps: 0 unknown, 0 conflict, 0 insufficient_evidence, 0 stale_evidence, 0 inaccessible_evidence\nA disagreement or a proposal is counted once, as an item of the list of the explorer, however many records say it.\nNot analysed, apart from the gaps: the imports of 6 files, which no extractor read. No record can answer them.\nIndexed at 2026-11-28T09:30:00.000Z: 8 documents listed, 6 read, 8 as they were before (incremental)\nReading the indexed sources whole costs about 461 tokens.\nNext: To list the features the documents name, or else the commands the README shows, set \"features\": true on a source in .atlas/config.json, run \"atlas index\", then \"atlas features\".\nEvidence verified: 23 of 26 (1 stale, 2 inaccessible)\nConfirmed records with unverified evidence: 6 of 48\n",
+  "stdout": "Index: .atlas/atlas-index.json\n26 entities, 21 relationships, 7 claims, 26 evidence from 1 source(s)\nGaps: 0 unknown, 0 conflict, 0 insufficient_evidence, 0 stale_evidence, 0 inaccessible_evidence\nDecisions: 0 confirmed, 0 proposals not decided (the explorer lists them on #/decisions and #/gaps).\nA disagreement or a proposal is counted once, as an item of the list of the explorer, however many records say it.\nNot analysed, apart from the gaps: the imports of 6 files, which no extractor read. No record can answer them.\nIndexed at 2026-11-28T09:30:00.000Z: 8 documents listed, 6 read, 8 as they were before (incremental)\nReading the indexed sources whole costs about 461 tokens.\nNext: To list the features the documents name, or else the commands the README shows, set \"features\": true on a source in .atlas/config.json, run \"atlas index\", then \"atlas features\".\nEvidence verified: 23 of 26 (1 stale, 2 inaccessible)\nConfirmed records with unverified evidence: 6 of 48\n",
   "stderr": ""
  },
  {
@@ -2239,11 +2239,11 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"file\": \".atlas/explorer.html\",\n  \"bytes\": 701646,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 26,\n    \"entities\": 26,\n    \"relationships\": 21,\n    \"claims\": 7\n  },\n  \"gaps\": 6,\n  \"sourceLinks\": 1,\n  \"evidenceText\": {\n    \"fetched\": 23,\n    \"stale\": 1,\n    \"withheld\": 0,\n    \"inaccessible\": 2,\n    \"skipped\": 0\n  }\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"file\": \".atlas/explorer.html\",\n  \"bytes\": 703787,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 26,\n    \"entities\": 26,\n    \"relationships\": 21,\n    \"claims\": 7\n  },\n  \"gaps\": 6,\n  \"sourceLinks\": 1,\n  \"evidenceText\": {\n    \"fetched\": 23,\n    \"stale\": 1,\n    \"withheld\": 0,\n    \"inaccessible\": 2,\n    \"skipped\": 0\n  }\n}\n",
   "stderr": "",
   "written": {
    "path": ".atlas/explorer.html",
-   "sha256": "881b4e29cd3e46ff8ab510858ac2e8b05cef35bb00e373253fad223b815c3794"
+   "sha256": "bdae19a219bfc6eb030583003c26f1064aa37c39700a133f1ad2793f5922d1dd"
   }
  },
  {
@@ -2289,7 +2289,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "Index: .atlas/atlas-index.json\n26 entities, 21 relationships, 7 claims, 26 evidence from 1 source(s)\nGaps: 0 unknown, 0 conflict, 0 insufficient_evidence, 0 stale_evidence, 0 inaccessible_evidence\nA disagreement or a proposal is counted once, as an item of the list of the explorer, however many records say it.\nNot analysed, apart from the gaps: the imports of 6 files, which no extractor read. No record can answer them.\nIndexed at 2026-11-28T09:30:00.000Z: 8 documents listed, 6 read, 8 as they were before (incremental)\nReading the indexed sources whole costs about 471 tokens.\nNext: To list the features the documents name, or else the commands the README shows, set \"features\": true on a source in .atlas/config.json, run \"atlas index\", then \"atlas features\".\nEvidence verified: 26 of 26 (0 stale, 0 inaccessible)\nConfirmed records with unverified evidence: 0 of 48\n",
+  "stdout": "Index: .atlas/atlas-index.json\n26 entities, 21 relationships, 7 claims, 26 evidence from 1 source(s)\nGaps: 0 unknown, 0 conflict, 0 insufficient_evidence, 0 stale_evidence, 0 inaccessible_evidence\nDecisions: 0 confirmed, 0 proposals not decided (the explorer lists them on #/decisions and #/gaps).\nA disagreement or a proposal is counted once, as an item of the list of the explorer, however many records say it.\nNot analysed, apart from the gaps: the imports of 6 files, which no extractor read. No record can answer them.\nIndexed at 2026-11-28T09:30:00.000Z: 8 documents listed, 6 read, 8 as they were before (incremental)\nReading the indexed sources whole costs about 471 tokens.\nNext: To list the features the documents name, or else the commands the README shows, set \"features\": true on a source in .atlas/config.json, run \"atlas index\", then \"atlas features\".\nEvidence verified: 26 of 26 (0 stale, 0 inaccessible)\nConfirmed records with unverified evidence: 0 of 48\n",
   "stderr": ""
  },
  {
@@ -2374,7 +2374,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "Index: .atlas/atlas-index.json\n26 entities, 21 relationships, 7 claims, 26 evidence from 1 source(s)\nGaps: 0 unknown, 0 conflict, 0 insufficient_evidence, 0 stale_evidence, 0 inaccessible_evidence\nA disagreement or a proposal is counted once, as an item of the list of the explorer, however many records say it.\nNot analysed, apart from the gaps: the imports of 6 files, which no extractor read. No record can answer them.\nIndexed at 2026-11-28T09:30:00.000Z: 9 documents listed, 6 read, 9 as they were before (incremental)\nReading the indexed sources whole costs about 471 tokens.\nNext: To list the features the documents name, or else the commands the README shows, set \"features\": true on a source in .atlas/config.json, run \"atlas index\", then \"atlas features\".\nEvidence verified: 26 of 26 (0 stale, 0 inaccessible)\nConfirmed records with unverified evidence: 0 of 48\n",
+  "stdout": "Index: .atlas/atlas-index.json\n26 entities, 21 relationships, 7 claims, 26 evidence from 1 source(s)\nGaps: 0 unknown, 0 conflict, 0 insufficient_evidence, 0 stale_evidence, 0 inaccessible_evidence\nDecisions: 0 confirmed, 0 proposals not decided (the explorer lists them on #/decisions and #/gaps).\nA disagreement or a proposal is counted once, as an item of the list of the explorer, however many records say it.\nNot analysed, apart from the gaps: the imports of 6 files, which no extractor read. No record can answer them.\nIndexed at 2026-11-28T09:30:00.000Z: 9 documents listed, 6 read, 9 as they were before (incremental)\nReading the indexed sources whole costs about 471 tokens.\nNext: To list the features the documents name, or else the commands the README shows, set \"features\": true on a source in .atlas/config.json, run \"atlas index\", then \"atlas features\".\nEvidence verified: 26 of 26 (0 stale, 0 inaccessible)\nConfirmed records with unverified evidence: 0 of 48\n",
   "stderr": ""
  }
 ]
