@@ -237,6 +237,10 @@ type usageAt struct {
 func scanUsages(text core.UntrustedText) any {
 	usages := []any{}
 	for position, line := range strings.Split(string(text), "\n") {
+		// A comment that shows a usage defines nothing.
+		if trimmed := strings.TrimSpace(line); strings.HasPrefix(trimmed, "//") || strings.HasPrefix(trimmed, "#") || strings.HasPrefix(trimmed, "*") || strings.HasPrefix(trimmed, "/*") {
+			continue
+		}
 		if found := usageLine.FindStringSubmatch(line); found != nil && len(usages) < maxUsagesPerFile {
 			usages = append(usages, []any{found[1], found[2], position + 1, core.ContentHashOf(line)})
 		}
