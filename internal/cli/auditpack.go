@@ -51,6 +51,7 @@ func writeAuditPack(in input, directory, shown string, confirmedOnly bool) (*out
 			return nil, failure
 		}
 	}
+	afterPackWritten(directory)
 	// What was written is read back by the judgment the index is written with (ADR 0099, decision
 	// 6), before anything else is written: a pack that holds text that reads as a secret is not
 	// left behind, and what doctor.json says of it was looked at.
@@ -58,9 +59,23 @@ func writeAuditPack(in input, directory, shown string, confirmedOnly bool) (*out
 	if failure != nil {
 		return nil, failure
 	}
-	if places := packSecretPlaces(directory, written); len(places) > 0 {
+	force := in.arguments.flags["force"]
+	found := packSecretPlaces(directory, written)
+	if len(found) > 0 && !force {
 		clearPack(directory)
-		return nil, fail("secret_detected", "The audit pack would hold text that reads as a secret, in "+strings.Join(places, "; ")+". Nothing was written.")
+		return nil, fail("secret_detected", "The audit pack would hold text that reads as a secret, in "+strings.Join(found, "; ")+". Nothing was written. To write it all the same, run again with --force.")
+	}
+	packSecrets := jsonx.Object{
+		{Key: "status", Value: "ok"},
+		{Key: "message", Value: "No text of the files of the pack reads as a secret. " + rulesLookedFor()},
+		{Key: "checked", Value: anyStrings(written)},
+	}
+	if len(found) > 0 {
+		packSecrets = jsonx.Object{
+			{Key: "status", Value: "failed"},
+			{Key: "message", Value: "Text that reads as a secret, in " + strings.Join(found, "; ") + ". Written all the same, as --force asked. " + rulesLookedFor()},
+			{Key: "checked", Value: anyStrings(written)},
+		}
 	}
 	// What doctor says, as `doctor --json` prints it.
 	values := map[string]string{}
@@ -72,11 +87,7 @@ func writeAuditPack(in input, directory, shown string, confirmedOnly bool) (*out
 		return nil, failure
 	}
 	said := append(jsonx.Object{{Key: "ok", Value: !doctor.failed}}, doctor.data...)
-	said = append(said, jsonx.Member{Key: "packSecrets", Value: jsonx.Object{
-		{Key: "status", Value: "ok"},
-		{Key: "message", Value: "No text of the files of the pack reads as a secret."},
-		{Key: "checked", Value: anyStrings(written)},
-	}})
+	said = append(said, jsonx.Member{Key: "packSecrets", Value: packSecrets})
 	if err := writeWhole(filepath.Join(directory, "doctor.json"), jsonx.Stringify(said, 2)+"\n"); err != nil {
 		return nil, fail("write_failed", "Could not write "+shown+"/doctor.json")
 	}
@@ -88,7 +99,7 @@ func writeAuditPack(in input, directory, shown string, confirmedOnly bool) (*out
 	if failure != nil {
 		return nil, failure
 	}
-	if places := packSecretPlaces(directory, []string{"doctor.json", "send-log.json"}); len(places) > 0 {
+	if places := packSecretPlaces(directory, []string{"doctor.json", "send-log.json"}); len(places) > 0 && !force {
 		clearPack(directory)
 		return nil, fail("secret_detected", "The audit pack would hold text that reads as a secret, in "+strings.Join(places, "; ")+". Nothing was written.")
 	}
@@ -117,6 +128,10 @@ func writeAuditPack(in input, directory, shown string, confirmedOnly bool) (*out
 		text: text,
 	}, nil
 }
+
+// afterPackWritten is called when the files of a pack are written and before they are read back.
+// Tests plant a file there, which no export could write.
+var afterPackWritten = func(string) {}
 
 // latestSendLog refers to the latest log of what `atlas summarize` sent and what came back: its
 // path, size and hash, never its text, which holds the prompts.
@@ -174,22 +189,7 @@ func packSecretPlaces(directory string, files []string) []string {
 			places = append(places, file+": not read")
 			continue
 		}
-		var found []string
-		switch {
-		case strings.HasSuffix(file, ".html"):
-			found = pageSecretPlaces(string(data))
-		case strings.HasSuffix(file, ".json"):
-			if document, err := jsonx.Parse(string(data)); err == nil {
-				found = pipeline.SecretsInDocument(document)
-			} else {
-				found = textSecretPlaces(string(data))
-			}
-		case strings.HasSuffix(file, ".drawio"):
-			found = drawingSecretPlaces(string(data))
-		default:
-			found = textSecretPlaces(string(data))
-		}
-		if len(found) > 0 {
+		if found := fileSecretPlaces(file, string(data)); len(found) > 0 {
 			places = append(places, file+": "+namedPlaces(found))
 		}
 	}

@@ -199,7 +199,7 @@ func summaryLines(p *project, graph *core.Graph, ja bool, found *query.GroundedC
 			lines = append(lines, "  Not complete: the counts are a lower bound (atlas impact says why)")
 		}
 	case summary.Reason == "start_not_found":
-		// A question that asks what a change breaks and names nothing that was found (ADR 0174).
+		// A question that asks what a change breaks and names nothing that was found (ADR 0175).
 		lines = append(lines, startNotFoundLine)
 	case summary.Value != "":
 		// A question that asks why: the value, then the reason (ADR 0105).
@@ -208,7 +208,7 @@ func summaryLines(p *project, graph *core.Graph, ja bool, found *query.GroundedC
 	case summary.Answer == "withheld":
 		lines = append(lines, "Direct answer: the value is withheld ("+withheldBecause(found, summary.AnswerClaimIDs)+")")
 	case summary.Answer == "found":
-		// What answers, in sentences; the IDs are for --json (ADR 0174).
+		// What answers, in sentences; the IDs are for --json (ADR 0175).
 		lines = append(lines, "Direct answer: yes")
 		lines = append(lines, recordLines(graph, ja, summary, summary.AnswerClaimIDs)...)
 	case summary.Reason == "over_budget":
@@ -245,7 +245,7 @@ func summaryLines(p *project, graph *core.Graph, ja bool, found *query.GroundedC
 }
 
 // What a summary says when a question asks what a change breaks and nothing it names was found
-// (ADR 0174): no count is said of a start that is not certain.
+// (ADR 0175): no count is said of a start that is not certain.
 const startNotFoundLine = "Direct answer: name where to start (no file, setting or feature has every word of the question; put its path or ID in the question, or run atlas impact <id>)"
 
 // What a summary says of conflicts when not even the largest budget held the walk (ADR 0151).
@@ -270,7 +270,7 @@ func valueLines(graph *core.Graph, ja bool, summary query.ContextSummary) []stri
 const maxSaid = 240
 
 // recordLines say what some records a summary names say, a line each with where its lines are
-// (ADR 0174): "  - docs/runbook.md says 7 days at line 5; the configuration sets 14. (source
+// (ADR 0175): "  - docs/runbook.md says 7 days at line 5; the configuration sets 14. (source
 // docs/runbook.md:5, infra/main.tf:22)". What an extractor wrote is said in Japanese by its
 // pattern when ja; what a source says is not translated. An edge is said by what it joins.
 func recordLines(graph *core.Graph, ja bool, summary query.ContextSummary, ids []string) []string {
@@ -395,7 +395,7 @@ func reasonsSaid(graph *core.Graph, ja bool, reasons []core.Reason, stale []quer
 			if at := firstLine(graph, evidence); at != "" {
 				line += " (source " + at + ")"
 			}
-			// A reason whose value changed while it did not (ADR 0174).
+			// A reason whose value changed while it did not (ADR 0175).
 			for _, change := range stale {
 				if change.ClaimID == id {
 					line += " (may be out of date: the value changed " + change.From + " → " + change.To + ")"
@@ -496,7 +496,7 @@ func splitByReference(found *query.GroundedContext, summary query.ContextSummary
 }
 
 // staleReasonsOf are the reasons that may be out of date, as the state of the run that wrote the
-// index says (ADR 0174); none when the state is not that of the index.
+// index says (ADR 0175); none when the state is not that of the index.
 func staleReasonsOf(p *project) []query.ValueChange {
 	if last := lastRunOf(p); last != nil {
 		return last.StaleReasons
@@ -504,7 +504,7 @@ func staleReasonsOf(p *project) []query.ValueChange {
 	return nil
 }
 
-// withStale gives a summary the reasons among its own that may be out of date (ADR 0174).
+// withStale gives a summary the reasons among its own that may be out of date (ADR 0175).
 func withStale(p *project, summary *query.ContextSummary) {
 	for _, change := range staleReasonsOf(p) {
 		for _, reason := range summary.Reasons {

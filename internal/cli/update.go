@@ -49,7 +49,7 @@ type stateHeader struct {
 	// The values of settings this run changed (ADR 0172).
 	values []query.ValueChange
 	// The reasons that may be out of date: a comment next to a value that changed while the
-	// comment did not, carried from run to run (ADR 0174).
+	// comment did not, carried from run to run (ADR 0175).
 	stale []query.ValueChange
 }
 
@@ -91,6 +91,9 @@ func valueChangesOfRun(p *project, before, after *core.Index) []query.ValueChang
 	if before == nil || failure != nil {
 		return nil
 	}
+	// The index before may be one an earlier version wrote, with what is withheld now (ADR 0099,
+	// decision 7): what it said is read by the judgment the index is written with.
+	before, _ = pipeline.RedactSecrets(before)
 	old, issues := core.BuildGraph(before, registry)
 	now, nowIssues := core.BuildGraph(after, registry)
 	if issues != nil || nowIssues != nil {
@@ -320,7 +323,7 @@ var indexCommand = command{
 		// state goes: it belongs to an index that is no longer there.
 		documents := report.Documents
 		changes := valueChangesOfRun(in.project, previous, index)
-		// The reasons the run before found may be out of date, carried on (ADR 0174).
+		// The reasons the run before found may be out of date, carried on (ADR 0175).
 		var earlier []query.ValueChange
 		if text, found := storage.LoadState(in.project.atlasDirectory); found {
 			if last, _, ok := readState(text); ok {

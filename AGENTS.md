@@ -11,9 +11,13 @@ ADRs in `docs/adr/`.
 
 ## Rules that are not negotiable
 
-1. **Private.** Do not publish, push to a new remote, create a public repository or release a
-   package or a binary without the owner's explicit authorization. Every `package.json` stays
-   `"private": true`, and every Go package stays under `internal/`.
+1. **Public repository, nothing of real work in it.** The repository is public (ADR 0174). Never
+   put the name, content, identifiers, hosts, account IDs or secrets of a real project into it:
+   not in a file, a fixture, a test, a commit message, a pull request or an issue. Speak of "a
+   work project" or "a real project" instead. A release (a tag, a package, a binary) is published
+   only with the owner's explicit authorization. Every `package.json` stays `"private": true`,
+   and every Go package stays under `internal/`. The author and the committer of every commit
+   use the GitHub noreply address of their account (`<id>+<login>@users.noreply.github.com`).
 2. **Synthetic data only.** No credentials, tokens, real project data or personal data in Git.
    Fixtures under `examples/` are invented.
 3. **No telemetry and no network calls** from the code in this repository unless a caller

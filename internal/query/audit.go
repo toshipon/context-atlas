@@ -22,7 +22,7 @@ type LastRun struct {
 	Removed int
 	// The values of settings the run changed, with what they were (ADR 0172).
 	Values []ValueChange
-	// The reasons that may be out of date, by the claim of each (ADR 0174).
+	// The reasons that may be out of date, by the claim of each (ADR 0175).
 	StaleReasons []ValueChange
 }
 
@@ -122,7 +122,7 @@ func Audit(index *core.Index, graph *core.Graph, rules AuditRules, last *LastRun
 			values[i] = change.JSON()
 		}
 		run := jsonx.Object{{Key: "at", Value: last.At}, {Key: "mode", Value: last.Mode}, {Key: "values", Value: values}}
-		// Only a run after which a reason may be out of date says which (ADR 0174).
+		// Only a run after which a reason may be out of date says which (ADR 0175).
 		if len(last.StaleReasons) > 0 {
 			stale := make([]any, len(last.StaleReasons))
 			for i, reason := range last.StaleReasons {

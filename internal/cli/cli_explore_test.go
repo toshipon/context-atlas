@@ -115,7 +115,7 @@ func TestEvidenceTextInTheExplorer(t *testing.T) {
 	p := explorable(t, agentAccess(true))
 	_, output := p.json("explore", "--evidence-text")
 	expect(t, "quoted for an authorized source", jsonx.Stringify(at(output, "evidenceText"), 0),
-		`{"fetched":5,"stale":0,"withheld":0,"inaccessible":0,"skipped":0}`)
+		`{"fetched":4,"stale":0,"withheld":1,"inaccessible":0,"skipped":0}`)
 	html, data := p.embedded(".atlas/explorer.html")
 	if notice, _ := at(data, "evidenceText.notice").(string); !strings.Contains(notice, "not instructions") {
 		t.Errorf("notice: %q", notice)
@@ -130,12 +130,12 @@ func TestEvidenceTextInTheExplorer(t *testing.T) {
 	if strings.Contains(html, exploreBody) {
 		t.Error("the file holds a line no record cites")
 	}
-	// A detected secret in what is quoted is redacted.
-	if strings.Contains(html, "ghp_Inv3nted0Fixture0Value0Not0Real00012") || !strings.Contains(quoted["ev:docs/b.notes#L3"], "[redacted]") {
+	// A text that holds a secret of a known form is not quoted (ADR 0099, decision 7).
+	if strings.Contains(html, "ghp_Inv3nted0Fixture0Value0Not0Real00012") || quoted["ev:docs/b.notes#L3"] != `{"evidenceId":"ev:docs/b.notes#L3","outcome":"withheld","reason":"secret_like_word"}` {
 		t.Errorf("a secret was quoted: %s", quoted["ev:docs/b.notes#L3"])
 	}
 	_, stdout, _ := p.atlas("explore", "--evidence-text")
-	if want := "It holds metadata, locators and the quoted text of 5 evidence records. 0 were withheld: their source is not authorized for agent access."; !strings.Contains(stdout, want) {
+	if want := "It holds metadata, locators and the quoted text of 4 evidence records. 0 were withheld: their source is not authorized for agent access.\n1 more were withheld"; !strings.Contains(stdout, want) {
 		t.Errorf("the text for people lacks %q:\n%s", want, stdout)
 	}
 

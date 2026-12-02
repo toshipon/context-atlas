@@ -618,7 +618,7 @@ export interface AuditJson {
     readonly mode: 'full' | 'update';
     /** The values of settings the run changed (ADR 0172); absent in a page written before. */
     readonly values?: readonly ValueChangeJson[];
-    /** The reasons that may be out of date (ADR 0174); absent when none is. */
+    /** The reasons that may be out of date (ADR 0175); absent when none is. */
     readonly staleReasons?: readonly StaleReasonJson[];
   };
   readonly items: readonly AuditItemJson[];
@@ -638,7 +638,7 @@ export interface ValueChangeJson {
 }
 
 /**
- * A reason that may be out of date (ADR 0174): the claim of a comment next to a value that changed
+ * A reason that may be out of date (ADR 0175): the claim of a comment next to a value that changed
  * while the comment did not, the setting, the value it was written next to and the value now.
  */
 export interface StaleReasonJson {

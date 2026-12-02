@@ -516,7 +516,7 @@ in its title).
 Since ADR 0077, the data document has `audit`: `lastRun` (`at`, `mode` `full` or `update`, when the state of the last run
 belongs to the index; since ADR 0172 also `values`, each value of a setting the run changed: `claimId`, `at`
 (`path:line`), `setting`, and `from` and `to`, or `withheld: true` for a value that is withheld, which is never said;
-since ADR 0174 also `staleReasons` when some reason may be out of date: `claimId` (the claim of a comment next to a
+since ADR 0175 also `staleReasons` when some reason may be out of date: `claimId` (the claim of a comment next to a
 value that changed while the comment did not), `setting`, `from` (the value it was written next to) and `to` (the
 value now), said beside that reason on the page of a setting, in the comparison of environments and on page 6 of
 the wiki) and `items`, each a conflict, proposal or unknown (`kind`) by `recordId`,

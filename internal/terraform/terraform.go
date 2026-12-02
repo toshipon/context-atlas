@@ -707,15 +707,25 @@ func (r *reading) expression(w *whole, id string, node Node, path string, iterat
 	}
 }
 
+// describedUnlessSensitive is the description of a variable or an output: what its block says,
+// unless the block is declared sensitive, whose description is not stored (ADR 0099, decision 7),
+// or the fallback when it says none.
+func describedUnlessSensitive(block Node, sensitive bool, fallback string) string {
+	description, hasDescription := attributeOf(block, "description")
+	if sensitive && hasDescription {
+		return pipeline.WithheldSensitiveDescription
+	}
+	return pipeline.SafeText(plainString(description, hasDescription), 500, fallback)
+}
+
 func (r *reading) variable(block Node) {
 	name := "var." + block.Labels[0]
 	id := r.id("config", name)
 	evidence := r.records.Evidence(linesOf(block), pipeline.SafeText(name, 300))
-	description, hasDescription := attributeOf(block, "description")
-	r.records.Entity(id, "configuration", pipeline.SafeText(name, 200),
-		pipeline.SafeText(plainString(description, hasDescription), 500, "Input variable declared in "+pipeline.SafeText(r.path, 300)+"."), "",
-		stated(evidence))
 	sensitive := isSensitive(block)
+	r.records.Entity(id, "configuration", pipeline.SafeText(name, 200),
+		describedUnlessSensitive(block, sensitive, "Input variable declared in "+pipeline.SafeText(r.path, 300)+"."), "",
+		stated(evidence))
 	r.facts.variables = append(r.facts.variables, declaredVariable{name: block.Labels[0], sensitive: sensitive})
 	guarded := sensitive || secretName.MatchString(name)
 	r.remark(id, "", name, block, guarded)
@@ -971,12 +981,11 @@ func (r *reading) output(block Node) {
 	name := "output." + block.Labels[0]
 	id := r.id("config", name)
 	blockEvidence := r.records.Evidence(linesOf(block), pipeline.SafeText(name, 300))
-	description, hasDescription := attributeOf(block, "description")
+	sensitive := isSensitive(block)
 	r.records.Entity(id, "configuration", pipeline.SafeText(name, 200),
-		pipeline.SafeText(plainString(description, hasDescription), 500, "Output value declared in "+pipeline.SafeText(r.path, 300)+"."), "",
+		describedUnlessSensitive(block, sensitive, "Output value declared in "+pipeline.SafeText(r.path, 300)+"."), "",
 		stated(blockEvidence))
 
-	sensitive := isSensitive(block)
 	guarded := sensitive || secretName.MatchString(name)
 	r.remark(id, "", name, block, guarded)
 	r.remarks(id, name, block, guarded)

@@ -132,7 +132,7 @@ func TestAtlasDoctor(t *testing.T) {
 	expect(t, "exit code", code, 0)
 	for id, want := range map[string]string{
 		"config": "ok: 1 source(s) configured", "domains": "ok: notes, sections, guide", "source:src:repo": "ok: Readable with the filesystem adapter",
-		"index": "ok: 5 records", "index-private": "ok: Readable by its owner only", "index-secrets": "ok: No secret detected",
+		"index": "ok: 5 records", "index-private": "ok: Readable by its owner only", "index-secrets": "ok: No text of .atlas/atlas-index.json, .atlas/atlas-state.jsonl reads as a secret. " + rulesLookedFor(),
 	} {
 		expect(t, id, found[id], want)
 	}

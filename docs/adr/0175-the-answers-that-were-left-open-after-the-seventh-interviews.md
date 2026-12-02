@@ -1,4 +1,4 @@
-# ADR 0174: The answers that were left open after the seventh interviews
+# ADR 0175: The answers that were left open after the seventh interviews
 
 - Status: proposed. The owner asked for it after the seventh interviews of 2026-12-03 (W2: 中村,
   小林, 佐々木) and has not reviewed this record. No core principle of `docs/architecture.md`

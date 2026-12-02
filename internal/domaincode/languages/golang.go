@@ -215,7 +215,7 @@ func (GoImports) Resolve(statement domaincode.ImportStatement, fromPath string, 
 }
 
 // GoConstants reads the constants a Go file declares at its top level whose value is a number
-// or a truth value (ADR 0174): `defaultAskTimeout = 120`, `changesTimeout = 10 * time.Second`.
+// or a truth value (ADR 0175): `defaultAskTimeout = 120`, `changesTimeout = 10 * time.Second`.
 // A string is left out: it is a word of the code more often than a value someone looks up, and
 // may be a secret. A constant with no value of its own (iota, the line above repeated) is left
 // out too.

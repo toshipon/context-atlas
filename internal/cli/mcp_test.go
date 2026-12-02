@@ -594,7 +594,9 @@ func TestAToolQuotesNoTextOfASourceUnlessAskedAndAuthorized(t *testing.T) {
 	}
 }
 
-func TestAToolRedactsASecretInWhatItQuotes(t *testing.T) {
+// A text that holds a secret of a known form is not quoted at all (ADR 0099, decision 7): it is
+// withheld as one that holds a word that suggests a secret.
+func TestAToolWithholdsASecretInWhatItQuotes(t *testing.T) {
 	p := newProject(t, `{"version":1,"sources":[{"id":"src:repo","adapter":"filesystem","description":"Test","agentAccess":true}]}`,
 		"a.notes", "entity component:a Alpha\nclaim component:a Alpha keeps a key.\n",
 	)
@@ -604,7 +606,7 @@ func TestAToolRedactsASecretInWhatItQuotes(t *testing.T) {
 	// The key arrives after indexing, in a line the index already cites.
 	p.write("a.notes", "entity component:a Alpha AKIAIOSFODNN7EXAMPLE\nclaim component:a Alpha keeps a key.\n")
 	result := p.mcp(notesCatalog).call("context", jsonx.Object{{Key: "question", Value: "alpha"}, {Key: "evidenceText", Value: true}})
-	if result.isError || strings.Contains(result.text, "AKIAIOSFODNN7EXAMPLE") || !strings.Contains(result.text, "[redacted]") {
+	if result.isError || strings.Contains(result.text, "AKIAIOSFODNN7EXAMPLE") || !strings.Contains(result.text, `{"evidenceId":"ev:a.notes#L1","outcome":"withheld","reason":"secret_like_word"}`) {
 		t.Errorf("the quoted text:\n%s", result.text)
 	}
 }

@@ -6,7 +6,7 @@ import (
 )
 
 // A made-up project of Go with a note of measurements whose section speaks of a change, as the
-// notes of context-atlas do (ADR 0174).
+// notes of context-atlas do (ADR 0175).
 var changeStartFiles = []string{
 	"go.mod", "module example.com/shop\n\ngo 1.26\n",
 	"internal/cli/ask.go", "package cli\n\nconst (\n\t// The seconds a model is given.\n\tdefaultAskTimeout = 120\n)\n\n// Ask asks.\nfunc Ask() int { return defaultAskTimeout }\n",
@@ -20,7 +20,7 @@ var changeStartFiles = []string{
 // A question that asks what a change breaks starts from what it names: a constant whose words
 // are the words of the question is a line of its file, and the impact is that of the file. A
 // section of a note of measurements is never where it starts, and when nothing the question
-// names is found, it asks for where to start and says no count (ADR 0174).
+// names is found, it asks for where to start and says no count (ADR 0175).
 func TestAChangeStartsFromWhatTheQuestionNames(t *testing.T) {
 	p := builtProject(t, changeStartFiles...)
 	question := "ask のタイムアウトを変えると何が壊れるか"
@@ -59,7 +59,7 @@ func builtProject(t *testing.T, files ...string) *testProject {
 
 // A question that asks how long or how many is answered by the value of a constant or a setting
 // that has every word of the question, even where a document quotes the question whole and search
-// finds the document first (ADR 0174).
+// finds the document first (ADR 0175).
 func TestAQuestionOfHowLongIsAnsweredByTheValue(t *testing.T) {
 	p := builtProject(t, changeStartFiles...)
 	_, data := p.json("context", "ask のタイムアウトは何秒", "--full")
@@ -75,7 +75,7 @@ func TestAQuestionOfHowLongIsAnsweredByTheValue(t *testing.T) {
 	}
 }
 
-// The tests of an impact are split (ADR 0174): first those whose name or whose tests are named
+// The tests of an impact are split (ADR 0175): first those whose name or whose tests are named
 // for what is changed, then the others of the same package, then those elsewhere.
 func TestAnImpactSaysWhichTestsToLookAtFirst(t *testing.T) {
 	p := builtProject(t, changeStartFiles...)

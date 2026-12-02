@@ -44,7 +44,7 @@ type Environments struct {
 	// inference, is not shown, and the Markdown does not say where one can be written.
 	ConfirmedOnly bool
 	// The reasons that may be out of date, by the claim of each, with how the value changed
-	// ("30 → 60"), as the command line knows them for the Markdown (ADR 0174); the explorer
+	// ("30 → 60"), as the command line knows them for the Markdown (ADR 0175); the explorer
 	// reads them from its document.
 	StaleReasons map[string]string
 }
@@ -1251,7 +1251,7 @@ func environmentsMarkdown(environments Environments, language string, heading st
 					}
 					why = words["some"] + words["open"] + strings.Join(parts, ", ") + words["close"]
 				}
-				// A reason whose value changed while it did not (ADR 0174).
+				// A reason whose value changed while it did not (ADR 0175).
 				for _, reason := range row.Reasons {
 					for _, record := range reason.Records {
 						if change, stale := environments.StaleReasons[record]; stale {

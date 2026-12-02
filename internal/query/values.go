@@ -150,7 +150,7 @@ func ValueChangesOf(value any) []ValueChange {
 	return out
 }
 
-// StaleReasons are the reasons that may be out of date after a run (ADR 0174): a comment next to
+// StaleReasons are the reasons that may be out of date after a run (ADR 0175): a comment next to
 // a value that changed while the comment did not, each with the value it was written next to
 // (From) and the value now (To), keyed by the claim of the comment (ClaimID). One found by an
 // earlier run is kept while its comment is unchanged and the value is not what it was again; a

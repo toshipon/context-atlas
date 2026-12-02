@@ -149,7 +149,7 @@ func TestGoFixtureImports(t *testing.T) {
 
 // TestGoFixtureConstants: every constant of the fixture with a number for its value is an
 // entity of its file with the value as a confirmed fact at its line, and nothing else is
-// (ADR 0174, ground-truth/constants.json).
+// (ADR 0175, ground-truth/constants.json).
 func TestGoFixtureConstants(t *testing.T) {
 	data, err := os.ReadFile(filepath.Join(examples, goFixture, "ground-truth", "constants.json"))
 	if err != nil {

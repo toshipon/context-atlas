@@ -132,7 +132,7 @@ type Declared struct {
 	Line int
 }
 
-// Constant is a named value a file declares, the source text of its value and its line (ADR 0174).
+// Constant is a named value a file declares, the source text of its value and its line (ADR 0175).
 type Constant struct {
 	Name, Value string
 	Line        int
@@ -235,7 +235,7 @@ func (fileExtractor) Extract(item core.SourceItem, content core.UntrustedText) (
 
 const constantsExtractorID = "code-constants"
 
-// constantType is the type of a constant (ADR 0174).
+// constantType is the type of a constant (ADR 0175).
 var constantType = core.EntityTypeDefinition{
 	Name: "code:constant", Description: "A named value a file declares, such as how long something waits",
 	Visualization: &core.VisualizationHint{Group: "Structure", Shape: "ellipse", Color: "#72b7b2"},
@@ -245,7 +245,7 @@ var constantType = core.EntityTypeDefinition{
 const maxConstantsPerFile = 200
 
 // constantExtractor makes every constant a reader finds an entity of its file, with the value
-// as a confirmed fact cited at its line (ADR 0174): "defaultAskTimeout is 120 in
+// as a confirmed fact cited at its line (ADR 0175): "defaultAskTimeout is 120 in
 // internal/cli/ask". The description holds the words of a name written in camel case, so
 // that a search for "ask timeout" finds defaultAskTimeout.
 type constantExtractor struct{ readers []ConstantReader }
