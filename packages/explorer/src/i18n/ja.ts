@@ -1022,6 +1022,7 @@ export const ja: Words = {
       `記録上、${from} と ${to} がつながっています（${what}）。`,
     joinsInferred: (from: string, to: string, what: string): string =>
       `推測では、${from} と ${to} がつながっています（${what}）。ソースにそう書かれてはいません。`,
+    contradictedBox: '：設定に矛盾する記述があります',
     inferredNote: '（推測）',
     allowedBy: (through: string, rule: string): string =>
       through === '' ? `${rule} が許可` : `${through}・${rule} が許可`,

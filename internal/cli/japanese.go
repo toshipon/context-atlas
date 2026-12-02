@@ -774,6 +774,11 @@ var labelLines = []struct {
 	{regexp.MustCompile(`^Not reached: (.+) \(they call the remote repository (\S+) instead\)$`), func(f []string) string {
 		return strings.ReplaceAll(f[1], ", ", "・") + " はリモートのリポジトリ " + f[2] + " を参照しているため対象外"
 	}},
+	// A drawing by resource cut by a limit, and how to draw another part (the seventh interviews).
+	{regexp.MustCompile(`^Cut by \[(.*)\]: pass --seed, --depth or --max-entities to draw another part\.$`), func(f []string) string {
+		limits := strings.ReplaceAll(strings.ReplaceAll(f[1], `"`, ""), ",", "・")
+		return "上限（" + limits + "）で途中までを描きました。ほかの部分を描くには --seed・--depth・--max-entities を付けてください。"
+	}},
 	// The gaps of an index, by their kinds in the words of the table (ADR 0096).
 	{regexp.MustCompile(`^Gaps: (\d+ \w+(?:, \d+ \w+)*)$`), func(f []string) string {
 		counts := strings.Split(f[1], ", ")
