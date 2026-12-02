@@ -197,6 +197,9 @@ func summaryLines(p *project, graph *core.Graph, ja bool, found *query.GroundedC
 		if !change.Complete {
 			lines = append(lines, "  Not complete: the counts are a lower bound (atlas impact says why)")
 		}
+	case summary.Reason == "start_not_found":
+		// A question that asks what a change breaks and names nothing that was found (ADR 0174).
+		lines = append(lines, startNotFoundLine)
 	case summary.Value != "":
 		// A question that asks why: the value, then the reason (ADR 0105).
 		lines = append(lines, valueLines(found, summary)...)
@@ -235,6 +238,10 @@ func summaryLines(p *project, graph *core.Graph, ja bool, found *query.GroundedC
 	}
 	return lines
 }
+
+// What a summary says when a question asks what a change breaks and nothing it names was found
+// (ADR 0174): no count is said of a start that is not certain.
+const startNotFoundLine = "Direct answer: name where to start (no file, setting or feature has every word of the question; put its path or ID in the question, or run atlas impact <id>)"
 
 // What a summary says of conflicts when not even the largest budget held the walk (ADR 0151).
 const conflictsUnverifiedLine = "Conflicts about it: not checked (the budget did not hold the walk)"

@@ -259,6 +259,7 @@ var japaneseLines = []lineRule{
 	rule(`Seeds: (.*)`, "起点：${1}"),
 	rule(`Direct answer: yes \((.*)\)`, "直接の答え：あり（${1}）"),
 	rule(`Direct answer: no \(no reason is recorded\)`, "直接の答え：なし（理由の記録なし）"),
+	rule(`Direct answer: name where to start \(no file, setting or feature has every word of the question; put its path or ID in the question, or run atlas impact <id>\)`, "直接の答え：起点を指定してください（質問の語をすべて含むファイル・設定・機能が見つかりません。パスか ID を質問に書くか、atlas impact <id> を実行してください）"),
 	rule(`Direct answer: changing (.+) affects (\d+) of code, (\d+) tests and (\d+) documents \(atlas impact (\S+) lists them\)`, "直接の答え：${1} を変えると、コード ${2} 件・テスト ${3} 件・文書 ${4} 件に影響します（atlas impact ${5} で一覧）"),
 	rule(`  Code, nearest first: (.*)`, "  コード（近い順）：${1}"),
 	rule(`  Tests, nearest first: (.*)`, "  テスト（近い順）：${1}"),

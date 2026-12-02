@@ -1,0 +1,76 @@
+package cli
+
+import (
+	"strings"
+	"testing"
+)
+
+// A made-up project of Go with a note of measurements whose section speaks of a change, as the
+// notes of context-atlas do (ADR 0174).
+var changeStartFiles = []string{
+	"go.mod", "module example.com/shop\n\ngo 1.26\n",
+	"internal/cli/ask.go", "package cli\n\nconst (\n\t// The seconds a model is given.\n\tdefaultAskTimeout = 120\n)\n\n// Ask asks.\nfunc Ask() int { return defaultAskTimeout }\n",
+	"internal/cli/serve.go", "package cli\n\n// Serve serves.\nfunc Serve() {}\n",
+	"internal/cli/cli_ask_timeout_test.go", "package cli\n\nimport \"testing\"\n\nfunc TestAsk(t *testing.T) { _ = Ask() }\n",
+	"internal/cli/cli_serve_test.go", "package cli\n\nimport \"testing\"\n\nfunc TestServe(t *testing.T) { Serve() }\n",
+	"docs/adr/0001-timeouts.md", "# ADR 0001: Timeouts\n\n## Context\n\nSomeone asked: ask のタイムアウトは何秒\n\n## Decision\n\nWe keep the timeouts as they are.\n",
+	"docs/measurements/learning.md", "# Learning\n\n## 14. change-reaches (impact): changing the VNet reaches its subnet\n\nWeak: what a change reaches is plain from the containment.\n",
+}
+
+// A question that asks what a change breaks starts from what it names: a constant whose words
+// are the words of the question is a line of its file, and the impact is that of the file. A
+// section of a note of measurements is never where it starts, and when nothing the question
+// names is found, it asks for where to start and says no count (ADR 0174).
+func TestAChangeStartsFromWhatTheQuestionNames(t *testing.T) {
+	p := builtProject(t, changeStartFiles...)
+	question := "ask のタイムアウトを変えると何が壊れるか"
+	_, data := p.json("context", question)
+	if got := at(data, "summary.changeImpact.targetId"); got != "file:internal/cli/ask.go" {
+		t.Errorf("starts from %v: %v", got, at(data, "summary"))
+	}
+	_, text, _ := p.atlas("--lang", "ja", "context", question)
+	if !strings.Contains(text, "直接の答え：internal/cli/ask.go を変えると") {
+		t.Errorf("says:\n%s", text)
+	}
+
+	question = "VNet を変えると何が壊れるか"
+	_, data = p.json("context", question)
+	if at(data, "summary.changeImpact") != nil || at(data, "summary.reason") != "start_not_found" {
+		t.Errorf("a note of measurements is a start: %v", at(data, "summary"))
+	}
+	_, text, _ = p.atlas("--lang", "ja", "context", question)
+	if !strings.Contains(text, "直接の答え：起点を指定してください") || strings.Contains(text, "件に影響します") {
+		t.Errorf("says:\n%s", text)
+	}
+}
+
+// builtProject is a project of files indexed with the domains the command line has.
+func builtProject(t *testing.T, files ...string) *testProject {
+	t.Helper()
+	p := newProject(t, "", files...)
+	p.catalog = BuiltInDomains
+	for _, argv := range [][]string{{"init", "--adapter", "filesystem"}, {"index"}} {
+		if code, _, stderr := p.atlas(argv...); code != 0 {
+			t.Fatalf("%v: %s", argv, stderr)
+		}
+	}
+	return p
+}
+
+// A question that asks how long or how many is answered by the value of a constant or a setting
+// that has every word of the question, even where a document quotes the question whole and search
+// finds the document first (ADR 0174).
+func TestAQuestionOfHowLongIsAnsweredByTheValue(t *testing.T) {
+	p := builtProject(t, changeStartFiles...)
+	_, data := p.json("context", "ask のタイムアウトは何秒", "--full")
+	if got := strings.Join(texts(at(data, "summary.answerClaimIds")), ","); got != "claim:const:internal/cli/ask.go/defaultAskTimeout/value" || at(data, "summary.answer") != "found" {
+		t.Errorf("answered by %q: %v", got, at(data, "summary"))
+	}
+	held := false
+	for _, claim := range at(data, "claims").([]any) {
+		held = held || at(claim, "id") == "claim:const:internal/cli/ask.go/defaultAskTimeout/value"
+	}
+	if !held {
+		t.Error("the claim that answers is not in the context")
+	}
+}

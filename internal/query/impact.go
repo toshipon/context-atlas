@@ -239,7 +239,8 @@ func ImpactOf(index *core.Index, graph *core.Graph, request ImpactRequest) (*Imp
 	groups := map[string][]string{GroupCode: {}, GroupTest: {}, GroupDocument: {}}
 	for _, entity := range walk.Entities {
 		steps, reached := distance[entity.ID]
-		if entity.ID == entityID || !reached {
+		// A constant of a file is a line of it, not something that depends on it (ADR 0174).
+		if entity.ID == entityID || !reached || entity.Type == constantType {
 			continue
 		}
 		dependent := Dependent{ID: entity.ID, Type: entity.Type, Name: entity.Name, Distance: steps, Via: []Via{}}

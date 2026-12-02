@@ -1,6 +1,7 @@
 package query
 
 import (
+	"regexp"
 	"slices"
 	"strings"
 
@@ -21,13 +22,185 @@ const wholeBudget = 200_000.0
 // it is summarized; withholds is as for SummarizeContext.
 func JudgeContext(index *core.Index, graph *core.Graph, request ContextRequest, found *GroundedContext, prepare func(*GroundedContext), withholds func(*core.Claim) bool) ContextSummary {
 	summary := judgeContext(index, graph, request, found, prepare, withholds)
-	// A question that asks what a change breaks is answered by what depends on it (ADR 0151).
-	if change := changeImpactOf(index, graph, found); change != nil {
-		summary.Change = change
+	leaveOutNotes(index, graph, &summary)
+	// A question that asks how long or how many is answered by the value (ADR 0174).
+	if claims := valuesAnswering(index, graph, found.Question); len(claims) > 0 {
+		// The values first, then what answered before about the same settings (a decision of
+		// the value).
+		earlier, about := summary.AnswerClaimIDs, map[string]bool{}
+		summary.AnswerClaimIDs = []string{}
+		for _, claim := range claims {
+			summary.AnswerClaimIDs = append(summary.AnswerClaimIDs, claim.ID)
+			summary.Statements[claim.ID] = claim.Statement
+			about[claim.SubjectIDs[0]] = true
+		}
+		for i := range index.Claims {
+			claim := &index.Claims[i]
+			if slices.Contains(earlier, claim.ID) && !slices.Contains(summary.AnswerClaimIDs, claim.ID) && slices.ContainsFunc(claim.SubjectIDs, func(id string) bool { return about[id] }) {
+				claims = append(claims, claim)
+				summary.AnswerClaimIDs = append(summary.AnswerClaimIDs, claim.ID)
+			}
+		}
 		summary.Answer, summary.Reason, summary.NearClaimIDs = "found", "", nil
+		summary.LeftOut = append(summary.LeftOut, found.takeIn(graph, &GroundedContext{Claims: claims}, summary.AnswerClaimIDs)...)
+	}
+	// A question that asks what a change breaks is answered by what depends on it (ADR 0151),
+	// from a start that is certain, or asks where to start (ADR 0174).
+	if AsksImpact(found.Question) {
+		if change := changeImpactOf(index, graph, found); change != nil {
+			summary.Change = change
+			summary.Answer, summary.Reason, summary.NearClaimIDs = "found", "", nil
+		} else {
+			summary.Answer, summary.Reason, summary.NearClaimIDs, summary.AnswerClaimIDs = "not_found", "start_not_found", nil, []string{}
+		}
 	}
 	return summary
 }
+
+// notesPath is a folder of notes of measurements, of evaluations or of what was learned
+// (ADR 0174): what such a note says of a change is about the run it measured, not about the
+// project, and is never the answer to a question or where a change starts.
+var notesPath = regexp.MustCompile(`(?i)(^|/)(measurements?|evaluations?|benchmarks?|notes|測定|計測|評価)(/|$)`)
+
+// inNotes says whether an entity is drawn from a note (notesPath).
+func inNotes(graph *core.Graph, entity *core.Entity) bool {
+	for _, id := range entity.EvidenceIDs {
+		if cited := graph.Evidence(id); cited != nil {
+			return notesPath.MatchString(cited.Record.Locator.Path)
+		}
+	}
+	return false
+}
+
+// leaveOutNotes takes out of the answer of a summary the claims about entities of notes only.
+func leaveOutNotes(index *core.Index, graph *core.Graph, summary *ContextSummary) {
+	answers := map[string]bool{}
+	for _, id := range summary.AnswerClaimIDs {
+		answers[id] = true
+	}
+	notes := map[string]bool{}
+	for i := range index.Claims {
+		claim := &index.Claims[i]
+		if answers[claim.ID] && !slices.ContainsFunc(claim.SubjectIDs, func(subject string) bool {
+			entity := graph.Entity(subject)
+			return entity == nil || !inNotes(graph, entity)
+		}) {
+			notes[claim.ID] = true
+		}
+	}
+	if len(notes) == 0 {
+		return
+	}
+	summary.AnswerClaimIDs = slices.DeleteFunc(summary.AnswerClaimIDs, func(id string) bool { return notes[id] })
+	if len(summary.AnswerClaimIDs) == 0 && summary.Answer == "found" {
+		summary.Answer, summary.Reason = "not_found", "nothing_confirmed"
+	}
+}
+
+// Words of a question that ask for an amount: how long, how many, how much (ADR 0174).
+var asksAmount = regexp.MustCompile(`(?i)何(秒|分|日|時間|件|個|回|台|本|人|割|倍|バイト|ミリ秒)|いくつ|いくら|どのくらい|どれくらい|\bhow (long|many|much|often)\b`)
+
+// valuesAnswering are the confirmed facts that say the value a question that asks for an amount
+// asks about (ADR 0174): of the constants and the settings search finds by the words that name
+// what is asked, those whose name, ID and description hold every one of them. A document that
+// quotes the question holds its words too, and says no value. Nil for any other question.
+func valuesAnswering(index *core.Index, graph *core.Graph, question string) []*core.Claim {
+	// A question that asks why has its value apart from its reason already (ADR 0105).
+	if !asksAmount.MatchString(question) || AsksWhy(question) {
+		return nil
+	}
+	units := topicUnits(question)
+	var words []string
+	for _, unit := range units {
+		words = append(words, unit...)
+	}
+	if len(words) == 0 {
+		return nil
+	}
+	limit := 20.0
+	found, failure := SearchIndex(index, SearchRequest{Query: strings.Join(words, " "), Limit: &limit})
+	if failure != nil {
+		return nil
+	}
+	var out []*core.Claim
+	for _, hit := range found.Hits {
+		entity := hit.Entity
+		if entity.Type != constantType && graph.CoreTypeOf(entity.Type) != "configuration" {
+			continue
+		}
+		if slices.Contains(heldBy(units, append(nameWords(entity), wordSet(entity.ID+" "+entity.Description)...)), false) {
+			continue
+		}
+		for _, claim := range graph.ClaimsAbout(entity.ID) {
+			if claim.Status == core.ConfirmedFact && claim.SubjectIDs[0] == entity.ID && !slices.Contains(out, claim) {
+				out = append(out, claim)
+			}
+		}
+	}
+	return out
+}
+
+// Words of a question that ask what a change does, not what is changed.
+var changeWords = map[string]bool{"change": true, "changes": true, "changed": true, "changing": true, "break": true, "breaks": true,
+	"impact": true, "affect": true, "affects": true, "影響": true, "変更": true, "壊れ": true}
+
+// changeStart is where a question that asks what a change breaks starts (ADR 0174): an entity a
+// word of the question names (a path, an ID); else, of the entities search found, the first
+// whose name, ID and description hold every word that names what is changed, a value (a constant,
+// a setting) before anything else and a test last. A constant starts from the file it is
+// declared in: a change of it is a change of that file. A section of a document and what a note
+// says (notesPath) are not where a change starts. Empty when nothing is certain.
+func changeStart(index *core.Index, graph *core.Graph, found *GroundedContext) string {
+	for _, field := range strings.Fields(QuestionQuery(found.Question)) {
+		if !strings.ContainsAny(field, "/.:_") {
+			continue
+		}
+		if id, failure := ResolveEntity(index, field); failure == nil && graph.Entity(id) != nil {
+			return id
+		}
+	}
+	var units [][]string
+	for _, unit := range topicUnits(found.Question) {
+		if len(unit) != 1 || !changeWords[unit[0]] {
+			units = append(units, unit)
+		}
+	}
+	if len(units) == 0 {
+		return ""
+	}
+	start, rank := "", 3
+	for _, seed := range found.Seeds {
+		entity := graph.Entity(seed.ID)
+		if entity == nil || (seed.Origin != "search" && seed.Origin != "given") || entity.Type == "sections:section" || inNotes(graph, entity) {
+			continue
+		}
+		words := append(nameWords(entity), wordSet(entity.ID+" "+entity.Description)...)
+		if slices.Contains(heldBy(units, words), false) {
+			continue
+		}
+		place := 1
+		switch {
+		case entity.Type == constantType || graph.CoreTypeOf(entity.Type) == "configuration":
+			place = 0
+		case isTest(entity.Name):
+			place = 2
+		}
+		if place < rank {
+			start, rank = entity.ID, place
+		}
+	}
+	if entity := graph.Entity(start); entity != nil && entity.Type == constantType {
+		for _, edge := range graph.RelationshipsOf(start) {
+			if edge.Type == "part_of" && edge.From == start {
+				return edge.To
+			}
+		}
+	}
+	return start
+}
+
+// constantType is the type of a constant of the code (ADR 0174).
+const constantType = "code:constant"
 
 func judgeContext(index *core.Index, graph *core.Graph, request ContextRequest, found *GroundedContext, prepare func(*GroundedContext), withholds func(*core.Claim) bool) ContextSummary {
 	if !slices.Contains(found.Truncation.LimitsHit, "maxTokens") {
@@ -147,31 +320,12 @@ type ChangeImpact struct {
 	Complete               bool
 }
 
-// changeImpactOf is what a change of the thing a question names reaches: the first word of the
-// question that names an entity (a path, an ID), else the seed search found best. Nil when the
-// question does not ask it.
+// changeImpactOf is what a change of the thing a question names reaches (ADR 0151, 0174): the
+// first word of the question that names an entity (a path, an ID), else what changeStart finds.
+// Nil when the question does not ask it, or when nothing it names is found: a count of what a
+// change reaches is said only of a start that is certain.
 func changeImpactOf(index *core.Index, graph *core.Graph, found *GroundedContext) *ChangeImpact {
-	if !AsksImpact(found.Question) {
-		return nil
-	}
-	target := ""
-	for _, field := range strings.Fields(QuestionQuery(found.Question)) {
-		if !strings.ContainsAny(field, "/.:_") {
-			continue
-		}
-		if id, failure := ResolveEntity(index, field); failure == nil && graph.Entity(id) != nil {
-			target = id
-			break
-		}
-	}
-	if target == "" {
-		for _, seed := range found.Seeds {
-			if seed.Origin == "search" || seed.Origin == "given" {
-				target = seed.ID
-				break
-			}
-		}
-	}
+	target := changeStart(index, graph, found)
 	if target == "" {
 		return nil
 	}

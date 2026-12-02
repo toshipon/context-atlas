@@ -10,7 +10,7 @@
 
 ## Context
 
-Three people used `atlas` on `main` at `e5f73ef` on a copy of the AWS fixture (A), on
+Three people used `atlas` on `main` at `e5f73ef` (the same tree as `77db036`) on a copy of the AWS fixture (A), on
 context-atlas itself with its fixtures left out (B) and on a copy of the multi-environment
 fixture (M).
 
@@ -29,9 +29,37 @@ fixture (M).
    only when a reader is. `ground-truth/constants.json` of the Go fixture holds by hand what its
    constants are.
 
+2. **A change starts from what the question names, or the reader is asked where to start.**
+   `atlas context "ask のタイムアウトを変えると何が壊れるか"` on B took a section of
+   `docs/measurements/learning-0086.md` (VNet and subnets) for what is changed, the seed search
+   found best, and said 「コード 0 件・テスト 0 件・文書 0 件に影響します」: 「安全だと思ってしまう」 (中村).
+   A question that asks what a change breaks (ADR 0151) now starts from an entity a word of it
+   names (a path, an ID), as before; else from the first entity search found whose name, ID and
+   description hold every word that names what is changed (the words that ask what a change
+   does, such as 変える, 壊れる, change, impact, are not among them), a value (a constant, a
+   setting) before anything else and a test last (`query.changeStart`). A constant starts from
+   the file that declares it: the question above starts from `internal/cli/ask.go`. A section of
+   a document is never a start, and neither is anything drawn from a note of measurements, of
+   evaluations or of what was learned (a folder named `measurements`, `evaluations`,
+   `benchmarks`, `notes`, 測定, 計測 or 評価). When nothing is certain, no count is said:
+   "Direct answer: name where to start (…)", 「直接の答え：起点を指定してください（…）」, and
+   `summary.reason` is `start_not_found`. "0 affected" is said only of a start that is certain.
+   What a note says is never the direct answer of any other question either.
+3. **A question that asks how long or how many is answered by the value.** Such a question (何秒,
+   何日, 何件, how long, how many, …), unless it also asks why (ADR 0105), is answered first by the
+   confirmed facts of the constants and the settings search finds by the words that name what is
+   asked and that hold every one of them; what answered before about the same settings (a
+   decision of the value) follows. A document that quotes the question holds its words and says
+   no value. On B, "ask のタイムアウトは何秒" is answered by `defaultAskTimeout is 120 in
+   internal/cli/ask.go.`; on A, "how long are database backups kept" by the default of
+   `var.backup_retention_days` (14), where it was the decision and the risk before.
+4. **The constants of a file are not what depends on it.** An impact of a file lists no constant
+   of it: they are its lines.
+
 ## Consequences
 
 - An index of a project of Go holds an entity and a claim more for each such constant.
 - The vocabulary of the code domain the command line writes has the type `code:constant`: the
   data documents of the explorer and the recorded outputs where the page is written change, and
   are written again with `-update` and `-accept`.
+- The recorded outputs of `context "how long are database backups kept"` change (decision 3).
