@@ -706,9 +706,10 @@ func relationshipWords(relationshipType string) string {
 	return strings.ReplaceAll(relationshipType, "_", " ")
 }
 
-// bearingOnTheChange is what bears on the change, in sentences with their lines: each decision
-// recorded among the target and what depends on it, the first three without --full, each ticket
-// still open (ADR 0077), and each disagreement by what its claim says (ADR 0084).
+// bearingOnTheChange is what bears on the change, in sentences with their lines: each confirmed
+// decision recorded among the target and what depends on it, then each proposal that names it,
+// the first three of each without --full, then each ticket still open (ADR 0077), and each
+// disagreement by what its claim says (ADR 0084).
 func bearingOnTheChange(impact *query.Impact, index *core.Index, graph *core.Graph, words recordWords, full bool) []string {
 	var lines []string
 	consider := append([]string{impact.TargetID}, func() []string {
@@ -718,7 +719,11 @@ func bearingOnTheChange(impact *query.Impact, index *core.Index, graph *core.Gra
 		}
 		return ids
 	}()...)
-	decisions, shown := 0, 0
+	// Confirmed decisions first, then proposals, then open tickets (the interviews of
+	// 2026-12-03): a decision the walk reaches is named without --full, the most named first; a
+	// proposal only when it names the target or a part of it.
+	var decided, proposed, tickets []string
+	decisions, shownDecided, shownProposed := 0, 0, 0
 	share := namingShare(graph, impact.TargetID)
 	for _, id := range byWhatTheyName(graph, impact.TargetID, consider) {
 		entity := graph.Entity(id)
@@ -727,23 +732,31 @@ func bearingOnTheChange(impact *query.Impact, index *core.Index, graph *core.Gra
 		}
 		switch graph.CoreTypeOf(entity.Type) {
 		case "decision":
-			// What was decided, and what is proposed, said as it stands (ADR 0066, ADR 0142);
-			// without --full, only what names the target or a part of it, the most named first.
-			lead := map[string]string{core.ConfirmedDecision: "Decided in", core.Proposal: "Proposed in"}[entity.Status]
-			if lead == "" {
-				continue
+			line := func(lead string) string {
+				return "  " + lead + " “" + impactLabel(graph, entity.ID) + "”: " + oneLine(entity.Description) + linesOf(graph, entity.EvidenceIDs)
 			}
-			decisions++
-			if full || (shown < maxDecisionsShown && share(id) > 0) {
-				shown++
-				lines = append(lines, "  "+lead+" “"+impactLabel(graph, entity.ID)+"”: "+oneLine(entity.Description)+linesOf(graph, entity.EvidenceIDs))
+			switch entity.Status {
+			case core.ConfirmedDecision:
+				decisions++
+				if full || shownDecided < maxDecisionsShown {
+					shownDecided++
+					decided = append(decided, line("Decided in"))
+				}
+			case core.Proposal:
+				decisions++
+				if full || (shownProposed < maxDecisionsShown && share(id) > 0) {
+					shownProposed++
+					proposed = append(proposed, line("Proposed in"))
+				}
 			}
 		case "issue":
 			if auditRules.IssueOpen(graph, entity.ID) {
-				lines = append(lines, "  Open ticket “"+entity.Name+"”: "+entity.Description+linesOf(graph, entity.EvidenceIDs))
+				tickets = append(tickets, "  Open ticket “"+entity.Name+"”: "+entity.Description+linesOf(graph, entity.EvidenceIDs))
 			}
 		}
 	}
+	lines = append(append(append(lines, decided...), proposed...), tickets...)
+	shown := shownDecided + shownProposed
 	if !full && decisions > shown {
 		lines = append(lines, "  and "+number(decisions-shown)+" more decision records; --full lists them")
 	}
