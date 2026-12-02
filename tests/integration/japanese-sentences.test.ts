@@ -114,6 +114,8 @@ describe('the sentences of the command line in Japanese', () => {
         '"It declares: "+strings.Join(names, ", ")+" ("',
       ],
       imports: ['internal/domaincode/structure.go', '" were not analysed: "'],
+      constant: ['internal/domaincode/structure.go', '"Constant " + name + " (" + words + ") of " + path + "."'],
+      'constant-is': ['internal/domaincode/structure.go', 'name+" is "+constant.Value+" in "+path+"."'],
       'module-not-read': [
         'internal/terraform/terraform.go',
         '" is not read from a directory of this source. What it declares, and what its outputs are, is not recorded."',

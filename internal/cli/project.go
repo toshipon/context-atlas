@@ -133,6 +133,7 @@ var BuiltInDomains = Catalog{
 			ImportExtractors: []domaincode.ImportExtractor{languages.EcmascriptImports{}, languages.PythonImports{}, languages.GoImports{}},
 			Describers:       []domaincode.DirectoryDescriber{languages.Readme{}, languages.GoPackageComment{}},
 			FileDescribers:   []domaincode.FileDescriber{languages.GoFile{}, languages.EcmascriptFile{}},
+			ConstantReaders:  []domaincode.ConstantReader{languages.GoConstants{}},
 		})
 		return DomainUnit{Domain: domain, Linkers: []pipeline.Linker{linker}, TypesWithoutText: domaincode.TypesWithoutText}
 	}},

@@ -203,3 +203,42 @@ func TestWhatAReadmeSaysItsDirectoryIsFor(t *testing.T) {
 		}
 	}
 }
+
+func TestGoConstants(t *testing.T) {
+	reader := GoConstants{}
+	if !reader.AppliesTo("internal/cli/ask.go") || reader.AppliesTo("go.mod") {
+		t.Error("a Go file only")
+	}
+	constants := reader.Constants(core.UntrustedText(`package cli
+
+import "time"
+
+const (
+	// The seconds a model is given.
+	defaultAskTimeout = 120
+	changesTimeout    = 10 * time.Second
+	ratio             = 0.5
+	enabled           = true
+	name              = "a string is not a value of a setting"
+	first             = iota
+	derived           = defaultAskTimeout * 2
+)
+
+const maxRetries int = 3
+
+func f() {
+	const local = 7
+}
+`))
+	var got []string
+	for _, constant := range constants {
+		got = append(got, fmt.Sprintf("%s=%s:%d", constant.Name, constant.Value, constant.Line))
+	}
+	want := "defaultAskTimeout=120:7 changesTimeout=10 * time.Second:8 ratio=0.5:9 enabled=true:10 derived=defaultAskTimeout * 2:13 maxRetries=3:16"
+	if strings.Join(got, " ") != want {
+		t.Errorf("the constants of the top level with a number or a truth value, each with its line:\n got %s\nwant %s", strings.Join(got, " "), want)
+	}
+	if reader.Constants("package broken\nconst (") != nil {
+		t.Error("a file that does not parse has no constants")
+	}
+}

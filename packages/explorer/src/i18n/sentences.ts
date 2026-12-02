@@ -481,6 +481,18 @@ export const JAPANESE_PATTERNS: readonly SentencePattern[] = [
     japanese: (names, count) => `公開している名前：${names}（全 ${count} 件）。`,
   },
   {
+    id: 'constant',
+    of: entityOf('code:constant'),
+    english: /^Constant (\S+)(?: \(([^)]+)\))? of (\S+)\.$/,
+    japanese: (name, _words, path) => `${path} の定数 ${name}。`,
+  },
+  {
+    id: 'constant-is',
+    of: claimAbout('code:constant'),
+    english: /^(\S+) is (.+) in (\S+)\.$/,
+    japanese: (name, value, path) => `${name} は ${value}（${path}）。`,
+  },
+  {
     id: 'file',
     of: entityOf('code:file'),
     english: /^File (\S+)\.$/,

@@ -146,3 +146,49 @@ func TestGoFixtureImports(t *testing.T) {
 		t.Errorf("%d imports outside the project in the table, %d edges", truth.external, len(imports))
 	}
 }
+
+// TestGoFixtureConstants: every constant of the fixture with a number for its value is an
+// entity of its file with the value as a confirmed fact at its line, and nothing else is
+// (ADR 0174, ground-truth/constants.json).
+func TestGoFixtureConstants(t *testing.T) {
+	data, err := os.ReadFile(filepath.Join(examples, goFixture, "ground-truth", "constants.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	parsed, err := jsonx.Parse(string(data))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var truth []string
+	for _, value := range member(parsed.(jsonx.Object), "constants").([]any) {
+		fields := value.([]any)
+		path, name := fields[0].(string), fields[1].(string)
+		truth = append(truth, "const:"+path+"/"+name+" part of file:"+path+": "+name+" is "+fields[2].(string)+" in "+path+". ["+path+":"+strconv.Itoa(int(fields[3].(float64)))+"]")
+	}
+	directory := copyFixture(t, goFixture, goConfig)
+	if report := atlasIn(t, directory, "index"); member(report, "ok") != true {
+		t.Fatalf("atlas index: %s", jsonx.Stringify(report, 0))
+	}
+	index, failure, err := storage.LoadIndex(filepath.Join(directory, ".atlas"))
+	if err != nil || failure != nil {
+		t.Fatal(err, failure)
+	}
+	parts := map[string]string{}
+	for _, edge := range index.Relationships {
+		if edge.Type == "part_of" {
+			parts[edge.From] = edge.To
+		}
+	}
+	var found []string
+	for _, entity := range index.Entities {
+		if entity.Type != "code:constant" {
+			continue
+		}
+		for _, claim := range index.Claims {
+			if claim.Status == core.ConfirmedFact && len(claim.SubjectIDs) == 1 && claim.SubjectIDs[0] == entity.ID {
+				found = append(found, entity.ID+" part of "+parts[entity.ID]+": "+claim.Statement+" ["+cited(index, claim.EvidenceIDs)+"]")
+			}
+		}
+	}
+	same(t, "the constants with a number, each with its value at its line", sortedKeys(found), sortedKeys(truth))
+}

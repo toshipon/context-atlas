@@ -7,6 +7,7 @@ package domaincode
 
 import (
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -131,12 +132,26 @@ type Declared struct {
 	Line int
 }
 
+// Constant is a named value a file declares, the source text of its value and its line (ADR 0174).
+type Constant struct {
+	Name, Value string
+	Line        int
+}
+
+// ConstantReader finds the constants of the files of a language: the values a reader looks up
+// by name, such as how long something waits.
+type ConstantReader interface {
+	AppliesTo(path string) bool
+	Constants(content core.UntrustedText) []Constant
+}
+
 // Options says which manifest formats and languages a code structure understands.
 type Options struct {
 	ManifestReaders  []ManifestReader
 	ImportExtractors []ImportExtractor
 	Describers       []DirectoryDescriber
 	FileDescribers   []FileDescriber
+	ConstantReaders  []ConstantReader
 }
 
 // Definition is the vocabulary of the code structure domain.
@@ -218,6 +233,70 @@ func (fileExtractor) Extract(item core.SourceItem, content core.UntrustedText) (
 	return records.Result(), nil
 }
 
+const constantsExtractorID = "code-constants"
+
+// constantType is the type of a constant (ADR 0174).
+var constantType = core.EntityTypeDefinition{
+	Name: "code:constant", Description: "A named value a file declares, such as how long something waits",
+	Visualization: &core.VisualizationHint{Group: "Structure", Shape: "ellipse", Color: "#72b7b2"},
+}
+
+// The most constants of one file the index keeps.
+const maxConstantsPerFile = 200
+
+// constantExtractor makes every constant a reader finds an entity of its file, with the value
+// as a confirmed fact cited at its line (ADR 0174): "defaultAskTimeout is 120 in
+// internal/cli/ask". The description holds the words of a name written in camel case, so
+// that a search for "ask timeout" finds defaultAskTimeout.
+type constantExtractor struct{ readers []ConstantReader }
+
+func (constantExtractor) ExtractorID() string { return constantsExtractorID }
+
+func (e constantExtractor) AppliesTo(item core.SourceItem) bool {
+	return item.MediaType == "" && slices.ContainsFunc(e.readers, func(reader ConstantReader) bool { return reader.AppliesTo(item.Locator.Path) })
+}
+
+func (e constantExtractor) Extract(item core.SourceItem, content core.UntrustedText) (core.ExtractionResult, error) {
+	path := item.Locator.Path
+	records := pipeline.NewRecordBuilder(constantsExtractorID, item, string(content))
+	for _, reader := range e.readers {
+		if !reader.AppliesTo(path) {
+			continue
+		}
+		constants, ok := guarded(func() []Constant { return reader.Constants(content) })
+		if !ok {
+			continue
+		}
+		for _, constant := range constants[:min(len(constants), maxConstantsPerFile)] {
+			id := ConstantID(path, constant.Name)
+			evidence := records.Evidence(&core.Lines{Start: constant.Line, End: constant.Line}, "")
+			asserted := pipeline.Asserted{Evidence: []core.Evidence{evidence}}
+			name := pipeline.SafeText(constant.Name, 200)
+			description := "Constant " + name + " of " + path + "."
+			if words := wordsOfName(constant.Name); words != jstext.ToLower(constant.Name) {
+				description = "Constant " + name + " (" + words + ") of " + path + "."
+			}
+			records.Entity(id, "code:constant", name, pipeline.SafeText(description, 500), "", asserted)
+			records.Relationship("part_of", id, fileID(path), asserted)
+			records.Claim("claim:"+id+"/value", []string{id}, pipeline.SafeText(name+" is "+constant.Value+" in "+path+".", 500), asserted)
+		}
+		break
+	}
+	return records.Result(), nil
+}
+
+// ConstantID is the ID of a constant of a file.
+func ConstantID(path, name string) string { return "const:" + pipeline.RecordKey(path+"/"+name) }
+
+var camelBoundary = regexp.MustCompile(`([a-z0-9])([A-Z])|([A-Z]+)([A-Z][a-z])`)
+
+// wordsOfName are the words of a name in camel case or with underscores, in lower case:
+// defaultAskTimeout is "default ask timeout", HTTPTimeout "http timeout".
+func wordsOfName(name string) string {
+	spaced := camelBoundary.ReplaceAllString(name, "$1$3 $2$4")
+	return jstext.ToLower(strings.Join(strings.Fields(strings.ReplaceAll(spaced, "_", " ")), " "))
+}
+
 func cite(list []core.Evidence, evidence core.Evidence) []core.Evidence {
 	for _, known := range list {
 		if known.ID == evidence.ID {
@@ -247,7 +326,13 @@ type structureLinker struct {
 // A file that no registered import extractor covers gets an `unknown` claim saying its imports
 // were not analysed, so that "nothing imports this" is never read from "nobody looked".
 func New(options Options) (core.DomainAdapter, pipeline.Linker) {
-	return core.DomainAdapter{Definition: Definition(), Extractors: []core.Extractor{fileExtractor{}}},
+	definition, extractors := Definition(), []core.Extractor{fileExtractor{}}
+	if len(options.ConstantReaders) > 0 {
+		// A constant is a type of the vocabulary only where something reads constants.
+		definition.EntityTypes = append(definition.EntityTypes, constantType)
+		extractors = append(extractors, constantExtractor{readers: options.ConstantReaders})
+	}
+	return core.DomainAdapter{Definition: definition, Extractors: extractors},
 		&structureLinker{manifestReaders: options.ManifestReaders, importExtractors: options.ImportExtractors, describers: options.Describers, fileDescribers: options.FileDescribers}
 }
 

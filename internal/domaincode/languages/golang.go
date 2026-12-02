@@ -1,6 +1,7 @@
 package languages
 
 import (
+	"go/ast"
 	"go/parser"
 	"go/token"
 	"strconv"
@@ -211,4 +212,71 @@ func (GoImports) Resolve(statement domaincode.ImportStatement, fromPath string, 
 	}
 	module := project.Packages[holder]
 	return directory(joinPath(module.Directory, strings.TrimPrefix(specifier[len(module.Name):], "/")))
+}
+
+// GoConstants reads the constants a Go file declares at its top level whose value is a number
+// or a truth value (ADR 0174): `defaultAskTimeout = 120`, `changesTimeout = 10 * time.Second`.
+// A string is left out: it is a word of the code more often than a value someone looks up, and
+// may be a secret. A constant with no value of its own (iota, the line above repeated) is left
+// out too.
+type GoConstants struct{}
+
+// The longest value a constant is kept with, in bytes of its source text.
+const maxConstantValue = 80
+
+// AppliesTo reports whether a path is a Go file.
+func (GoConstants) AppliesTo(path string) bool { return strings.HasSuffix(path, ".go") }
+
+// Constants returns the constants of a file, in its order, each with the source text of its
+// value and its line. A file that does not parse has none.
+func (GoConstants) Constants(content core.UntrustedText) []domaincode.Constant {
+	files := token.NewFileSet()
+	text := string(content)
+	parsed, err := parser.ParseFile(files, "", text, parser.SkipObjectResolution)
+	if err != nil || parsed == nil {
+		return nil
+	}
+	var out []domaincode.Constant
+	for _, declaration := range parsed.Decls {
+		general, ok := declaration.(*ast.GenDecl)
+		if !ok || general.Tok != token.CONST {
+			continue
+		}
+		for _, spec := range general.Specs {
+			value, ok := spec.(*ast.ValueSpec)
+			if !ok || len(value.Values) != len(value.Names) {
+				continue
+			}
+			for i, name := range value.Names {
+				expression := value.Values[i]
+				start, end := files.Position(expression.Pos()).Offset, files.Position(expression.End()).Offset
+				if name.Name == "_" || !aValue(expression) || end-start > maxConstantValue || strings.Contains(text[start:end], "\n") {
+					continue
+				}
+				out = append(out, domaincode.Constant{Name: name.Name, Value: text[start:end], Line: files.Position(name.Pos()).Line})
+			}
+		}
+	}
+	return out
+}
+
+// aValue says whether an expression is a number or a truth value: made of numbers, names and
+// operators, with a number in it, or the name true or false.
+func aValue(expression ast.Expr) bool {
+	if name, ok := expression.(*ast.Ident); ok {
+		return name.Name == "true" || name.Name == "false"
+	}
+	number, plain := false, true
+	ast.Inspect(expression, func(node ast.Node) bool {
+		switch typed := node.(type) {
+		case nil, *ast.Ident, *ast.SelectorExpr, *ast.BinaryExpr, *ast.ParenExpr, *ast.UnaryExpr, *ast.CallExpr:
+		case *ast.BasicLit:
+			number = number || typed.Kind == token.INT || typed.Kind == token.FLOAT
+			plain = plain && (typed.Kind == token.INT || typed.Kind == token.FLOAT)
+		default:
+			plain = false
+		}
+		return plain
+	})
+	return number && plain
 }

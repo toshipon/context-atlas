@@ -1,0 +1,7 @@
+{
+  "note": "Written by hand from internal/config/config.go: the constants with a number or a truth value, with their value as written and their line. greeting is a string and is not one.",
+  "constants": [
+    ["internal/config/config.go", "defaultRequestTimeout", "30", 15],
+    ["internal/config/config.go", "maxRetries", "3", 16]
+  ]
+}

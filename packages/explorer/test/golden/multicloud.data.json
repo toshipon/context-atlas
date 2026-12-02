@@ -57845,6 +57845,15 @@
             "shape": "hexagon",
             "color": "#f58518"
           }
+        },
+        {
+          "name": "code:constant",
+          "description": "A named value a file declares, such as how long something waits",
+          "visualization": {
+            "group": "Structure",
+            "shape": "ellipse",
+            "color": "#72b7b2"
+          }
         }
       ],
       "relationshipTypes": [

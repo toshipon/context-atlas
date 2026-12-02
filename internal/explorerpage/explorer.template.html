@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4j7E9ExlhMmAtTH2CwIV0MiZvHtCnCiXhFPhA0UeDx0='; style-src 'sha256-ARtERAbj9WBnhSHsiM/vRSNfZrQ5/jJvk3zy02irf6I='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DJIANGjLdXmNMLy8Jazmpbw9327SSazPn5NmfDHfsi0='; style-src 'sha256-ARtERAbj9WBnhSHsiM/vRSNfZrQ5/jJvk3zy02irf6I='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Context Atlas</title>
@@ -4256,6 +4256,18 @@ footer {
 			of: claimAbout("code:file"),
 			english: /^It declares: (.+) \((\d+) in all\)\.$/,
 			japanese: (names, count) => `公開している名前：${names}（全 ${count} 件）。`
+		},
+		{
+			id: "constant",
+			of: entityOf("code:constant"),
+			english: /^Constant (\S+)(?: \(([^)]+)\))? of (\S+)\.$/,
+			japanese: (name, _words, path) => `${path} の定数 ${name}。`
+		},
+		{
+			id: "constant-is",
+			of: claimAbout("code:constant"),
+			english: /^(\S+) is (.+) in (\S+)\.$/,
+			japanese: (name, value, path) => `${name} は ${value}（${path}）。`
 		},
 		{
 			id: "file",
