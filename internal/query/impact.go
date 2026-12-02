@@ -1,6 +1,9 @@
 package query
 
 import (
+	pathpkg "path"
+	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -554,4 +557,70 @@ func (i *Impact) Incomplete() []Reason {
 			Resolve: "atlas inspect <id> on each: what is unknown about them may be that they depend on " + i.TargetID})
 	}
 	return out
+}
+
+// The most tests an impact names to look at first (ADR 0174).
+const maxFirstTests = 10
+
+// Words of a name too common to tie a test to what is changed.
+var commonNameWords = map[string]bool{"main": true, "index": true, "test": true, "tests": true, "util": true, "utils": true, "doc": true, "types": true, "default": true}
+
+// FirstTests are the tests of an impact a reader looks at first (ADR 0174): those an edge leads
+// from straight to the target, and those whose file name, or the names of the tests the file
+// declares, hold a word of the name of the target (`cli_ask_values_test.go` and `TestAsk…` for
+// `ask.go`), nearest first, at most maxFirstTests. A test that is only part of the same package is
+// not among them.
+func FirstTests(graph *core.Graph, impact *Impact) []string {
+	target := graph.Entity(impact.TargetID)
+	if target == nil {
+		return nil
+	}
+	wanted := map[string]bool{}
+	for _, word := range nameWordsOf(strings.TrimSuffix(pathpkg.Base(target.Name), pathpkg.Ext(target.Name))) {
+		if len(word) >= 3 && !commonNameWords[word] {
+			wanted[word] = true
+		}
+	}
+	byID := map[string]Dependent{}
+	for _, dependent := range impact.Dependents {
+		byID[dependent.ID] = dependent
+	}
+	// A test named for the target in its file name comes before one whose tests are.
+	var byFile, others []string
+	for _, id := range impact.Groups[GroupTest] {
+		entity := graph.Entity(id)
+		if entity == nil {
+			continue
+		}
+		held := func(words []string) bool {
+			return slices.ContainsFunc(words, func(word string) bool { return wanted[word] })
+		}
+		if held(nameWordsOf(strings.TrimSuffix(pathpkg.Base(entity.Name), pathpkg.Ext(entity.Name)))) {
+			byFile = append(byFile, id)
+			continue
+		}
+		named := slices.ContainsFunc(byID[id].Via, func(via Via) bool { return via.To == impact.TargetID && via.Type != "part_of" })
+		for _, claim := range graph.ClaimsAbout(id) {
+			if names, ok := strings.CutPrefix(claim.Statement, "It declares: "); ok {
+				names, _, _ = strings.Cut(names, " (")
+				named = named || held(nameWordsOf(names))
+			}
+		}
+		if named {
+			others = append(others, id)
+		}
+	}
+	out := append(byFile, others...)
+	return out[:min(len(out), maxFirstTests)]
+}
+
+var nameBoundary = regexp.MustCompile(`([a-z0-9])([A-Z])|([A-Z]+)([A-Z][a-z])`)
+
+// nameWordsOf are the words of names in camel case, with underscores, hyphens or dots, in lower
+// case.
+func nameWordsOf(text string) []string {
+	spaced := nameBoundary.ReplaceAllString(text, "$1$3 $2$4")
+	return strings.FieldsFunc(jstext.ToLower(spaced), func(r rune) bool {
+		return !(r >= 'a' && r <= 'z' || r >= '0' && r <= '9' || r > 0x7f)
+	})
 }

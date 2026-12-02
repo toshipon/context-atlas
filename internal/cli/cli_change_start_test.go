@@ -74,3 +74,23 @@ func TestAQuestionOfHowLongIsAnsweredByTheValue(t *testing.T) {
 		t.Error("the claim that answers is not in the context")
 	}
 }
+
+// The tests of an impact are split (ADR 0174): first those whose name or whose tests are named
+// for what is changed, then the others of the same package, then those elsewhere.
+func TestAnImpactSaysWhichTestsToLookAtFirst(t *testing.T) {
+	p := builtProject(t, changeStartFiles...)
+	_, data := p.json("impact", "internal/cli/ask.go")
+	if got := strings.Join(texts(at(data, "firstTests")), ","); got != "file:internal/cli/cli_ask_timeout_test.go" {
+		t.Errorf("first tests %q", got)
+	}
+	_, text, _ := p.atlas("--lang", "ja", "impact", "internal/cli/ask.go")
+	for _, want := range []string{"  まず見るテスト（1）：\n    internal/cli/cli_ask_timeout_test.go", "  同じ package のテスト（1）：\n    internal/cli/cli_serve_test.go"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("%q is not said:\n%s", want, text)
+		}
+	}
+	_, data = p.json("context", "ask のタイムアウトを変えると何が壊れるか")
+	if got := strings.Join(texts(at(data, "summary.changeImpact.firstTests")), ","); got != "internal/cli/cli_ask_timeout_test.go" {
+		t.Errorf("the context names %q first", got)
+	}
+}

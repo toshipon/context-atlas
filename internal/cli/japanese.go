@@ -311,6 +311,9 @@ var japaneseLines = []lineRule{
 	rule(`(\d+) conflicts are recorded among them\.`, "その中に矛盾が ${1} 件記録されています。"),
 	rule(`Code and configuration \((\d+)\):`, "コードの依存（${1}）："),
 	rule(`Tests \((\d+)\):`, "テスト（${1}）："),
+	rule(`  Look at first \((\d+)\):`, "  まず見るテスト（${1}）："),
+	rule(`  In the same package \((\d+)\):`, "  同じ package のテスト（${1}）："),
+	rule(`  Elsewhere \((\d+)\):`, "  ほかのディレクトリのテスト（${1}）："),
 	rule(`Documents \((\d+)\):`, "文書（${1}）："),
 	rule(`Conflicts \((\d+)\):`, "矛盾（${1}）："),
 	rule(`(\d+) files? of values (?:is|are) not read \(the source says "tfvars": false; remove it, or set it to true, to read them\)\. A value compared as "not set" may be set in them\.`, `値ファイル ${1} 件を読んでいません（ソースが "tfvars": false としています。外すか true にすると読めます）。比べた値の「設定なし」は、これらのファイルで設定されているかもしれません。`),
@@ -761,6 +764,9 @@ var labelLines = []struct {
 	// The environments an impact reaches (ADR 0173): 「影響する環境：dev・stg・prod（呼び出し元 3 件）」.
 	{regexp.MustCompile(`^Environments it reaches: (.+) \((\d+) callers?\)$`), func(f []string) string {
 		return "影響する環境：" + strings.ReplaceAll(f[1], ", ", "・") + "（呼び出し元 " + f[2] + " 件）"
+	}},
+	{regexp.MustCompile(`^Environments it reaches: ([^()]+)$`), func(f []string) string {
+		return "影響する環境：" + strings.ReplaceAll(f[1], ", ", "・")
 	}},
 	// The gaps of an index, by their kinds in the words of the table (ADR 0096).
 	{regexp.MustCompile(`^Gaps: (\d+ \w+(?:, \d+ \w+)*)$`), func(f []string) string {

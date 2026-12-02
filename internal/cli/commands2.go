@@ -258,8 +258,10 @@ var impactCommand = command{
 		}
 
 		text := impactText(impact, opened.index, opened.graph, recordWordsOf(in, opened.graph), in.arguments.flags["full"])
-		if names, callers := environmentsReached(opened, impact); len(names) > 0 {
+		if names, callers := environmentsReached(opened, impact); len(names) > 0 && callers > 0 {
 			text = append([]string{"Environments it reaches: " + strings.Join(names, ", ") + " (" + countOf(callers, "caller", "callers") + ")"}, text...)
+		} else if len(names) > 0 {
+			text = append([]string{"Environments it reaches: " + strings.Join(names, ", ")}, text...)
 		}
 		return &output{data: impactJSON(opened, impact), text: text}, nil
 	},
@@ -269,6 +271,10 @@ var impactCommand = command{
 // reaches, when it reaches one (ADR 0173).
 func impactJSON(opened *openedIndex, impact *query.Impact) jsonx.Object {
 	data := impact.JSON().(jsonx.Object)
+	// The tests to look at first, when some are (ADR 0174).
+	if first := query.FirstTests(opened.graph, impact); len(first) > 0 {
+		data = append(data, jsonx.Member{Key: "firstTests", Value: first})
+	}
 	if names, callers := environmentsReached(opened, impact); len(names) > 0 {
 		data = append(data, jsonx.Member{Key: "environments", Value: jsonx.Object{{Key: "names", Value: names}, {Key: "callers", Value: callers}}})
 	}
@@ -277,26 +283,73 @@ func impactJSON(opened *openedIndex, impact *query.Impact) jsonx.Object {
 
 // environmentsReached are the environments page 6 names (wiki.EnvironmentsOf) that hold what
 // depends on the target, stages in the order a change goes through them, and the callers there: what depends on it in them that is
-// not a setting, a file or a folder, such as the call of a module (ADR 0173).
+// not a setting, a file or a folder, such as the call of a module (ADR 0173). The target and a
+// setting reach the environment they are in, and a change of which nothing is in an environment
+// reaches the environments whose calls lead into the modules it lies in (ADR 0174): a variable of
+// a module reaches every environment that calls the module.
 func environmentsReached(opened *openedIndex, impact *query.Impact) ([]string, int) {
 	environments := wiki.EnvironmentsOf(opened.index, opened.graph, wiki.Options{})
-	reached := map[string]bool{}
-	callers := 0
-	for _, dependent := range impact.Dependents {
-		entity := opened.graph.Entity(dependent.ID)
-		if entity == nil || opened.graph.CoreTypeOf(entity.Type) == "configuration" || strings.HasPrefix(entity.Type, "code:") || len(entity.EvidenceIDs) == 0 {
-			continue
+	locatorOf := func(entity *core.Entity) (core.Locator, bool) {
+		if entity == nil || len(entity.EvidenceIDs) == 0 {
+			return core.Locator{}, false
 		}
 		cited := opened.graph.Evidence(entity.EvidenceIDs[0])
 		if cited == nil {
-			continue
+			return core.Locator{}, false
 		}
-		at := cited.Record.Locator
+		return cited.Record.Locator, true
+	}
+	environmentOf := func(at core.Locator) string {
 		for _, environment := range environments {
 			if environment.SourceID == at.SourceID && (environment.Path == "." || strings.HasPrefix(at.Path, environment.Path+"/")) {
-				reached[environment.Name] = true
+				return environment.Name
+			}
+		}
+		return ""
+	}
+	caller := func(entity *core.Entity) bool {
+		return opened.graph.CoreTypeOf(entity.Type) != "configuration" && !strings.HasPrefix(entity.Type, "code:")
+	}
+	reached := map[string]bool{}
+	callers := 0
+	modules := map[string]bool{}
+	places := []string{impact.TargetID}
+	for _, dependent := range impact.Dependents {
+		places = append(places, dependent.ID)
+	}
+	for _, id := range places {
+		entity := opened.graph.Entity(id)
+		at, ok := locatorOf(entity)
+		if !ok {
+			continue
+		}
+		if environment := environmentOf(at); environment != "" {
+			if id != impact.TargetID && caller(entity) {
+				reached[environment] = true
 				callers++
-				break
+			} else if id == impact.TargetID || opened.graph.CoreTypeOf(entity.Type) == "configuration" {
+				reached[environment] = true
+			}
+			continue
+		}
+		modules[at.SourceID+"\x00"+pathpkg.Dir(at.Path)] = true
+	}
+	// When nothing it reaches is in an environment, the calls in an environment that lead into a
+	// module the change lies in.
+	if len(reached) == 0 && len(modules) > 0 {
+		for _, entity := range opened.graph.Entities() {
+			at, ok := locatorOf(entity)
+			environment := environmentOf(at)
+			if !ok || environment == "" || !caller(entity) || slices.Contains(places, entity.ID) {
+				continue
+			}
+			for _, edge := range opened.graph.RelationshipsOf(entity.ID) {
+				to, ok := locatorOf(opened.graph.Entity(edge.To))
+				if edge.From == entity.ID && ok && modules[to.SourceID+"\x00"+pathpkg.Dir(to.Path)] && environmentOf(to) == "" {
+					reached[environment] = true
+					callers++
+					break
+				}
 			}
 		}
 	}
@@ -357,6 +410,12 @@ func impactText(impact *query.Impact, index *core.Index, graph *core.Graph, word
 		text = append(text, headings[kind]+" ("+number(len(ids))+"):")
 		if kind == query.GroupDocument {
 			ids = byWhatTheyName(graph, impact.TargetID, ids)
+		}
+		if kind == query.GroupTest {
+			if first := query.FirstTests(graph, impact); len(first) > 0 {
+				text = append(text, testsSplit(graph, impact, ids, first, full)...)
+				continue
+			}
 		}
 		if kind == query.GroupTest && !full && len(ids) > maxTestsListed {
 			text = append(text, testsByDirectory(ids, graph)...)
@@ -639,6 +698,58 @@ const (
 	maxTestsListed = 3
 	maxTestsNamed  = 3
 )
+
+// testsSplit are the tests of an impact in three parts (ADR 0174): those to look at first, each
+// named; the others of the package of the target; those elsewhere. A part of more than
+// maxTestsListed tests is counted by directory unless full.
+func testsSplit(graph *core.Graph, impact *query.Impact, ids, first []string, full bool) []string {
+	directory := ""
+	if target := graph.Entity(impact.TargetID); target != nil {
+		directory = pathpkg.Dir(target.Name)
+		if strings.HasPrefix(target.ID, "dir:") {
+			directory = target.Name
+		}
+	}
+	var same, elsewhere []string
+	for _, id := range ids {
+		if slices.Contains(first, id) {
+			continue
+		}
+		if pathpkg.Dir(strings.TrimPrefix(strings.TrimPrefix(id, "file:"), "dir:")) == directory {
+			same = append(same, id)
+		} else {
+			elsewhere = append(elsewhere, id)
+		}
+	}
+	lines := []string{"  Look at first (" + number(len(first)) + "):"}
+	for _, id := range first {
+		lines = append(lines, "    "+nameOf(graph, id))
+	}
+	folded := false
+	for _, part := range []struct {
+		heading string
+		ids     []string
+	}{{"  In the same package (", same}, {"  Elsewhere (", elsewhere}} {
+		if len(part.ids) == 0 {
+			continue
+		}
+		lines = append(lines, part.heading+number(len(part.ids))+"):")
+		if full || len(part.ids) <= maxTestsListed {
+			for _, id := range part.ids {
+				lines = append(lines, "    "+nameOf(graph, id))
+			}
+			continue
+		}
+		folded = true
+		for _, line := range testsByDirectory(part.ids, graph) {
+			lines = append(lines, "  "+line)
+		}
+	}
+	if folded {
+		lines = append(lines, "  --full lists every test")
+	}
+	return lines
+}
 
 // testsByDirectory is the tests of an impact counted by the directory they are in, with the
 // names of the first files of each.

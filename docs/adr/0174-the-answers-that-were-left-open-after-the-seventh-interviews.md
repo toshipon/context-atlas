@@ -71,6 +71,24 @@ fixture (M).
    disagree (<type>)". A sentence is cut at 240 characters. The IDs stay in `--json`
    (`summary.answerClaimIds`, `summary.conflicts`).
 
+6. **An impact says which tests to look at first.** On B, `atlas impact internal/cli/ask.go`
+   counted 87 tests, every test of `internal/cli` reached as part of the same package (中村).
+   `query.FirstTests` names at most ten to look at first: those whose file name holds a word of the
+   name of the target (`cli_ask_values_test.go` for `ask.go`), then those whose tests hold one
+   (`TestAsk…`, from what the file is recorded to declare) or that an edge other than being part
+   of the same package leads from straight to the target, nearest first. The text lists them
+   under "Look at first (n):", 「まず見るテスト（n）：」, then counts the others of the package of the
+   target, 「同じ package のテスト」, and those elsewhere, by directory unless `--full`; `--json` and
+   the tool `impact` have `firstTests`, and a context that asks what a change breaks names them
+   first. Where none is, the tests are listed as before.
+7. **The impact of a file or a variable names its environments.** On M, `atlas impact
+   config:infra/modules/monitoring/var.log_retention_days` and `atlas impact
+   infra/envs/prod/variables.tf` said no environment (佐々木). The target, and a setting that
+   depends on it, now reach the environment they are in, without being callers: 「影響する環境：prod」.
+   A change of which nothing is in an environment reaches the environments whose calls lead into
+   the modules it lies in: the variable of the module `monitoring` reaches the environments that
+   call `monitoring`, as an impact of the module does. The rule of ADR 0173 is otherwise the same.
+
 ## Consequences
 
 - An index of a project of Go holds an entity and a claim more for each such constant.

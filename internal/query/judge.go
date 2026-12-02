@@ -346,10 +346,18 @@ func changeImpactOf(index *core.Index, graph *core.Graph, found *GroundedContext
 		return out
 	}
 	counts := impact.Counts()
+	// The tests to look at first, when some are, else the nearest (ADR 0174).
+	tests := first(GroupTest)
+	if named := FirstTests(graph, impact); len(named) > 0 {
+		tests = []string{}
+		for _, id := range named {
+			tests = append(tests, names[id])
+		}
+	}
 	return &ChangeImpact{
 		TargetID: impact.TargetID, TargetName: impact.TargetName,
 		Code: counts[GroupCode], Tests: counts[GroupTest], Documents: counts[GroupDocument],
-		FirstCode: first(GroupCode), FirstTests: first(GroupTest), Complete: impact.Complete,
+		FirstCode: first(GroupCode), FirstTests: tests, Complete: impact.Complete,
 	}
 }
 
