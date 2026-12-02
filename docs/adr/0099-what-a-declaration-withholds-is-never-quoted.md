@@ -248,6 +248,11 @@ withheld; the judgment of `ask` left out a line the index kept, because each pla
   not looked for. `atlas doctor --scan <file|directory>` reads what an export wrote (a snapshot, a
   page, a drawing, a wiki, a pack) the same way, as the check `export-secrets`, and asks for it to be
   written again with `atlas export`: a snapshot or a page an earlier version wrote is found so.
+- **The run after an earlier index.** The index before a run, which an earlier version may have
+  written, is read by `pipeline.RedactSecrets` before the values it stated are compared with the
+  new ones: otherwise the value of a setting before (`values.from`) wrote the secret of the earlier
+  index into what the run remembers and into the explorer, which a run of the binary on a copy of
+  the AWS fixture found (`TestTheRunAfterAnEarlierIndexDoesNotSayItsSecretAsTheValueBefore`).
 - **The audit pack** still stops and leaves its directory empty when a file of it reads as a
   secret, and says that `--force` writes it all the same; with `--force`, `doctor.json` says
   `packSecrets` `failed` and where. Its message names the rules looked for. `--force` is refused for

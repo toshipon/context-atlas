@@ -236,3 +236,29 @@ func TestAnAuditPackWithASecretNeedsForce(t *testing.T) {
 		t.Error("--force is taken for a format other than audit-pack")
 	}
 }
+
+// The next run over an index an earlier version wrote, with a secret in a value it stated, does not
+// write that value as what the value was before: not in what the run remembers, not in the explorer.
+func TestTheRunAfterAnEarlierIndexDoesNotSayItsSecretAsTheValueBefore(t *testing.T) {
+	p := shapedSecretsProject(t)
+	if code, output := p.json("index"); code != 0 {
+		t.Fatalf("index: %v", output)
+	}
+	index := p.read(".atlas/atlas-index.json")
+	if !strings.Contains(index, `Bearer [redacted]`) {
+		t.Fatal("the default is not stated with the marker: the test sees nothing")
+	}
+	p.write(".atlas/atlas-index.json", strings.Replace(index, `Bearer [redacted]`, "Bearer "+shapedBearer, 1))
+	if code, output := p.json("index"); code != 0 {
+		t.Fatalf("index again: %v", output)
+	}
+	p.atlas("explore")
+	for _, file := range []string{".atlas/atlas-index.json", ".atlas/atlas-state.jsonl", ".atlas/explorer.html"} {
+		if strings.Contains(p.read(file), shapedBearer) {
+			t.Errorf("%s holds the secret of the earlier index", file)
+		}
+	}
+	if _, output := p.json("doctor"); at(checkNamed(output, "index-secrets"), "status") != "ok" {
+		t.Errorf("index-secrets: %v", checkNamed(output, "index-secrets"))
+	}
+}
