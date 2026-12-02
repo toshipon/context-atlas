@@ -1,0 +1,64 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Services of the Hanabi shop",
+  "Parameters": {
+    "Env": { "Type": "String" },
+    "SubnetA": { "Type": "String" },
+    "AppSecurityGroupId": { "Type": "String" },
+    "DesiredCount": { "Type": "Number", "Default": 1 },
+    "ServiceLabel": { "Type": "String" }
+  },
+  "Resources": {
+    "ApiTargets": {
+      "Type": "AWS::ElasticLoadBalancingV2::TargetGroup",
+      "Properties": {
+        "Port": 8080,
+        "Protocol": "HTTP",
+        "TargetType": "ip"
+      }
+    },
+    "TaskAccess": {
+      "Type": "AWS::IAM::ManagedPolicy",
+      "Properties": {
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Action": "s3:PutObject",
+              "Resource": { "Fn::Sub": ["arn:aws:s3:::${Bucket}/*", { "Bucket": { "Fn::ImportValue": { "Fn::Sub": "${Env}-hanabi-receipts" } } }] }
+            }
+          ]
+        }
+      }
+    },
+    "TaskRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "ManagedPolicyArns": [{ "Ref": "TaskAccess" }],
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [{ "Effect": "Allow", "Principal": { "Service": "ecs-tasks.amazonaws.com" }, "Action": "sts:AssumeRole" }]
+        }
+      }
+    },
+    "Api": {
+      "Type": "AWS::ECS::Service",
+      "DependsOn": ["TaskRole"],
+      "Properties": {
+        "ServiceName": { "Fn::Join": ["-", [{ "Ref": "Env" }, { "Ref": "ServiceLabel" }]] },
+        "DesiredCount": { "Ref": "DesiredCount" },
+        "LoadBalancers": [{ "ContainerName": "api", "ContainerPort": 8080, "TargetGroupArn": { "Ref": "ApiTargets" } }],
+        "NetworkConfiguration": {
+          "AwsvpcConfiguration": {
+            "Subnets": [{ "Ref": "SubnetA" }],
+            "SecurityGroups": [{ "Ref": "AppSecurityGroupId" }]
+          }
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "ServiceName": { "Value": { "Fn::GetAtt": ["Api", "Name"] } }
+  }
+}

@@ -1,0 +1,447 @@
+プロバイダ：fake:explainer、言語：ja
+計画：問い合わせる説明 70 件、前回から変わらない説明 0 件、見送り 0 件
+  問い合わせ project：抜粋 48 件、約 5074 トークン
+    src:mirai mirai-docs/README.md 1〜7 行
+    src:mirai mirai-infra/README.md 1〜2 行
+    src:mirai mirai-infra/README.md 3〜6 行
+    src:mirai mirai-infra/README.md 8〜20 行
+    src:mirai mirai-docs/01_全体/概要.md 1〜9 行
+    src:mirai mirai-docs/02_要件定義/API要件_ポートフォリオ登録要件定義書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/UIUX要件_ホーム画面要件定義書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_ギフト券発行フロー要件定義書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_ポートフォリオ登録要件定義書.md 3〜6 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_価格アラート要件定義書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_取引銘柄の制限設定要件定義書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_模擬売買要件定義書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_評価額表示要件定義書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_配当カレンダー要件定義書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/インフラ要件_システム基盤要件定義書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/コア機能要件_アカウント削除要件定義書.md 1〜13 行
+    src:mirai mirai-docs/02_要件定義/コア機能要件_スマホアプリ_技術要件定義書.md 1〜11 行
+    src:mirai mirai-docs/02_要件定義/コア機能要件_損益計算要件定義書.md 1〜15 行
+    src:mirai mirai-docs/02_要件定義/コア機能要件_運営画面_お知らせ一斉送信要件定義書.md 1〜15 行
+    src:mirai mirai-docs/02_要件定義/コア機能要件_重複口座検知要件定義書.md 1〜13 行
+    src:mirai mirai-docs/02_要件定義/データ要件_データストア要件定義書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/技術要件_バックエンド要件定義書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/技術要件_動作保証端末とブラウザのスペック一覧調査要件定義書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/決済要件_プレミアムプラン課金要件定義書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/管理画面要件_問い合わせ対応要件定義書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/管理画面要件_運営画面要件定義書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/認証要件_ログイン要件定義書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/非機能要件_可用性要件定義書.md 1〜13 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_ポートフォリオ登録要件定義書.md 8〜10 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_ポートフォリオ登録要件定義書.md 16〜28 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_価格アラート要件定義書.md 11〜23 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_模擬売買要件定義書.md 11〜17 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_評価額表示要件定義書.md 11〜19 行
+    src:mirai mirai-docs/02_要件定義/コア機能要件_役割ごとの操作権限要件定義書.md 1〜13 行
+    src:mirai mirai-docs/02_要件定義/決済要件_プレミアムプラン課金要件定義書.md 11〜17 行
+    src:mirai mirai-docs/03_設計/非機能要件_システム構成.md 1〜9 行
+    src:mirai mirai-docs/03_設計/コア機能設計_損益計算設計書.md 1〜11 行
+    src:mirai mirai-docs/03_設計/コア機能設計_為替取込バッチ設計書.md 1〜31 行
+    src:mirai mirai-docs/03_設計/コア機能設計_運営画面_クライアント技術設計書.md 1〜9 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_ポートフォリオ登録要件定義書.md 36〜38 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_ギフト券発行フロー要件定義書.md 7〜9 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_ポートフォリオ登録要件定義書.md 12〜14 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_価格アラート要件定義書.md 7〜9 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_模擬売買要件定義書.md 7〜9 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_評価額表示要件定義書.md 7〜9 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_配当カレンダー要件定義書.md 7〜9 行
+    src:mirai mirai-docs/02_要件定義/技術要件_動作保証端末とブラウザのスペック一覧調査要件定義書.md 9〜11 行
+    src:mirai mirai-docs/02_要件定義/決済要件_プレミアムプラン課金要件定義書.md 7〜9 行
+  問い合わせ architecture：抜粋 24 件、約 4256 トークン
+    src:mirai mirai-docs/03_設計/インフラ設計_コンテナ配備フロー設計書.md 3〜5 行
+    src:mirai mirai-docs/03_設計/インフラ設計_システム構成設計書.md 1〜29 行
+    src:mirai mirai-docs/03_設計/インフラ設計_ネットワーク設計書.md 1〜13 行
+    src:mirai mirai-docs/03_設計/認証設計_Yペイ_API_認可フロー設計書.md 1〜11 行
+    src:mirai mirai-docs/03_設計/認証設計_組織構成設計書.md 1〜5 行
+    src:mirai mirai-docs/03_設計/非機能要件_システム構成.md 1〜9 行
+    src:mirai mirai-docs/03_設計/API設計_プレミアムプラン課金設計書.md 3〜5 行
+    src:mirai mirai-docs/03_設計/UI_UX設計_ホーム画面設計書.md 3〜5 行
+    src:mirai mirai-docs/03_設計/UI_UX設計_問い合わせ対応設計書.md 3〜5 行
+    src:mirai mirai-docs/03_設計/アプリ設計_ポートフォリオ登録設計書.md 3〜5 行
+    src:mirai mirai-docs/03_設計/アプリ設計_価格アラート設計書.md 3〜5 行
+    src:mirai mirai-docs/03_設計/アプリ設計_評価額表示設計書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/認証要件_ログイン要件定義書.md 1〜13 行
+    src:mirai mirai-infra/env/dev/main.tf 95〜104 行
+    src:mirai mirai-infra/env/dev/main.tf 106〜114 行
+    src:mirai mirai-infra/env/dev/main.tf 40〜47 行
+    src:mirai mirai-infra/env/dev/main.tf 12〜19 行
+    src:mirai mirai-infra/env/dev/main.tf 79〜93 行
+    src:mirai mirai-infra/env/dev/main.tf 71〜77 行
+    src:mirai mirai-infra/env/dev/main.tf 49〜58 行
+    src:mirai mirai-infra/env/dev/main.tf 60〜69 行
+    src:mirai mirai-infra/env/dev/main.tf 116〜132 行
+    src:mirai mirai-infra/env/dev/main.tf 30〜38 行
+    src:mirai mirai-infra/env/dev/main.tf 21〜28 行
+  問い合わせ environments：抜粋 1 件、約 766 トークン
+    src:mirai mirai-docs/02_要件定義/インフラ要件_システム基盤要件定義書.md 7〜12 行
+  問い合わせ pointers：抜粋 24 件、約 1503 トークン
+    src:mirai mirai-docs/README.md 1〜1 行
+    src:mirai mirai-infra/README.md 1〜1 行
+    src:mirai mirai-docs/01_全体/概要.md 1〜1 行
+    src:mirai mirai-docs/02_要件定義/API要件_ポートフォリオ登録要件定義書.md 1〜1 行
+    src:mirai mirai-docs/02_要件定義/API要件_共通API要件定義書.md 1〜1 行
+    src:mirai mirai-docs/02_要件定義/UIUX要件_ホーム画面要件定義書.md 1〜1 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_ギフト券発行フロー要件定義書.md 1〜1 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_ストア審査対応要件定義書.md 1〜1 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_ポートフォリオ登録要件定義書.md 1〜1 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_価格アラート要件定義書.md 1〜1 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_取引銘柄の制限設定要件定義書.md 1〜1 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_口座開設フロー要件定義書.md 1〜1 行
+    src:mirai mirai-infra/env/dev/main.tf 95〜95 行
+    src:mirai mirai-infra/env/dev/main.tf 79〜79 行
+    src:mirai mirai-infra/env/dev/main.tf 106〜106 行
+    src:mirai mirai-infra/env/dev/main.tf 30〜30 行
+    src:mirai mirai-infra/env/dev/main.tf 40〜40 行
+    src:mirai mirai-infra/env/dev/main.tf 21〜21 行
+    src:mirai mirai-docs/README.md 8〜8 行
+    src:mirai mirai-infra/README.md 3〜3 行
+    src:mirai mirai-docs/01_全体/概要.md 3〜3 行
+    src:mirai mirai-docs/02_要件定義/API要件_ポートフォリオ登録要件定義書.md 3〜3 行
+    src:mirai mirai-docs/02_要件定義/API要件_共通API要件定義書.md 3〜3 行
+    src:mirai mirai-docs/02_要件定義/UIUX要件_ホーム画面要件定義書.md 3〜3 行
+  問い合わせ feature Zカード連携：抜粋 1 件、約 1056 トークン
+    src:mirai mirai-docs/03_設計/決済設計_Zカード連携設計書.md 1〜15 行
+  問い合わせ feature アカウント削除：抜粋 1 件、約 1041 トークン
+    src:mirai mirai-docs/02_要件定義/コア機能要件_アカウント削除要件定義書.md 1〜13 行
+  問い合わせ feature ギフト券発行フロー：抜粋 1 件、約 1110 トークン
+    src:mirai mirai-docs/02_要件定義/アプリ要件_ギフト券発行フロー要件定義書.md 1〜23 行
+  問い合わせ feature プレミアムプラン課金：抜粋 2 件、約 1237 トークン
+    src:mirai mirai-docs/02_要件定義/決済要件_プレミアムプラン課金要件定義書.md 1〜23 行
+    src:mirai mirai-docs/03_設計/API設計_プレミアムプラン課金設計書.md 1〜11 行
+  問い合わせ feature ホーム画面：抜粋 2 件、約 1134 トークン
+    src:mirai mirai-docs/02_要件定義/UIUX要件_ホーム画面要件定義書.md 1〜13 行
+    src:mirai mirai-docs/03_設計/UI_UX設計_ホーム画面設計書.md 1〜9 行
+  問い合わせ feature ポートフォリオ登録：抜粋 6 件、約 1288 トークン
+    src:mirai mirai-docs/02_要件定義/API要件_ポートフォリオ登録要件定義書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_ポートフォリオ登録要件定義書.md 3〜6 行
+    src:mirai mirai-docs/03_設計/アプリ設計_ポートフォリオ登録設計書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_ポートフォリオ登録要件定義書.md 8〜10 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_ポートフォリオ登録要件定義書.md 12〜14 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_ポートフォリオ登録要件定義書.md 36〜38 行
+  問い合わせ feature ログイン：抜粋 1 件、約 1036 トークン
+    src:mirai mirai-docs/02_要件定義/認証要件_ログイン要件定義書.md 1〜13 行
+  問い合わせ feature 会員情報の保管期間：抜粋 1 件、約 1037 トークン
+    src:mirai mirai-docs/02_要件定義/データ要件_会員情報の保管期間要件定義書.md 1〜11 行
+  問い合わせ feature 価格アラート：抜粋 2 件、約 1427 トークン
+    src:mirai mirai-docs/02_要件定義/アプリ要件_価格アラート要件定義書.md 1〜37 行
+    src:mirai mirai-docs/03_設計/アプリ設計_価格アラート設計書.md 1〜23 行
+  問い合わせ feature 取引突合：抜粋 1 件、約 1054 トークン
+    src:mirai mirai-docs/02_要件定義/決済要件_取引突合要件定義書.md 1〜15 行
+  問い合わせ feature 取引銘柄の制限設定：抜粋 1 件、約 1035 トークン
+    src:mirai mirai-docs/02_要件定義/アプリ要件_取引銘柄の制限設定要件定義書.md 1〜11 行
+  問い合わせ feature 口座開設フロー：抜粋 1 件、約 1036 トークン
+    src:mirai mirai-docs/02_要件定義/アプリ要件_口座開設フロー要件定義書.md 1〜11 行
+  問い合わせ feature 問い合わせ対応：抜粋 2 件、約 1191 トークン
+    src:mirai mirai-docs/02_要件定義/管理画面要件_問い合わせ対応要件定義書.md 1〜21 行
+    src:mirai mirai-docs/03_設計/UI_UX設計_問い合わせ対応設計書.md 1〜9 行
+  問い合わせ feature 延滞解約者の再加入防止：抜粋 1 件、約 1039 トークン
+    src:mirai mirai-docs/02_要件定義/決済要件_延滞解約者の再加入防止要件定義書.md 1〜11 行
+  問い合わせ feature 役割ごとの操作権限：抜粋 1 件、約 1049 トークン
+    src:mirai mirai-docs/02_要件定義/コア機能要件_役割ごとの操作権限要件定義書.md 1〜13 行
+  問い合わせ feature 損益計算：抜粋 2 件、約 1161 トークン
+    src:mirai mirai-docs/02_要件定義/コア機能要件_損益計算要件定義書.md 1〜15 行
+    src:mirai mirai-docs/03_設計/コア機能設計_損益計算設計書.md 1〜11 行
+  問い合わせ feature 模擬売買：抜粋 1 件、約 1091 トークン
+    src:mirai mirai-docs/02_要件定義/アプリ要件_模擬売買要件定義書.md 1〜21 行
+  問い合わせ feature 滞納者の再登録制限：抜粋 1 件、約 1035 トークン
+    src:mirai mirai-docs/02_要件定義/決済要件_滞納者の再登録制限要件定義書.md 1〜11 行
+  問い合わせ feature 為替取込：抜粋 2 件、約 1386 トークン
+    src:mirai mirai-docs/02_要件定義/データ要件_為替取込要件定義書.md 1〜21 行
+    src:mirai mirai-docs/03_設計/コア機能設計_為替取込バッチ設計書.md 1〜31 行
+  問い合わせ feature 評価額表示：抜粋 2 件、約 1286 トークン
+    src:mirai mirai-docs/02_要件定義/アプリ要件_評価額表示要件定義書.md 1〜27 行
+    src:mirai mirai-docs/03_設計/アプリ設計_評価額表示設計書.md 1〜15 行
+  問い合わせ feature 運営画面：抜粋 1 件、約 1048 トークン
+    src:mirai mirai-docs/02_要件定義/管理画面要件_運営画面要件定義書.md 1〜15 行
+  問い合わせ feature 運営画面_お知らせ一斉送信：抜粋 1 件、約 1060 トークン
+    src:mirai mirai-docs/02_要件定義/コア機能要件_運営画面_お知らせ一斉送信要件定義書.md 1〜15 行
+  問い合わせ feature 配当カレンダー：抜粋 1 件、約 1073 トークン
+    src:mirai mirai-docs/02_要件定義/アプリ要件_配当カレンダー要件定義書.md 1〜17 行
+  問い合わせ feature 重複口座検知：抜粋 1 件、約 1043 トークン
+    src:mirai mirai-docs/02_要件定義/コア機能要件_重複口座検知要件定義書.md 1〜13 行
+  問い合わせ wiki-page overview：抜粋 24 件、約 2943 トークン
+    src:mirai mirai-docs/README.md 1〜7 行
+    src:mirai mirai-infra/README.md 1〜2 行
+    src:mirai mirai-infra/README.md 3〜6 行
+    src:mirai mirai-infra/README.md 8〜20 行
+    src:mirai mirai-docs/01_全体/概要.md 1〜9 行
+    src:mirai mirai-docs/02_要件定義/API要件_ポートフォリオ登録要件定義書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/UIUX要件_ホーム画面要件定義書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_ギフト券発行フロー要件定義書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_ポートフォリオ登録要件定義書.md 3〜6 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_価格アラート要件定義書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_取引銘柄の制限設定要件定義書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_模擬売買要件定義書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_評価額表示要件定義書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_配当カレンダー要件定義書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/インフラ要件_システム基盤要件定義書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/コア機能要件_アカウント削除要件定義書.md 1〜13 行
+    src:mirai mirai-docs/02_要件定義/コア機能要件_スマホアプリ_技術要件定義書.md 1〜11 行
+    src:mirai mirai-docs/02_要件定義/コア機能要件_損益計算要件定義書.md 1〜15 行
+    src:mirai mirai-docs/02_要件定義/コア機能要件_運営画面_お知らせ一斉送信要件定義書.md 1〜15 行
+    src:mirai mirai-docs/02_要件定義/コア機能要件_重複口座検知要件定義書.md 1〜13 行
+    src:mirai mirai-docs/02_要件定義/データ要件_データストア要件定義書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/技術要件_バックエンド要件定義書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/技術要件_動作保証端末とブラウザのスペック一覧調査要件定義書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/決済要件_プレミアムプラン課金要件定義書.md 3〜5 行
+  問い合わせ wiki-page architecture：抜粋 21 件、約 4544 トークン
+    src:mirai mirai-docs/03_設計/図/システム構成図.mmd 1〜40 行
+    src:mirai mirai-docs/03_設計/インフラ設計_コンテナ配備フロー設計書.md 3〜5 行
+    src:mirai mirai-docs/03_設計/インフラ設計_システム構成設計書.md 1〜29 行
+    src:mirai mirai-docs/03_設計/インフラ設計_ネットワーク設計書.md 1〜13 行
+    src:mirai mirai-docs/03_設計/認証設計_Yペイ_API_認可フロー設計書.md 1〜11 行
+    src:mirai mirai-docs/03_設計/認証設計_組織構成設計書.md 1〜5 行
+    src:mirai mirai-docs/03_設計/非機能要件_システム構成.md 1〜9 行
+    src:mirai mirai-docs/03_設計/API設計_プレミアムプラン課金設計書.md 3〜5 行
+    src:mirai mirai-docs/03_設計/UI_UX設計_ホーム画面設計書.md 3〜5 行
+    src:mirai mirai-docs/03_設計/UI_UX設計_問い合わせ対応設計書.md 3〜5 行
+    src:mirai mirai-docs/03_設計/アプリ設計_ポートフォリオ登録設計書.md 3〜5 行
+    src:mirai mirai-docs/03_設計/アプリ設計_価格アラート設計書.md 3〜5 行
+    src:mirai mirai-docs/03_設計/アプリ設計_評価額表示設計書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/認証要件_ログイン要件定義書.md 1〜13 行
+    src:mirai mirai-infra/env/dev/main.tf 95〜104 行
+    src:mirai mirai-infra/env/dev/main.tf 106〜114 行
+    src:mirai mirai-infra/env/dev/main.tf 40〜47 行
+    src:mirai mirai-infra/env/dev/main.tf 12〜19 行
+    src:mirai mirai-infra/env/dev/main.tf 79〜93 行
+    src:mirai mirai-infra/env/dev/main.tf 71〜77 行
+    src:mirai mirai-infra/env/dev/main.tf 49〜58 行
+  問い合わせ wiki-section layers：抜粋 21 件、約 4651 トークン
+    src:mirai mirai-docs/03_設計/図/システム構成図.mmd 1〜40 行
+    src:mirai mirai-docs/03_設計/インフラ設計_コンテナ配備フロー設計書.md 3〜5 行
+    src:mirai mirai-docs/03_設計/インフラ設計_システム構成設計書.md 1〜29 行
+    src:mirai mirai-docs/03_設計/インフラ設計_ネットワーク設計書.md 1〜13 行
+    src:mirai mirai-docs/03_設計/認証設計_Yペイ_API_認可フロー設計書.md 1〜11 行
+    src:mirai mirai-docs/03_設計/認証設計_組織構成設計書.md 1〜5 行
+    src:mirai mirai-docs/03_設計/非機能要件_システム構成.md 1〜9 行
+    src:mirai mirai-docs/03_設計/API設計_プレミアムプラン課金設計書.md 3〜5 行
+    src:mirai mirai-docs/03_設計/UI_UX設計_ホーム画面設計書.md 3〜5 行
+    src:mirai mirai-docs/03_設計/UI_UX設計_問い合わせ対応設計書.md 3〜5 行
+    src:mirai mirai-docs/03_設計/アプリ設計_ポートフォリオ登録設計書.md 3〜5 行
+    src:mirai mirai-docs/03_設計/アプリ設計_価格アラート設計書.md 3〜5 行
+    src:mirai mirai-docs/03_設計/アプリ設計_評価額表示設計書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/認証要件_ログイン要件定義書.md 1〜13 行
+    src:mirai mirai-infra/env/dev/main.tf 95〜104 行
+    src:mirai mirai-infra/env/dev/main.tf 106〜114 行
+    src:mirai mirai-infra/env/dev/main.tf 40〜47 行
+    src:mirai mirai-infra/env/dev/main.tf 12〜19 行
+    src:mirai mirai-infra/env/dev/main.tf 79〜93 行
+    src:mirai mirai-infra/env/dev/main.tf 71〜77 行
+    src:mirai mirai-infra/env/dev/main.tf 49〜58 行
+  問い合わせ wiki-section decisions：抜粋 12 件、約 1651 トークン
+    src:mirai mirai-docs/adr/0001-コンテナ基盤に-container-apps-を使う.md 6〜8 行
+    src:mirai mirai-docs/adr/0001-コンテナ基盤に-container-apps-を使う.md 10〜12 行
+    src:mirai mirai-docs/adr/0002-api-の入口に-api-management-を置く.md 6〜8 行
+    src:mirai mirai-docs/adr/0002-api-の入口に-api-management-を置く.md 10〜12 行
+    src:mirai mirai-docs/adr/0003-文書は-1-文で-1-つのことだけ言う.md 6〜8 行
+    src:mirai mirai-docs/adr/0003-文書は-1-文で-1-つのことだけ言う.md 10〜12 行
+    src:mirai mirai-docs/adr/0004-表記の揺れは-make-lint-で確かめる.md 6〜8 行
+    src:mirai mirai-docs/adr/0004-表記の揺れは-make-lint-で確かめる.md 10〜12 行
+    src:mirai mirai-docs/adr/0005-模擬売買は実際の注文を出さない.md 6〜8 行
+    src:mirai mirai-docs/adr/0005-模擬売買は実際の注文を出さない.md 10〜12 行
+    src:mirai mirai-docs/adr/0006-為替取込は毎朝-1-回だけ動かす.md 6〜8 行
+    src:mirai mirai-docs/adr/0006-為替取込は毎朝-1-回だけ動かす.md 10〜12 行
+  問い合わせ wiki-section flow:flow:src:mirai/mirai-docs/03___/_________________.md:7@c36077e878bfa468：抜粋 2 件、約 1387 トークン
+    src:mirai mirai-docs/03_設計/コア機能設計_為替取込バッチ設計書.md 7〜27 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_模擬売買要件定義書.md 1〜21 行
+  問い合わせ wiki-section flow:flow:src:mirai/mirai-docs/03___/_______________.md:7@967f9b6bc5f96711：抜粋 3 件、約 1654 トークン
+    src:mirai mirai-docs/03_設計/アプリ設計_価格アラート設計書.md 7〜19 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_価格アラート要件定義書.md 1〜37 行
+    src:mirai mirai-docs/03_設計/アプリ設計_価格アラート設計書.md 1〜23 行
+  問い合わせ wiki-section flow:flow:src:mirai/mirai-docs/02_____/____________________.md:11@a8b0ddf86ac1a846：抜粋 2 件、約 1266 トークン
+    src:mirai mirai-docs/02_要件定義/アプリ要件_ギフト券発行フロー要件定義書.md 11〜15 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_ギフト券発行フロー要件定義書.md 1〜23 行
+  問い合わせ wiki-section flow:flow:src:mirai/mirai-docs/02_____/____________________.md:40@f925347ba5a6e659：抜粋 3 件、約 1287 トークン
+    src:mirai mirai-docs/02_要件定義/アプリ要件_ポートフォリオ登録要件定義書.md 40〜46 行
+    src:mirai mirai-docs/02_要件定義/API要件_ポートフォリオ登録要件定義書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_ポートフォリオ登録要件定義書.md 3〜6 行
+  問い合わせ wiki-section flow:flow:src:mirai/mirai-docs/03___/_/____________________________.mmd:1@27f5b18e0ff22030：抜粋 3 件、約 1586 トークン
+    src:mirai mirai-docs/03_設計/図/決済設計_プレミアムプラン課金_申込フロー_シーケンス図.mmd 1〜17 行
+    src:mirai mirai-docs/02_要件定義/決済要件_プレミアムプラン課金要件定義書.md 1〜23 行
+    src:mirai mirai-docs/03_設計/API設計_プレミアムプラン課金設計書.md 1〜11 行
+  問い合わせ wiki-section flow:flow:src:mirai/mirai-docs/02_____/__________________.md:7@05360854b0527d47：抜粋 1 件、約 1079 トークン
+    src:mirai mirai-docs/02_要件定義/アプリ要件_口座開設フロー要件定義書.md 7〜11 行
+  問い合わせ wiki-section flow:flow:src:mirai/mirai-docs/03___/_____Z________.md:7@340cf62ba56a744e：抜粋 1 件、約 1076 トークン
+    src:mirai mirai-docs/03_設計/決済設計_Zカード連携設計書.md 7〜11 行
+  問い合わせ wiki-section flow:flow:src:mirai/mirai-docs/03___/_____Y___API_________.md:7@9cab6f746d933e1c：抜粋 1 件、約 1078 トークン
+    src:mirai mirai-docs/03_設計/認証設計_Yペイ_API_認可フロー設計書.md 7〜11 行
+  問い合わせ wiki-section feature:feature:src:mirai/____@18948898ad4ede64：抜粋 4 件、約 1835 トークン
+    src:mirai mirai-docs/02_要件定義/アプリ要件_模擬売買要件定義書.md 1〜21 行
+    src:mirai mirai-docs/03_設計/コア機能設計_為替取込バッチ設計書.md 7〜27 行
+    src:mirai mirai-docs/02_要件定義/データ要件_為替取込要件定義書.md 1〜21 行
+    src:mirai mirai-docs/03_設計/コア機能設計_為替取込バッチ設計書.md 1〜31 行
+  問い合わせ wiki-section feature:feature:src:mirai/_____@ff491289898ecc18：抜粋 2 件、約 1368 トークン
+    src:mirai mirai-docs/02_要件定義/アプリ要件_評価額表示要件定義書.md 1〜27 行
+    src:mirai mirai-docs/03_設計/アプリ設計_評価額表示設計書.md 1〜15 行
+  問い合わせ wiki-section feature:feature:src:mirai/______@34c41c360dd65640：抜粋 2 件、約 1509 トークン
+    src:mirai mirai-docs/02_要件定義/アプリ要件_価格アラート要件定義書.md 1〜37 行
+    src:mirai mirai-docs/03_設計/アプリ設計_価格アラート設計書.md 1〜23 行
+  問い合わせ wiki-section feature:feature:src:mirai/_______@b644fcde9708c379：抜粋 1 件、約 1155 トークン
+    src:mirai mirai-docs/02_要件定義/アプリ要件_配当カレンダー要件定義書.md 1〜17 行
+  問い合わせ wiki-section feature:feature:src:mirai/_________@570a3c4e0a68c40b：抜粋 1 件、約 1117 トークン
+    src:mirai mirai-docs/02_要件定義/アプリ要件_取引銘柄の制限設定要件定義書.md 1〜11 行
+  問い合わせ wiki-section feature:feature:src:mirai/_________@c4d96e416bf34b34：抜粋 1 件、約 1192 トークン
+    src:mirai mirai-docs/02_要件定義/アプリ要件_ギフト券発行フロー要件定義書.md 1〜23 行
+  問い合わせ wiki-section feature:feature:src:mirai/_________@d87250d2d943d803：抜粋 10 件、約 2165 トークン
+    src:mirai mirai-docs/02_要件定義/API要件_ポートフォリオ登録要件定義書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_ポートフォリオ登録要件定義書.md 3〜6 行
+    src:mirai mirai-docs/03_設計/アプリ設計_ポートフォリオ登録設計書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_ポートフォリオ登録要件定義書.md 8〜10 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_ポートフォリオ登録要件定義書.md 12〜14 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_ポートフォリオ登録要件定義書.md 36〜38 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_ポートフォリオ登録要件定義書.md 40〜46 行
+    src:mirai mirai-docs/02_要件定義/API要件_ポートフォリオ登録要件定義書.md 1〜23 行
+    src:mirai mirai-docs/02_要件定義/アプリ要件_ポートフォリオ登録要件定義書.md 1〜40 行
+    src:mirai mirai-docs/03_設計/アプリ設計_ポートフォリオ登録設計書.md 1〜15 行
+  問い合わせ wiki-section feature:feature:src:mirai/__________@d25b8b24a324c39e：抜粋 3 件、約 1567 トークン
+    src:mirai mirai-docs/02_要件定義/決済要件_プレミアムプラン課金要件定義書.md 1〜23 行
+    src:mirai mirai-docs/03_設計/API設計_プレミアムプラン課金設計書.md 1〜11 行
+    src:mirai mirai-docs/03_設計/図/決済設計_プレミアムプラン課金_申込フロー_シーケンス図.mmd 1〜17 行
+  問い合わせ wiki-section feature:feature:src:mirai/____@728bee160514674e：抜粋 1 件、約 1118 トークン
+    src:mirai mirai-docs/02_要件定義/認証要件_ログイン要件定義書.md 1〜13 行
+  問い合わせ wiki-section feature:feature:src:mirai/____@96c17698d891177c：抜粋 2 件、約 1242 トークン
+    src:mirai mirai-docs/02_要件定義/コア機能要件_損益計算要件定義書.md 1〜15 行
+    src:mirai mirai-docs/03_設計/コア機能設計_損益計算設計書.md 1〜11 行
+  問い合わせ wiki-section feature:feature:src:mirai/_______@ed45fcf05485f83b：抜粋 1 件、約 1122 トークン
+    src:mirai mirai-docs/02_要件定義/コア機能要件_アカウント削除要件定義書.md 1〜13 行
+  問い合わせ wiki-section feature:feature:src:mirai/_____@b542bc62e396f847：抜粋 2 件、約 1215 トークン
+    src:mirai mirai-docs/02_要件定義/UIUX要件_ホーム画面要件定義書.md 1〜13 行
+    src:mirai mirai-docs/03_設計/UI_UX設計_ホーム画面設計書.md 1〜9 行
+  問い合わせ wiki-section feature:feature:src:mirai/____@70aeaa9afa42b292：抜粋 1 件、約 1129 トークン
+    src:mirai mirai-docs/02_要件定義/管理画面要件_運営画面要件定義書.md 1〜15 行
+  問い合わせ wiki-section feature:feature:src:mirai/______@df0ec1cb09c9efd9：抜粋 1 件、約 1125 トークン
+    src:mirai mirai-docs/02_要件定義/コア機能要件_重複口座検知要件定義書.md 1〜13 行
+  問い合わせ wiki-section feature:feature:src:mirai/_______@c697914754b70f64：抜粋 2 件、約 1271 トークン
+    src:mirai mirai-docs/02_要件定義/管理画面要件_問い合わせ対応要件定義書.md 1〜21 行
+    src:mirai mirai-docs/03_設計/UI_UX設計_問い合わせ対応設計書.md 1〜9 行
+  問い合わせ wiki-section feature:feature:src:mirai/____________@2b718e7e9b986636：抜粋 1 件、約 1141 トークン
+    src:mirai mirai-docs/02_要件定義/コア機能要件_運営画面_お知らせ一斉送信要件定義書.md 1〜15 行
+  問い合わせ wiki-page data：抜粋 24 件、約 2108 トークン
+    src:mirai mirai-docs/02_要件定義/アプリ要件_模擬売買要件定義書.md 17〜17 行
+    src:mirai mirai-docs/02_要件定義/データ要件_為替取込要件定義書.md 7〜9 行
+    src:mirai mirai-docs/02_要件定義/管理画面要件_問い合わせ対応要件定義書.md 17〜17 行
+    src:mirai mirai-docs/03_設計/アプリ設計_ポートフォリオ登録設計書.md 13〜15 行
+    src:mirai mirai-docs/03_設計/決済設計_Zカード連携設計書.md 7〜11 行
+    src:mirai mirai-docs/04_運用/バックアップ・リストア.md 9〜14 行
+    src:mirai mirai-docs/03_設計/図/システム構成図.mmd 6〜6 行
+    src:mirai mirai-docs/03_設計/図/システム構成図.mmd 7〜7 行
+    src:mirai mirai-docs/03_設計/図/システム構成図.mmd 8〜8 行
+    src:mirai mirai-docs/03_設計/図/システム構成図.mmd 44〜44 行
+    src:mirai mirai-docs/03_設計/図/システム構成図.mmd 9〜9 行
+    src:mirai mirai-docs/03_設計/図/システム構成図.mmd 10〜10 行
+    src:mirai mirai-docs/03_設計/図/システム構成図.mmd 11〜11 行
+    src:mirai mirai-docs/03_設計/図/システム構成図.mmd 12〜12 行
+    src:mirai mirai-docs/03_設計/図/システム構成図.mmd 13〜13 行
+    src:mirai mirai-docs/03_設計/図/システム構成図.mmd 14〜14 行
+    src:mirai mirai-docs/03_設計/図/システム構成図.mmd 41〜41 行
+    src:mirai mirai-docs/03_設計/図/システム構成図.mmd 45〜45 行
+    src:mirai mirai-docs/03_設計/図/システム構成図.mmd 48〜48 行
+    src:mirai mirai-docs/03_設計/図/システム構成図.mmd 49〜49 行
+    src:mirai mirai-docs/03_設計/図/システム構成図.mmd 52〜52 行
+    src:mirai mirai-docs/03_設計/図/システム構成図.mmd 53〜53 行
+    src:mirai mirai-docs/03_設計/図/システム構成図.mmd 54〜54 行
+    src:mirai mirai-docs/03_設計/図/システム構成図.mmd 55〜55 行
+  問い合わせ wiki-page operations：抜粋 19 件、約 2787 トークン
+    src:mirai mirai-docs/02_要件定義/インフラ要件_システム基盤要件定義書.md 7〜12 行
+    src:mirai mirai-docs/02_要件定義/運用要件_監視運用要件定義書.md 11〜15 行
+    src:mirai mirai-docs/03_設計/インフラ設計_コンテナ配備フロー設計書.md 7〜11 行
+    src:mirai mirai-docs/04_運用/バックアップ・リストア.md 3〜7 行
+    src:mirai mirai-docs/04_運用/バックアップ・リストア.md 9〜14 行
+    src:mirai mirai-docs/04_運用/負荷テスト計画書.md 7〜43 行
+    src:mirai mirai-docs/04_運用/障害対応手順書.md 3〜13 行
+    src:mirai mirai-docs/04_運用/障害対応手順書.md 15〜23 行
+    src:mirai mirai-infra/docs/Private_Endpoint_設定手順.md 3〜10 行
+    src:mirai mirai-docs/02_要件定義/コア機能要件_役割ごとの操作権限要件定義書.md 11〜11 行
+    src:mirai mirai-docs/02_要件定義/運用要件_監視運用要件定義書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/運用要件_監視運用要件定義書.md 7〜9 行
+    src:mirai mirai-docs/02_要件定義/非機能要件_可用性要件定義書.md 3〜5 行
+    src:mirai mirai-docs/02_要件定義/非機能要件_可用性要件定義書.md 7〜9 行
+    src:mirai mirai-docs/02_要件定義/非機能要件_可用性要件定義書.md 11〜13 行
+    src:mirai mirai-docs/03_設計/インフラ設計_コンテナ配備フロー設計書.md 3〜5 行
+    src:mirai mirai-docs/03_設計/インフラ設計_コンテナ配備フロー設計書.md 13〜13 行
+    src:mirai mirai-docs/03_設計/非機能要件_システム構成.md 3〜5 行
+    src:mirai mirai-docs/03_設計/非機能要件_システム構成.md 7〜9 行
+  問い合わせ component front_door：抜粋 9 件、約 1938 トークン
+    src:mirai mirai-infra/env/dev/main.tf 106〜114 行
+    src:mirai mirai-infra/modules/front_door/main.tf 9〜12 行
+    src:mirai mirai-infra/modules/front_door/main.tf 36〜41 行
+    src:mirai mirai-infra/modules/front_door/main.tf 19〜23 行
+    src:mirai mirai-infra/modules/front_door/main.tf 30〜34 行
+    src:mirai mirai-infra/modules/front_door/main.tf 14〜17 行
+    src:mirai mirai-infra/modules/front_door/main.tf 25〜28 行
+    src:mirai mirai-infra/modules/front_door/main.tf 3〜7 行
+    src:mirai mirai-infra/modules/front_door/main.tf 43〜52 行
+  問い合わせ component network：抜粋 7 件、約 1702 トークン
+    src:mirai mirai-infra/env/dev/main.tf 12〜19 行
+    src:mirai mirai-infra/modules/network/main.tf 31〜35 行
+    src:mirai mirai-infra/modules/network/main.tf 37〜40 行
+    src:mirai mirai-infra/modules/network/main.tf 10〜15 行
+    src:mirai mirai-infra/modules/network/main.tf 17〜22 行
+    src:mirai mirai-infra/modules/network/main.tf 24〜29 行
+    src:mirai mirai-infra/modules/network/main.tf 3〜8 行
+  問い合わせ component spot_fx_feed：抜粋 7 件、約 2316 トークン
+    src:mirai mirai-infra/env/dev/main.tf 116〜132 行
+    src:mirai mirai-infra/modules/spot_fx_feed/main.tf 26〜65 行
+    src:mirai mirai-infra/modules/spot_fx_feed/main.tf 82〜86 行
+    src:mirai mirai-infra/modules/spot_fx_feed/main.tf 3〜9 行
+    src:mirai mirai-infra/modules/spot_fx_feed/main.tf 16〜19 行
+    src:mirai mirai-infra/modules/spot_fx_feed/main.tf 11〜14 行
+    src:mirai mirai-infra/modules/spot_fx_feed/main.tf 21〜24 行
+  問い合わせ component container_apps：抜粋 6 件、約 2742 トークン
+    src:mirai mirai-infra/env/dev/main.tf 79〜93 行
+    src:mirai mirai-infra/modules/container_apps/main.tf 68〜87 行
+    src:mirai mirai-infra/modules/container_apps/main.tf 11〜50 行
+    src:mirai mirai-infra/modules/container_apps/main.tf 89〜113 行
+    src:mirai mirai-infra/modules/container_apps/main.tf 52〜66 行
+    src:mirai mirai-infra/modules/container_apps/main.tf 3〜9 行
+  問い合わせ component api_management：抜粋 5 件、約 1602 トークン
+    src:mirai mirai-infra/env/dev/main.tf 95〜104 行
+    src:mirai mirai-infra/modules/api_management/main.tf 3〜10 行
+    src:mirai mirai-infra/modules/api_management/main.tf 12〜19 行
+    src:mirai mirai-infra/modules/api_management/main.tf 21〜27 行
+    src:mirai mirai-infra/modules/api_management/main.tf 29〜34 行
+  問い合わせ component identity：抜粋 4 件、約 1388 トークン
+    src:mirai mirai-infra/env/dev/main.tf 30〜38 行
+    src:mirai mirai-infra/modules/identity/main.tf 9〜13 行
+    src:mirai mirai-infra/modules/identity/main.tf 15〜19 行
+    src:mirai mirai-infra/modules/identity/main.tf 3〜7 行
+  問い合わせ component key_vault：抜粋 4 件、約 1477 トークン
+    src:mirai mirai-infra/env/dev/main.tf 40〜47 行
+    src:mirai mirai-infra/modules/key_vault/main.tf 5〜13 行
+    src:mirai mirai-infra/modules/key_vault/main.tf 15〜27 行
+    src:mirai mirai-infra/modules/key_vault/main.tf 3〜3 行
+  問い合わせ component monitoring：抜粋 4 件、約 1371 トークン
+    src:mirai mirai-infra/env/dev/main.tf 21〜28 行
+    src:mirai mirai-infra/modules/monitoring/main.tf 10〜16 行
+    src:mirai mirai-infra/modules/monitoring/main.tf 3〜8 行
+    src:mirai mirai-infra/modules/monitoring/main.tf 18〜22 行
+  問い合わせ component service_bus：抜粋 4 件、約 1273 トークン
+    src:mirai mirai-infra/env/dev/main.tf 71〜77 行
+    src:mirai mirai-infra/modules/service_bus/main.tf 3〜8 行
+    src:mirai mirai-infra/modules/service_bus/main.tf 10〜13 行
+    src:mirai mirai-infra/modules/service_bus/main.tf 15〜18 行
+  問い合わせ component postgresql：抜粋 7 件、約 1549 トークン
+    src:mirai mirai-infra/env/dev/main.tf 49〜58 行
+    src:mirai mirai-infra/modules/postgresql/main.tf 3〜12 行
+    src:mirai mirai-infra/modules/postgresql/main.tf 14〜17 行
+    src:mirai mirai-docs/02_要件定義/データ要件_データストア要件定義書.md 9〜9 行
+    src:mirai mirai-docs/03_設計/コア機能設計_損益計算設計書.md 9〜11 行
+    src:mirai mirai-docs/03_設計/アプリ設計_評価額表示設計書.md 13〜15 行
+    src:mirai mirai-docs/03_設計/コア機能設計_為替取込バッチ設計書.md 21〜23 行
+  問い合わせ component redis：抜粋 5 件、約 1450 トークン
+    src:mirai mirai-infra/env/dev/main.tf 60〜69 行
+    src:mirai mirai-infra/modules/redis/main.tf 13〜25 行
+    src:mirai mirai-infra/modules/redis/main.tf 3〜11 行
+    src:mirai mirai-docs/02_要件定義/データ要件_データストア要件定義書.md 11〜11 行
+    src:mirai mirai-docs/03_設計/アプリ設計_評価額表示設計書.md 9〜11 行
+  問い合わせ component management：抜粋 2 件、約 1341 トークン
+    src:mirai mirai-infra/env/dev/main.tf 7〜10 行
+    src:mirai mirai-docs/adr/0002-api-の入口に-api-management-を置く.md 1〜16 行
+送るファイル：76 件、合わせて約 109069 トークン
+Asked after the candidates of the map were judged: 1 pages of features
+送った内容と返ってきた内容：.atlas/summarize-log/2026-11-29T03-18-48-855Z.jsonl
+71 件問い合わせ、432 文のうち 269 文を残しました。残りは渡した抜粋を引いていないか、引いた行にない語を引用していました
+.atlas/atlas-explanations.json を書き出しました
+次に "atlas explore" を実行すると、生成された説明として表示されます。

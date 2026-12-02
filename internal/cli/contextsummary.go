@@ -1,0 +1,412 @@
+package cli
+
+import (
+	"slices"
+	"strings"
+
+	"github.com/toshipon/context-atlas/internal/cloudformation"
+	"github.com/toshipon/context-atlas/internal/core"
+	"github.com/toshipon/context-atlas/internal/domaincode"
+	"github.com/toshipon/context-atlas/internal/jsonx"
+	"github.com/toshipon/context-atlas/internal/pipeline"
+	"github.com/toshipon/context-atlas/internal/query"
+	"github.com/toshipon/context-atlas/internal/storage"
+	"github.com/toshipon/context-atlas/internal/terms"
+	"github.com/toshipon/context-atlas/internal/terraform"
+)
+
+// sourceTokensOf estimates what reading every document the index was built from costs: their
+// sizes, as the last run that wrote this index remembers them, in bytes divided by four. False
+// when the state next to the index is missing or is of another index (ADR 0075).
+func sourceTokensOf(p *project) (int, bool) {
+	text, found := storage.LoadState(p.atlasDirectory)
+	if !found {
+		return 0, false
+	}
+	header, rest, ok := readState(text)
+	if !ok {
+		return 0, false
+	}
+	if hash, present := hashOfIndexFile(p); !present || hash != header.index {
+		return 0, false
+	}
+	memory, ok := pipeline.ParseMemory(rest)
+	if !ok {
+		return 0, false
+	}
+	var bytes int64
+	for _, item := range memory.Items() {
+		bytes += item.SizeBytes
+	}
+	return int((bytes + 3) / 4), true
+}
+
+// leaveOutCoverage takes out of a context the unknowns a domain writes about what it did not
+// analyse (ADR 0085): "the imports of a file were not analysed" is not something a record can
+// answer, and a reader of a question has nothing to do with it. Their gaps go with them.
+func leaveOutCoverage(found *query.GroundedContext) {
+	left := map[string]bool{}
+	claims := found.Claims[:0]
+	for _, claim := range found.Claims {
+		if domaincode.AboutCoverage(claim) {
+			left[claim.ID] = true
+			continue
+		}
+		claims = append(claims, claim)
+	}
+	found.Claims = claims
+	gaps := found.Gaps[:0]
+	for _, gap := range found.Gaps {
+		if !left[gap.RecordID] {
+			gaps = append(gaps, gap)
+		}
+	}
+	found.Gaps = gaps
+}
+
+// withholdsIn says whether a claim stands in place of what the lines it cites hold (ADR 0099), as
+// the readers of Terraform and CloudFormation say: the summary of a context says such a value is
+// withheld, not that it is the answer (ADR 0105).
+func withholdsIn(graph *core.Graph) func(*core.Claim) bool {
+	return func(claim *core.Claim) bool {
+		var about []*core.Claim
+		for _, subject := range claim.SubjectIDs {
+			about = append(about, graph.ClaimsAbout(subject)...)
+		}
+		if cloudformation.Withholds(*claim, about) {
+			return true
+		}
+		for _, id := range claim.EvidenceIDs {
+			if cited := graph.Evidence(id); cited != nil && terraform.Withholds(*claim, cited.Record.Locator.Path) {
+				return true
+			}
+		}
+		return false
+	}
+}
+
+// wholeDocuments are the documents the index was built from, as the state of the last run that
+// wrote it remembers them, each with what reading it costs; nil when that is not known.
+func wholeDocuments(p *project) []any {
+	text, found := storage.LoadState(p.atlasDirectory)
+	if !found {
+		return nil
+	}
+	_, rest, ok := readState(text)
+	if !ok {
+		return nil
+	}
+	memory, ok := pipeline.ParseMemory(rest)
+	if !ok {
+		return nil
+	}
+	out := []any{}
+	for _, item := range memory.Items() {
+		out = append(out, jsonx.Object{
+			{Key: "sourceId", Value: item.Locator.SourceID}, {Key: "path", Value: item.Locator.Path},
+			{Key: "estimatedTokens", Value: int((item.SizeBytes + 3) / 4)},
+		})
+	}
+	return out
+}
+
+// readWholeInstead is what a context is when reading the indexed sources whole costs less
+// (ADR 0085): what it comes to, and the documents to read, with what each costs; the records
+// are left out unless --full asks for them. Nil when the context costs less, or that is not
+// known.
+func readWholeInstead(p *project, graph *core.Graph, ja bool, found *query.GroundedContext, summary query.ContextSummary) (jsonx.Object, []string) {
+	tokens, known := sourceTokensOf(p)
+	documents := wholeDocuments(p)
+	if !known || tokens >= found.Usage.EstimatedTokens || documents == nil {
+		return nil, nil
+	}
+	data := jsonx.Object{
+		{Key: "question", Value: found.Question},
+		{Key: "summary", Value: summary.JSON()},
+		{Key: "wholeSources", Value: jsonx.Object{
+			{Key: "estimatedTokens", Value: tokens}, {Key: "cheaperToReadWhole", Value: true}, {Key: "documents", Value: documents},
+		}},
+		{Key: "leftOut", Value: jsonx.Object{{Key: "estimatedTokens", Value: found.Usage.EstimatedTokens}, {Key: "askWith", Value: "--full"}}},
+	}
+	lines := append([]string{"Question: " + found.Question}, summaryLines(p, graph, ja, found, summary)...)
+	lines = append(lines, "Documents to read instead ("+number(len(documents))+"):")
+	for _, document := range documents {
+		object := document.(jsonx.Object)
+		source, _ := object.Get("sourceId")
+		path, _ := object.Get("path")
+		cost, _ := object.Get("estimatedTokens")
+		lines = append(lines, "  "+source.(string)+" "+path.(string)+"  (about "+number(cost.(int))+" tokens)")
+	}
+	return data, append(lines, "The records are left out (about "+number(found.Usage.EstimatedTokens)+" tokens). Run again with --full for them.")
+}
+
+// sourcesJSON says what the indexed sources cost to read whole, and whether that is less than
+// what was retrieved. Nil when it is not known.
+func sourcesJSON(p *project, retrieved int) (jsonx.Object, int, bool) {
+	tokens, known := sourceTokensOf(p)
+	if !known {
+		return nil, 0, false
+	}
+	out := jsonx.Object{{Key: "estimatedTokens", Value: tokens}}
+	if retrieved >= 0 {
+		out = append(out, jsonx.Member{Key: "cheaperToReadWhole", Value: tokens < retrieved})
+	}
+	return out, tokens, true
+}
+
+// withSummary puts what a context comes to first: the summary after the question, and what the
+// sources cost after it.
+func withSummary(p *project, found *query.GroundedContext, summary query.ContextSummary) jsonx.Object {
+	data := found.JSON().(jsonx.Object)
+	out := jsonx.Object{data[0], {Key: "summary", Value: summary.JSON()}}
+	if sources, _, known := sourcesJSON(p, found.Usage.EstimatedTokens); known {
+		out = append(out, jsonx.Member{Key: "wholeSources", Value: sources})
+	}
+	return append(out, data[1:]...)
+}
+
+// summaryLines are the lines a context begins with.
+func summaryLines(p *project, graph *core.Graph, ja bool, found *query.GroundedContext, summary query.ContextSummary) []string {
+	var lines []string
+	switch {
+	case len(found.Parts) > 0:
+		// A question about the structure: what each directory is for comes first, every one,
+		// the most depended on first, whatever the budget cut (ADR 0081, 0115).
+		lines = append(lines, "Direct answer: yes (what each directory is for, below)", "Roles ("+number(len(found.Parts))+", the most depended on first):")
+		for _, part := range found.Parts {
+			name := part.Name
+			switch part.Dependents {
+			case 0:
+			case 1:
+				name += " (1 depends on it)"
+			default:
+				name += " (" + number(part.Dependents) + " depend on it)"
+			}
+			lines = append(lines, "  "+name+": "+part.Statement)
+		}
+	case summary.Change != nil:
+		// A question that asks what a change breaks: what depends on it (ADR 0151).
+		change := summary.Change
+		lines = append(lines, "Direct answer: changing "+change.TargetName+" affects "+number(change.Code)+" of code, "+number(change.Tests)+" tests and "+number(change.Documents)+" documents (atlas impact "+change.TargetID+" lists them)")
+		if len(change.FirstCode) > 0 {
+			lines = append(lines, "  Code, nearest first: "+strings.Join(change.FirstCode, ", "))
+		}
+		if len(change.FirstTests) > 0 {
+			lines = append(lines, "  Tests, nearest first: "+strings.Join(change.FirstTests, ", "))
+		}
+		if !change.Complete {
+			lines = append(lines, "  Not complete: the counts are a lower bound (atlas impact says why)")
+		}
+	case summary.Value != "":
+		// A question that asks why: the value, then the reason (ADR 0105).
+		lines = append(lines, valueLines(found, summary)...)
+		lines = append(lines, reasonLines(graph, ja, found, summary)...)
+	case summary.Answer == "withheld":
+		lines = append(lines, "Direct answer: the value is withheld ("+withheldBecause(found, summary.AnswerClaimIDs)+")")
+	case summary.Answer == "found":
+		lines = append(lines, "Direct answer: yes ("+strings.Join(summary.AnswerClaimIDs, ", ")+")")
+	case summary.Reason == "over_budget":
+		lines = append(lines, overBudgetLine)
+	case summary.Reason == "not_the_answer":
+		lines = append(lines, "Direct answer: no (records are near it, but none says what it asks: "+strings.Join(summary.NearClaimIDs, ", ")+")")
+	case summary.Reason == "no_rationale_recorded":
+		lines = append(lines, "Direct answer: no (no reason is recorded)")
+	default:
+		lines = append(lines, "Direct answer: no (nothing confirmed about it)")
+	}
+	switch {
+	case len(summary.Conflicts) == 0 && summary.ConflictsUnverified:
+		lines = append(lines, conflictsUnverifiedLine)
+	case len(summary.Conflicts) == 0:
+		lines = append(lines, "Conflicts about it: none")
+	default:
+		lines = append(lines, "Conflicts about it: "+strings.Join(summary.Conflicts, ", "))
+	}
+	if len(summary.LeftOut) > 0 {
+		lines = append(lines, "Named above and not held by the budget ("+number(len(summary.LeftOut))+"): ask again with a larger --max-tokens to read their records")
+	}
+	if len(summary.Impact) == 0 {
+		lines = append(lines, "What refers to it: nothing recorded")
+	} else {
+		lines = append(lines, "What refers to it: "+strings.Join(summary.Impact, ", "))
+	}
+	if _, tokens, known := sourcesJSON(p, -1); known && tokens < found.Usage.EstimatedTokens {
+		lines = append(lines, "Reading the indexed sources whole costs about "+number(tokens)+" tokens, less than this context ("+number(found.Usage.EstimatedTokens)+"): read them instead.")
+	}
+	return lines
+}
+
+// What a summary says of conflicts when not even the largest budget held the walk (ADR 0151).
+const conflictsUnverifiedLine = "Conflicts about it: not checked (the budget did not hold the walk)"
+
+// What a summary says when the budget left out a seed and nothing answers (ADR 0105).
+const overBudgetLine = "Direct answer: not included (the budget did not hold it; ask again with a larger --max-tokens)"
+
+// valueLines say the value a question that asks why asks about: whether the records say it, and
+// the claims that do, each with its statement (ADR 0105).
+func valueLines(found *query.GroundedContext, summary query.ContextSummary) []string {
+	switch summary.Value {
+	case "over_budget":
+		return []string{"Value (fact): not included (the budget did not hold it; ask again with a larger --max-tokens)"}
+	case "not_found":
+		return []string{"Value (fact): no (nothing confirmed about it)"}
+	}
+	lines := []string{"Value (fact): yes"}
+	for _, id := range summary.ValueClaimIDs {
+		lines = append(lines, "  "+id+"  "+summary.Statements[id])
+	}
+	return lines
+}
+
+// reasonLines say whether the reason of a question that asks why is recorded (ADR 0105): a
+// decision, or every record of the reasons with its status and its line (ADR 0171). When none
+// is, where to write one.
+func reasonLines(graph *core.Graph, ja bool, found *query.GroundedContext, summary query.ContextSummary) []string {
+	switch {
+	case summary.Answer == "found":
+		return []string{"Reason: yes (" + strings.Join(summary.AnswerClaimIDs, ", ") + ")"}
+	case len(summary.Reasons) > 0:
+		return reasonsSaid(graph, ja, summary.Reasons)
+	case summary.Reason == "over_budget":
+		return []string{"Reason: not included (the budget did not hold it; ask again with a larger --max-tokens)"}
+	}
+	var lines []string
+	for _, id := range summary.ValueClaimIDs {
+		for _, claim := range found.Claims {
+			if claim.ID == id {
+				lines = append(lines, settersOf(graph, claim.SubjectIDs...)...)
+			}
+		}
+	}
+	return append([]string{"Reason: no (no reason is recorded)"}, whereToWriteAReason(graph, lines)...)
+}
+
+// reasonsSaid is a line for every record of the reasons: its status, what it says and where its
+// line is. A comment is said in its own words, never translated; what an extractor or a linker
+// wrote in its own voice is said in Japanese by its pattern (ADR 0106) when ja.
+func reasonsSaid(graph *core.Graph, ja bool, reasons []core.Reason) []string {
+	var lines []string
+	for _, reason := range reasons {
+		for _, id := range reason.Records {
+			text, evidence := id, []string(nil)
+			for _, claim := range graph.ClaimsAbout(reason.Entity) {
+				if claim.ID == id {
+					text, evidence = claim.Statement, claim.EvidenceIDs
+					if at := strings.Index(text, " says: "); strings.HasPrefix(text, core.CommentOpening) && at >= 0 {
+						text = text[at+len(" says: "):]
+					} else if ja && claim.AssertedBy.Kind == "extractor" {
+						about := terms.SentenceOf{Record: "claim", ID: claim.ID}
+						if subject := graph.Entity(reason.Entity); subject != nil && slices.Contains(claim.SubjectIDs, subject.ID) && claim.SubjectIDs[0] == subject.ID {
+							about.Type, about.CoreType = subject.Type, graph.CoreTypeOf(subject.Type)
+						} else if subject := graph.Entity(claim.SubjectIDs[0]); subject != nil {
+							about.Type, about.CoreType = subject.Type, graph.CoreTypeOf(subject.Type)
+						}
+						text = terms.SentenceInJapanese(about, text)
+					}
+				}
+			}
+			for _, edge := range graph.RelationshipsOf(reason.Entity) {
+				if edge.ID == id {
+					evidence = edge.EvidenceIDs
+					if entity := graph.Entity(reason.Entity); entity != nil {
+						text = entity.Name + " (" + entity.ID + ")"
+					}
+				}
+			}
+			line := "Reason (" + reason.Status + "): " + text
+			if at := firstLine(graph, evidence); at != "" {
+				line += " (source " + at + ")"
+			}
+			lines = append(lines, line)
+		}
+	}
+	return lines
+}
+
+// firstLine is where the first of some evidence is, `path:line`; "" when none resolves.
+func firstLine(graph *core.Graph, evidence []string) string {
+	for _, id := range evidence {
+		if cited := graph.Evidence(id); cited != nil {
+			return locatorText(cited.Record.Locator)
+		}
+	}
+	return ""
+}
+
+// settersOf are the lines that set the value of some settings: where a comment is a reason.
+func settersOf(graph *core.Graph, ids ...string) []string {
+	var lines []string
+	for _, id := range ids {
+		_, setters := core.SettingChain(graph, id)
+		for _, setter := range setters {
+			if entity := graph.Entity(setter); entity != nil {
+				if at := firstLine(graph, entity.EvidenceIDs); at != "" && !slices.Contains(lines, at) {
+					lines = append(lines, at)
+				}
+			}
+		}
+	}
+	return lines
+}
+
+// whereToWriteAReason is what the wiki says of a row whose reason is none (ADR 0060), at the
+// lines that set the value; nothing when no line sets it.
+func whereToWriteAReason(graph *core.Graph, lines []string) []string {
+	if len(lines) == 0 {
+		return nil
+	}
+	return []string{"Write a comment on the line before the value (" + strings.Join(lines, ", ") + "), for example # Reason: …: the next atlas index shows it as a reason, an inference."}
+}
+
+// withheldBecause is why a value that answers is withheld, in the words of the claims (ADR 0099):
+// declared sensitive, declared NoEcho, or a name that suggests a secret.
+func withheldBecause(found *query.GroundedContext, ids []string) string {
+	text := ""
+	for _, claim := range found.Claims {
+		if slices.Contains(ids, claim.ID) {
+			text += claim.Statement + " "
+		}
+	}
+	switch {
+	case strings.Contains(text, "sensitive"):
+		return "declared sensitive"
+	case strings.Contains(text, "NoEcho"):
+		return "declared NoEcho"
+	}
+	return "it may be a secret"
+}
+
+// referenceOnly says which entities and gaps of a context are for reference only.
+func referenceOnly(summary query.ContextSummary) map[string]bool {
+	out := map[string]bool{}
+	for _, id := range summary.Reference {
+		out[id] = true
+	}
+	for _, id := range summary.ReferenceConflicts {
+		out[id] = true
+	}
+	return out
+}
+
+// splitByReference returns the entities and gaps that are about the question, then those for
+// reference.
+func splitByReference(found *query.GroundedContext, summary query.ContextSummary) ([]*core.Entity, []*core.Entity, []core.Gap, []core.Gap) {
+	reference := referenceOnly(summary)
+	var entities, referenceEntities []*core.Entity
+	for _, entity := range found.Entities {
+		if reference[entity.ID] {
+			referenceEntities = append(referenceEntities, entity)
+		} else {
+			entities = append(entities, entity)
+		}
+	}
+	var gaps, referenceGaps []core.Gap
+	for _, gap := range found.Gaps {
+		if reference[gap.RecordID] {
+			referenceGaps = append(referenceGaps, gap)
+		} else {
+			gaps = append(gaps, gap)
+		}
+	}
+	return entities, referenceEntities, gaps, referenceGaps
+}

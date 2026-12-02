@@ -1,0 +1,51 @@
+{
+  "ok": true,
+  "indexFile": ".atlas/atlas-index.json",
+  "records": {
+    "sources": 1,
+    "evidence": 9,
+    "entities": 10,
+    "relationships": 11,
+    "claims": 5
+  },
+  "sources": [
+    {
+      "id": "src:project",
+      "adapter": "filesystem",
+      "availability": "available",
+      "evidence": 9
+    }
+  ],
+  "entityTypes": {
+    "code:directory": 4,
+    "code:file": 5,
+    "project": 1
+  },
+  "relationshipTypes": {
+    "part_of": 8,
+    "references": 3
+  },
+  "statuses": {
+    "confirmed_fact": 21,
+    "unknown": 5
+  },
+  "gaps": {
+    "unknown": 5,
+    "conflict": 0,
+    "insufficient_evidence": 0,
+    "stale_evidence": 0,
+    "inaccessible_evidence": 0
+  },
+  "indexing": {
+    "indexedAt": "2026-11-29T03:18:47.778Z",
+    "mode": "full",
+    "documents": {
+      "listed": 5,
+      "read": 5,
+      "extracted": 5,
+      "reused": 0
+    },
+    "remembered": 5,
+    "usable": true
+  }
+}

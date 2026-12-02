@@ -1,0 +1,544 @@
+Overview
+WHAT THIS SYSTEM IS
+
+Generated from the specification and the records: what the system is for, who uses it and its main flows. Every sentence carries its mark and its sources.
+
+No generated summary. Have one written from the documents of the sources that allow it with the command below; until then, what the records say follows.
+
+atlas summarize --provider command --allow-network
+
+Marks: a fact is a record with its source; an inference is generated or inferred, with its source; unknown is not recorded.
+
+PROJECT
+What it is for
+
+What the project is, as its own documents say it: the first paragraph under the title of its README, or of a section such as "Overview" or "概要".
+
+confirmed fact
+Orders service (synthetic)
+.
+project
+Orders is a fictional service used as a test fixture. Nothing here describes a real system.
+README.md:1-3
+What it can do
+
+What the project can do, as its documents list it: the items of a section about what it does, and the commands its usage shows. Then what was decided for it.
+
+Not recorded. No document of the index lists what the project can do: a section of its README such as "## Features" or "## 機能", with a list, would.
+
+DECIDED FOR IT
+
+confirmed decision
+ADR 0003: Database backup retention
+docs/adr
+decision
+Set the backup retention period to 14 days.
+docs/adr/0003-rds-backup-retention.md
+confirmed decision
+ADR 0005: Multi-AZ database
+docs/adr
+decision
+Run the orders database as a Multi-AZ deployment.
+docs/adr/0005-multi-az.md
+
+All 2 decisions are in the decision log.
+
+What it is made of
+
+The packages and components recorded, and where things are in each: under a package, the parts that hold something, by name, and the same one level further down.
+
+Not recorded. No package or component is recorded in this index.
+
+COMPONENTS AND DATA FLOWS
+
+What each environment is made of, a box per component, and the relationships from one to another as lines. Open a box for the resources it was made of.
+
+Environment infra
+
+Drawn from the index of revision unversioned, as written at 2026-11-29T03:17:38.706Z.
+
+×1
+×1
+containers
+containers · 1
+database
+database · 1
+networking
+networking · 1
+
+The 2 flows with the relationships they stand for
+
+WHY
+
+The reasons the sources give: decisions, and comments next to what they explain. Then the settings that differ between environments with no reason recorded.
+
+Reasons recorded
+confirmed decision
+ADR 0003: Database backup retention
+docs/adr
+decision
+Set the backup retention period to 14 days.
+Reason: REQ-001 requires at least 14 days of automated backups. Until now the database kept 7 days.
+docs/adr/0003-rds-backup-retention.md
+confirmed decision
+ADR 0005: Multi-AZ database
+docs/adr
+decision
+Run the orders database as a Multi-AZ deployment.
+Reason: REQ-002 requires the orders database to survive the loss of one availability zone.
+docs/adr/0005-multi-az.md
+Differs between environments, no reason recorded
+
+Settings whose records read differently in the environments of a family, with no decision and no comment about them.
+
+No setting differs between environments without a reason, among those compared.
+
+ENVIRONMENTS
+
+An environment is the root of what is applied on its own, set beside others of its kind. A directory is one when it holds configuration, nothing else calls into it, no part of its path is a directory of modules, it shows a sign of a root (it calls something, values are set for it from a file of their own, it is named like a stage, such as dev or prod, or it is in a directory such as env or envs), and it shares at least half of what it declares with another such directory beside it. Each entity on these pages says which one it is in. A project can name its environments in .atlas/config.json instead.
+
+No environments are recognized: no two roots side by side declare mostly the same things.
+
+COMPONENTS AND MODULES
+
+Components recorded in the index.
+
+No component is recorded.
+
+KEY DECISIONS
+
+Decisions recorded in the sources, with how each stands. The page of a decision shows what it decides, what it rests on and what is said about it.
+
+confirmed decision
+ADR 0003: Database backup retention
+docs/adr
+decision
+Set the backup retention period to 14 days.
+docs/adr/0003-rds-backup-retention.md
+confirmed decision
+ADR 0005: Multi-AZ database
+docs/adr
+decision
+Run the orders database as a Multi-AZ deployment.
+docs/adr/0005-multi-az.md
+RECENT CHANGES
+
+The index records no changes: it holds what the sources say now. A tracker read as a source adds its issues and changes here.
+
+KNOWN GAPS
+
+What the index records as unknown or disputed, and what it can no longer check. A gap is a finding, not an error: it marks where the sources do not give an answer.
+
+9 unknown
+
+Unknown: nothing in the sources records it. It was not looked up and found empty; it is not written down.
+
+unknown
+The imports of README.md were not analysed: no import extractor covers it.
+about README.md
+not recorded: no evidence
+unknown
+The imports of docs/adr/0003-rds-backup-retention.md were not analysed: no import extractor covers it.
+about docs/adr/0003-rds-backup-retention.md
+not recorded: no evidence
+unknown
+The imports of docs/adr/0005-multi-az.md were not analysed: no import extractor covers it.
+about docs/adr/0005-multi-az.md
+not recorded: no evidence
+unknown
+The imports of docs/requirements.md were not analysed: no import extractor covers it.
+about docs/requirements.md
+not recorded: no evidence
+unknown
+The imports of docs/runbook.md were not analysed: no import extractor covers it.
+about docs/runbook.md
+not recorded: no evidence
+unknown
+The imports of infra/main.tf were not analysed: no import extractor covers it.
+about infra/main.tf
+not recorded: no evidence
+unknown
+The imports of infra/variables.tf were not analysed: no import extractor covers it.
+about infra/variables.tf
+not recorded: no evidence
+unknown
+The imports of issues/ORD-42.json were not analysed: no import extractor covers it.
+about issues/ORD-42.json
+not recorded: no evidence
+
+All 9 gaps of this kind
+
+STRUCTURE
+
+What is part of what, from the records that say so. 5 entities contain others and are contained in nothing. Follow a name to see everything recorded about it.
+
+confirmed fact
+Orders service (synthetic)
+.
+project
+Orders is a fictional service used as a test fixture. Nothing here describes a real system.
+README.md:1-3
+confirmed fact
+.
+code:directory
+Root directory of the source.
+README.md
+confirmed fact
+part of this:
+issues/ORD-42.json
+confirmed fact
+issues
+code:directory
+Directory issues.
+issues/ORD-42.json
+confirmed fact
+part of this:
+issues/ORD-42.json
+confirmed fact
+issues/ORD-42.json
+code:file
+File issues/ORD-42.json.
+issues/ORD-42.json
+confirmed fact
+part of this:
+issues/ORD-57.json
+confirmed fact
+issues/ORD-57.json
+code:file
+File issues/ORD-57.json.
+issues/ORD-57.json
+confirmed fact
+part of this:
+README.md
+confirmed fact
+README.md
+.
+code:file
+File README.md.
+README.md
+confirmed fact
+part of this:
+docs/adr/0003-rds-backup-retention.md
+confirmed fact
+docs
+docs/adr
+code:directory
+Directory docs.
+docs/adr/0003-rds-backup-retention.md
+confirmed fact
+part of this:
+docs/adr/0003-rds-backup-retention.md
+confirmed fact
+docs/adr
+code:directory
+Directory docs/adr.
+docs/adr/0003-rds-backup-retention.md
+
+2 parts
+
+confirmed fact
+part of this:
+docs/runbook.md
+confirmed fact
+docs/runbook.md
+code:file
+File docs/runbook.md.
+docs/runbook.md
+confirmed fact
+part of this:
+docs/requirements.md
+confirmed fact
+docs/requirements.md
+code:file
+File docs/requirements.md.
+docs/requirements.md
+confirmed fact
+part of this:
+infra/main.tf
+confirmed fact
+infra
+code:directory
+Directory infra.
+infra/main.tf
+confirmed fact
+part of this:
+infra/main.tf
+confirmed fact
+infra/main.tf
+code:file
+File infra/main.tf.
+infra/main.tf
+confirmed fact
+part of this:
+infra/variables.tf
+confirmed fact
+infra/variables.tf
+code:file
+File infra/variables.tf.
+infra/variables.tf
+confirmed fact
+aws_db_instance.orders
+infra
+aws:db_instance
+aws_db_instance resource declared in infra/main.tf.
+infra/main.tf:16-26
+confirmed fact
+part of this:
+infra/main.tf:16-26
+confirmed fact
+engine
+infra
+configuration
+engine
+engine of aws_db_instance.orders.
+infra/main.tf:18
+confirmed fact
+part of this:
+infra/main.tf:16-26
+confirmed fact
+multi_az
+infra
+configuration
+multi_az
+multi_az of aws_db_instance.orders.
+infra/main.tf:21
+confirmed fact
+part of this:
+infra/main.tf:16-26
+confirmed fact
+identifier
+infra
+configuration
+identifier
+identifier of aws_db_instance.orders.
+infra/main.tf:17
+confirmed fact
+part of this:
+infra/main.tf:16-26
+confirmed fact
+instance_class
+infra
+configuration
+instance_class
+instance_class of aws_db_instance.orders.
+infra/main.tf:19
+confirmed fact
+part of this:
+infra/main.tf:16-26
+confirmed fact
+allocated_storage
+infra
+configuration
+allocated_storage
+allocated_storage of aws_db_instance.orders.
+infra/main.tf:20
+confirmed fact
+part of this:
+infra/main.tf:16-26
+confirmed fact
+storage_encrypted
+infra
+configuration
+storage_encrypted
+storage_encrypted of aws_db_instance.orders.
+infra/main.tf:24
+confirmed fact
+part of this:
+infra/main.tf:16-26
+confirmed fact
+deletion_protection
+infra
+configuration
+deletion_protection
+deletion_protection of aws_db_instance.orders.
+infra/main.tf:23
+confirmed fact
+part of this:
+infra/main.tf:16-26
+confirmed fact
+vpc_security_group_ids
+infra
+configuration
+vpc_security_group_ids
+vpc_security_group_ids of aws_db_instance.orders.
+infra/main.tf:25
+confirmed fact
+part of this:
+infra/main.tf:16-26
+confirmed fact
+backup_retention_period
+infra
+configuration
+backup_retention_period
+backup_retention_period of aws_db_instance.orders.
+infra/main.tf:22
+confirmed fact
+aws_ecs_service.api
+infra
+aws:ecs_service
+aws_ecs_service resource declared in infra/main.tf.
+infra/main.tf:28-33
+confirmed fact
+part of this:
+infra/main.tf:28-33
+confirmed fact
+name
+infra
+configuration
+name
+name of aws_ecs_service.api.
+infra/main.tf:29
+confirmed fact
+part of this:
+infra/main.tf:28-33
+confirmed fact
+cluster
+infra
+configuration
+cluster
+cluster of aws_ecs_service.api.
+infra/main.tf:30
+confirmed fact
+part of this:
+infra/main.tf:28-33
+confirmed fact
+desired_count
+infra
+configuration
+desired_count
+desired_count of aws_ecs_service.api.
+infra/main.tf:32
+confirmed fact
+part of this:
+infra/main.tf:28-33
+confirmed fact
+task_definition
+infra
+configuration
+task_definition
+task_definition of aws_ecs_service.api.
+infra/main.tf:31
+confirmed fact
+aws_security_group.db
+infra
+aws:security_group
+Allow PostgreSQL from the orders API only
+infra/main.tf:3-14
+confirmed fact
+part of this:
+infra/main.tf:3-14
+confirmed fact
+name
+infra
+configuration
+name
+name of aws_security_group.db.
+infra/main.tf:4
+confirmed fact
+part of this:
+infra/main.tf:3-14
+confirmed fact
+vpc_id
+infra
+configuration
+vpc_id
+vpc_id of aws_security_group.db.
+infra/main.tf:6
+confirmed fact
+part of this:
+infra/main.tf:3-14
+confirmed fact
+description
+infra
+configuration
+description
+description of aws_security_group.db.
+infra/main.tf:5
+confirmed fact
+part of this:
+infra/main.tf:3-14
+confirmed fact
+ingress.to_port
+infra
+configuration
+ingress.to_port
+ingress.to_port of aws_security_group.db.
+infra/main.tf:10
+confirmed fact
+part of this:
+infra/main.tf:3-14
+confirmed fact
+ingress.protocol
+infra
+configuration
+ingress.protocol
+ingress.protocol of aws_security_group.db.
+infra/main.tf:11
+confirmed fact
+part of this:
+infra/main.tf:3-14
+confirmed fact
+ingress.from_port
+infra
+configuration
+ingress.from_port
+ingress.from_port of aws_security_group.db.
+infra/main.tf:9
+confirmed fact
+part of this:
+infra/main.tf:3-14
+confirmed fact
+ingress.security_groups
+infra
+configuration
+ingress.security_groups
+ingress.security_groups of aws_security_group.db.
+infra/main.tf:12
+STRUCTURE DIAGRAM
+Orders service (synth…
+project
+
+confirmed by a source
+inferred or disputed
+proposed or unknown
+where the diagram starts
+
+Complete: everything that can be reached from here is drawn (1 entities, 0 edges).
+
+ABOUT THE INDEX
+Project files src:project read with filesystem, available
+
+135 records: 47 entities, 50 relationships and 38 claims. Each has one of six statuses, and this is how many have which.
+
+confirmed fact
+122
+confirmed decision
+4
+proposal
+0
+inference
+0
+conflict
+0
+unknown
+9
+SOURCES
+1
+EVIDENCE RECORDS
+54
+GAPS
+9
+ENTITIES BY TYPE
+
+9 types, the most common first.
+
+TYPE	IS A	ENTITIES
+configuration	configuration	25
+code:file		9
+code:directory		5
+decision	decision	2
+requirement	requirement	2
+aws:db_instance	resource	1
+aws:ecs_service	resource	1
+aws:security_group	resource	1
+project	project	1

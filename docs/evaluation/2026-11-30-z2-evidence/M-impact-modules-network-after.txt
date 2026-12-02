@@ -1,0 +1,25 @@
+infra/modules/network を変えると、コード 33 件・テスト 0 件・文書 1 件に影響します。
+テストなし：これを確かめるテストは記録されていません。
+コードの依存（33）：
+  1  output.vnet_id (infra/modules/network/outputs.tf)  ここで宣言
+  1  var.address_space (infra/modules/network/variables.tf)  ここで宣言
+  1  var.location (infra/modules/network/variables.tf)  ここで宣言
+  1  var.resource_group_name (infra/modules/network/variables.tf)  ここで宣言
+  1  var.tags (infra/modules/network/variables.tf)  ここで宣言
+  1  infra/modules  経由：一部の関係（確定した事実）
+  1  infra/modules/network/main.tf  経由：一部の関係（確定した事実）
+  1  infra/modules/network/outputs.tf  経由：一部の関係（確定した事実）
+  1  infra/modules/network/variables.tf  経由：一部の関係（確定した事実）
+  1  azurerm_virtual_network.main (infra/modules/network/main.tf)  ここで宣言
+  2  azurerm_virtual_network.main (infra/modules/network/main.tf) の設定 5 件（address_space, location, name, resource_group_name, tags）
+  2  module.network (infra/envs/dev/main.tf)  経由：依存の関係（確定した事実）
+  2  module.network (infra/envs/prod/main.tf)  経由：依存の関係（確定した事実）
+  2  module.network (infra/envs/stg/main.tf)  経由：依存の関係（確定した事実）
+  3  module.network (infra/envs/dev/main.tf) の設定 5 件（address_space, location, resource_group_name, source, tags）
+  3  module.network (infra/envs/prod/main.tf) の設定 5 件（address_space, location, resource_group_name, source, tags）
+  3  module.network (infra/envs/stg/main.tf) の設定 5 件（address_space, location, resource_group_name, source, tags）
+文書（1）：
+  2  README.md  経由：参照の関係（確定した事実）
+完全ではありません。上の一覧は下限です。理由：
+  import を読む抽出器がなく、17 件のファイルの import を解析していません
+    解消するには：それぞれを atlas inspect <id> で確かめ、不明なことや食い違いをソースに書き足します

@@ -1,0 +1,67 @@
+{
+  "projects": [
+    {
+      "readme": "nagare-infra/README.md",
+      "name": "Nagare Infrastructure",
+      "purpose": "Nagare の Azure 基盤を Terraform で管理するリポジトリです。架空のサービスのための合成データで、実在の システムを表すものではありません。",
+      "purposeLines": "5-6"
+    },
+    {
+      "readme": "nagare-docs/README.md",
+      "name": "nagare-docs",
+      "purpose": null,
+      "purposeLines": null
+    }
+  ],
+  "capabilitiesStated": [],
+  "principles": [
+    { "readme": "nagare-infra/README.md", "line": 31, "text": "環境依存の値を持たない: 値は `env/<環境>/terraform.tfvars` に置く。" },
+    { "readme": "nagare-infra/README.md", "line": 32, "text": "1 モジュール 1 責務とする。" },
+    { "readme": "nagare-infra/README.md", "line": 33, "text": "データベースはプライベートエンドポイント経由でのみ接続させる。" },
+    { "readme": "nagare-docs/README.md", "line": 5, "text": "日本語で書く。英語の用語は無理に訳さない。" },
+    { "readme": "nagare-docs/README.md", "line": 6, "text": "設計判断は `adr/` に 1 判断 1 ファイルで残す。" },
+    { "readme": "nagare-docs/README.md", "line": 7, "text": "図は draw.io で描き、元ファイルも置く。" }
+  ],
+  "decisionRecords": [
+    { "path": "nagare-docs/adr/0001-コンテナ基盤に-container-apps-を使う.md", "status": "confirmed_decision" }
+  ],
+  "modules": [
+    {
+      "path": "nagare-infra/modules/network",
+      "resources": {
+        "azurerm_virtual_network.main": "Network",
+        "azurerm_subnet.app": "Network",
+        "azurerm_subnet.data": "Network",
+        "azurerm_network_security_group.app": "Network",
+        "azurerm_subnet_network_security_group_association.app": null
+      }
+    },
+    {
+      "path": "nagare-infra/modules/container_apps",
+      "resources": {
+        "azurerm_user_assigned_identity.app": "Security",
+        "azurerm_container_app_environment.main": "Compute",
+        "azurerm_container_app.api": "Compute"
+      }
+    },
+    {
+      "path": "nagare-infra/modules/database",
+      "resources": {
+        "azurerm_private_dns_zone.postgres": "Network",
+        "azurerm_postgresql_flexible_server.main": null,
+        "azurerm_postgresql_flexible_server_database.app": null
+      }
+    },
+    {
+      "path": "nagare-infra/modules/monitoring",
+      "resources": {
+        "azurerm_log_analytics_workspace.main": "Monitoring",
+        "azurerm_monitor_diagnostic_setting.database": "Monitoring"
+      }
+    }
+  ],
+  "environments": [
+    { "path": "nagare-infra/env/dev", "calls": ["network", "monitoring", "database", "container_apps"] },
+    { "path": "nagare-infra/env/prod", "calls": ["network", "monitoring", "database", "container_apps"] }
+  ]
+}

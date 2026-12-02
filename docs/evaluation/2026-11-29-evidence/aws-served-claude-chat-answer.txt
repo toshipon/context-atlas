@@ -1,0 +1,15 @@
+QUESTION How long are database backups kept, and why?
+
+inference Inferred by command:claude from the lines it cites; not a record.
+
+Automated database backups must be retained for at least 14 days, according to requirement REQ-001. [1] The requirement REQ-001 exists so that data can be restored after an error that goes unnoticed for up to two weeks. [2] The backup retention requirement REQ-001 comes from the internal disaster recovery policy on the wiki page policies/disaster-recovery. [3] The accepted decision record ADR 0003: Database backup retention sets the backup retention period to 14 days, up from the 7 days the database kept before. [4] In ADR 0003: Database backup retention, a 35-day retention, the maximum the service allows, was rejected for now because of storage cost, to be revisited if audit requirements change. [5] The orders database instance takes its backup_retention_period from var.backup_retention_days, whose default is 14. [6][7]
+
+SOURCES
+
+[1] docs/requirements.md:3-5 requirement
+[2] docs/requirements.md:3-6 requirement
+[3] docs/requirements.md:3-7 requirement
+[4] docs/adr/0003-rds-backup-retention.md:1-12 design
+[5] docs/adr/0003-rds-backup-retention.md:1-18 design
+[6] infra/main.tf:16-22
+[7] infra/variables.tf:1-4

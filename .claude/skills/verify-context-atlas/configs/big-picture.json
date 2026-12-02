@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": "src:mirai",
+      "adapter": "filesystem",
+      "root": ".",
+      "description": "Mirai workspace (synthetic)",
+      "sections": true,
+      "features": true,
+      "agentExtraction": true
+    }
+  ]
+}

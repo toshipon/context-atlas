@@ -1,0 +1,285 @@
+{
+  "notice": "Written by hand from the Terraform files: what a reader of each environment would call its components, and which component names another in its declarations. Not produced by running atlas.",
+  "environments": [
+    {
+      "path": "infra/azure/env/dev",
+      "components": {
+        "network": [
+          "resource:infra/azure/modules/network/azurerm_virtual_network.main",
+          "resource:infra/azure/modules/network/azurerm_subnet.app",
+          "resource:infra/azure/modules/network/azurerm_subnet.data",
+          "resource:infra/azure/modules/network/azurerm_subnet.endpoints",
+          "resource:infra/azure/modules/network/azurerm_network_security_group.app",
+          "resource:infra/azure/modules/network/azurerm_subnet_network_security_group_association.app",
+          "resource:infra/azure/modules/network/azurerm_private_dns_zone.postgres",
+          "resource:infra/azure/modules/network/azurerm_private_dns_zone.servicebus",
+          "resource:infra/azure/modules/network/azurerm_private_dns_zone_virtual_network_link.postgres",
+          "resource:infra/azure/modules/network/azurerm_private_dns_zone_virtual_network_link.servicebus"
+        ],
+        "monitoring": [
+          "resource:infra/azure/modules/monitoring/azurerm_log_analytics_workspace.main",
+          "resource:infra/azure/modules/monitoring/azurerm_application_insights.main",
+          "resource:infra/azure/modules/monitoring/azurerm_monitor_diagnostic_setting.servicebus"
+        ],
+        "messaging": [
+          "resource:infra/azure/modules/messaging/azurerm_servicebus_namespace.main",
+          "resource:infra/azure/modules/messaging/azurerm_servicebus_queue.orders",
+          "resource:infra/azure/modules/messaging/azurerm_private_endpoint.namespace"
+        ],
+        "database": [
+          "resource:infra/azure/modules/database/azurerm_postgresql_flexible_server.main",
+          "resource:infra/azure/modules/database/azurerm_postgresql_flexible_server_database.orders",
+          "resource:infra/azure/modules/database/azurerm_postgresql_flexible_server_configuration.timezone"
+        ],
+        "app": [
+          "resource:infra/azure/modules/app/azurerm_user_assigned_identity.api",
+          "resource:infra/azure/modules/app/azurerm_user_assigned_identity.worker",
+          "resource:infra/azure/modules/app/azurerm_container_app_environment.main",
+          "resource:infra/azure/modules/app/azurerm_container_app.api",
+          "resource:infra/azure/modules/app/azurerm_container_app.worker",
+          "resource:infra/azure/modules/app/azurerm_role_assignment.api_sender",
+          "resource:infra/azure/modules/app/azurerm_role_assignment.worker_receiver",
+          "resource:infra/azure/modules/app/azurerm_role_assignment.worker_secrets"
+        ],
+        "management": [
+          "resource:infra/azure/env/dev/azurerm_resource_group.main"
+        ],
+        "secrets": [
+          "resource:infra/azure/env/dev/azurerm_key_vault.main"
+        ]
+      },
+      "flows": [
+        "app -> database",
+        "app -> management",
+        "app -> messaging",
+        "app -> monitoring",
+        "app -> network",
+        "app -> secrets",
+        "database -> management",
+        "database -> network",
+        "messaging -> management",
+        "messaging -> network",
+        "monitoring -> management",
+        "monitoring -> messaging",
+        "network -> management",
+        "secrets -> management"
+      ]
+    },
+    {
+      "path": "infra/azure/env/stg",
+      "components": {
+        "network": [
+          "resource:infra/azure/modules/network/azurerm_virtual_network.main",
+          "resource:infra/azure/modules/network/azurerm_subnet.app",
+          "resource:infra/azure/modules/network/azurerm_subnet.data",
+          "resource:infra/azure/modules/network/azurerm_subnet.endpoints",
+          "resource:infra/azure/modules/network/azurerm_network_security_group.app",
+          "resource:infra/azure/modules/network/azurerm_subnet_network_security_group_association.app",
+          "resource:infra/azure/modules/network/azurerm_private_dns_zone.postgres",
+          "resource:infra/azure/modules/network/azurerm_private_dns_zone.servicebus",
+          "resource:infra/azure/modules/network/azurerm_private_dns_zone_virtual_network_link.postgres",
+          "resource:infra/azure/modules/network/azurerm_private_dns_zone_virtual_network_link.servicebus"
+        ],
+        "monitoring": [
+          "resource:infra/azure/modules/monitoring/azurerm_log_analytics_workspace.main",
+          "resource:infra/azure/modules/monitoring/azurerm_application_insights.main",
+          "resource:infra/azure/modules/monitoring/azurerm_monitor_diagnostic_setting.servicebus"
+        ],
+        "messaging": [
+          "resource:infra/azure/modules/messaging/azurerm_servicebus_namespace.main",
+          "resource:infra/azure/modules/messaging/azurerm_servicebus_queue.orders",
+          "resource:infra/azure/modules/messaging/azurerm_private_endpoint.namespace"
+        ],
+        "database": [
+          "resource:infra/azure/modules/database/azurerm_postgresql_flexible_server.main",
+          "resource:infra/azure/modules/database/azurerm_postgresql_flexible_server_database.orders",
+          "resource:infra/azure/modules/database/azurerm_postgresql_flexible_server_configuration.timezone"
+        ],
+        "app": [
+          "resource:infra/azure/modules/app/azurerm_user_assigned_identity.api",
+          "resource:infra/azure/modules/app/azurerm_user_assigned_identity.worker",
+          "resource:infra/azure/modules/app/azurerm_container_app_environment.main",
+          "resource:infra/azure/modules/app/azurerm_container_app.api",
+          "resource:infra/azure/modules/app/azurerm_container_app.worker",
+          "resource:infra/azure/modules/app/azurerm_role_assignment.api_sender",
+          "resource:infra/azure/modules/app/azurerm_role_assignment.worker_receiver",
+          "resource:infra/azure/modules/app/azurerm_role_assignment.worker_secrets"
+        ],
+        "management": [
+          "resource:infra/azure/env/stg/azurerm_resource_group.main"
+        ],
+        "secrets": [
+          "resource:infra/azure/env/stg/azurerm_key_vault.main"
+        ],
+        "edge": [
+          "resource:infra/azure/modules/edge/azurerm_cdn_frontdoor_profile.main",
+          "resource:infra/azure/modules/edge/azurerm_cdn_frontdoor_endpoint.main",
+          "resource:infra/azure/modules/edge/azurerm_cdn_frontdoor_origin_group.api",
+          "resource:infra/azure/modules/edge/azurerm_cdn_frontdoor_origin.api",
+          "resource:infra/azure/modules/edge/azurerm_cdn_frontdoor_route.api",
+          "resource:infra/azure/modules/edge/azurerm_cdn_frontdoor_firewall_policy.main"
+        ]
+      },
+      "flows": [
+        "app -> database",
+        "app -> management",
+        "app -> messaging",
+        "app -> monitoring",
+        "app -> network",
+        "app -> secrets",
+        "database -> management",
+        "database -> network",
+        "edge -> app",
+        "edge -> management",
+        "messaging -> management",
+        "messaging -> network",
+        "monitoring -> management",
+        "monitoring -> messaging",
+        "network -> management",
+        "secrets -> management"
+      ]
+    },
+    {
+      "path": "infra/azure/env/prod",
+      "components": {
+        "network": [
+          "resource:infra/azure/modules/network/azurerm_virtual_network.main",
+          "resource:infra/azure/modules/network/azurerm_subnet.app",
+          "resource:infra/azure/modules/network/azurerm_subnet.data",
+          "resource:infra/azure/modules/network/azurerm_subnet.endpoints",
+          "resource:infra/azure/modules/network/azurerm_network_security_group.app",
+          "resource:infra/azure/modules/network/azurerm_subnet_network_security_group_association.app",
+          "resource:infra/azure/modules/network/azurerm_private_dns_zone.postgres",
+          "resource:infra/azure/modules/network/azurerm_private_dns_zone.servicebus",
+          "resource:infra/azure/modules/network/azurerm_private_dns_zone_virtual_network_link.postgres",
+          "resource:infra/azure/modules/network/azurerm_private_dns_zone_virtual_network_link.servicebus"
+        ],
+        "monitoring": [
+          "resource:infra/azure/modules/monitoring/azurerm_log_analytics_workspace.main",
+          "resource:infra/azure/modules/monitoring/azurerm_application_insights.main",
+          "resource:infra/azure/modules/monitoring/azurerm_monitor_diagnostic_setting.servicebus"
+        ],
+        "messaging": [
+          "resource:infra/azure/modules/messaging/azurerm_servicebus_namespace.main",
+          "resource:infra/azure/modules/messaging/azurerm_servicebus_queue.orders",
+          "resource:infra/azure/modules/messaging/azurerm_private_endpoint.namespace"
+        ],
+        "database": [
+          "resource:infra/azure/modules/database/azurerm_postgresql_flexible_server.main",
+          "resource:infra/azure/modules/database/azurerm_postgresql_flexible_server_database.orders",
+          "resource:infra/azure/modules/database/azurerm_postgresql_flexible_server_configuration.timezone"
+        ],
+        "app": [
+          "resource:infra/azure/modules/app/azurerm_user_assigned_identity.api",
+          "resource:infra/azure/modules/app/azurerm_user_assigned_identity.worker",
+          "resource:infra/azure/modules/app/azurerm_container_app_environment.main",
+          "resource:infra/azure/modules/app/azurerm_container_app.api",
+          "resource:infra/azure/modules/app/azurerm_container_app.worker",
+          "resource:infra/azure/modules/app/azurerm_role_assignment.api_sender",
+          "resource:infra/azure/modules/app/azurerm_role_assignment.worker_receiver",
+          "resource:infra/azure/modules/app/azurerm_role_assignment.worker_secrets"
+        ],
+        "management": [
+          "resource:infra/azure/env/prod/azurerm_resource_group.main"
+        ],
+        "secrets": [
+          "resource:infra/azure/env/prod/azurerm_key_vault.main"
+        ],
+        "edge": [
+          "resource:infra/azure/modules/edge/azurerm_cdn_frontdoor_profile.main",
+          "resource:infra/azure/modules/edge/azurerm_cdn_frontdoor_endpoint.main",
+          "resource:infra/azure/modules/edge/azurerm_cdn_frontdoor_origin_group.api",
+          "resource:infra/azure/modules/edge/azurerm_cdn_frontdoor_origin.api",
+          "resource:infra/azure/modules/edge/azurerm_cdn_frontdoor_route.api",
+          "resource:infra/azure/modules/edge/azurerm_cdn_frontdoor_firewall_policy.main"
+        ]
+      },
+      "flows": [
+        "app -> database",
+        "app -> management",
+        "app -> messaging",
+        "app -> monitoring",
+        "app -> network",
+        "app -> secrets",
+        "database -> management",
+        "database -> network",
+        "edge -> app",
+        "edge -> management",
+        "messaging -> management",
+        "messaging -> network",
+        "monitoring -> management",
+        "monitoring -> messaging",
+        "network -> management",
+        "secrets -> management"
+      ]
+    },
+    {
+      "path": "infra/aws/env/stg",
+      "components": {
+        "network": [
+          "resource:infra/aws/modules/network/aws_vpc.main",
+          "resource:infra/aws/modules/network/aws_subnet.private_a",
+          "resource:infra/aws/modules/network/aws_subnet.private_c",
+          "resource:infra/aws/modules/network/aws_security_group.lambda"
+        ],
+        "storage": [
+          "resource:infra/aws/modules/storage/aws_dynamodb_table.daily_sales",
+          "resource:infra/aws/modules/storage/aws_s3_bucket.reports",
+          "resource:infra/aws/modules/storage/aws_s3_bucket_versioning.reports"
+        ],
+        "ingest": [
+          "resource:infra/aws/modules/ingest/aws_sqs_queue.dead_letter",
+          "resource:infra/aws/modules/ingest/aws_sqs_queue.order_exports",
+          "resource:infra/aws/modules/ingest/aws_iam_role.aggregate",
+          "resource:infra/aws/modules/ingest/aws_iam_policy.aggregate",
+          "resource:infra/aws/modules/ingest/aws_iam_role_policy_attachment.aggregate",
+          "resource:infra/aws/modules/ingest/aws_lambda_function.aggregate",
+          "resource:infra/aws/modules/ingest/aws_lambda_event_source_mapping.orders"
+        ],
+        "alarms": [
+          "resource:infra/aws/modules/alarms/aws_sns_topic.ops_alerts",
+          "resource:infra/aws/modules/alarms/aws_cloudwatch_metric_alarm.queue_age"
+        ]
+      },
+      "flows": [
+        "alarms -> ingest",
+        "ingest -> network",
+        "ingest -> storage"
+      ]
+    },
+    {
+      "path": "infra/aws/env/prod",
+      "components": {
+        "network": [
+          "resource:infra/aws/modules/network/aws_vpc.main",
+          "resource:infra/aws/modules/network/aws_subnet.private_a",
+          "resource:infra/aws/modules/network/aws_subnet.private_c",
+          "resource:infra/aws/modules/network/aws_security_group.lambda"
+        ],
+        "storage": [
+          "resource:infra/aws/modules/storage/aws_dynamodb_table.daily_sales",
+          "resource:infra/aws/modules/storage/aws_s3_bucket.reports",
+          "resource:infra/aws/modules/storage/aws_s3_bucket_versioning.reports"
+        ],
+        "ingest": [
+          "resource:infra/aws/modules/ingest/aws_sqs_queue.dead_letter",
+          "resource:infra/aws/modules/ingest/aws_sqs_queue.order_exports",
+          "resource:infra/aws/modules/ingest/aws_iam_role.aggregate",
+          "resource:infra/aws/modules/ingest/aws_iam_policy.aggregate",
+          "resource:infra/aws/modules/ingest/aws_iam_role_policy_attachment.aggregate",
+          "resource:infra/aws/modules/ingest/aws_lambda_function.aggregate",
+          "resource:infra/aws/modules/ingest/aws_lambda_event_source_mapping.orders"
+        ],
+        "alarms": [
+          "resource:infra/aws/modules/alarms/aws_sns_topic.ops_alerts",
+          "resource:infra/aws/modules/alarms/aws_cloudwatch_metric_alarm.queue_age"
+        ]
+      },
+      "flows": [
+        "alarms -> ingest",
+        "ingest -> network",
+        "ingest -> storage"
+      ]
+    }
+  ]
+}

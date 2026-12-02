@@ -1,0 +1,13 @@
+version = 0.1
+
+[dev.deploy.parameters]
+stack_name = "hanabi-functions-dev"
+template_file = "template.yaml"
+parameter_overrides = "Stage=dev AlertEmail=dev-ops@example.invalid"
+
+[prod.deploy.parameters]
+stack_name = "hanabi-functions-prod"
+parameter_overrides = [
+  "Stage=prod",
+  "ReceiptSigningKey=k-7f3a91c2d4e6",
+]

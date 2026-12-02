@@ -1,0 +1,59 @@
+{
+  "notice": "Written by hand from the documents of the fixture. Can someone new to the project answer four questions from the Overview in three minutes? A question is answered when the text a reader reaches first holds as many of its facts as it needs; a fact is held when one of its terms is in that text, letters compared as search compares them. The summary of the service (what a model wrote and what the READMEs say) holds none of upkeepTerms: how the repository of the documents is built and kept. The documents of notUserFacing are not features a user reaches (ground-truth/features.json): how one works inside, a rule across features, a procedure, a technical document. None is a card among the features a user reaches; the features of operators have a heading of their own. parents says the feature each mechanism is part of (ground-truth/features.json); a mechanism shown under any other is an error, and one not shown under its feature is missing. service is the name of the service and the words of what it is: the first or second sentence of the generated summary holds the name and one of them. centralFeatures are the features that handle what the service is about (the investor's account and holdings): each must be a card among the features of users. flowsAtLeast is how many flows the Overview shows at least, every step of each citing its line (ground-truth/guide.json). userFlows are the flows of the service of the features a user reaches, as <file> › <heading>: the first three flows the Overview shows are among them. operationsFlows are the procedures of operations: none is among the flows shown. writingRules are the decisions about how the documents are written and kept: none is among the decisions the Overview shows of why. notUsers are the parts the drawing of the documents puts among its clients that people do not use: services outside (payment, an app store, push) and containers of storage, and a service of the server; none is a box of the users of the drawing a reader is shown, nor one of the parts a box of users stands for, whatever group the document draws it in (ADR 0043). overviewDetails are the host names and the address the documents give for the parts: the section of how the system is built on the Overview says none of them, and the page of the architecture keeps them (ADR 0043). notUsers are now what the drawing puts in its group Internet beside the clients (two app stores, a payment API, two push services) and the containers it draws as cylinders in a Storage Account nested in a Virtual Network, with arrows from the CDN, and a service of the server: none is a box of the users of the drawing, nor among what a box of users stands for, nor one the section of who uses the service names (ADR 0044). notOutside are parts the drawing draws inside its Virtual Network (Notification Layer): none is among the systems outside. notData is a job the drawing draws in its Data Layer: it is among the apps, not the data (ADR 0044). notInside are stores of a system outside the drawing draws among the data, in a group named for that system (Zカード API, the card company's store of card data): none is inside the boundary of the system, each is among the systems outside, and the overview names none among what the apps use (ADR 0046).",
+  "budgetCharacters": 2500,
+  "notUserFacing": ["問い合わせ対応", "損益計算", "為替取込", "重複口座検知", "運営画面_お知らせ一斉送信", "ストア審査対応", "役割ごとの操作権限", "スマホアプリ_技術", "運営画面_クライアント技術", "組織構成", "Yペイ_API_認可フロー", "モジュールの命名規約", "データストア", "会員情報の保管期間", "取引突合", "滞納者の再登録制限", "Zカード連携", "コンテナ配備フロー", "運営画面", "延滞解約者の再加入防止", "バックエンド", "動作保証端末とブラウザのスペック一覧", "共通API", "可用性", "システム基盤", "監視運用", "システム構成", "ネットワーク"],
+  "service": { "name": "ミライ資産ノート", "describes": ["資産管理サービス"] },
+  "centralFeatures": ["ポートフォリオ登録", "評価額表示", "口座開設フロー", "取引銘柄の制限設定"],
+  "parents": {"損益計算": "評価額表示", "為替取込": "模擬売買"},
+  "flowsAtLeast": 3,
+  "userFlows": [
+    "mirai-docs/02_要件定義/アプリ要件_ギフト券発行フロー要件定義書.md › 申込の流れ",
+    "mirai-docs/02_要件定義/アプリ要件_ポートフォリオ登録要件定義書.md › 登録の流れ",
+    "mirai-docs/02_要件定義/アプリ要件_口座開設フロー要件定義書.md › 申込の手順",
+    "mirai-docs/03_設計/アプリ設計_価格アラート設計書.md › 処理の流れ",
+    "mirai-docs/03_設計/コア機能設計_為替取込バッチ設計書.md › 処理フロー",
+    "mirai-docs/03_設計/図/決済設計_プレミアムプラン課金_申込フロー_シーケンス図.mmd › 決済設計_プレミアムプラン課金_申込フロー_シーケンス図"
+  ],
+  "operationsFlows": [
+    "mirai-docs/02_要件定義/運用要件_監視運用要件定義書.md › 障害を知らせる流れ",
+    "mirai-docs/03_設計/インフラ設計_コンテナ配備フロー設計書.md › 手順",
+    "mirai-docs/04_運用/障害対応手順書.md › 主要障害パターン別の対応手順",
+    "mirai-docs/04_運用/障害対応手順書.md › アラート種別ごとの対応フロー",
+    "mirai-docs/04_運用/負荷テスト計画書.md › テスト実行フロー",
+    "mirai-docs/04_運用/バックアップ・リストア.md › バックアップの流れ",
+    "mirai-docs/04_運用/バックアップ・リストア.md › データリストア手順",
+    "mirai-infra/docs/Private_Endpoint_設定手順.md › 設定手順"
+  ],
+  "writingRules": ["ADR 0003: 文書は 1 文で 1 つのことだけ言う", "ADR 0004: 表記の揺れは make lint で確かめる"],
+  "notUsers": ["App Store", "Google Play", "Zカード 決済 API", "Firebase Cloud Messaging", "Apple Push Notification", "app-assets コンテナ", "$web コンテナ", "User API"],
+  "notOutside": ["Logic Apps", "Notification Hubs", "Service Bus"],
+  "notData": ["Migration Job"],
+  "notInside": ["Zカード API"],
+  "overviewDetails": ["miraiprodweb.blob.core.windows.net", "mirai-prod-apim.azure-api.net", "203.0.113.24"],
+  "upkeepTerms": ["make all", "make render", "make lint", "make pdf", "pandoc", "SharePoint", "使い方"],
+  "questions": [
+    { "id": "what", "question": "何のサービスか", "need": 1, "facts": [["資産管理サービス"]] },
+    { "id": "who", "question": "誰が使うか", "need": 1, "facts": [["個人投資家"], ["運用担当者"]] },
+    {
+      "id": "features",
+      "question": "主な機能 5 つ",
+      "need": 5,
+      "facts": [["ポートフォリオ登録"], ["評価額表示"], ["価格アラート"], ["配当カレンダー"], ["プレミアムプラン課金"], ["問い合わせ対応"], ["ホーム画面"], ["損益計算"], ["為替取込"]]
+    },
+    {
+      "id": "architecture",
+      "question": "おおまかな構成",
+      "need": 4,
+      "facts": [
+        ["front_door", "Front Door"],
+        ["api_management", "API Management"],
+        ["container_apps", "Container Apps"],
+        ["postgresql", "PostgreSQL"],
+        ["redis", "Redis"],
+        ["service_bus", "Service Bus"],
+        ["key_vault", "Key Vault"],
+        ["monitoring", "Application Insights"]
+      ]
+    }
+  ]
+}

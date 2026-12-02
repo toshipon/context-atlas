@@ -1,0 +1,22 @@
+[
+  { "query": "sample size", "expect": "decision:sample-size" },
+  { "query": "why was recruitment stopped", "expect": "decision:stop-recruitment" },
+  { "query": "H1", "expect": "hypothesis:H1" },
+  { "query": "primary analysis", "expect": "analysis:A1" },
+  { "query": "recall dataset", "expect": "dataset:sleep-recall-v1" },
+  { "query": "sleep-recall-v1", "expect": "dataset:sleep-recall-v1" },
+  { "query": "how many participants are in the dataset", "expect": "dataset:sleep-recall-v1" },
+  { "query": "statistical power", "expect": "risk:underpowered" },
+  { "query": "ethics approval", "expect": "constraint:two-nights" },
+  { "query": "laboratory nights", "expect": "constraint:two-nights" },
+  { "query": "nap group", "expect": "project:sleep-memory" },
+  { "query": "actigraphy", "expect": "project:sleep-memory" },
+  { "query": "mixed-effects model", "expect": "analysis:A1" },
+  { "query": "does sleep improve memory", "expect": "hypothesis:H1" },
+  { "query": "funding ran out", "expect": "decision:stop-recruitment" },
+  { "query": "recruitment budget", "expect": "decision:sample-size" },
+  { "query": "underpowered", "expect": "risk:underpowered" },
+  { "query": "restricted sleep", "expect": "hypothesis:H1" },
+  { "query": "study overview", "expect": "project:sleep-memory" },
+  { "query": "120 participants", "expect": "decision:sample-size" }
+]

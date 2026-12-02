@@ -1,0 +1,18 @@
+{
+  "mode": "shots",
+  "target": "$RUN/projects/synthetic-research-project",
+  "name": "research",
+  "steps": [
+    {
+      "step": "screenshot #/overview",
+      "ok": true,
+      "title": "Overview · Context Atlas",
+      "h1": "Overview",
+      "svgs": 42
+    }
+  ],
+  "requests": [
+    "GET file://<project>/.atlas/explorer.html"
+  ],
+  "consoleErrors": []
+}

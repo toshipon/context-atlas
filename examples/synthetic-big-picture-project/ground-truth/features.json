@@ -1,0 +1,227 @@
+{
+  "notice": "Written by hand from the documents of mirai-docs, never by running an extractor. Each set of documents of one feature, with what they are (kind: a feature a user reaches, a mechanism of how one works inside with the feature it is part of, a rule across features, a procedure, or technical and non-functional), with the documents that specify and design it, its sub-features (the parts listed under its list of features or use cases), its entry points (screens, API endpoints, menus) and the components its documents name. Paths are relative to mirai-docs.",
+  "features": [
+    {
+      "name": "ポートフォリオ登録", "kind": "feature", "category": "アプリ", "categories": ["アプリ", "API"],
+      "requirements": ["02_要件定義/アプリ要件_ポートフォリオ登録要件定義書.md", "02_要件定義/API要件_ポートフォリオ登録要件定義書.md"],
+      "designs": ["03_設計/アプリ設計_ポートフォリオ登録設計書.md"],
+      "subFeatures": ["銘柄の検索", "保有数量の登録", "ポートフォリオの名前の変更"],
+      "entries": [
+        { "kind": "screen", "name": "SCR-101 ポートフォリオ一覧画面" }, { "kind": "screen", "name": "SCR-102 銘柄登録画面" },
+        { "kind": "api", "name": "GET /v1/portfolios" }, { "kind": "api", "name": "POST /v1/portfolios" },
+        { "kind": "api", "name": "POST /v1/portfolios/{id}/holdings" }, { "kind": "api", "name": "DELETE /v1/holdings/{id}" }
+      ],
+      "uses": ["api_management", "container_apps", "postgresql", "redis"]
+    },
+    {
+      "name": "評価額表示", "kind": "feature", "category": "アプリ", "categories": ["アプリ"],
+      "requirements": ["02_要件定義/アプリ要件_評価額表示要件定義書.md"],
+      "designs": ["03_設計/アプリ設計_評価額表示設計書.md"],
+      "subFeatures": ["ポートフォリオ照会", "損益の推移の確認"],
+      "entries": [{ "kind": "screen", "name": "SCR-201 評価額画面" }],
+      "uses": ["postgresql", "redis"]
+    },
+    {
+      "name": "価格アラート", "kind": "feature", "category": "アプリ", "categories": ["アプリ"],
+      "requirements": ["02_要件定義/アプリ要件_価格アラート要件定義書.md"],
+      "designs": ["03_設計/アプリ設計_価格アラート設計書.md"],
+      "subFeatures": ["アラート条件の登録", "プッシュ通知", "通知履歴"],
+      "entries": [
+        { "kind": "screen", "name": "SCR-301 アラート一覧画面" }, { "kind": "screen", "name": "SCR-302 アラート登録画面" },
+        { "kind": "api", "name": "GET /v1/alerts" }, { "kind": "api", "name": "POST /v1/alerts" }, { "kind": "api", "name": "DELETE /v1/alerts/{id}" }
+      ],
+      "uses": ["service_bus"]
+    },
+    {
+      "name": "配当カレンダー", "kind": "feature", "category": "アプリ", "categories": ["アプリ"],
+      "requirements": ["02_要件定義/アプリ要件_配当カレンダー要件定義書.md"],
+      "designs": [],
+      "subFeatures": [],
+      "entries": [{ "kind": "screen", "name": "SCR-401 配当カレンダー画面" }],
+      "uses": [],
+      "caveats": ["no_design", "open_questions"]
+    },
+    {
+      "name": "プレミアムプラン課金", "kind": "feature", "category": "決済", "categories": ["決済", "API"],
+      "requirements": ["02_要件定義/決済要件_プレミアムプラン課金要件定義書.md"],
+      "designs": ["03_設計/API設計_プレミアムプラン課金設計書.md"],
+      "subFeatures": ["プランの購入", "解約", "購入の復元"],
+      "entries": [{ "kind": "api", "name": "POST /v1/subscriptions" }, { "kind": "api", "name": "DELETE /v1/subscriptions/{id}" }],
+      "uses": ["key_vault"]
+    },
+    {
+      "name": "問い合わせ対応", "kind": "operator", "category": "管理画面", "categories": ["管理画面", "UI_UX"],
+      "requirements": ["02_要件定義/管理画面要件_問い合わせ対応要件定義書.md"],
+      "designs": ["03_設計/UI_UX設計_問い合わせ対応設計書.md"],
+      "subFeatures": [],
+      "entries": [{ "kind": "menu", "name": "利用者検索" }, { "kind": "menu", "name": "通知履歴" }, { "kind": "menu", "name": "為替取込の結果" }],
+      "uses": []
+    },
+    {
+      "name": "ホーム画面", "kind": "feature", "category": "UIUX", "categories": ["UIUX"],
+      "requirements": ["02_要件定義/UIUX要件_ホーム画面要件定義書.md"],
+      "designs": ["03_設計/UI_UX設計_ホーム画面設計書.md"],
+      "subFeatures": [],
+      "entries": [{ "kind": "screen", "name": "SCR-001 ホーム画面" }],
+      "uses": []
+    },
+    {
+      "name": "損益計算", "kind": "mechanism", "partOf": "評価額表示", "category": "コア機能", "categories": ["コア機能"],
+      "requirements": ["02_要件定義/コア機能要件_損益計算要件定義書.md"],
+      "designs": ["03_設計/コア機能設計_損益計算設計書.md"],
+      "subFeatures": [],
+      "entries": [],
+      "uses": ["postgresql"],
+      "caveats": ["no_entry"]
+    },
+    {
+      "name": "為替取込", "kind": "mechanism", "partOf": "模擬売買", "category": "データ", "categories": ["データ", "コア機能"],
+      "requirements": ["02_要件定義/データ要件_為替取込要件定義書.md"],
+      "designs": ["03_設計/コア機能設計_為替取込バッチ設計書.md"],
+      "subFeatures": [],
+      "entries": [],
+      "uses": ["container_apps", "postgresql", "service_bus", "spot_fx_feed"]
+    },
+    {
+      "name": "模擬売買", "kind": "feature", "category": "アプリ", "categories": ["アプリ"],
+      "requirements": ["02_要件定義/アプリ要件_模擬売買要件定義書.md"], "designs": [],
+      "subFeatures": ["仮想の売買", "成績の確認", "為替取込の結果の反映"],
+      "entries": [{ "kind": "screen", "name": "SCR-501 模擬売買画面" }], "uses": [], "caveats": ["no_design"]
+    },
+    {
+      "name": "アカウント削除", "kind": "feature", "category": "コア機能", "categories": ["コア機能"],
+      "requirements": ["02_要件定義/コア機能要件_アカウント削除要件定義書.md"], "designs": [], "subFeatures": [],
+      "entries": [{ "kind": "screen", "name": "SCR-601 アカウント削除画面" }], "uses": [], "caveats": ["no_design"]
+    },
+    {
+      "name": "重複口座検知", "kind": "operator", "category": "コア機能", "categories": ["コア機能"],
+      "requirements": ["02_要件定義/コア機能要件_重複口座検知要件定義書.md"], "designs": [], "subFeatures": [],
+      "entries": [{ "kind": "menu", "name": "検知結果の一覧" }], "uses": [], "caveats": ["no_design"]
+    },
+    {
+      "name": "運営画面_お知らせ一斉送信", "kind": "operator", "category": "コア機能", "categories": ["コア機能"],
+      "requirements": ["02_要件定義/コア機能要件_運営画面_お知らせ一斉送信要件定義書.md"], "designs": [], "subFeatures": [],
+      "entries": [{ "kind": "menu", "name": "お知らせの作成" }, { "kind": "menu", "name": "送信の予約" }], "uses": [], "caveats": ["no_design"]
+    },
+    {
+      "name": "ログイン", "kind": "feature", "category": "認証", "categories": ["認証"],
+      "requirements": ["02_要件定義/認証要件_ログイン要件定義書.md"], "designs": [], "subFeatures": [],
+      "entries": [{ "kind": "screen", "name": "SCR-011 ログイン画面" }], "uses": [], "caveats": ["no_design"]
+    },
+    {
+      "name": "ストア審査対応", "kind": "procedure", "category": "アプリ", "categories": ["アプリ"],
+      "requirements": ["02_要件定義/アプリ要件_ストア審査対応要件定義書.md"], "designs": [], "subFeatures": [], "entries": [], "uses": []
+    },
+    {
+      "name": "役割ごとの操作権限", "kind": "rule", "category": "コア機能", "categories": ["コア機能"],
+      "requirements": ["02_要件定義/コア機能要件_役割ごとの操作権限要件定義書.md"], "designs": [], "subFeatures": [], "entries": [], "uses": []
+    },
+    {
+      "name": "スマホアプリ_技術", "kind": "technical", "category": "コア機能", "categories": ["コア機能"],
+      "requirements": ["02_要件定義/コア機能要件_スマホアプリ_技術要件定義書.md"], "designs": [], "subFeatures": [], "entries": [], "uses": []
+    },
+    {
+      "name": "運営画面_クライアント技術", "kind": "technical", "category": "コア機能", "categories": ["コア機能"],
+      "requirements": [], "designs": ["03_設計/コア機能設計_運営画面_クライアント技術設計書.md"], "subFeatures": [], "entries": [], "uses": []
+    },
+    {
+      "name": "組織構成", "kind": "technical", "category": "認証", "categories": ["認証"],
+      "requirements": [], "designs": ["03_設計/認証設計_組織構成設計書.md"], "subFeatures": [], "entries": [], "uses": []
+    },
+    {
+      "name": "Yペイ_API_認可フロー", "kind": "technical", "category": "認証", "categories": ["認証"],
+      "requirements": [], "designs": ["03_設計/認証設計_Yペイ_API_認可フロー設計書.md"], "subFeatures": [], "entries": [], "uses": []
+    },
+    {
+      "name": "モジュールの命名規約", "kind": "technical", "category": "MODULE", "categories": ["MODULE"],
+      "requirements": [], "designs": ["../mirai-infra/docs/MODULE設計_モジュールの命名規約設計書.md"], "subFeatures": [], "entries": [], "uses": []
+    },
+    {
+      "name": "データストア", "kind": "technical", "category": "データ", "categories": ["データ"],
+      "requirements": ["02_要件定義/データ要件_データストア要件定義書.md"], "designs": [], "subFeatures": [], "entries": [], "uses": ["postgresql", "redis"]
+    },
+    {
+      "name": "会員情報の保管期間", "kind": "rule", "category": "データ", "categories": ["データ"],
+      "requirements": ["02_要件定義/データ要件_会員情報の保管期間要件定義書.md"], "designs": [], "subFeatures": [], "entries": [], "uses": []
+    },
+    {
+      "name": "取引突合", "kind": "mechanism", "category": "決済", "categories": ["決済"],
+      "requirements": ["02_要件定義/決済要件_取引突合要件定義書.md"], "designs": [], "subFeatures": [], "entries": [], "uses": []
+    },
+    {
+      "name": "滞納者の再登録制限", "kind": "rule", "category": "決済", "categories": ["決済"],
+      "requirements": ["02_要件定義/決済要件_滞納者の再登録制限要件定義書.md"], "designs": [], "subFeatures": [], "entries": [], "uses": []
+    },
+    {
+      "name": "ギフト券発行フロー", "kind": "feature", "category": "アプリ", "categories": ["アプリ"],
+      "requirements": ["02_要件定義/アプリ要件_ギフト券発行フロー要件定義書.md"], "designs": [], "subFeatures": [],
+      "entries": [{ "kind": "screen", "name": "SCR-701 ギフト券申込画面" }], "uses": [], "caveats": ["no_design"]
+    },
+    {
+      "name": "Zカード連携", "kind": "mechanism", "category": "決済", "categories": ["決済"],
+      "requirements": [], "designs": ["03_設計/決済設計_Zカード連携設計書.md"], "subFeatures": [], "entries": [], "uses": []
+    },
+    {
+      "name": "コンテナ配備フロー", "kind": "procedure", "category": "インフラ", "categories": ["インフラ"],
+      "requirements": [], "designs": ["03_設計/インフラ設計_コンテナ配備フロー設計書.md"], "subFeatures": [], "entries": [], "uses": ["container_apps"]
+    },
+    {
+      "name": "運営画面", "kind": "operator", "category": "管理画面", "categories": ["管理画面"],
+      "requirements": ["02_要件定義/管理画面要件_運営画面要件定義書.md"], "designs": [], "subFeatures": [],
+      "entries": [{ "kind": "menu", "name": "利用者の一覧" }, { "kind": "menu", "name": "取引の一覧" }], "uses": [], "caveats": ["no_design"]
+    },
+    {
+      "name": "口座開設フロー", "kind": "feature", "category": "アプリ", "categories": ["アプリ"],
+      "requirements": ["02_要件定義/アプリ要件_口座開設フロー要件定義書.md"], "designs": [], "subFeatures": [], "entries": [], "uses": [],
+      "caveats": ["no_design", "no_entry"]
+    },
+    {
+      "name": "取引銘柄の制限設定", "kind": "feature", "category": "アプリ", "categories": ["アプリ"],
+      "requirements": ["02_要件定義/アプリ要件_取引銘柄の制限設定要件定義書.md"], "designs": [], "subFeatures": [], "entries": [], "uses": [],
+      "caveats": ["no_design", "no_entry"]
+    },
+    {
+      "name": "延滞解約者の再加入防止", "kind": "rule", "category": "決済", "categories": ["決済"],
+      "requirements": ["02_要件定義/決済要件_延滞解約者の再加入防止要件定義書.md"], "designs": [], "subFeatures": [], "entries": [], "uses": []
+    },
+    {
+      "name": "バックエンド", "kind": "technical", "category": "技術", "categories": ["技術"],
+      "requirements": ["02_要件定義/技術要件_バックエンド要件定義書.md"],
+      "designs": ["03_設計/技術設計_Pyバックエンド設計書.md"],
+      "subFeatures": [], "entries": [], "uses": ["container_apps"]
+    },
+    {
+      "name": "動作保証端末とブラウザのスペック一覧", "kind": "technical", "category": "技術", "categories": ["技術"],
+      "requirements": ["02_要件定義/技術要件_動作保証端末とブラウザのスペック一覧調査要件定義書.md"],
+      "designs": ["03_設計/技術設計_動作保証端末とブラウザのスペック一覧設計書.md"],
+      "subFeatures": [], "entries": [], "uses": []
+    },
+    {
+      "name": "共通API", "kind": "technical", "category": "API", "categories": ["API"],
+      "requirements": ["02_要件定義/API要件_共通API要件定義書.md"], "designs": [], "subFeatures": [], "entries": [], "uses": []
+    },
+    {
+      "name": "可用性", "kind": "technical", "category": "非機能", "categories": ["非機能"],
+      "requirements": ["02_要件定義/非機能要件_可用性要件定義書.md"], "designs": [], "subFeatures": [], "entries": [], "uses": []
+    },
+    {
+      "name": "システム基盤", "kind": "technical", "category": "インフラ", "categories": ["インフラ"],
+      "requirements": ["02_要件定義/インフラ要件_システム基盤要件定義書.md"], "designs": [], "subFeatures": [], "entries": [], "uses": []
+    },
+    {
+      "name": "監視運用", "kind": "procedure", "category": "運用", "categories": ["運用"],
+      "requirements": ["02_要件定義/運用要件_監視運用要件定義書.md"], "designs": [], "subFeatures": [], "entries": [], "uses": []
+    },
+    {
+      "name": "システム構成", "kind": "technical", "category": "インフラ", "categories": ["インフラ", "非機能"],
+      "requirements": [],
+      "designs": ["03_設計/インフラ設計_システム構成設計書.md", "03_設計/非機能要件_システム構成.md"],
+      "subFeatures": [], "entries": [],
+      "uses": ["api_management", "container_apps", "front_door", "key_vault", "postgresql", "redis", "service_bus"]
+    },
+    {
+      "name": "ネットワーク", "kind": "technical", "category": "インフラ", "categories": ["インフラ"],
+      "requirements": [], "designs": ["03_設計/インフラ設計_ネットワーク設計書.md"], "subFeatures": [], "entries": [], "uses": ["front_door"]
+    }
+  ]
+}

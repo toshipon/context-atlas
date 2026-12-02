@@ -1,0 +1,18 @@
+QUESTION How long are database backups kept, and why?
+
+inference Inferred by fake:explainer from the lines it cites; not a record.
+
+backup_retention_days is set out in these lines. [1] backup_retention_period is set out in these lines. [2] Database is set out in these lines. [3] Backup is set out in these lines. [4] Requirements is set out in these lines. [5] aws_db_instance is set out in these lines. [6]
+
+SOURCES
+
+[1] infra/variables.tf:1
+[2] infra/main.tf:22
+[3] docs/adr/0003-rds-backup-retention.md:1 design
+[4] docs/requirements.md:3 requirement
+[5] docs/requirements.md:1 requirement
+[6] infra/main.tf:16
+
+2 sentences were not shown: the check did not find what they quote in the lines they cite.
+
+Only part of the answer could be checked: what is shown may leave out what the sentences that were not shown said.

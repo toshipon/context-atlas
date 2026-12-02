@@ -1,0 +1,48 @@
+{
+  "mode": "shots",
+  "target": "$RUN/projects/synthetic-big-picture-project",
+  "name": "bigpicture",
+  "steps": [
+    {
+      "step": "screenshot ?lang=ja#/wiki/overview",
+      "ok": true,
+      "title": "1 概要 · Context Atlas",
+      "h1": "1 概要",
+      "svgs": 14
+    },
+    {
+      "step": "screenshot ?lang=ja#/wiki/architecture",
+      "ok": true,
+      "title": "2 システム構成 · Context Atlas",
+      "h1": "2 システム構成",
+      "svgs": 9
+    },
+    {
+      "step": "screenshot ?lang=ja#/wiki/features",
+      "ok": true,
+      "title": "4 機能 · Context Atlas",
+      "h1": "4 機能",
+      "svgs": 0
+    },
+    {
+      "step": "screenshot #/wiki/architecture",
+      "ok": true,
+      "title": "2 System architecture · Context Atlas",
+      "h1": "2 System architecture",
+      "svgs": 9
+    },
+    {
+      "step": "screenshot ?lang=ja#/overview",
+      "ok": true,
+      "title": "概要 · Context Atlas",
+      "h1": "概要",
+      "svgs": 276
+    }
+  ],
+  "requests": [
+    "GET file://<project>/.atlas/explorer.html?lang=ja",
+    "GET file://<project>/.atlas/explorer.html",
+    "GET file://<project>/.atlas/explorer.html?lang=ja"
+  ],
+  "consoleErrors": []
+}

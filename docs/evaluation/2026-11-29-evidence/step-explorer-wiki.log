@@ -1,0 +1,6 @@
+PASS  screenshot ?lang=ja#/wiki/overview
+PASS  screenshot ?lang=ja#/wiki/architecture
+PASS  screenshot ?lang=ja#/wiki/features
+PASS  screenshot #/wiki/architecture
+PASS  screenshot ?lang=ja#/overview
+5 of 5 steps passed; report $EVIDENCE/bigpicture-report.json

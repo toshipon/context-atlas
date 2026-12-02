@@ -1,0 +1,9 @@
+responses: 9 lines in $EVIDENCE/mcp-aws.jsonl
+tools: ['search', 'inspect', 'context', 'impact', 'quiz_material', 'features']
+id 10: isError=False fenced=True chars=2381
+id 11: isError=False fenced=True chars=2774
+id 12: isError=False fenced=True chars=19838
+id 13: isError=False fenced=True chars=7079
+id 14: isError=False fenced=True chars=10033
+id 15: isError=False fenced=True chars=1119
+id 99: error -32602 This server has no such tool. tools/list names the tools it has.

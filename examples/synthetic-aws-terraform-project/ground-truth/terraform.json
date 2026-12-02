@@ -1,0 +1,808 @@
+{
+  "tables": {
+    "modules/network/variables.tf": {
+      "variables": {
+        "prefix": [],
+        "vpc_cidr": [],
+        "private_subnets": [
+          "a",
+          "c"
+        ],
+        "office_cidr": []
+      }
+    },
+    "modules/network/main.tf": {
+      "resources": {
+        "aws_vpc.main": {
+          "type": "resource",
+          "properties": [
+            "cidr_block",
+            "tags",
+            "tags.Name"
+          ]
+        },
+        "aws_subnet.private": {
+          "type": "aws:subnet",
+          "properties": [
+            "for_each",
+            "vpc_id",
+            "cidr_block",
+            "availability_zone"
+          ]
+        },
+        "aws_route_table.private": {
+          "type": "aws:route_table",
+          "properties": [
+            "vpc_id"
+          ]
+        },
+        "aws_route_table_association.private": {
+          "type": "resource",
+          "properties": [
+            "for_each",
+            "subnet_id",
+            "route_table_id"
+          ]
+        },
+        "aws_security_group.lb": {
+          "type": "aws:security_group",
+          "properties": [
+            "name",
+            "vpc_id"
+          ]
+        },
+        "aws_vpc_security_group_ingress_rule.lb_https": {
+          "type": "aws:security_group_rule",
+          "properties": [
+            "security_group_id",
+            "cidr_ipv4",
+            "from_port",
+            "to_port",
+            "ip_protocol"
+          ]
+        },
+        "aws_security_group.app": {
+          "type": "aws:security_group",
+          "properties": [
+            "name",
+            "vpc_id",
+            "ingress.from_port",
+            "ingress.to_port",
+            "ingress.protocol",
+            "ingress.security_groups"
+          ]
+        },
+        "aws_vpc_security_group_egress_rule.app_to_db": {
+          "type": "aws:security_group_rule",
+          "properties": [
+            "security_group_id",
+            "referenced_security_group_id",
+            "from_port",
+            "to_port",
+            "ip_protocol"
+          ]
+        },
+        "aws_security_group.worker": {
+          "type": "aws:security_group",
+          "properties": [
+            "name",
+            "vpc_id"
+          ]
+        },
+        "aws_security_group.db": {
+          "type": "aws:security_group",
+          "properties": [
+            "name",
+            "vpc_id",
+            "ingress.from_port",
+            "ingress.to_port",
+            "ingress.protocol",
+            "ingress.security_groups"
+          ]
+        },
+        "aws_security_group_rule.db_from_worker": {
+          "type": "aws:security_group_rule",
+          "properties": [
+            "type",
+            "security_group_id",
+            "source_security_group_id",
+            "from_port",
+            "to_port",
+            "protocol"
+          ]
+        }
+      }
+    },
+    "modules/network/outputs.tf": {
+      "outputs": [
+        "vpc_id",
+        "private_subnet_ids",
+        "app_security_group_id",
+        "worker_security_group_id",
+        "db_security_group_id"
+      ]
+    },
+    "modules/data/variables.tf": {
+      "variables": {
+        "prefix": [],
+        "private_subnet_ids": [],
+        "db_security_group_id": [],
+        "instance_class": [],
+        "backup_retention_days": [],
+        "db_password": [],
+        "enable_replica": []
+      }
+    },
+    "modules/data/main.tf": {
+      "resources": {
+        "aws_db_subnet_group.orders": {
+          "type": "aws:db_subnet_group",
+          "properties": [
+            "name",
+            "subnet_ids"
+          ]
+        },
+        "aws_db_parameter_group.orders": {
+          "type": "aws:db_parameter_group",
+          "properties": [
+            "name",
+            "family",
+            "parameter.name",
+            "parameter.value",
+            "parameter.2.name",
+            "parameter.2.value"
+          ]
+        },
+        "aws_db_instance.orders": {
+          "type": "aws:db_instance",
+          "properties": [
+            "identifier",
+            "engine",
+            "engine_version",
+            "instance_class",
+            "allocated_storage",
+            "username",
+            "password",
+            "db_subnet_group_name",
+            "parameter_group_name",
+            "vpc_security_group_ids",
+            "backup_retention_period",
+            "deletion_protection",
+            "skip_final_snapshot",
+            "lifecycle.prevent_destroy"
+          ]
+        },
+        "aws_db_instance.replica": {
+          "type": "aws:db_instance",
+          "properties": [
+            "count",
+            "identifier",
+            "replicate_source_db",
+            "instance_class",
+            "parameter_group_name",
+            "vpc_security_group_ids"
+          ]
+        },
+        "aws_s3_bucket.receipts": {
+          "type": "aws:s3_bucket",
+          "properties": [
+            "bucket"
+          ]
+        },
+        "aws_s3_bucket_versioning.receipts": {
+          "type": "resource",
+          "properties": [
+            "bucket",
+            "versioning_configuration.status"
+          ]
+        },
+        "aws_s3_bucket_server_side_encryption_configuration.receipts": {
+          "type": "resource",
+          "properties": [
+            "bucket",
+            "rule.apply_server_side_encryption_by_default.sse_algorithm"
+          ]
+        },
+        "aws_s3_bucket_public_access_block.receipts": {
+          "type": "resource",
+          "properties": [
+            "bucket",
+            "block_public_acls",
+            "block_public_policy",
+            "ignore_public_acls",
+            "restrict_public_buckets"
+          ]
+        },
+        "aws_s3_bucket_policy.receipts": {
+          "type": "aws:s3_bucket_policy",
+          "properties": [
+            "bucket",
+            "policy"
+          ]
+        }
+      },
+      "data": {
+        "aws_iam_policy_document.receipts": {
+          "type": "resource",
+          "properties": [
+            "statement.effect",
+            "statement.actions",
+            "statement.resources",
+            "statement.principals.type",
+            "statement.principals.identifiers",
+            "statement.condition.test",
+            "statement.condition.variable",
+            "statement.condition.values"
+          ]
+        }
+      }
+    },
+    "modules/data/outputs.tf": {
+      "outputs": [
+        "db_identifier",
+        "db_endpoint",
+        "receipts_bucket_name",
+        "receipts_bucket_arn"
+      ]
+    },
+    "modules/app/variables.tf": {
+      "variables": {
+        "prefix": [],
+        "vpc_id": [],
+        "private_subnet_ids": [],
+        "app_security_group_id": [],
+        "worker_security_group_id": [],
+        "receipts_bucket_name": [],
+        "receipts_bucket_arn": [],
+        "alarm_topic_arn": [],
+        "desired_count": [],
+        "admin_ami": []
+      }
+    },
+    "modules/app/main.tf": {
+      "resources": {
+        "aws_ecs_cluster.main": {
+          "type": "resource",
+          "properties": [
+            "name"
+          ]
+        },
+        "aws_ecs_task_definition.api": {
+          "type": "resource",
+          "properties": [
+            "family",
+            "cpu",
+            "memory",
+            "network_mode",
+            "requires_compatibilities"
+          ]
+        },
+        "aws_lb_target_group.api": {
+          "type": "aws:lb_target_group",
+          "properties": [
+            "name",
+            "port",
+            "protocol",
+            "target_type",
+            "vpc_id",
+            "health_check.path"
+          ]
+        },
+        "aws_ecs_service.api": {
+          "type": "aws:ecs_service",
+          "properties": [
+            "name",
+            "cluster",
+            "task_definition",
+            "desired_count",
+            "launch_type",
+            "network_configuration.subnets",
+            "network_configuration.security_groups",
+            "load_balancer.target_group_arn",
+            "load_balancer.container_name",
+            "load_balancer.container_port"
+          ]
+        },
+        "aws_instance.admin": {
+          "type": "resource",
+          "properties": [
+            "ami",
+            "instance_type",
+            "subnet_id"
+          ]
+        },
+        "aws_lb_target_group.admin": {
+          "type": "aws:lb_target_group",
+          "properties": [
+            "name",
+            "port",
+            "protocol",
+            "vpc_id"
+          ]
+        },
+        "aws_lb_target_group_attachment.admin": {
+          "type": "resource",
+          "properties": [
+            "target_group_arn",
+            "target_id",
+            "port"
+          ]
+        },
+        "aws_iam_role.receipt_writer": {
+          "type": "aws:iam_role",
+          "properties": [
+            "name",
+            "assume_role_policy"
+          ]
+        },
+        "aws_iam_policy.receipt_writer": {
+          "type": "aws:iam_policy",
+          "properties": [
+            "name",
+            "policy"
+          ]
+        },
+        "aws_iam_role_policy_attachment.receipt_writer": {
+          "type": "resource",
+          "properties": [
+            "role",
+            "policy_arn"
+          ]
+        },
+        "aws_iam_role_policy_attachment.receipt_writer_vpc": {
+          "type": "resource",
+          "properties": [
+            "role",
+            "policy_arn"
+          ]
+        },
+        "aws_lambda_function.receipt_writer": {
+          "type": "aws:lambda_function",
+          "properties": [
+            "function_name",
+            "role",
+            "runtime",
+            "handler",
+            "filename",
+            "timeout",
+            "vpc_config.subnet_ids",
+            "vpc_config.security_group_ids",
+            "environment.variables",
+            "environment.variables.BUCKET",
+            "depends_on"
+          ]
+        },
+        "aws_lambda_permission.from_receipts_bucket": {
+          "type": "aws:lambda_permission",
+          "properties": [
+            "statement_id",
+            "action",
+            "function_name",
+            "principal",
+            "source_arn"
+          ]
+        },
+        "aws_cloudwatch_metric_alarm.receipt_errors": {
+          "type": "aws:cloudwatch_alarm",
+          "properties": [
+            "alarm_name",
+            "namespace",
+            "metric_name",
+            "statistic",
+            "period",
+            "evaluation_periods",
+            "threshold",
+            "comparison_operator",
+            "dimensions",
+            "dimensions.FunctionName",
+            "alarm_actions"
+          ]
+        }
+      },
+      "data": {
+        "aws_iam_policy_document.assume_lambda": {
+          "type": "resource",
+          "properties": [
+            "statement.actions",
+            "statement.principals.type",
+            "statement.principals.identifiers"
+          ]
+        },
+        "aws_iam_policy_document.receipt_writer": {
+          "type": "resource",
+          "properties": [
+            "statement.actions",
+            "statement.resources"
+          ]
+        }
+      }
+    },
+    "modules/app/outputs.tf": {
+      "outputs": [
+        "api_service_name",
+        "receipt_writer_function_name"
+      ]
+    },
+    "env/prod/variables.tf": {
+      "variables": {
+        "region": [],
+        "environment": [],
+        "vpc_cidr": [],
+        "private_subnets": [],
+        "office_cidr": [],
+        "db_instance_class": [],
+        "backup_retention_days": [],
+        "db_password": [],
+        "api_desired_count": [],
+        "admin_ami": [],
+        "ops_email": []
+      }
+    },
+    "env/prod/main.tf": {
+      "locals": {
+        "prefix": []
+      },
+      "modules": {
+        "network": [
+          "source",
+          "prefix",
+          "vpc_cidr",
+          "private_subnets",
+          "office_cidr"
+        ],
+        "data": [
+          "source",
+          "prefix",
+          "private_subnet_ids",
+          "db_security_group_id",
+          "instance_class",
+          "backup_retention_days",
+          "db_password",
+          "enable_replica"
+        ],
+        "app": [
+          "source",
+          "prefix",
+          "vpc_id",
+          "private_subnet_ids",
+          "app_security_group_id",
+          "worker_security_group_id",
+          "receipts_bucket_name",
+          "receipts_bucket_arn",
+          "alarm_topic_arn",
+          "desired_count",
+          "admin_ami"
+        ]
+      },
+      "resources": {
+        "aws_sns_topic.alerts": {
+          "type": "aws:sns_topic",
+          "properties": [
+            "name"
+          ]
+        },
+        "aws_sns_topic_subscription.ops": {
+          "type": "resource",
+          "properties": [
+            "topic_arn",
+            "protocol",
+            "endpoint"
+          ]
+        },
+        "aws_cloudwatch_metric_alarm.orders_db_cpu": {
+          "type": "aws:cloudwatch_alarm",
+          "properties": [
+            "alarm_name",
+            "namespace",
+            "metric_name",
+            "statistic",
+            "period",
+            "evaluation_periods",
+            "threshold",
+            "comparison_operator",
+            "dimensions",
+            "dimensions.DBInstanceIdentifier",
+            "alarm_actions",
+            "ok_actions"
+          ]
+        }
+      }
+    },
+    "env/prod/terraform.tfvars": {
+      "assignments": [
+        "region",
+        "environment",
+        "vpc_cidr",
+        "private_subnets",
+        "private_subnets.a",
+        "private_subnets.c",
+        "office_cidr",
+        "db_instance_class",
+        "backup_retention_days",
+        "api_desired_count",
+        "admin_ami",
+        "db_password",
+        "ops_email"
+      ]
+    }
+  },
+  "relationships": [
+    "config:modules/network/aws_vpc.main/cidr_block -references-> config:modules/network/var.vpc_cidr",
+    "config:modules/network/aws_vpc.main/tags.Name -references-> config:modules/network/var.prefix",
+    "config:modules/network/aws_subnet.private/for_each -references-> config:modules/network/var.private_subnets",
+    "config:modules/network/aws_route_table_association.private/for_each -references-> config:modules/network/var.private_subnets",
+    "config:modules/network/aws_vpc_security_group_ingress_rule.lb_https/cidr_ipv4 -references-> config:modules/network/var.office_cidr",
+    "config:modules/network/aws_security_group.lb/name -references-> config:modules/network/var.prefix",
+    "config:modules/network/aws_security_group.app/name -references-> config:modules/network/var.prefix",
+    "config:modules/network/aws_security_group.worker/name -references-> config:modules/network/var.prefix",
+    "config:modules/network/aws_security_group.db/name -references-> config:modules/network/var.prefix",
+    "resource:modules/network/aws_subnet.private -depends_on-> resource:modules/network/aws_vpc.main",
+    "resource:modules/network/aws_route_table.private -depends_on-> resource:modules/network/aws_vpc.main",
+    "resource:modules/network/aws_route_table_association.private -depends_on-> resource:modules/network/aws_subnet.private",
+    "resource:modules/network/aws_route_table_association.private -depends_on-> resource:modules/network/aws_route_table.private",
+    "resource:modules/network/aws_security_group.lb -depends_on-> resource:modules/network/aws_vpc.main",
+    "resource:modules/network/aws_vpc_security_group_ingress_rule.lb_https -depends_on-> resource:modules/network/aws_security_group.lb",
+    "resource:modules/network/aws_security_group.app -depends_on-> resource:modules/network/aws_vpc.main",
+    "resource:modules/network/aws_security_group.app -depends_on-> resource:modules/network/aws_security_group.lb",
+    "resource:modules/network/aws_vpc_security_group_egress_rule.app_to_db -depends_on-> resource:modules/network/aws_security_group.app",
+    "resource:modules/network/aws_vpc_security_group_egress_rule.app_to_db -depends_on-> resource:modules/network/aws_security_group.db",
+    "resource:modules/network/aws_security_group.worker -depends_on-> resource:modules/network/aws_vpc.main",
+    "resource:modules/network/aws_security_group.db -depends_on-> resource:modules/network/aws_vpc.main",
+    "resource:modules/network/aws_security_group.db -depends_on-> resource:modules/network/aws_security_group.app",
+    "resource:modules/network/aws_security_group_rule.db_from_worker -depends_on-> resource:modules/network/aws_security_group.db",
+    "resource:modules/network/aws_security_group_rule.db_from_worker -depends_on-> resource:modules/network/aws_security_group.worker",
+    "resource:modules/network/aws_route_table.private -aws:attached_to-> resource:modules/network/aws_subnet.private",
+    "resource:modules/network/aws_vpc_security_group_ingress_rule.lb_https -aws:applies_to-> resource:modules/network/aws_security_group.lb",
+    "resource:modules/network/aws_security_group.app -aws:allows-> resource:modules/network/aws_security_group.lb",
+    "resource:modules/network/aws_vpc_security_group_egress_rule.app_to_db -aws:applies_to-> resource:modules/network/aws_security_group.app",
+    "resource:modules/network/aws_vpc_security_group_egress_rule.app_to_db -aws:allows-> resource:modules/network/aws_security_group.db",
+    "resource:modules/network/aws_security_group.db -aws:allows-> resource:modules/network/aws_security_group.app",
+    "resource:modules/network/aws_security_group_rule.db_from_worker -aws:applies_to-> resource:modules/network/aws_security_group.db",
+    "resource:modules/network/aws_security_group_rule.db_from_worker -aws:allows-> resource:modules/network/aws_security_group.worker",
+    "config:modules/network/output.vpc_id -depends_on-> resource:modules/network/aws_vpc.main",
+    "config:modules/network/output.private_subnet_ids -depends_on-> resource:modules/network/aws_subnet.private",
+    "config:modules/network/output.app_security_group_id -depends_on-> resource:modules/network/aws_security_group.app",
+    "config:modules/network/output.worker_security_group_id -depends_on-> resource:modules/network/aws_security_group.worker",
+    "config:modules/network/output.db_security_group_id -depends_on-> resource:modules/network/aws_security_group.db",
+    "config:modules/data/aws_db_subnet_group.orders/name -references-> config:modules/data/var.prefix",
+    "config:modules/data/aws_db_subnet_group.orders/subnet_ids -references-> config:modules/data/var.private_subnet_ids",
+    "config:modules/data/aws_db_parameter_group.orders/name -references-> config:modules/data/var.prefix",
+    "config:modules/data/aws_db_instance.orders/identifier -references-> config:modules/data/var.prefix",
+    "config:modules/data/aws_db_instance.orders/instance_class -references-> config:modules/data/var.instance_class",
+    "config:modules/data/aws_db_instance.orders/password -references-> config:modules/data/var.db_password",
+    "config:modules/data/aws_db_instance.orders/vpc_security_group_ids -references-> config:modules/data/var.db_security_group_id",
+    "config:modules/data/aws_db_instance.orders/backup_retention_period -references-> config:modules/data/var.backup_retention_days",
+    "config:modules/data/aws_db_instance.replica/count -references-> config:modules/data/var.enable_replica",
+    "config:modules/data/aws_db_instance.replica/identifier -references-> config:modules/data/var.prefix",
+    "config:modules/data/aws_db_instance.replica/instance_class -references-> config:modules/data/var.instance_class",
+    "config:modules/data/aws_db_instance.replica/vpc_security_group_ids -references-> config:modules/data/var.db_security_group_id",
+    "config:modules/data/aws_s3_bucket.receipts/bucket -references-> config:modules/data/var.prefix",
+    "resource:modules/data/aws_db_instance.orders -depends_on-> resource:modules/data/aws_db_subnet_group.orders",
+    "resource:modules/data/aws_db_instance.orders -depends_on-> resource:modules/data/aws_db_parameter_group.orders",
+    "resource:modules/data/aws_db_instance.replica -depends_on-> resource:modules/data/aws_db_instance.orders",
+    "resource:modules/data/aws_db_instance.replica -depends_on-> resource:modules/data/aws_db_parameter_group.orders",
+    "resource:modules/data/aws_s3_bucket_versioning.receipts -depends_on-> resource:modules/data/aws_s3_bucket.receipts",
+    "resource:modules/data/aws_s3_bucket_server_side_encryption_configuration.receipts -depends_on-> resource:modules/data/aws_s3_bucket.receipts",
+    "resource:modules/data/aws_s3_bucket_public_access_block.receipts -depends_on-> resource:modules/data/aws_s3_bucket.receipts",
+    "resource:modules/data/data.aws_iam_policy_document.receipts -depends_on-> resource:modules/data/aws_s3_bucket.receipts",
+    "resource:modules/data/aws_s3_bucket_policy.receipts -depends_on-> resource:modules/data/aws_s3_bucket.receipts",
+    "resource:modules/data/aws_s3_bucket_policy.receipts -depends_on-> resource:modules/data/data.aws_iam_policy_document.receipts",
+    "resource:modules/data/aws_db_instance.orders -aws:runs_in-> resource:modules/data/aws_db_subnet_group.orders",
+    "resource:modules/data/aws_db_instance.orders -aws:configured_by-> resource:modules/data/aws_db_parameter_group.orders",
+    "resource:modules/data/aws_db_instance.replica -aws:configured_by-> resource:modules/data/aws_db_parameter_group.orders",
+    "resource:modules/data/aws_s3_bucket_versioning.receipts -aws:applies_to-> resource:modules/data/aws_s3_bucket.receipts",
+    "resource:modules/data/aws_s3_bucket_server_side_encryption_configuration.receipts -aws:applies_to-> resource:modules/data/aws_s3_bucket.receipts",
+    "resource:modules/data/aws_s3_bucket_public_access_block.receipts -aws:applies_to-> resource:modules/data/aws_s3_bucket.receipts",
+    "resource:modules/data/aws_s3_bucket_policy.receipts -aws:applies_to-> resource:modules/data/aws_s3_bucket.receipts",
+    "config:modules/data/output.db_identifier -depends_on-> resource:modules/data/aws_db_instance.orders",
+    "config:modules/data/output.db_endpoint -depends_on-> resource:modules/data/aws_db_instance.orders",
+    "config:modules/data/output.receipts_bucket_name -depends_on-> resource:modules/data/aws_s3_bucket.receipts",
+    "config:modules/data/output.receipts_bucket_arn -depends_on-> resource:modules/data/aws_s3_bucket.receipts",
+    "config:modules/app/aws_ecs_cluster.main/name -references-> config:modules/app/var.prefix",
+    "config:modules/app/aws_ecs_task_definition.api/family -references-> config:modules/app/var.prefix",
+    "config:modules/app/aws_lb_target_group.api/name -references-> config:modules/app/var.prefix",
+    "config:modules/app/aws_ecs_service.api/name -references-> config:modules/app/var.prefix",
+    "config:modules/app/aws_lb_target_group.admin/name -references-> config:modules/app/var.prefix",
+    "config:modules/app/aws_iam_role.receipt_writer/name -references-> config:modules/app/var.prefix",
+    "config:modules/app/aws_iam_policy.receipt_writer/name -references-> config:modules/app/var.prefix",
+    "config:modules/app/aws_lambda_function.receipt_writer/function_name -references-> config:modules/app/var.prefix",
+    "config:modules/app/aws_cloudwatch_metric_alarm.receipt_errors/alarm_name -references-> config:modules/app/var.prefix",
+    "config:modules/app/aws_lb_target_group.api/vpc_id -references-> config:modules/app/var.vpc_id",
+    "config:modules/app/aws_lb_target_group.admin/vpc_id -references-> config:modules/app/var.vpc_id",
+    "config:modules/app/aws_ecs_service.api/desired_count -references-> config:modules/app/var.desired_count",
+    "config:modules/app/aws_ecs_service.api/network_configuration.subnets -references-> config:modules/app/var.private_subnet_ids",
+    "config:modules/app/aws_ecs_service.api/network_configuration.security_groups -references-> config:modules/app/var.app_security_group_id",
+    "config:modules/app/aws_instance.admin/ami -references-> config:modules/app/var.admin_ami",
+    "config:modules/app/aws_instance.admin/subnet_id -references-> config:modules/app/var.private_subnet_ids",
+    "config:modules/app/data.aws_iam_policy_document.receipt_writer/statement.resources -references-> config:modules/app/var.receipts_bucket_arn",
+    "config:modules/app/aws_lambda_function.receipt_writer/vpc_config.subnet_ids -references-> config:modules/app/var.private_subnet_ids",
+    "config:modules/app/aws_lambda_function.receipt_writer/vpc_config.security_group_ids -references-> config:modules/app/var.worker_security_group_id",
+    "config:modules/app/aws_lambda_function.receipt_writer/environment.variables.BUCKET -references-> config:modules/app/var.receipts_bucket_name",
+    "config:modules/app/aws_lambda_permission.from_receipts_bucket/source_arn -references-> config:modules/app/var.receipts_bucket_arn",
+    "config:modules/app/aws_cloudwatch_metric_alarm.receipt_errors/alarm_actions -references-> config:modules/app/var.alarm_topic_arn",
+    "resource:modules/app/aws_ecs_service.api -depends_on-> resource:modules/app/aws_ecs_cluster.main",
+    "resource:modules/app/aws_ecs_service.api -depends_on-> resource:modules/app/aws_ecs_task_definition.api",
+    "resource:modules/app/aws_ecs_service.api -depends_on-> resource:modules/app/aws_lb_target_group.api",
+    "resource:modules/app/aws_lb_target_group_attachment.admin -depends_on-> resource:modules/app/aws_lb_target_group.admin",
+    "resource:modules/app/aws_lb_target_group_attachment.admin -depends_on-> resource:modules/app/aws_instance.admin",
+    "resource:modules/app/aws_iam_role.receipt_writer -depends_on-> resource:modules/app/data.aws_iam_policy_document.assume_lambda",
+    "resource:modules/app/aws_iam_policy.receipt_writer -depends_on-> resource:modules/app/data.aws_iam_policy_document.receipt_writer",
+    "resource:modules/app/aws_iam_role_policy_attachment.receipt_writer -depends_on-> resource:modules/app/aws_iam_role.receipt_writer",
+    "resource:modules/app/aws_iam_role_policy_attachment.receipt_writer -depends_on-> resource:modules/app/aws_iam_policy.receipt_writer",
+    "resource:modules/app/aws_iam_role_policy_attachment.receipt_writer_vpc -depends_on-> resource:modules/app/aws_iam_role.receipt_writer",
+    "resource:modules/app/aws_lambda_function.receipt_writer -depends_on-> resource:modules/app/aws_iam_role.receipt_writer",
+    "resource:modules/app/aws_lambda_function.receipt_writer -depends_on-> resource:modules/app/aws_iam_role_policy_attachment.receipt_writer_vpc",
+    "resource:modules/app/aws_lambda_permission.from_receipts_bucket -depends_on-> resource:modules/app/aws_lambda_function.receipt_writer",
+    "resource:modules/app/aws_cloudwatch_metric_alarm.receipt_errors -depends_on-> resource:modules/app/aws_lambda_function.receipt_writer",
+    "resource:modules/app/aws_ecs_service.api -aws:attached_to-> resource:modules/app/aws_lb_target_group.api",
+    "resource:modules/app/aws_instance.admin -aws:attached_to-> resource:modules/app/aws_lb_target_group.admin",
+    "resource:modules/app/aws_iam_policy.receipt_writer -aws:attached_to-> resource:modules/app/aws_iam_role.receipt_writer",
+    "resource:modules/app/aws_lambda_function.receipt_writer -aws:runs_as-> resource:modules/app/aws_iam_role.receipt_writer",
+    "resource:modules/app/aws_lambda_permission.from_receipts_bucket -aws:applies_to-> resource:modules/app/aws_lambda_function.receipt_writer",
+    "resource:modules/app/aws_cloudwatch_metric_alarm.receipt_errors -aws:monitors-> resource:modules/app/aws_lambda_function.receipt_writer",
+    "config:modules/app/output.api_service_name -depends_on-> resource:modules/app/aws_ecs_service.api",
+    "config:modules/app/output.receipt_writer_function_name -depends_on-> resource:modules/app/aws_lambda_function.receipt_writer",
+    "config:env/prod/local.prefix -references-> config:env/prod/var.environment",
+    "config:env/prod/module.network/prefix -references-> config:env/prod/local.prefix",
+    "config:env/prod/module.data/prefix -references-> config:env/prod/local.prefix",
+    "config:env/prod/module.app/prefix -references-> config:env/prod/local.prefix",
+    "config:env/prod/module.network/vpc_cidr -references-> config:env/prod/var.vpc_cidr",
+    "config:env/prod/module.network/private_subnets -references-> config:env/prod/var.private_subnets",
+    "config:env/prod/module.network/office_cidr -references-> config:env/prod/var.office_cidr",
+    "config:env/prod/module.data/private_subnet_ids -references-> config:modules/network/output.private_subnet_ids",
+    "config:env/prod/module.data/db_security_group_id -references-> config:modules/network/output.db_security_group_id",
+    "config:env/prod/module.data/instance_class -references-> config:env/prod/var.db_instance_class",
+    "config:env/prod/module.data/backup_retention_days -references-> config:env/prod/var.backup_retention_days",
+    "config:env/prod/module.data/db_password -references-> config:env/prod/var.db_password",
+    "config:env/prod/module.app/vpc_id -references-> config:modules/network/output.vpc_id",
+    "config:env/prod/module.app/private_subnet_ids -references-> config:modules/network/output.private_subnet_ids",
+    "config:env/prod/module.app/app_security_group_id -references-> config:modules/network/output.app_security_group_id",
+    "config:env/prod/module.app/worker_security_group_id -references-> config:modules/network/output.worker_security_group_id",
+    "config:env/prod/module.app/receipts_bucket_name -references-> config:modules/data/output.receipts_bucket_name",
+    "config:env/prod/module.app/receipts_bucket_arn -references-> config:modules/data/output.receipts_bucket_arn",
+    "config:env/prod/module.app/desired_count -references-> config:env/prod/var.api_desired_count",
+    "config:env/prod/module.app/admin_ami -references-> config:env/prod/var.admin_ami",
+    "config:env/prod/aws_sns_topic.alerts/name -references-> config:env/prod/local.prefix",
+    "config:env/prod/aws_sns_topic_subscription.ops/endpoint -references-> config:env/prod/var.ops_email",
+    "config:env/prod/aws_cloudwatch_metric_alarm.orders_db_cpu/alarm_name -references-> config:env/prod/local.prefix",
+    "config:env/prod/aws_cloudwatch_metric_alarm.orders_db_cpu/dimensions.DBInstanceIdentifier -references-> config:modules/data/output.db_identifier",
+    "module:env/prod/module.data -depends_on-> module:env/prod/module.network",
+    "module:env/prod/module.app -depends_on-> module:env/prod/module.network",
+    "module:env/prod/module.app -depends_on-> module:env/prod/module.data",
+    "module:env/prod/module.app -depends_on-> resource:env/prod/aws_sns_topic.alerts",
+    "resource:env/prod/aws_sns_topic_subscription.ops -depends_on-> resource:env/prod/aws_sns_topic.alerts",
+    "resource:env/prod/aws_cloudwatch_metric_alarm.orders_db_cpu -depends_on-> module:env/prod/module.data",
+    "resource:env/prod/aws_cloudwatch_metric_alarm.orders_db_cpu -depends_on-> resource:env/prod/aws_sns_topic.alerts",
+    "resource:env/prod/aws_cloudwatch_metric_alarm.orders_db_cpu -aws:sends_to-> resource:env/prod/aws_sns_topic.alerts",
+    "module:env/prod/module.network -depends_on-> resource:modules/network/aws_vpc.main",
+    "module:env/prod/module.network -depends_on-> resource:modules/network/aws_subnet.private",
+    "module:env/prod/module.network -depends_on-> resource:modules/network/aws_route_table.private",
+    "module:env/prod/module.network -depends_on-> resource:modules/network/aws_route_table_association.private",
+    "module:env/prod/module.network -depends_on-> resource:modules/network/aws_security_group.lb",
+    "module:env/prod/module.network -depends_on-> resource:modules/network/aws_vpc_security_group_ingress_rule.lb_https",
+    "module:env/prod/module.network -depends_on-> resource:modules/network/aws_security_group.app",
+    "module:env/prod/module.network -depends_on-> resource:modules/network/aws_vpc_security_group_egress_rule.app_to_db",
+    "module:env/prod/module.network -depends_on-> resource:modules/network/aws_security_group.worker",
+    "module:env/prod/module.network -depends_on-> resource:modules/network/aws_security_group.db",
+    "module:env/prod/module.network -depends_on-> resource:modules/network/aws_security_group_rule.db_from_worker",
+    "config:modules/network/var.prefix -depends_on-> config:env/prod/module.network/prefix",
+    "config:modules/network/var.vpc_cidr -depends_on-> config:env/prod/module.network/vpc_cidr",
+    "config:modules/network/var.private_subnets -depends_on-> config:env/prod/module.network/private_subnets",
+    "config:modules/network/var.office_cidr -depends_on-> config:env/prod/module.network/office_cidr",
+    "module:env/prod/module.data -depends_on-> resource:modules/data/aws_db_subnet_group.orders",
+    "module:env/prod/module.data -depends_on-> resource:modules/data/aws_db_parameter_group.orders",
+    "module:env/prod/module.data -depends_on-> resource:modules/data/aws_db_instance.orders",
+    "module:env/prod/module.data -depends_on-> resource:modules/data/aws_db_instance.replica",
+    "module:env/prod/module.data -depends_on-> resource:modules/data/aws_s3_bucket.receipts",
+    "module:env/prod/module.data -depends_on-> resource:modules/data/aws_s3_bucket_versioning.receipts",
+    "module:env/prod/module.data -depends_on-> resource:modules/data/aws_s3_bucket_server_side_encryption_configuration.receipts",
+    "module:env/prod/module.data -depends_on-> resource:modules/data/aws_s3_bucket_public_access_block.receipts",
+    "module:env/prod/module.data -depends_on-> resource:modules/data/aws_s3_bucket_policy.receipts",
+    "module:env/prod/module.data -depends_on-> resource:modules/data/data.aws_iam_policy_document.receipts",
+    "config:modules/data/var.prefix -depends_on-> config:env/prod/module.data/prefix",
+    "config:modules/data/var.private_subnet_ids -depends_on-> config:env/prod/module.data/private_subnet_ids",
+    "config:modules/data/var.db_security_group_id -depends_on-> config:env/prod/module.data/db_security_group_id",
+    "config:modules/data/var.instance_class -depends_on-> config:env/prod/module.data/instance_class",
+    "config:modules/data/var.backup_retention_days -depends_on-> config:env/prod/module.data/backup_retention_days",
+    "config:modules/data/var.db_password -depends_on-> config:env/prod/module.data/db_password",
+    "config:modules/data/var.enable_replica -depends_on-> config:env/prod/module.data/enable_replica",
+    "module:env/prod/module.app -depends_on-> resource:modules/app/aws_ecs_cluster.main",
+    "module:env/prod/module.app -depends_on-> resource:modules/app/aws_ecs_task_definition.api",
+    "module:env/prod/module.app -depends_on-> resource:modules/app/aws_lb_target_group.api",
+    "module:env/prod/module.app -depends_on-> resource:modules/app/aws_ecs_service.api",
+    "module:env/prod/module.app -depends_on-> resource:modules/app/aws_instance.admin",
+    "module:env/prod/module.app -depends_on-> resource:modules/app/aws_lb_target_group.admin",
+    "module:env/prod/module.app -depends_on-> resource:modules/app/aws_lb_target_group_attachment.admin",
+    "module:env/prod/module.app -depends_on-> resource:modules/app/aws_iam_role.receipt_writer",
+    "module:env/prod/module.app -depends_on-> resource:modules/app/aws_iam_policy.receipt_writer",
+    "module:env/prod/module.app -depends_on-> resource:modules/app/aws_iam_role_policy_attachment.receipt_writer",
+    "module:env/prod/module.app -depends_on-> resource:modules/app/aws_iam_role_policy_attachment.receipt_writer_vpc",
+    "module:env/prod/module.app -depends_on-> resource:modules/app/aws_lambda_function.receipt_writer",
+    "module:env/prod/module.app -depends_on-> resource:modules/app/aws_lambda_permission.from_receipts_bucket",
+    "module:env/prod/module.app -depends_on-> resource:modules/app/aws_cloudwatch_metric_alarm.receipt_errors",
+    "module:env/prod/module.app -depends_on-> resource:modules/app/data.aws_iam_policy_document.assume_lambda",
+    "module:env/prod/module.app -depends_on-> resource:modules/app/data.aws_iam_policy_document.receipt_writer",
+    "config:modules/app/var.prefix -depends_on-> config:env/prod/module.app/prefix",
+    "config:modules/app/var.vpc_id -depends_on-> config:env/prod/module.app/vpc_id",
+    "config:modules/app/var.private_subnet_ids -depends_on-> config:env/prod/module.app/private_subnet_ids",
+    "config:modules/app/var.app_security_group_id -depends_on-> config:env/prod/module.app/app_security_group_id",
+    "config:modules/app/var.worker_security_group_id -depends_on-> config:env/prod/module.app/worker_security_group_id",
+    "config:modules/app/var.receipts_bucket_name -depends_on-> config:env/prod/module.app/receipts_bucket_name",
+    "config:modules/app/var.receipts_bucket_arn -depends_on-> config:env/prod/module.app/receipts_bucket_arn",
+    "config:modules/app/var.alarm_topic_arn -depends_on-> config:env/prod/module.app/alarm_topic_arn",
+    "config:modules/app/var.desired_count -depends_on-> config:env/prod/module.app/desired_count",
+    "config:modules/app/var.admin_ami -depends_on-> config:env/prod/module.app/admin_ami",
+    "config:env/prod/var.region -depends_on-> config:env/prod/terraform.tfvars/region",
+    "config:env/prod/var.environment -depends_on-> config:env/prod/terraform.tfvars/environment",
+    "config:env/prod/var.vpc_cidr -depends_on-> config:env/prod/terraform.tfvars/vpc_cidr",
+    "config:env/prod/var.private_subnets -depends_on-> config:env/prod/terraform.tfvars/private_subnets",
+    "config:env/prod/var.office_cidr -depends_on-> config:env/prod/terraform.tfvars/office_cidr",
+    "config:env/prod/var.db_instance_class -depends_on-> config:env/prod/terraform.tfvars/db_instance_class",
+    "config:env/prod/var.backup_retention_days -depends_on-> config:env/prod/terraform.tfvars/backup_retention_days",
+    "config:env/prod/var.db_password -depends_on-> config:env/prod/terraform.tfvars/db_password",
+    "config:env/prod/var.api_desired_count -depends_on-> config:env/prod/terraform.tfvars/api_desired_count",
+    "config:env/prod/var.admin_ami -depends_on-> config:env/prod/terraform.tfvars/admin_ami",
+    "config:env/prod/var.ops_email -depends_on-> config:env/prod/terraform.tfvars/ops_email"
+  ],
+  "relationshipsThroughModules": [
+    "resource:modules/network/aws_security_group.db -aws:attached_to-> resource:modules/data/aws_db_instance.orders",
+    "resource:modules/network/aws_security_group.db -aws:attached_to-> resource:modules/data/aws_db_instance.replica",
+    "resource:modules/network/aws_security_group.app -aws:attached_to-> resource:modules/app/aws_ecs_service.api",
+    "resource:modules/network/aws_security_group.worker -aws:attached_to-> resource:modules/app/aws_lambda_function.receipt_writer",
+    "resource:modules/app/aws_lambda_permission.from_receipts_bucket -aws:allows-> resource:modules/data/aws_s3_bucket.receipts",
+    "resource:modules/app/aws_cloudwatch_metric_alarm.receipt_errors -aws:sends_to-> resource:env/prod/aws_sns_topic.alerts",
+    "resource:env/prod/aws_cloudwatch_metric_alarm.orders_db_cpu -aws:monitors-> resource:modules/data/aws_db_instance.orders"
+  ],
+  "comments": {
+    "resource:modules/network/aws_vpc_security_group_ingress_rule.lb_https": "KUMO-212",
+    "resource:modules/network/aws_security_group_rule.db_from_worker": "KUMO-240",
+    "resource:modules/data/aws_db_parameter_group.orders": "ORD-311",
+    "resource:modules/data/aws_db_instance.orders": "ADR 0001",
+    "config:modules/data/aws_db_instance.orders/backup_retention_period": "KUMO-198",
+    "resource:modules/data/aws_s3_bucket_policy.receipts": "KUMO-205",
+    "resource:modules/app/aws_lb_target_group_attachment.admin": "KUMO-219",
+    "resource:modules/app/aws_lambda_function.receipt_writer": "KUMO-233",
+    "config:env/prod/module.data/enable_replica": "KUMO-251",
+    "resource:env/prod/aws_cloudwatch_metric_alarm.orders_db_cpu": "KUMO-260",
+    "config:env/prod/terraform.tfvars/office_cidr": "KUMO-212",
+    "config:env/prod/terraform.tfvars/backup_retention_days": "KUMO-198",
+    "config:env/prod/terraform.tfvars/db_password": "is not repeated"
+  },
+  "switches": [
+    {
+      "resource": "resource:modules/network/aws_subnet.private",
+      "by": "config:modules/network/var.private_subnets",
+      "kind": "for_each"
+    },
+    {
+      "resource": "resource:modules/network/aws_route_table_association.private",
+      "by": "config:modules/network/var.private_subnets",
+      "kind": "for_each"
+    },
+    {
+      "resource": "resource:modules/data/aws_db_instance.replica",
+      "by": "config:modules/data/var.enable_replica",
+      "kind": "count"
+    }
+  ],
+  "values": {
+    "config:env/prod/terraform.tfvars/backup_retention_days": "35",
+    "config:env/prod/terraform.tfvars/db_instance_class": "\"db.r6g.large\"",
+    "config:env/prod/terraform.tfvars/private_subnets.a": "\"10.30.1.0/24\"",
+    "config:env/prod/terraform.tfvars/office_cidr": "\"198.51.100.0/24\"",
+    "config:modules/data/var.backup_retention_days": "7",
+    "config:modules/data/var.enable_replica": "false",
+    "config:modules/network/var.private_subnets/c": "\"10.30.2.0/24\"",
+    "config:modules/data/aws_db_instance.orders/deletion_protection": "true",
+    "config:modules/data/aws_db_instance.orders/lifecycle.prevent_destroy": "true",
+    "config:modules/data/aws_db_parameter_group.orders/parameter.2.value": "\"1\"",
+    "config:modules/app/var.desired_count": "2",
+    "config:env/prod/module.data/enable_replica": "true",
+    "config:modules/app/aws_lambda_function.receipt_writer/timeout": "30",
+    "config:env/prod/local.prefix": "\"kumo-${var.environment}\""
+  },
+  "neverRepeated": [
+    "synthetic-db-password-not-real",
+    "oncall-kumo@example.invalid"
+  ]
+}

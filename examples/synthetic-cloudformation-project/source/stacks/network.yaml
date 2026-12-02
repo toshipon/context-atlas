@@ -1,0 +1,60 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Network of the Hanabi shop
+Parameters:
+  Env:
+    Type: String
+Mappings:
+  Cidrs:
+    dev:
+      Vpc: 10.10.0.0/16
+    prod:
+      Vpc: 10.20.0.0/16
+Resources:
+  Vpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: !FindInMap [Cidrs, !Ref Env, Vpc]
+  PrivateSubnetA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: !Select [0, !Cidr [!GetAtt Vpc.CidrBlock, 4, 8]]
+  PrivateRoutes:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Vpc
+  PrivateRoutesA:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: !Ref PrivateRoutes
+      SubnetId: !Ref PrivateSubnetA
+  AppSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: The services of the shop
+      VpcId: !Ref Vpc
+  DbSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: The orders database
+      VpcId: !Ref Vpc
+  # Only the services reach the database; nothing else is let in (WI-2044).
+  DbFromApp:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref DbSecurityGroup
+      SourceSecurityGroupId: !Ref AppSecurityGroup
+      IpProtocol: tcp
+      FromPort: 5432
+      ToPort: 5432
+Outputs:
+  PrivateSubnetA:
+    Value: !Ref PrivateSubnetA
+    Export:
+      Name: !Sub "${Env}-hanabi-private-subnet-a"
+  AppSecurityGroupId:
+    Value: !GetAtt AppSecurityGroup.GroupId
+    Export:
+      Name: !Sub "${Env}-hanabi-app-sg"
+  DbSecurityGroupId:
+    Value: !GetAtt DbSecurityGroup.GroupId

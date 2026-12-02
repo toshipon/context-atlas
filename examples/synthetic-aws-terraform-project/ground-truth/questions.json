@@ -1,0 +1,75 @@
+[
+  {
+    "id": "q01",
+    "question": "Which security groups are attached to the orders database, and what is let in to them?",
+    "files": ["modules/data/main.tf", "modules/network/main.tf", "env/prod/main.tf"]
+  },
+  {
+    "id": "q02",
+    "question": "Which alarm watches the CPU of the orders database, and where does it send?",
+    "files": ["env/prod/main.tf", "modules/data/outputs.tf", "modules/data/main.tf"]
+  },
+  {
+    "id": "q03",
+    "question": "How long are the backups of the orders database kept in production, and why?",
+    "files": [
+      "env/prod/terraform.tfvars",
+      "modules/data/main.tf",
+      "docs/adr/0001-orders-database-outlives-the-stack.md"
+    ]
+  },
+  {
+    "id": "q04",
+    "question": "Which role does the receipt writer function run as, which policies are attached to that role, and which bucket may it write to?",
+    "files": ["modules/app/main.tf", "env/prod/main.tf", "modules/data/main.tf"]
+  },
+  {
+    "id": "q05",
+    "question": "Which subnets does the orders database run in, and which route table do those subnets use?",
+    "files": ["modules/data/main.tf", "modules/network/main.tf", "env/prod/main.tf"]
+  },
+  {
+    "id": "q06",
+    "question": "What may invoke the receipt writer function, and what is that bucket called?",
+    "files": ["modules/app/main.tf", "env/prod/main.tf", "modules/data/main.tf"]
+  },
+  {
+    "id": "q07",
+    "question": "Which rules apply to the security group of the database, and which resources is that group attached to?",
+    "files": ["modules/network/main.tf", "modules/data/main.tf"]
+  },
+  {
+    "id": "q08",
+    "question": "Which settings apply to the receipts bucket, and which function writes to it?",
+    "files": ["modules/data/main.tf", "modules/app/main.tf"]
+  },
+  {
+    "id": "q09",
+    "question": "Can Terraform destroy the orders database, and is a replica created in production?",
+    "files": [
+      "modules/data/main.tf",
+      "env/prod/main.tf",
+      "docs/adr/0001-orders-database-outlives-the-stack.md"
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Where do the alarms of the receipt writer go, and who is notified?",
+    "files": ["modules/app/main.tf", "env/prod/main.tf", "env/prod/variables.tf"]
+  },
+  {
+    "id": "q11",
+    "question": "Which address range reaches the load balancer in production, and why only that one?",
+    "files": ["modules/network/main.tf", "env/prod/terraform.tfvars"]
+  },
+  {
+    "id": "q12",
+    "question": "Which engine parameters configure the orders database, why, and which instance class does production use?",
+    "files": ["modules/data/main.tf", "env/prod/terraform.tfvars"]
+  },
+  {
+    "id": "q13",
+    "question": "Which security group is the API service attached to, and what does that group let in?",
+    "files": ["modules/app/main.tf", "env/prod/main.tf", "modules/network/main.tf"]
+  }
+]

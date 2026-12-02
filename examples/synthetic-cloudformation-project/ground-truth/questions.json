@@ -1,0 +1,62 @@
+[
+  {
+    "id": "q01",
+    "question": "Which security group is attached to the orders database?",
+    "files": ["stacks/data.yaml", "stacks/root.yaml", "stacks/network.yaml"]
+  },
+  {
+    "id": "q02",
+    "question": "What happens to the orders database when its stack is deleted, and why?",
+    "files": ["stacks/data.yaml", "docs/adr/0001-orders-database-is-retained.md"]
+  },
+  {
+    "id": "q03",
+    "question": "How many days are backups of the orders database kept in production?",
+    "files": ["stacks/root.yaml", "stacks/data.yaml"]
+  },
+  {
+    "id": "q04",
+    "question": "What is DesiredCount set to in production, and which service does it size?",
+    "files": ["params/prod.json", "stacks/root.yaml", "stacks/app.json"]
+  },
+  {
+    "id": "q05",
+    "question": "What does the WriteReceipt function import from other stacks?",
+    "files": ["functions/template.yaml", "stacks/network.yaml", "stacks/data.yaml"]
+  },
+  {
+    "id": "q06",
+    "question": "Which condition decides whether the replica of the orders database exists, and what is it given?",
+    "files": ["stacks/data.yaml", "stacks/root.yaml"]
+  },
+  {
+    "id": "q07",
+    "question": "What is let in to the database security group?",
+    "files": ["stacks/network.yaml", "stacks/data.yaml"]
+  },
+  {
+    "id": "q08",
+    "question": "Where does the Api service get its subnet and its security group from?",
+    "files": ["stacks/app.json", "stacks/root.yaml", "stacks/network.yaml"]
+  },
+  {
+    "id": "q09",
+    "question": "Which Stage does samconfig set for the functions in each environment?",
+    "files": ["functions/samconfig.toml", "functions/template.yaml"]
+  },
+  {
+    "id": "q10",
+    "question": "What reads the receipts bucket that the data stack exports?",
+    "files": ["stacks/data.yaml", "stacks/app.json", "functions/template.yaml"]
+  },
+  {
+    "id": "q11",
+    "question": "What does the network stack export, and what imports it?",
+    "files": ["stacks/network.yaml", "functions/template.yaml"]
+  },
+  {
+    "id": "q12",
+    "question": "What class is the orders database in the dev environment, and which file sets the environment?",
+    "files": ["stacks/data.yaml", "stacks/root.yaml", "params/dev.json"]
+  }
+]

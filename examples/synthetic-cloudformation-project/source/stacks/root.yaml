@@ -1,0 +1,53 @@
+AWSTemplateFormatVersion: "2010-09-09"
+# One stack an environment, made of the three below. See WI-2001.
+Description: Hanabi shop, every stack of one environment
+Parameters:
+  Env:
+    Type: String
+    AllowedValues: [dev, prod]
+  DbPassword:
+    Type: String
+    NoEcho: true
+  DesiredCount:
+    Type: Number
+    Default: 1
+Conditions:
+  IsProd: !Equals [!Ref Env, prod]
+Resources:
+  Network:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: network.yaml
+      Parameters:
+        Env: !Ref Env
+  Data:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: ./data.yaml
+      Parameters:
+        Env: !Ref Env
+        DbPassword: !Ref DbPassword
+        SubnetA: !GetAtt Network.Outputs.PrivateSubnetA
+        DbSecurityGroupId: !GetAtt Network.Outputs.DbSecurityGroupId
+        BackupRetentionDays: !If [IsProd, 35, 7]
+  App:
+    Type: AWS::CloudFormation::Stack
+    DependsOn: Data
+    Properties:
+      TemplateURL: app.json
+      Parameters:
+        Env: !Ref Env
+        SubnetA: !GetAtt Network.Outputs.PrivateSubnetA
+        AppSecurityGroupId: !GetAtt Network.Outputs.AppSecurityGroupId
+        DesiredCount: !Ref DesiredCount
+        ServiceLabel: orders-api
+  # Only the production account has the reporting bucket.
+  Reports:
+    Type: AWS::CloudFormation::Stack
+    Condition: IsProd
+    Properties:
+      TemplateURL: https://s3.amazonaws.com/hanabi-templates/reports.yaml
+Outputs:
+  DbEndpoint:
+    Description: Where the orders database listens
+    Value: !GetAtt Data.Outputs.DbEndpoint

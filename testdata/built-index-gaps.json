@@ -1,0 +1,71 @@
+{
+  "M13 synthetic-aws-project": [],
+  "M13 synthetic-code-project": [
+    "duplicate sku check: risk:duplicate-sku-check is not in the index",
+    "node version: package:inventory is not in the top 5",
+    "the expected entity is in the top 5 for less than 90% of the queries",
+    "worker: package:inventory-worker is not in the top 5"
+  ],
+  "M13 synthetic-research-project": [
+    "120 participants: decision:sample-size is not in the index",
+    "H1: hypothesis:H1 is not in the index",
+    "actigraphy: project:sleep-memory is not in the top 5",
+    "does sleep improve memory: hypothesis:H1 is not in the index",
+    "ethics approval: constraint:two-nights is not in the index",
+    "funding ran out: decision:stop-recruitment is not in the index",
+    "how many participants are in the dataset: dataset:sleep-recall-v1 is not in the index",
+    "laboratory nights: constraint:two-nights is not in the index",
+    "mixed-effects model: analysis:A1 is not in the index",
+    "nap group: project:sleep-memory is not in the top 5",
+    "primary analysis: analysis:A1 is not in the index",
+    "recall dataset: dataset:sleep-recall-v1 is not in the index",
+    "recruitment budget: decision:sample-size is not in the index",
+    "restricted sleep: hypothesis:H1 is not in the index",
+    "sample size: decision:sample-size is not in the index",
+    "sleep-recall-v1: dataset:sleep-recall-v1 is not in the index",
+    "statistical power: risk:underpowered is not in the index",
+    "the expected entity is in the top 5 for less than 90% of the queries",
+    "underpowered: risk:underpowered is not in the index",
+    "why was recruitment stopped: decision:stop-recruitment is not in the index"
+  ],
+  "M4 synthetic-aws-project": [
+    "q05 ev:wiki-dr-policy"
+  ],
+  "M8 synthetic-aws-project": [],
+  "M8 synthetic-code-project": [
+    "a retrieval around the seed names no conflict"
+  ],
+  "e2e synthetic-aws-project": [],
+  "truth synthetic-aws-project": [
+    "claim unknown about config:infra/aws_db_instance.orders/deletion_protection",
+    "relationship component:orders-api depends_on component:orders-db"
+  ],
+  "truth synthetic-code-project": [
+    "claim conflict about package:inventory",
+    "entity risk:duplicate-sku-check",
+    "relationship risk:duplicate-sku-check affects file:services/worker/worker/util.py"
+  ],
+  "truth synthetic-research-project": [
+    "claim confirmed_decision about decision:sample-size",
+    "claim confirmed_decision about decision:stop-recruitment",
+    "claim conflict about decision:sample-size, decision:stop-recruitment",
+    "claim proposal about project:sleep-memory",
+    "claim unknown about project:sleep-memory",
+    "entity analysis:A1",
+    "entity constraint:two-nights",
+    "entity dataset:sleep-recall-v1",
+    "entity decision:sample-size",
+    "entity decision:stop-recruitment",
+    "entity hypothesis:H1",
+    "entity risk:underpowered",
+    "relationship analysis:A1 part_of project:sleep-memory",
+    "relationship analysis:A1 research:tests hypothesis:H1",
+    "relationship analysis:A1 research:uses dataset:sleep-recall-v1",
+    "relationship dataset:sleep-recall-v1 part_of project:sleep-memory",
+    "relationship decision:stop-recruitment affects dataset:sleep-recall-v1",
+    "relationship decision:stop-recruitment contradicts decision:sample-size",
+    "relationship hypothesis:H1 part_of project:sleep-memory",
+    "relationship project:sleep-memory constrained_by constraint:two-nights",
+    "relationship risk:underpowered affects analysis:A1"
+  ]
+}

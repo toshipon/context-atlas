@@ -1,0 +1,695 @@
+{
+  "aws-built": {
+    "config:infra/aws_db_instance.orders/backup_retention_period": [
+      {
+        "entity": "issue:ORD-42",
+        "status": "inference",
+        "records": [
+          "rel:12/issue:ORD-42/affects/config:infra/aws_db_instance.orders/backup_retention_period"
+        ]
+      },
+      {
+        "entity": "issue:ORD-57",
+        "status": "proposal",
+        "records": [
+          "rel:12/issue:ORD-57/affects/config:infra/aws_db_instance.orders/backup_retention_period",
+          "claim:config:infra/aws_db_instance.orders/backup_retention_period/proposal/issue:ORD-57"
+        ]
+      },
+      {
+        "entity": "file:docs/runbook.md",
+        "status": "conflict",
+        "records": [
+          "rel:20/file:docs/runbook.md/contradicts/config:infra/aws_db_instance.orders/backup_retention_period"
+        ]
+      },
+      {
+        "entity": "decision:adr-0003",
+        "status": "inference",
+        "records": [
+          "rel:59/config:infra/aws_db_instance.orders/backup_retention_period/decided_by/decision:adr-0003"
+        ]
+      },
+      {
+        "entity": "requirement:REQ-001",
+        "status": "inference",
+        "records": [
+          "rel:59/config:infra/aws_db_instance.orders/backup_retention_period/satisfies/requirement:REQ-001"
+        ]
+      },
+      {
+        "entity": "decision:adr-0003",
+        "status": "confirmed_decision",
+        "records": [
+          "claim:config:infra/aws_db_instance.orders/backup_retention_period/decided/decision:adr-0003"
+        ]
+      }
+    ],
+    "config:infra/aws_db_instance.orders/multi_az": [
+      {
+        "entity": "decision:adr-0005",
+        "status": "inference",
+        "records": [
+          "rel:44/config:infra/aws_db_instance.orders/multi_az/decided_by/decision:adr-0005"
+        ]
+      },
+      {
+        "entity": "requirement:REQ-002",
+        "status": "inference",
+        "records": [
+          "rel:44/config:infra/aws_db_instance.orders/multi_az/satisfies/requirement:REQ-002"
+        ]
+      }
+    ],
+    "config:infra/var.backup_retention_days": [
+      {
+        "entity": "issue:ORD-42",
+        "status": "inference",
+        "records": [
+          "rel:12/issue:ORD-42/affects/config:infra/aws_db_instance.orders/backup_retention_period"
+        ]
+      },
+      {
+        "entity": "issue:ORD-57",
+        "status": "proposal",
+        "records": [
+          "rel:12/issue:ORD-57/affects/config:infra/aws_db_instance.orders/backup_retention_period",
+          "claim:config:infra/aws_db_instance.orders/backup_retention_period/proposal/issue:ORD-57"
+        ]
+      },
+      {
+        "entity": "file:docs/runbook.md",
+        "status": "conflict",
+        "records": [
+          "rel:20/file:docs/runbook.md/contradicts/config:infra/aws_db_instance.orders/backup_retention_period"
+        ]
+      },
+      {
+        "entity": "decision:adr-0003",
+        "status": "inference",
+        "records": [
+          "rel:59/config:infra/aws_db_instance.orders/backup_retention_period/decided_by/decision:adr-0003"
+        ]
+      },
+      {
+        "entity": "requirement:REQ-001",
+        "status": "inference",
+        "records": [
+          "rel:59/config:infra/aws_db_instance.orders/backup_retention_period/satisfies/requirement:REQ-001"
+        ]
+      },
+      {
+        "entity": "decision:adr-0003",
+        "status": "confirmed_decision",
+        "records": [
+          "claim:config:infra/aws_db_instance.orders/backup_retention_period/decided/decision:adr-0003"
+        ]
+      }
+    ]
+  },
+  "aws": {
+    "config:infra/aws_db_instance.orders/backup_retention_period": [
+      {
+        "entity": "decision:adr-0003",
+        "status": "confirmed_decision",
+        "records": [
+          "rel:backup-retention-decided-by-adr-0003",
+          "claim:backup-retention-rationale"
+        ]
+      },
+      {
+        "entity": "requirement:REQ-001",
+        "status": "confirmed_fact",
+        "records": [
+          "rel:backup-retention-satisfies-req-001"
+        ]
+      },
+      {
+        "entity": "issue:ORD-57",
+        "status": "proposal",
+        "records": [
+          "rel:ord-57-affects-backup-retention",
+          "claim:backup-retention-35-proposal"
+        ]
+      }
+    ],
+    "config:infra/aws_db_instance.orders/multi_az": [
+      {
+        "entity": "decision:adr-0005",
+        "status": "confirmed_decision",
+        "records": [
+          "rel:multi-az-decided-by-adr-0005"
+        ]
+      },
+      {
+        "entity": "requirement:REQ-002",
+        "status": "confirmed_fact",
+        "records": [
+          "rel:multi-az-satisfies-req-002"
+        ]
+      }
+    ],
+    "config:infra/var.backup_retention_days": [
+      {
+        "entity": "decision:adr-0003",
+        "status": "confirmed_decision",
+        "records": [
+          "rel:backup-retention-decided-by-adr-0003",
+          "claim:backup-retention-rationale"
+        ]
+      },
+      {
+        "entity": "requirement:REQ-001",
+        "status": "confirmed_fact",
+        "records": [
+          "rel:backup-retention-satisfies-req-001"
+        ]
+      },
+      {
+        "entity": "issue:ORD-57",
+        "status": "proposal",
+        "records": [
+          "rel:ord-57-affects-backup-retention",
+          "claim:backup-retention-35-proposal"
+        ]
+      }
+    ]
+  },
+  "azure": {
+    "config:env/dev/module.monitoring/log_retention_days": [
+      {
+        "entity": "config:env/dev/terraform.tfvars/log_retention_days",
+        "status": "inference",
+        "records": [
+          "claim:config:env/dev/terraform.tfvars/log_retention_days/comment"
+        ]
+      }
+    ],
+    "config:env/dev/terraform.tfvars/log_retention_days": [
+      {
+        "entity": "config:env/dev/terraform.tfvars/log_retention_days",
+        "status": "inference",
+        "records": [
+          "claim:config:env/dev/terraform.tfvars/log_retention_days/comment"
+        ]
+      }
+    ],
+    "config:env/dev/var.log_retention_days": [
+      {
+        "entity": "config:env/dev/terraform.tfvars/log_retention_days",
+        "status": "inference",
+        "records": [
+          "claim:config:env/dev/terraform.tfvars/log_retention_days/comment"
+        ]
+      }
+    ],
+    "config:env/prod/module.monitoring/log_retention_days": [
+      {
+        "entity": "config:env/prod/terraform.tfvars/log_retention_days",
+        "status": "inference",
+        "records": [
+          "claim:config:env/prod/terraform.tfvars/log_retention_days/comment"
+        ]
+      }
+    ],
+    "config:env/prod/module.network/allowed_source_ranges": [
+      {
+        "entity": "config:env/prod/terraform.tfvars/allowed_source_ranges",
+        "status": "inference",
+        "records": [
+          "claim:config:env/prod/terraform.tfvars/allowed_source_ranges/comment"
+        ]
+      }
+    ],
+    "config:env/prod/terraform.tfvars/allowed_source_ranges": [
+      {
+        "entity": "config:env/prod/terraform.tfvars/allowed_source_ranges",
+        "status": "inference",
+        "records": [
+          "claim:config:env/prod/terraform.tfvars/allowed_source_ranges/comment"
+        ]
+      }
+    ],
+    "config:env/prod/terraform.tfvars/deploy_client_secret": [
+      {
+        "entity": "config:env/prod/terraform.tfvars/deploy_client_secret",
+        "status": "inference",
+        "records": [
+          "claim:config:env/prod/terraform.tfvars/deploy_client_secret/comment"
+        ]
+      }
+    ],
+    "config:env/prod/terraform.tfvars/log_retention_days": [
+      {
+        "entity": "config:env/prod/terraform.tfvars/log_retention_days",
+        "status": "inference",
+        "records": [
+          "claim:config:env/prod/terraform.tfvars/log_retention_days/comment"
+        ]
+      }
+    ],
+    "config:env/prod/terraform.tfvars/ops_contact": [
+      {
+        "entity": "config:env/prod/terraform.tfvars/ops_contact",
+        "status": "inference",
+        "records": [
+          "claim:config:env/prod/terraform.tfvars/ops_contact/comment"
+        ]
+      }
+    ],
+    "config:env/prod/var.allowed_source_ranges": [
+      {
+        "entity": "config:env/prod/terraform.tfvars/allowed_source_ranges",
+        "status": "inference",
+        "records": [
+          "claim:config:env/prod/terraform.tfvars/allowed_source_ranges/comment"
+        ]
+      }
+    ],
+    "config:env/prod/var.deploy_client_secret": [
+      {
+        "entity": "config:env/prod/terraform.tfvars/deploy_client_secret",
+        "status": "inference",
+        "records": [
+          "claim:config:env/prod/terraform.tfvars/deploy_client_secret/comment"
+        ]
+      }
+    ],
+    "config:env/prod/var.log_retention_days": [
+      {
+        "entity": "config:env/prod/terraform.tfvars/log_retention_days",
+        "status": "inference",
+        "records": [
+          "claim:config:env/prod/terraform.tfvars/log_retention_days/comment"
+        ]
+      }
+    ],
+    "config:env/prod/var.ops_contact": [
+      {
+        "entity": "config:env/prod/terraform.tfvars/ops_contact",
+        "status": "inference",
+        "records": [
+          "claim:config:env/prod/terraform.tfvars/ops_contact/comment"
+        ]
+      }
+    ],
+    "config:modules/app/azurerm_container_app.main/for_each": [
+      {
+        "entity": "resource:modules/app/azurerm_container_app.main",
+        "status": "confirmed_fact",
+        "records": [
+          "claim:resource:modules/app/azurerm_container_app.main/for_each"
+        ]
+      }
+    ],
+    "config:modules/app/azurerm_private_endpoint.vault/count": [
+      {
+        "entity": "resource:modules/app/azurerm_private_endpoint.vault",
+        "status": "confirmed_fact",
+        "records": [
+          "claim:resource:modules/app/azurerm_private_endpoint.vault/count"
+        ]
+      }
+    ],
+    "config:modules/app/var.container_apps_sizing": [
+      {
+        "entity": "resource:modules/app/azurerm_container_app.main",
+        "status": "confirmed_fact",
+        "records": [
+          "claim:resource:modules/app/azurerm_container_app.main/for_each"
+        ]
+      }
+    ],
+    "config:modules/app/var.enable_private_endpoint": [
+      {
+        "entity": "resource:modules/app/azurerm_private_endpoint.vault",
+        "status": "confirmed_fact",
+        "records": [
+          "claim:resource:modules/app/azurerm_private_endpoint.vault/count"
+        ]
+      }
+    ],
+    "config:modules/monitoring/azurerm_log_analytics_workspace.main/retention_in_days": [
+      {
+        "entity": "config:env/dev/terraform.tfvars/log_retention_days",
+        "status": "inference",
+        "records": [
+          "claim:config:env/dev/terraform.tfvars/log_retention_days/comment"
+        ]
+      },
+      {
+        "entity": "config:env/prod/terraform.tfvars/log_retention_days",
+        "status": "inference",
+        "records": [
+          "claim:config:env/prod/terraform.tfvars/log_retention_days/comment"
+        ]
+      }
+    ],
+    "config:modules/monitoring/azurerm_monitor_diagnostic_setting.vault/count": [
+      {
+        "entity": "resource:modules/monitoring/azurerm_monitor_diagnostic_setting.vault",
+        "status": "confirmed_fact",
+        "records": [
+          "claim:resource:modules/monitoring/azurerm_monitor_diagnostic_setting.vault/count"
+        ]
+      }
+    ],
+    "config:modules/monitoring/var.enable_vault_diagnostics": [
+      {
+        "entity": "resource:modules/monitoring/azurerm_monitor_diagnostic_setting.vault",
+        "status": "confirmed_fact",
+        "records": [
+          "claim:resource:modules/monitoring/azurerm_monitor_diagnostic_setting.vault/count"
+        ]
+      }
+    ],
+    "config:modules/monitoring/var.log_retention_days": [
+      {
+        "entity": "config:env/dev/terraform.tfvars/log_retention_days",
+        "status": "inference",
+        "records": [
+          "claim:config:env/dev/terraform.tfvars/log_retention_days/comment"
+        ]
+      },
+      {
+        "entity": "config:env/prod/terraform.tfvars/log_retention_days",
+        "status": "inference",
+        "records": [
+          "claim:config:env/prod/terraform.tfvars/log_retention_days/comment"
+        ]
+      }
+    ],
+    "config:modules/network/azurerm_network_security_group.app/dynamic.security_rule.for_each": [
+      {
+        "entity": "config:env/prod/terraform.tfvars/allowed_source_ranges",
+        "status": "inference",
+        "records": [
+          "claim:config:env/prod/terraform.tfvars/allowed_source_ranges/comment"
+        ]
+      }
+    ],
+    "config:modules/network/azurerm_subnet.main/for_each": [
+      {
+        "entity": "resource:modules/network/azurerm_subnet.main",
+        "status": "confirmed_fact",
+        "records": [
+          "claim:resource:modules/network/azurerm_subnet.main/for_each"
+        ]
+      }
+    ],
+    "config:modules/network/var.allowed_source_ranges": [
+      {
+        "entity": "config:env/prod/terraform.tfvars/allowed_source_ranges",
+        "status": "inference",
+        "records": [
+          "claim:config:env/prod/terraform.tfvars/allowed_source_ranges/comment"
+        ]
+      }
+    ],
+    "config:modules/network/var.subnets": [
+      {
+        "entity": "resource:modules/network/azurerm_subnet.main",
+        "status": "confirmed_fact",
+        "records": [
+          "claim:resource:modules/network/azurerm_subnet.main/for_each"
+        ]
+      }
+    ]
+  },
+  "bigpicture": {},
+  "code": {},
+  "instances": {},
+  "multicloud": {
+    "config:infra/azure/env/prod/module.monitoring/retention_in_days": [
+      {
+        "entity": "config:infra/azure/env/prod/terraform.tfvars/log_retention_in_days",
+        "status": "inference",
+        "records": [
+          "claim:config:infra/azure/env/prod/terraform.tfvars/log_retention_in_days/comment"
+        ]
+      }
+    ],
+    "config:infra/azure/env/prod/terraform.tfvars/log_retention_in_days": [
+      {
+        "entity": "config:infra/azure/env/prod/terraform.tfvars/log_retention_in_days",
+        "status": "inference",
+        "records": [
+          "claim:config:infra/azure/env/prod/terraform.tfvars/log_retention_in_days/comment"
+        ]
+      }
+    ],
+    "config:infra/azure/env/prod/var.log_retention_in_days": [
+      {
+        "entity": "config:infra/azure/env/prod/terraform.tfvars/log_retention_in_days",
+        "status": "inference",
+        "records": [
+          "claim:config:infra/azure/env/prod/terraform.tfvars/log_retention_in_days/comment"
+        ]
+      }
+    ],
+    "config:infra/azure/env/stg/module.edge/waf_mode": [
+      {
+        "entity": "config:infra/azure/env/stg/terraform.tfvars/waf_mode",
+        "status": "inference",
+        "records": [
+          "claim:config:infra/azure/env/stg/terraform.tfvars/waf_mode/comment"
+        ]
+      }
+    ],
+    "config:infra/azure/env/stg/terraform.tfvars/waf_mode": [
+      {
+        "entity": "config:infra/azure/env/stg/terraform.tfvars/waf_mode",
+        "status": "inference",
+        "records": [
+          "claim:config:infra/azure/env/stg/terraform.tfvars/waf_mode/comment"
+        ]
+      }
+    ],
+    "config:infra/azure/env/stg/var.waf_mode": [
+      {
+        "entity": "config:infra/azure/env/stg/terraform.tfvars/waf_mode",
+        "status": "inference",
+        "records": [
+          "claim:config:infra/azure/env/stg/terraform.tfvars/waf_mode/comment"
+        ]
+      }
+    ],
+    "config:infra/azure/modules/edge/azurerm_cdn_frontdoor_firewall_policy.main/mode": [
+      {
+        "entity": "config:infra/azure/env/stg/terraform.tfvars/waf_mode",
+        "status": "inference",
+        "records": [
+          "claim:config:infra/azure/env/stg/terraform.tfvars/waf_mode/comment"
+        ]
+      }
+    ],
+    "config:infra/azure/modules/edge/var.waf_mode": [
+      {
+        "entity": "config:infra/azure/env/stg/terraform.tfvars/waf_mode",
+        "status": "inference",
+        "records": [
+          "claim:config:infra/azure/env/stg/terraform.tfvars/waf_mode/comment"
+        ]
+      }
+    ],
+    "config:infra/azure/modules/monitoring/azurerm_log_analytics_workspace.main/retention_in_days": [
+      {
+        "entity": "config:infra/azure/env/prod/terraform.tfvars/log_retention_in_days",
+        "status": "inference",
+        "records": [
+          "claim:config:infra/azure/env/prod/terraform.tfvars/log_retention_in_days/comment"
+        ]
+      }
+    ],
+    "config:infra/azure/modules/monitoring/var.retention_in_days": [
+      {
+        "entity": "config:infra/azure/env/prod/terraform.tfvars/log_retention_in_days",
+        "status": "inference",
+        "records": [
+          "claim:config:infra/azure/env/prod/terraform.tfvars/log_retention_in_days/comment"
+        ]
+      }
+    ]
+  },
+  "multienv": {
+    "config:infra/envs/prod/module.monitoring/enable_overseer": [
+      {
+        "entity": "config:infra/envs/prod/terraform.tfvars/enable_overseer",
+        "status": "inference",
+        "records": [
+          "claim:config:infra/envs/prod/terraform.tfvars/enable_overseer/comment"
+        ]
+      }
+    ],
+    "config:infra/envs/prod/terraform.tfvars/enable_overseer": [
+      {
+        "entity": "config:infra/envs/prod/terraform.tfvars/enable_overseer",
+        "status": "inference",
+        "records": [
+          "claim:config:infra/envs/prod/terraform.tfvars/enable_overseer/comment"
+        ]
+      }
+    ],
+    "config:infra/envs/prod/var.enable_overseer": [
+      {
+        "entity": "config:infra/envs/prod/terraform.tfvars/enable_overseer",
+        "status": "inference",
+        "records": [
+          "claim:config:infra/envs/prod/terraform.tfvars/enable_overseer/comment"
+        ]
+      }
+    ],
+    "config:infra/envs/stg/module.monitoring/log_retention_days": [
+      {
+        "entity": "config:infra/envs/stg/terraform.tfvars/log_retention_days",
+        "status": "inference",
+        "records": [
+          "claim:config:infra/envs/stg/terraform.tfvars/log_retention_days/comment"
+        ]
+      }
+    ],
+    "config:infra/envs/stg/terraform.tfvars/log_retention_days": [
+      {
+        "entity": "config:infra/envs/stg/terraform.tfvars/log_retention_days",
+        "status": "inference",
+        "records": [
+          "claim:config:infra/envs/stg/terraform.tfvars/log_retention_days/comment"
+        ]
+      }
+    ],
+    "config:infra/envs/stg/var.log_retention_days": [
+      {
+        "entity": "config:infra/envs/stg/terraform.tfvars/log_retention_days",
+        "status": "inference",
+        "records": [
+          "claim:config:infra/envs/stg/terraform.tfvars/log_retention_days/comment"
+        ]
+      }
+    ],
+    "config:infra/modules/monitoring/azurerm_log_analytics_workspace.main/retention_in_days": [
+      {
+        "entity": "config:infra/envs/stg/terraform.tfvars/log_retention_days",
+        "status": "inference",
+        "records": [
+          "claim:config:infra/envs/stg/terraform.tfvars/log_retention_days/comment"
+        ]
+      }
+    ],
+    "config:infra/modules/monitoring/azurerm_sentinel_log_analytics_workspace_onboarding.main/count": [
+      {
+        "entity": "config:infra/envs/prod/terraform.tfvars/enable_overseer",
+        "status": "inference",
+        "records": [
+          "claim:config:infra/envs/prod/terraform.tfvars/enable_overseer/comment"
+        ]
+      },
+      {
+        "entity": "resource:infra/modules/monitoring/azurerm_sentinel_log_analytics_workspace_onboarding.main",
+        "status": "confirmed_fact",
+        "records": [
+          "claim:resource:infra/modules/monitoring/azurerm_sentinel_log_analytics_workspace_onboarding.main/count"
+        ]
+      }
+    ],
+    "config:infra/modules/monitoring/var.enable_overseer": [
+      {
+        "entity": "config:infra/envs/prod/terraform.tfvars/enable_overseer",
+        "status": "inference",
+        "records": [
+          "claim:config:infra/envs/prod/terraform.tfvars/enable_overseer/comment"
+        ]
+      },
+      {
+        "entity": "resource:infra/modules/monitoring/azurerm_sentinel_log_analytics_workspace_onboarding.main",
+        "status": "confirmed_fact",
+        "records": [
+          "claim:resource:infra/modules/monitoring/azurerm_sentinel_log_analytics_workspace_onboarding.main/count"
+        ]
+      }
+    ],
+    "config:infra/modules/monitoring/var.log_retention_days": [
+      {
+        "entity": "config:infra/envs/stg/terraform.tfvars/log_retention_days",
+        "status": "inference",
+        "records": [
+          "claim:config:infra/envs/stg/terraform.tfvars/log_retention_days/comment"
+        ]
+      }
+    ]
+  },
+  "research": {},
+  "variablefiles": {
+    "config:infra/aws_db_instance.ledger/backup_retention_period": [
+      {
+        "entity": "issue:LED-12",
+        "status": "proposal",
+        "records": [
+          "rel:12/issue:LED-12/affects/config:infra/aws_db_instance.ledger/backup_retention_period",
+          "claim:config:infra/aws_db_instance.ledger/backup_retention_period/proposal/issue:LED-12"
+        ]
+      },
+      {
+        "entity": "decision:adr-0002",
+        "status": "conflict",
+        "records": [
+          "rel:17/decision:adr-0002/contradicts/config:infra/aws_db_instance.ledger/backup_retention_period"
+        ]
+      },
+      {
+        "entity": "decision:adr-0002",
+        "status": "inference",
+        "records": [
+          "rel:59/config:infra/aws_db_instance.ledger/backup_retention_period/decided_by/decision:adr-0002"
+        ]
+      },
+      {
+        "entity": "config:infra/env/prod.tfvars/backup_retention_days",
+        "status": "inference",
+        "records": [
+          "claim:config:infra/env/prod.tfvars/backup_retention_days/comment"
+        ]
+      }
+    ],
+    "config:infra/env/prod.tfvars/backup_retention_days": [
+      {
+        "entity": "config:infra/env/prod.tfvars/backup_retention_days",
+        "status": "inference",
+        "records": [
+          "claim:config:infra/env/prod.tfvars/backup_retention_days/comment"
+        ]
+      }
+    ],
+    "config:infra/var.backup_retention_days": [
+      {
+        "entity": "issue:LED-12",
+        "status": "proposal",
+        "records": [
+          "rel:12/issue:LED-12/affects/config:infra/aws_db_instance.ledger/backup_retention_period",
+          "claim:config:infra/aws_db_instance.ledger/backup_retention_period/proposal/issue:LED-12"
+        ]
+      },
+      {
+        "entity": "decision:adr-0002",
+        "status": "conflict",
+        "records": [
+          "rel:17/decision:adr-0002/contradicts/config:infra/aws_db_instance.ledger/backup_retention_period"
+        ]
+      },
+      {
+        "entity": "decision:adr-0002",
+        "status": "inference",
+        "records": [
+          "rel:59/config:infra/aws_db_instance.ledger/backup_retention_period/decided_by/decision:adr-0002"
+        ]
+      },
+      {
+        "entity": "config:infra/env/prod.tfvars/backup_retention_days",
+        "status": "inference",
+        "records": [
+          "claim:config:infra/env/prod.tfvars/backup_retention_days/comment"
+        ]
+      }
+    ]
+  },
+  "workspace": {}
+}

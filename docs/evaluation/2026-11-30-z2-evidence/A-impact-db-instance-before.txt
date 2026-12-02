@@ -1,0 +1,28 @@
+resource:infra/aws_db_instance.orders（aws_db_instance.orders）を変えると、コード 18 件・テスト 0 件・文書 8 件に影響します。
+テストなし：これを確かめるテストは記録されていません。
+その中に矛盾が 1 件記録されています。
+この変更に関わる決定・チケット・矛盾：
+  決定 decision:adr-0003（ADR 0003: Database backup retention）：Set the backup retention period to 14 days. [docs/adr/0003-rds-backup-retention.md]
+  未クローズのチケット issue:ORD-57（ORD-57）：Raise database backup retention to 35 days [issues/ORD-57.json:6]
+  矛盾：docs/runbook.md says 7 days at line 5; the configuration sets 14. [docs/runbook.md:5, infra/main.tf:22, infra/variables.tf:1]
+コードの依存（18）：
+  1  component:orders-service-synthetic/orders-db  経由：実装の関係（推測）
+  1  resource:infra/aws_db_instance.orders の設定 9 件（allocated_storage, backup_retention_period, deletion_protection, engine, identifier, instance_class, …）
+  1  resource:infra/aws_security_group.db  経由：割り当ての関係（確定した事実）
+  2  resource:infra/aws_security_group.db の設定 7 件（description, ingress.from_port, ingress.protocol, ingress.security_groups, ingress.to_port, name, …）
+文書（8）：
+  1  file:docs/risks.md  経由：参照の関係（確定した事実）
+  1  risk:accidental-deletion-of-the-orders-database  経由：影響の関係（確定した事実）、参照の関係（確定した事実）
+  2  decision:adr-0003  経由：緩和の関係（確定した事実）
+  2  file:README.md  経由：参照の関係（確定した事実）
+  2  file:docs/runbook.md  経由：矛盾の関係（矛盾）
+  2  issue:ORD-42  経由：影響の関係（推測）
+  2  issue:ORD-57  経由：影響の関係（提案）
+  3  file:docs/adr/0003-rds-backup-retention.md  経由：参照の関係（確定した事実）
+完全ではありません。上の一覧は下限です。理由：
+  不明 claim:file:docs/risks.md/imports-not-analysed
+  矛盾 claim:config:infra/aws_db_instance.orders/backup_retention_period/conflict/file:docs/runbook.md/7
+  不明 claim:file:README.md/imports-not-analysed
+  不明 claim:file:docs/runbook.md/imports-not-analysed
+  不明 claim:file:docs/adr/0003-rds-backup-retention.md/imports-not-analysed
+    解消するには：それぞれを atlas inspect <id> で確かめ、不明なことや食い違いをソースに書き足します

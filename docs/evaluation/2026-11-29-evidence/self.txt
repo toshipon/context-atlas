@@ -1,0 +1,42 @@
+$ $RUN/bin/atlas init --adapter git --ignore-fixtures --dir $RUN/projects/self --lang en
+Created .atlas/config.json
+Created .atlas/.gitignore
+Source: this directory, read with the git adapter.
+Left out, as fixtures or test data: examples/, internal/cli/testdata/, internal/jstext/testdata/, packages/explorer/test/golden/, testdata/. They are in "ignore" in .atlas/config.json; remove a line there to index it.
+Next: run "atlas index", then "atlas status".
+[exit 0]
+
+$ $RUN/bin/atlas index --dir $RUN/projects/self --lang en
+Indexed 503 of 837 documents
+Skipped: no_extractor 200, binary 132, too_large 2
+681 entities, 3174 relationships, 444 claims, 3176 evidence
+Documents: 837 listed, 836 read, 503 worked through (full: nothing was remembered)
+Wrote .atlas/atlas-index.json
+[exit 0]
+
+$ $RUN/bin/atlas status --dir $RUN/projects/self --lang en
+Index: .atlas/atlas-index.json
+681 entities, 3174 relationships, 444 claims, 3176 evidence from 1 source(s)
+Gaps: 109 unknown, 0 conflict, 0 insufficient_evidence, 0 stale_evidence, 0 inaccessible_evidence
+Indexed at 2026-11-29T03:19:07.220Z: 837 documents listed, 836 read (full)
+[exit 0]
+
+$ $RUN/bin/atlas search incremental update equals full rebuild --limit 5 --dir $RUN/projects/self --lang en
+decision:adr-0003  decision  ADR 0003: JSON storage as a single canonical file  [confirmed_decision]
+decision:adr-0014  decision  ADR 0014: The incremental index  [proposal]
+capability:context-atlas/updates  capability  Updates  [confirmed_fact]
+file:docs/adr/0014-incremental-index.md  code:file  docs/adr/0014-incremental-index.md  [confirmed_fact]
+file:internal/cli/cli_incremental_test.go  code:file  internal/cli/cli_incremental_test.go  [confirmed_fact]
+5 of 18 matching entities
+[exit 0]
+
+$ $RUN/bin/atlas features --dir $RUN/projects/self --lang en
+No feature is recorded. Set "features": true on the sources of the documents, in .atlas/config.json, and run "atlas index".
+[exit 0]
+
+$ $RUN/bin/atlas explore --dir $RUN/projects/self --lang en
+Wrote .atlas/explorer.html
+Open it in a browser. It is one file and loads nothing from the network.
+It holds metadata and locators, and no text of your documents.
+[exit 0]
+

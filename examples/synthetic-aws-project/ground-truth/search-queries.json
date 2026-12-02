@@ -1,0 +1,22 @@
+[
+  { "query": "backup retention", "expect": "config:infra/aws_db_instance.orders/backup_retention_period" },
+  { "query": "how long are database backups kept", "expect": "config:infra/aws_db_instance.orders/backup_retention_period" },
+  { "query": "REQ-001", "expect": "requirement:REQ-001" },
+  { "query": "ADR 0003", "expect": "decision:adr-0003" },
+  { "query": "why 14 days", "expect": "decision:adr-0003" },
+  { "query": "deletion protection", "expect": "config:infra/aws_db_instance.orders/deletion_protection" },
+  { "query": "multi az", "expect": "config:infra/aws_db_instance.orders/multi_az" },
+  { "query": "availability zone requirement", "expect": "requirement:REQ-002" },
+  { "query": "security group for the database", "expect": "resource:infra/aws_security_group.db" },
+  { "query": "orders database instance", "expect": "resource:infra/aws_db_instance.orders" },
+  { "query": "aws_ecs_service.api", "expect": "resource:infra/aws_ecs_service.api" },
+  { "query": "disaster recovery policy", "expect": "constraint:dr-policy" },
+  { "query": "ORD-57", "expect": "issue:ORD-57" },
+  { "query": "raise retention to 35 days", "expect": "issue:ORD-57" },
+  { "query": "accidental deletion risk", "expect": "risk:accidental-db-deletion" },
+  { "query": "orders api", "expect": "component:orders-api" },
+  { "query": "desired count", "expect": "config:infra/aws_ecs_service.api/desired_count" },
+  { "query": "postgres port", "expect": "config:infra/aws_security_group.db/ingress.from_port" },
+  { "query": "storage encryption", "expect": "config:infra/aws_db_instance.orders/storage_encrypted" },
+  { "query": "what does the api service run on", "expect": "resource:infra/aws_ecs_service.api" }
+]

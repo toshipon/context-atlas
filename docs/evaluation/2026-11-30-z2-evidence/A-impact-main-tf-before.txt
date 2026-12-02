@@ -1,0 +1,20 @@
+file:infra/main.tf（infra/main.tf）を変えると、コード 1 件・テスト 0 件・文書 1 件に影響します。
+テストなし：これを確かめるテストは記録されていません。
+コードの依存（1）：
+  1  dir:infra  経由：一部の関係（確定した事実）
+文書（1）：
+  1  file:docs/runbook.md  経由：参照の関係（確定した事実）
+完全ではありません。上の一覧は下限です。理由：
+  不明 claim:file:infra/main.tf/imports-not-analysed
+  不明 claim:file:docs/runbook.md/imports-not-analysed
+  不明 claim:file:infra/variables.tf/imports-not-analysed
+    解消するには：それぞれを atlas inspect <id> で確かめ、不明なことや食い違いをソースに書き足します
+  この種類のエンティティ 7 件には不明として記録されたことがあり、これらも依存している可能性があります：
+    file:README.md: The imports of README.md were not analysed: no import extractor covers it.
+    file:docs/adr/0003-rds-backup-retention.md: The imports of docs/adr/0003-rds-backup-retention.md were not analysed: no import extractor covers it.
+    file:docs/adr/0005-multi-az.md: The imports of docs/adr/0005-multi-az.md were not analysed: no import extractor covers it.
+    file:docs/requirements.md: The imports of docs/requirements.md were not analysed: no import extractor covers it.
+    file:docs/risks.md: The imports of docs/risks.md were not analysed: no import extractor covers it.
+    file:issues/ORD-42.json: The imports of issues/ORD-42.json were not analysed: no import extractor covers it.
+    file:issues/ORD-57.json: The imports of issues/ORD-57.json were not analysed: no import extractor covers it.
+    解消するには：それぞれを atlas inspect <id> で確かめます。不明なことが file:infra/main.tf への依存かもしれません

@@ -1,0 +1,22 @@
+[
+  { "query": "orders database", "expect": "resource:modules/data/aws_db_instance.orders" },
+  { "query": "db subnet group", "expect": "resource:modules/data/aws_db_subnet_group.orders" },
+  { "query": "log_connections", "expect": "resource:modules/data/aws_db_parameter_group.orders" },
+  { "query": "ORD-311", "expect": "resource:modules/data/aws_db_parameter_group.orders" },
+  { "query": "prevent_destroy", "expect": "config:modules/data/aws_db_instance.orders/lifecycle.prevent_destroy" },
+  { "query": "KUMO-198", "expect": "config:modules/data/aws_db_instance.orders/backup_retention_period" },
+  { "query": "KUMO-240", "expect": "resource:modules/network/aws_security_group_rule.db_from_worker" },
+  { "query": "receipts bucket policy", "expect": "resource:modules/data/aws_s3_bucket_policy.receipts" },
+  { "query": "bucket versioning", "expect": "resource:modules/data/aws_s3_bucket_versioning.receipts" },
+  { "query": "receipt writer function", "expect": "resource:modules/app/aws_lambda_function.receipt_writer" },
+  { "query": "lambda permission", "expect": "resource:modules/app/aws_lambda_permission.from_receipts_bucket" },
+  { "query": "role policy attachment", "expect": "resource:modules/app/aws_iam_role_policy_attachment.receipt_writer" },
+  { "query": "admin target group", "expect": "resource:modules/app/aws_lb_target_group.admin" },
+  { "query": "route table association", "expect": "resource:modules/network/aws_route_table_association.private" },
+  { "query": "CPUUtilization alarm", "expect": "resource:env/prod/aws_cloudwatch_metric_alarm.orders_db_cpu" },
+  { "query": "alerts topic", "expect": "resource:env/prod/aws_sns_topic.alerts" },
+  { "query": "KUMO-251 replica", "expect": "config:env/prod/module.data/enable_replica" },
+  { "query": "office_cidr", "expect": "config:env/prod/terraform.tfvars/office_cidr" },
+  { "query": "領収書", "expect": "resource:modules/app/aws_lambda_function.receipt_writer" },
+  { "query": "監査要件", "expect": "config:env/prod/terraform.tfvars/backup_retention_days" }
+]

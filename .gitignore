@@ -1,0 +1,18 @@
+node_modules/
+dist/
+coverage/
+.DS_Store
+
+# Local Atlas indexes can contain summaries of private sources. Never commit them.
+.atlas/
+
+# Local configuration and secrets
+.env
+.env.*
+*.pem
+
+# Screenshots written by the browser tests
+tests/e2e/artifacts/
+
+# Evidence written by .claude/skills/verify-context-atlas
+.verify-evidence/

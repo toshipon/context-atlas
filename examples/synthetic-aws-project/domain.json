@@ -1,0 +1,31 @@
+{
+  "id": "aws",
+  "version": "0.2.0",
+  "description": "Amazon Web Services resources as declared in Terraform and in CloudFormation templates",
+  "entityTypes": [
+    {
+      "name": "aws:db_instance",
+      "extends": "resource",
+      "description": "A managed relational database instance",
+      "visualization": { "group": "Data", "shape": "hexagon", "color": "#3b48cc" }
+    },
+    {
+      "name": "aws:ecs_service",
+      "extends": "resource",
+      "description": "A container service",
+      "visualization": { "group": "Compute", "shape": "round-rectangle", "color": "#d86613" }
+    },
+    {
+      "name": "aws:security_group",
+      "extends": "resource",
+      "description": "A set of network access rules",
+      "visualization": { "group": "Network", "shape": "diamond", "color": "#7aa116" }
+    }
+  ],
+  "relationshipTypes": [
+    {
+      "name": "aws:attached_to",
+      "description": "A security group, a policy, a route table or a target is attached to the resource it is bound to"
+    }
+  ]
+}

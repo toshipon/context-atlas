@@ -1,0 +1,8 @@
+Indexed 18 of 18 documents
+38 entities, 48 relationships, 15 claims, 40 evidence
+Documents: 18 listed, 18 read, 18 worked through (full: nothing was remembered)
+Wrote .atlas/atlas-index.json
+$RUN/projects/synthetic-code-project
+Wrote .atlas/explorer.html
+Open it in a browser. It is one file and loads nothing from the network.
+It holds metadata and locators, and no text of your documents.

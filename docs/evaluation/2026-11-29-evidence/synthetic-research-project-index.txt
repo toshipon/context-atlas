@@ -1,0 +1,14 @@
+$ $RUN/bin/atlas init --dir $RUN/projects/synthetic-research-project --lang en
+Created .atlas/config.json
+Created .atlas/.gitignore
+Source: this directory, read with the filesystem adapter.
+Next: run "atlas index", then "atlas status".
+[exit 0]
+
+$ $RUN/bin/atlas index --dir $RUN/projects/synthetic-research-project --lang en
+Indexed 5 of 5 documents
+10 entities, 11 relationships, 5 claims, 9 evidence
+Documents: 5 listed, 5 read, 5 worked through (full: nothing was remembered)
+Wrote .atlas/atlas-index.json
+[exit 0]
+

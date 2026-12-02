@@ -1,0 +1,211 @@
+{
+  "id": "aws",
+  "version": "0.2.0",
+  "description": "Amazon Web Services resources as declared in Terraform and in CloudFormation templates",
+  "entityTypes": [
+    {
+      "name": "aws:db_instance",
+      "extends": "resource",
+      "description": "A managed relational database instance",
+      "visualization": {
+        "group": "Data",
+        "shape": "hexagon",
+        "color": "#3b48cc"
+      }
+    },
+    {
+      "name": "aws:ecs_service",
+      "extends": "resource",
+      "description": "A container service",
+      "visualization": {
+        "group": "Compute",
+        "shape": "round-rectangle",
+        "color": "#d86613"
+      }
+    },
+    {
+      "name": "aws:security_group",
+      "extends": "resource",
+      "description": "A set of network access rules",
+      "visualization": {
+        "group": "Network",
+        "shape": "diamond",
+        "color": "#7aa116"
+      }
+    },
+    {
+      "name": "aws:security_group_rule",
+      "extends": "resource",
+      "description": "One rule of a security group, declared on its own",
+      "visualization": {
+        "group": "Network",
+        "shape": "diamond",
+        "color": "#8fb33a"
+      }
+    },
+    {
+      "name": "aws:subnet",
+      "extends": "resource",
+      "description": "A range of addresses within a network",
+      "visualization": {
+        "group": "Network",
+        "shape": "round-rectangle",
+        "color": "#2f7d6d"
+      }
+    },
+    {
+      "name": "aws:route_table",
+      "extends": "resource",
+      "description": "The routes the traffic of a subnet follows",
+      "visualization": {
+        "group": "Network",
+        "shape": "rectangle",
+        "color": "#4f8f9f"
+      }
+    },
+    {
+      "name": "aws:lb_target_group",
+      "extends": "resource",
+      "description": "The targets a load balancer sends requests to",
+      "visualization": {
+        "group": "Compute",
+        "shape": "ellipse",
+        "color": "#8c4fff"
+      }
+    },
+    {
+      "name": "aws:db_subnet_group",
+      "extends": "resource",
+      "description": "The subnets a database may run in",
+      "visualization": {
+        "group": "Data",
+        "shape": "rectangle",
+        "color": "#5565d8"
+      }
+    },
+    {
+      "name": "aws:db_parameter_group",
+      "extends": "resource",
+      "description": "The settings of a database engine",
+      "visualization": {
+        "group": "Data",
+        "shape": "rectangle",
+        "color": "#6f7ee0"
+      }
+    },
+    {
+      "name": "aws:s3_bucket",
+      "extends": "resource",
+      "description": "A bucket of objects",
+      "visualization": {
+        "group": "Data",
+        "shape": "hexagon",
+        "color": "#3f8624"
+      }
+    },
+    {
+      "name": "aws:s3_bucket_policy",
+      "extends": "resource",
+      "description": "The policy that says who may reach a bucket",
+      "visualization": {
+        "group": "Security",
+        "shape": "diamond",
+        "color": "#5a9a3c"
+      }
+    },
+    {
+      "name": "aws:lambda_function",
+      "extends": "resource",
+      "description": "A function that runs on demand",
+      "visualization": {
+        "group": "Compute",
+        "shape": "round-rectangle",
+        "color": "#e07a1f"
+      }
+    },
+    {
+      "name": "aws:lambda_permission",
+      "extends": "resource",
+      "description": "A permission to invoke a function",
+      "visualization": {
+        "group": "Security",
+        "shape": "diamond",
+        "color": "#b0473f"
+      }
+    },
+    {
+      "name": "aws:iam_role",
+      "extends": "resource",
+      "description": "A role that resources run as",
+      "visualization": {
+        "group": "Security",
+        "shape": "ellipse",
+        "color": "#c2362b"
+      }
+    },
+    {
+      "name": "aws:iam_policy",
+      "extends": "resource",
+      "description": "A managed policy that grants permissions",
+      "visualization": {
+        "group": "Security",
+        "shape": "diamond",
+        "color": "#d6534a"
+      }
+    },
+    {
+      "name": "aws:cloudwatch_alarm",
+      "extends": "resource",
+      "description": "An alarm on a metric",
+      "visualization": {
+        "group": "Monitoring",
+        "shape": "diamond",
+        "color": "#c7307a"
+      }
+    },
+    {
+      "name": "aws:sns_topic",
+      "extends": "resource",
+      "description": "A topic that notifications are published to",
+      "visualization": {
+        "group": "Monitoring",
+        "shape": "ellipse",
+        "color": "#d94f93"
+      }
+    }
+  ],
+  "relationshipTypes": [
+    {
+      "name": "aws:attached_to",
+      "description": "A security group, a policy, a route table or a target is attached to the resource it is bound to"
+    },
+    {
+      "name": "aws:applies_to",
+      "description": "A rule, a policy, a permission or a setting applies to the resource it governs"
+    },
+    {
+      "name": "aws:allows",
+      "description": "A rule or a permission lets in what it names: a peer security group, or what may invoke"
+    },
+    {
+      "name": "aws:runs_in",
+      "description": "A database runs in the group of subnets it names"
+    },
+    {
+      "name": "aws:configured_by",
+      "description": "A database takes its settings from a parameter group"
+    },
+    {
+      "name": "aws:runs_as",
+      "description": "A function runs as the role it names"
+    },
+    {
+      "name": "aws:monitors",
+      "description": "An alarm watches the resource its dimensions name"
+    },
+    {
+      "name": "aws:sends_to",
+      "description": "An alarm sends its changes of state to a destination"
+    }
+  ]
+}

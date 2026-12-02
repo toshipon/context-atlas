@@ -1,0 +1,9 @@
+address_space      = "10.10.0.0/16"
+log_retention_days = 30
+database_sku_name  = "B_Standard_B1ms"
+redis_sku_name     = "Basic"
+redis_capacity     = 0
+apim_sku_name      = "Developer_1"
+waf_mode           = "Detection"
+image_tag          = "1.4.0"
+import_schedule    = "0 18 * * 1-5"

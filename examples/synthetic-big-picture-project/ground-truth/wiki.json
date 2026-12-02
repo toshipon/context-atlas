@@ -1,0 +1,1008 @@
+{
+  "notice": "Written by hand from the files of the fixture, never by running the code it measures. architecture.document is the system as mirai-docs/03_設計/図/システム構成図.mmd draws it, in the shape of the owner's drawing (ADR 0044, 0045): a top group Internet that holds the clients and five services outside (two app stores' in-app purchases, a payment API, two push services), each with its role under a line break; a CDN in no group, with arrows to two containers of storage as their origin; groups Analytics and DevOps, which name no role, drawn before the network; a top group Virtual Network（東日本リージョン） with nested groups (Application Gateway Subnet; Container Apps Environment with API Services and Background Services; Data Layer with a migration job, a group named for an API outside (Yペイ API) that holds a cache and a table, a group named for the card company (Zカード API) that holds its store of card data and a cache of its tokens, and, nested, Storage Account with ten containers drawn as cylinders, two of them for the CDN; Notification Layer with Service Bus, Logic Apps and Notification Hubs; Security/Management with nine parts). Here each box is in the layer it is, by what it is and not by the group it is drawn in: the clients users, the five services outside, the containers, the table and the caches data, the card company's store of card data outside (its group and its name begin with the name of a system outside, Zカード; ADR 0046), the migration job, Logic Apps and Notification Hubs apps, Service Bus messaging, Analytics and DevOps layers of no role (other). architecture.grouped is what a reader is shown of it when a drawing has more than 15 boxes on the way of a request and outside (the parts of operations, support and the layers of no role, aside): the boxes a document draws in a group inside a layer of the way of a request as one box named by the group (API Services, Background Services, Notification Layer), then the boxes of the data and the systems outside of one kind as one box, named by the kind (kind:storage for the ten containers and the table, kind:store for App Store and Google Play, kind:notification for the two push services), never by the group they are drawn in, and one arrow for each pair of boxes the drawing connects, none within one box: each box by its label and its layer (users, edge, gateway, apps, messaging, data, external, other, support), and each arrow by the labels of its ends and its words. architecture.records is what the records alone give when that drawing is not there: the boxes from the Terraform of mirai-infra (a box for each app and job, one for each other part a module call holds, the supporting parts aside) and from the participants of the sequence diagram of the premium plan (those before the first part of the system they reach are users, those after it outside systems; one that names a module of several apps is a box of its own), each by the module call, the resource or the participant it is; and the arrows where a resource uses what another module's output names (the direction of the use) or where the sequence diagram sends a message, none to or from the supporting parts. architecture.grouped now holds the containers a reader is shown and, apart, the parts of operations (ADR 0045): one arrow for each pair of boxes either way, none to or from a part of operations. In architecture.records, as in every drawing of the containers, the two messages between the billing and Zカード are one line, and the words of a line are its first two (ADR 0045). architecture.context is the system in its context (C4 level 1, ADR 0045): those who use it and the systems outside as the document draws them, one by one, and one line for each between it and the system (system), with the words of the first arrow between them cut to two words; an app store only the investors' app reaches is joined to that app. pages are the pages a wiki of the fixture plans, by kind, and the flows and the features that have a page of their own: the flows of the service (guide.json, kind service) and the features of users and of operators (features.json, kind feature or operator). flowTitles are the names a reader is shown of the flows with a page: what the flow is of (the feature or the subject of its document, without the kind of the document before it, フロー and シーケンス図 after it, and with の for an underscore between Japanese words), and what its heading adds of it (申込, 処理), never the name of the file as it is. architecture.grouped.arrowsWithoutWords is how many arrows a reader is shown carry no words: an arrow the document drew without words says what it carries by the layers it joins. The drawing also holds Sentry and ZipLookup outside, reached from the API (ADR 0047); a layer is never grouped whole, so the drawing a reader is shown keeps them apart. The drawing also draws a Webhook from Google Play to the API and a Backup from PostgreSQL to storage, and labels as the owner's drawing does (GET Image, Origin Fetch, Upload Image, Android Push; ADR 0049): Google Play is then reached by the system and is drawn with the systems outside, its line to the investors' app left to the containers.",
+  "architecture": {
+    "document": {
+      "boxes": [
+        {
+          "label": "個人投資家のアプリ",
+          "layer": "users"
+        },
+        {
+          "label": "運営画面",
+          "layer": "users"
+        },
+        {
+          "label": "App Store",
+          "layer": "external"
+        },
+        {
+          "label": "Google Play",
+          "layer": "external"
+        },
+        {
+          "label": "Zカード 決済 API",
+          "layer": "external"
+        },
+        {
+          "label": "Firebase Cloud Messaging",
+          "layer": "external"
+        },
+        {
+          "label": "Apple Push Notification",
+          "layer": "external"
+        },
+        {
+          "label": "CDN・WAF",
+          "layer": "edge"
+        },
+        {
+          "label": "API Management",
+          "layer": "gateway"
+        },
+        {
+          "label": "User API",
+          "layer": "apps"
+        },
+        {
+          "label": "api",
+          "layer": "apps"
+        },
+        {
+          "label": "notifier",
+          "layer": "apps"
+        },
+        {
+          "label": "spot-fx-feed",
+          "layer": "apps"
+        },
+        {
+          "label": "PostgreSQL",
+          "layer": "data"
+        },
+        {
+          "label": "Migration Job",
+          "layer": "apps"
+        },
+        {
+          "label": "app-assets コンテナ",
+          "layer": "data"
+        },
+        {
+          "label": "$web コンテナ",
+          "layer": "data"
+        },
+        {
+          "label": "raw",
+          "layer": "data"
+        },
+        {
+          "label": "archive",
+          "layer": "data"
+        },
+        {
+          "label": "rejected",
+          "layer": "data"
+        },
+        {
+          "label": "reports",
+          "layer": "data"
+        },
+        {
+          "label": "images",
+          "layer": "data"
+        },
+        {
+          "label": "exports",
+          "layer": "data"
+        },
+        {
+          "label": "backups",
+          "layer": "data"
+        },
+        {
+          "label": "logs",
+          "layer": "data"
+        },
+        {
+          "label": "Service Bus",
+          "layer": "messaging"
+        },
+        {
+          "label": "Logic Apps",
+          "layer": "apps"
+        },
+        {
+          "label": "Notification Hubs",
+          "layer": "apps"
+        },
+        {
+          "label": "Entra ID External ID",
+          "layer": "support"
+        },
+        {
+          "label": "Key Vault",
+          "layer": "support"
+        },
+        {
+          "label": "Application Insights",
+          "layer": "support"
+        },
+        {
+          "label": "Data Lake",
+          "layer": "other"
+        },
+        {
+          "label": "BigQuery",
+          "layer": "other"
+        },
+        {
+          "label": "Looker",
+          "layer": "other"
+        },
+        {
+          "label": "GitHub Actions",
+          "layer": "other"
+        },
+        {
+          "label": "Container Registry",
+          "layer": "other"
+        },
+        {
+          "label": "Redis",
+          "layer": "data"
+        },
+        {
+          "label": "yp-requests",
+          "layer": "data"
+        },
+        {
+          "label": "Log Analytics",
+          "layer": "support"
+        },
+        {
+          "label": "Azure Monitor",
+          "layer": "support"
+        },
+        {
+          "label": "Defender for Cloud",
+          "layer": "support"
+        },
+        {
+          "label": "Managed Identity",
+          "layer": "support"
+        },
+        {
+          "label": "Azure Policy",
+          "layer": "support"
+        },
+        {
+          "label": "Sentinel",
+          "layer": "support"
+        },
+        {
+          "label": "SendGrid",
+          "layer": "external"
+        },
+        {
+          "label": "Twilio",
+          "layer": "external"
+        },
+        {
+          "label": "Zカード API",
+          "layer": "external"
+        },
+        {
+          "label": "Redis",
+          "layer": "data"
+        },
+        {
+          "label": "Sentry",
+          "layer": "external"
+        },
+        {
+          "label": "ZipLookup",
+          "layer": "external"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "個人投資家のアプリ",
+          "to": "CDN・WAF",
+          "label": "HTTPS"
+        },
+        {
+          "from": "運営画面",
+          "to": "CDN・WAF",
+          "label": "HTTPS"
+        },
+        {
+          "from": "CDN・WAF",
+          "to": "API Management",
+          "label": "Origin Route / Origin Fetch If Not Cached"
+        },
+        {
+          "from": "CDN・WAF",
+          "to": "$web コンテナ",
+          "label": "Static Content Origin"
+        },
+        {
+          "from": "CDN・WAF",
+          "to": "app-assets コンテナ",
+          "label": "Origin Fetch"
+        },
+        {
+          "from": "API Management",
+          "to": "User API",
+          "label": "Load Balance / Admin"
+        },
+        {
+          "from": "API Management",
+          "to": "api",
+          "label": ""
+        },
+        {
+          "from": "api",
+          "to": "PostgreSQL",
+          "label": "SQL Query"
+        },
+        {
+          "from": "Migration Job",
+          "to": "PostgreSQL",
+          "label": "Migrate"
+        },
+        {
+          "from": "api",
+          "to": "Zカード 決済 API",
+          "label": "Charge"
+        },
+        {
+          "from": "Zカード 決済 API",
+          "to": "api",
+          "label": "Webhook"
+        },
+        {
+          "from": "api",
+          "to": "Service Bus",
+          "label": "Enqueue"
+        },
+        {
+          "from": "Service Bus",
+          "to": "notifier",
+          "label": "Dequeue"
+        },
+        {
+          "from": "notifier",
+          "to": "Notification Hubs",
+          "label": "Send"
+        },
+        {
+          "from": "Notification Hubs",
+          "to": "Firebase Cloud Messaging",
+          "label": "Android Push"
+        },
+        {
+          "from": "Notification Hubs",
+          "to": "Apple Push Notification",
+          "label": "iOS Push"
+        },
+        {
+          "from": "notifier",
+          "to": "Logic Apps",
+          "label": "Mail"
+        },
+        {
+          "from": "raw",
+          "to": "spot-fx-feed",
+          "label": "Read File"
+        },
+        {
+          "from": "spot-fx-feed",
+          "to": "archive",
+          "label": "Archive"
+        },
+        {
+          "from": "spot-fx-feed",
+          "to": "rejected",
+          "label": "Reject"
+        },
+        {
+          "from": "spot-fx-feed",
+          "to": "PostgreSQL",
+          "label": "SQL Query"
+        },
+        {
+          "from": "api",
+          "to": "reports",
+          "label": "Write Report"
+        },
+        {
+          "from": "User API",
+          "to": "images",
+          "label": "Upload Image"
+        },
+        {
+          "from": "User API",
+          "to": "exports",
+          "label": "Export"
+        },
+        {
+          "from": "PostgreSQL",
+          "to": "Data Lake",
+          "label": "Daily Export"
+        },
+        {
+          "from": "Data Lake",
+          "to": "BigQuery",
+          "label": ""
+        },
+        {
+          "from": "BigQuery",
+          "to": "Looker",
+          "label": ""
+        },
+        {
+          "from": "個人投資家のアプリ",
+          "to": "App Store",
+          "label": "In-App Purchase"
+        },
+        {
+          "from": "個人投資家のアプリ",
+          "to": "Google Play",
+          "label": "In-App Purchase"
+        },
+        {
+          "from": "api",
+          "to": "Redis",
+          "label": "Token Cache"
+        },
+        {
+          "from": "api",
+          "to": "yp-requests",
+          "label": "Request Log"
+        },
+        {
+          "from": "GitHub Actions",
+          "to": "Container Registry",
+          "label": "Push Image"
+        },
+        {
+          "from": "Container Registry",
+          "to": "api",
+          "label": "Pull Image"
+        },
+        {
+          "from": "api",
+          "to": "Zカード API",
+          "label": "Card Data"
+        },
+        {
+          "from": "api",
+          "to": "Redis",
+          "label": "Card Token"
+        },
+        {
+          "from": "Logic Apps",
+          "to": "SendGrid",
+          "label": "Send Mail"
+        },
+        {
+          "from": "User API",
+          "to": "Twilio",
+          "label": "SMS"
+        },
+        {
+          "from": "api",
+          "to": "Notification Hubs",
+          "label": "Notify"
+        },
+        {
+          "from": "個人投資家のアプリ",
+          "to": "app-assets コンテナ",
+          "label": "GET Image"
+        },
+        {
+          "from": "運営画面",
+          "to": "$web コンテナ",
+          "label": "Static Files"
+        },
+        {
+          "from": "api",
+          "to": "Sentry",
+          "label": "Error Report"
+        },
+        {
+          "from": "User API",
+          "to": "ZipLookup",
+          "label": "Address Lookup"
+        },
+        {
+          "from": "Google Play",
+          "to": "api",
+          "label": "Webhook"
+        },
+        {
+          "from": "PostgreSQL",
+          "to": "backups",
+          "label": "Backup"
+        }
+      ]
+    },
+    "records": {
+      "boxes": [
+        {
+          "label": "個人投資家",
+          "layer": "users"
+        },
+        {
+          "label": "アプリ",
+          "layer": "users"
+        },
+        {
+          "label": "front_door",
+          "layer": "edge"
+        },
+        {
+          "label": "api_management",
+          "layer": "gateway"
+        },
+        {
+          "label": "api",
+          "layer": "apps"
+        },
+        {
+          "label": "web",
+          "layer": "apps"
+        },
+        {
+          "label": "admin",
+          "layer": "apps"
+        },
+        {
+          "label": "notifier",
+          "layer": "apps"
+        },
+        {
+          "label": "import",
+          "layer": "apps"
+        },
+        {
+          "label": "Container Apps の billing",
+          "layer": "apps"
+        },
+        {
+          "label": "service_bus",
+          "layer": "messaging"
+        },
+        {
+          "label": "postgresql",
+          "layer": "data"
+        },
+        {
+          "label": "redis",
+          "layer": "data"
+        },
+        {
+          "label": "spot_fx_feed",
+          "layer": "data"
+        },
+        {
+          "label": "Zカード",
+          "layer": "external"
+        },
+        {
+          "label": "identity",
+          "layer": "support"
+        },
+        {
+          "label": "key_vault",
+          "layer": "support"
+        },
+        {
+          "label": "monitoring",
+          "layer": "support"
+        },
+        {
+          "label": "network",
+          "layer": "support"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "front_door",
+          "to": "api_management"
+        },
+        {
+          "from": "front_door",
+          "to": "web"
+        },
+        {
+          "from": "api_management",
+          "to": "api"
+        },
+        {
+          "from": "api",
+          "to": "postgresql"
+        },
+        {
+          "from": "api",
+          "to": "redis"
+        },
+        {
+          "from": "api",
+          "to": "service_bus"
+        },
+        {
+          "from": "notifier",
+          "to": "service_bus"
+        },
+        {
+          "from": "import",
+          "to": "postgresql"
+        },
+        {
+          "from": "import",
+          "to": "service_bus"
+        },
+        {
+          "from": "import",
+          "to": "spot_fx_feed"
+        },
+        {
+          "from": "個人投資家",
+          "to": "アプリ",
+          "label": "プレミアムプランを申し込む"
+        },
+        {
+          "from": "アプリ",
+          "to": "api_management",
+          "label": "課金の開始を依頼する"
+        },
+        {
+          "from": "api_management",
+          "to": "Container Apps の billing",
+          "label": "依頼を渡す"
+        },
+        {
+          "from": "Container Apps の billing",
+          "to": "Zカード",
+          "label": "カードに課金する"
+        },
+        {
+          "from": "Container Apps の billing",
+          "to": "service_bus",
+          "label": "結果をキュー billing-events"
+        },
+        {
+          "from": "service_bus",
+          "to": "postgresql",
+          "label": "worker が契約の状態を更新する"
+        },
+        {
+          "from": "Container Apps の billing",
+          "to": "個人投資家",
+          "label": "申込の完了をプッシュ通知で知らせる"
+        }
+      ]
+    },
+    "grouped": {
+      "boxes": [
+        {
+          "label": "個人投資家のアプリ",
+          "layer": "users"
+        },
+        {
+          "label": "運営画面",
+          "layer": "users"
+        },
+        {
+          "label": "CDN・WAF",
+          "layer": "edge"
+        },
+        {
+          "label": "API Management",
+          "layer": "gateway"
+        },
+        {
+          "label": "API Services",
+          "layer": "apps"
+        },
+        {
+          "label": "Background Services",
+          "layer": "apps"
+        },
+        {
+          "label": "Migration Job",
+          "layer": "apps"
+        },
+        {
+          "label": "Notification Layer",
+          "layer": "apps"
+        },
+        {
+          "label": "Service Bus",
+          "layer": "messaging"
+        },
+        {
+          "label": "PostgreSQL",
+          "layer": "data"
+        },
+        {
+          "label": "kind:cache",
+          "layer": "data"
+        },
+        {
+          "label": "kind:storage",
+          "layer": "data"
+        },
+        {
+          "label": "kind:store",
+          "layer": "external"
+        },
+        {
+          "label": "kind:payment",
+          "layer": "external"
+        },
+        {
+          "label": "kind:notification",
+          "layer": "external"
+        },
+        {
+          "label": "Data Lake",
+          "layer": "other"
+        },
+        {
+          "label": "BigQuery",
+          "layer": "other"
+        },
+        {
+          "label": "Looker",
+          "layer": "other"
+        },
+        {
+          "label": "GitHub Actions",
+          "layer": "other"
+        },
+        {
+          "label": "Container Registry",
+          "layer": "other"
+        },
+        {
+          "label": "Entra ID External ID",
+          "layer": "support"
+        },
+        {
+          "label": "Key Vault",
+          "layer": "support"
+        },
+        {
+          "label": "Application Insights",
+          "layer": "support"
+        },
+        {
+          "label": "Log Analytics",
+          "layer": "support"
+        },
+        {
+          "label": "Azure Monitor",
+          "layer": "support"
+        },
+        {
+          "label": "Defender for Cloud",
+          "layer": "support"
+        },
+        {
+          "label": "Managed Identity",
+          "layer": "support"
+        },
+        {
+          "label": "Azure Policy",
+          "layer": "support"
+        },
+        {
+          "label": "Sentinel",
+          "layer": "support"
+        },
+        {
+          "label": "Sentry",
+          "layer": "external"
+        },
+        {
+          "label": "ZipLookup",
+          "layer": "external"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "個人投資家のアプリ",
+          "to": "CDN・WAF",
+          "label": ""
+        },
+        {
+          "from": "運営画面",
+          "to": "CDN・WAF",
+          "label": ""
+        },
+        {
+          "from": "CDN・WAF",
+          "to": "API Management",
+          "label": ""
+        },
+        {
+          "from": "CDN・WAF",
+          "to": "kind:storage",
+          "label": ""
+        },
+        {
+          "from": "API Management",
+          "to": "API Services",
+          "label": ""
+        },
+        {
+          "from": "API Services",
+          "to": "PostgreSQL",
+          "label": ""
+        },
+        {
+          "from": "Migration Job",
+          "to": "PostgreSQL",
+          "label": ""
+        },
+        {
+          "from": "API Services",
+          "to": "kind:payment",
+          "label": ""
+        },
+        {
+          "from": "API Services",
+          "to": "Service Bus",
+          "label": ""
+        },
+        {
+          "from": "Service Bus",
+          "to": "Background Services",
+          "label": ""
+        },
+        {
+          "from": "Background Services",
+          "to": "Notification Layer",
+          "label": ""
+        },
+        {
+          "from": "Notification Layer",
+          "to": "kind:notification",
+          "label": ""
+        },
+        {
+          "from": "kind:storage",
+          "to": "Background Services",
+          "label": ""
+        },
+        {
+          "from": "Background Services",
+          "to": "PostgreSQL",
+          "label": ""
+        },
+        {
+          "from": "API Services",
+          "to": "kind:storage",
+          "label": ""
+        },
+        {
+          "from": "API Services",
+          "to": "kind:cache",
+          "label": ""
+        },
+        {
+          "from": "個人投資家のアプリ",
+          "to": "kind:store",
+          "label": ""
+        },
+        {
+          "from": "API Services",
+          "to": "Notification Layer",
+          "label": ""
+        },
+        {
+          "from": "個人投資家のアプリ",
+          "to": "kind:storage",
+          "label": ""
+        },
+        {
+          "from": "運営画面",
+          "to": "kind:storage",
+          "label": ""
+        },
+        {
+          "from": "API Services",
+          "to": "kind:notification",
+          "label": ""
+        },
+        {
+          "from": "API Services",
+          "to": "Sentry",
+          "label": ""
+        },
+        {
+          "from": "API Services",
+          "to": "ZipLookup",
+          "label": ""
+        },
+        {
+          "from": "kind:store",
+          "to": "API Services",
+          "label": ""
+        },
+        {
+          "from": "PostgreSQL",
+          "to": "kind:storage",
+          "label": ""
+        }
+      ],
+      "arrowsWithoutWords": 0
+    },
+    "context": {
+      "boxes": [
+        {
+          "label": "個人投資家のアプリ",
+          "layer": "users"
+        },
+        {
+          "label": "運営画面",
+          "layer": "users"
+        },
+        {
+          "label": "App Store",
+          "layer": "external"
+        },
+        {
+          "label": "Google Play",
+          "layer": "external"
+        },
+        {
+          "label": "Zカード 決済 API",
+          "layer": "external"
+        },
+        {
+          "label": "Firebase Cloud Messaging",
+          "layer": "external"
+        },
+        {
+          "label": "Apple Push Notification",
+          "layer": "external"
+        },
+        {
+          "label": "SendGrid",
+          "layer": "external"
+        },
+        {
+          "label": "Twilio",
+          "layer": "external"
+        },
+        {
+          "label": "Zカード API",
+          "layer": "external"
+        },
+        {
+          "label": "Sentry",
+          "layer": "external"
+        },
+        {
+          "label": "ZipLookup",
+          "layer": "external"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "個人投資家のアプリ",
+          "to": "system",
+          "label": "HTTPS"
+        },
+        {
+          "from": "運営画面",
+          "to": "system",
+          "label": "HTTPS"
+        },
+        {
+          "from": "system",
+          "to": "Zカード 決済 API",
+          "label": "Charge"
+        },
+        {
+          "from": "system",
+          "to": "Firebase Cloud Messaging",
+          "label": "Android Push"
+        },
+        {
+          "from": "system",
+          "to": "Apple Push Notification",
+          "label": "iOS Push"
+        },
+        {
+          "from": "個人投資家のアプリ",
+          "to": "App Store",
+          "label": "In-App Purchase"
+        },
+        {
+          "from": "system",
+          "to": "SendGrid",
+          "label": "Send Mail"
+        },
+        {
+          "from": "system",
+          "to": "Twilio",
+          "label": "SMS"
+        },
+        {
+          "from": "system",
+          "to": "Zカード API",
+          "label": "Card Data"
+        },
+        {
+          "from": "system",
+          "to": "Sentry",
+          "label": "Error Report"
+        },
+        {
+          "from": "system",
+          "to": "ZipLookup",
+          "label": "Address Lookup"
+        },
+        {
+          "from": "Google Play",
+          "to": "system",
+          "label": "Webhook"
+        }
+      ]
+    }
+  },
+  "pages": {
+    "kinds": [
+      "overview",
+      "architecture",
+      "flows",
+      "features",
+      "data",
+      "operations",
+      "glossary"
+    ],
+    "flows": [
+      "mirai-docs/02_要件定義/アプリ要件_ギフト券発行フロー要件定義書.md › 申込の流れ",
+      "mirai-docs/02_要件定義/アプリ要件_ポートフォリオ登録要件定義書.md › 登録の流れ",
+      "mirai-docs/02_要件定義/アプリ要件_口座開設フロー要件定義書.md › 申込の手順",
+      "mirai-docs/03_設計/アプリ設計_価格アラート設計書.md › 処理の流れ",
+      "mirai-docs/03_設計/コア機能設計_為替取込バッチ設計書.md › 処理フロー",
+      "mirai-docs/03_設計/図/決済設計_プレミアムプラン課金_申込フロー_シーケンス図.mmd › 決済設計_プレミアムプラン課金_申込フロー_シーケンス図",
+      "mirai-docs/03_設計/決済設計_Zカード連携設計書.md › 連携の手順",
+      "mirai-docs/03_設計/認証設計_Yペイ_API_認可フロー設計書.md › 手順"
+    ],
+    "features": [
+      "ポートフォリオ登録",
+      "評価額表示",
+      "価格アラート",
+      "配当カレンダー",
+      "プレミアムプラン課金",
+      "ホーム画面",
+      "模擬売買",
+      "アカウント削除",
+      "ログイン",
+      "ギフト券発行フロー",
+      "口座開設フロー",
+      "取引銘柄の制限設定",
+      "問い合わせ対応",
+      "重複口座検知",
+      "運営画面_お知らせ一斉送信",
+      "運営画面"
+    ],
+    "sequence": "mirai-docs/03_設計/図/決済設計_プレミアムプラン課金_申込フロー_シーケンス図.mmd › 決済設計_プレミアムプラン課金_申込フロー_シーケンス図",
+    "flowTitles": {
+      "mirai-docs/02_要件定義/アプリ要件_ギフト券発行フロー要件定義書.md › 申込の流れ": "ギフト券発行の申込",
+      "mirai-docs/02_要件定義/アプリ要件_ポートフォリオ登録要件定義書.md › 登録の流れ": "ポートフォリオ登録",
+      "mirai-docs/02_要件定義/アプリ要件_口座開設フロー要件定義書.md › 申込の手順": "口座開設の申込",
+      "mirai-docs/03_設計/アプリ設計_価格アラート設計書.md › 処理の流れ": "価格アラートの処理",
+      "mirai-docs/03_設計/コア機能設計_為替取込バッチ設計書.md › 処理フロー": "為替取込バッチの処理",
+      "mirai-docs/03_設計/図/決済設計_プレミアムプラン課金_申込フロー_シーケンス図.mmd › 決済設計_プレミアムプラン課金_申込フロー_シーケンス図": "プレミアムプラン課金の申込",
+      "mirai-docs/03_設計/決済設計_Zカード連携設計書.md › 連携の手順": "Zカード連携",
+      "mirai-docs/03_設計/認証設計_Yペイ_API_認可フロー設計書.md › 手順": "Yペイ API 認可"
+    }
+  }
+}

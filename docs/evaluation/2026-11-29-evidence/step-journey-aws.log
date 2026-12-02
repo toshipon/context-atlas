@@ -1,0 +1,231 @@
+Index: .atlas/atlas-index.json
+47 entities, 50 relationships, 38 claims, 54 evidence from 1 source(s)
+Gaps: 9 unknown, 0 conflict, 0 insufficient_evidence, 0 stale_evidence, 0 inaccessible_evidence
+Indexed at 2026-11-29T03:17:38.586Z: 9 documents listed, 9 read (full)
+config:infra/aws_db_instance.orders/backup_retention_period  configuration  backup_retention_period  [confirmed_fact]
+config:infra/var.backup_retention_days  configuration  var.backup_retention_days  [confirmed_fact]
+decision:adr-0003  decision  ADR 0003: Database backup retention  [confirmed_decision]
+file:docs/adr/0003-rds-backup-retention.md  code:file  docs/adr/0003-rds-backup-retention.md  [confirmed_fact]
+requirement:REQ-001  requirement  REQ-001 Backup retention  [confirmed_fact]
+dir:docs/adr  code:directory  docs/adr  [confirmed_fact]
+resource:infra/aws_db_instance.orders  aws:db_instance  aws_db_instance.orders  [confirmed_fact]
+7 of 7 matching entities
+config:infra/aws_db_instance.orders/backup_retention_period  configuration  backup_retention_period
+backup_retention_period of aws_db_instance.orders.
+Status: confirmed_fact, asserted by extractor terraform, evidence sufficient
+Evidence:
+  ev:infra/main.tf#L22  src:project infra/main.tf:22-22  [available]
+Claims:
+  claim:config:infra/aws_db_instance.orders/backup_retention_period/value [confirmed_fact] backup_retention_period is var.backup_retention_days.
+Connections:
+  -> part_of resource:infra/aws_db_instance.orders (aws_db_instance.orders) [confirmed_fact]
+  -> references config:infra/var.backup_retention_days (var.backup_retention_days) [confirmed_fact]
+Question: Why is backup retention 14 days, and what changes if it is 35?
+Seeds: config:infra/aws_db_instance.orders/backup_retention_period (given)
+Entities (12):
+  config:infra/aws_db_instance.orders/backup_retention_period  backup_retention_period  [confirmed_fact]
+  resource:infra/aws_db_instance.orders  aws_db_instance.orders  [confirmed_fact]
+  config:infra/var.backup_retention_days  var.backup_retention_days  [confirmed_fact]
+  resource:infra/aws_security_group.db  aws_security_group.db  [confirmed_fact]
+  config:infra/aws_db_instance.orders/engine  engine  [confirmed_fact]
+  config:infra/aws_db_instance.orders/multi_az  multi_az  [confirmed_fact]
+  config:infra/aws_db_instance.orders/identifier  identifier  [confirmed_fact]
+  config:infra/aws_db_instance.orders/instance_class  instance_class  [confirmed_fact]
+  config:infra/aws_db_instance.orders/allocated_storage  allocated_storage  [confirmed_fact]
+  config:infra/aws_db_instance.orders/storage_encrypted  storage_encrypted  [confirmed_fact]
+  config:infra/aws_db_instance.orders/deletion_protection  deletion_protection  [confirmed_fact]
+  config:infra/aws_db_instance.orders/vpc_security_group_ids  vpc_security_group_ids  [confirmed_fact]
+Relationships (12):
+  config:infra/aws_db_instance.orders/backup_retention_period -part_of-> resource:infra/aws_db_instance.orders  [confirmed_fact]
+  config:infra/aws_db_instance.orders/backup_retention_period -references-> config:infra/var.backup_retention_days  [confirmed_fact]
+  resource:infra/aws_security_group.db -aws:attached_to-> resource:infra/aws_db_instance.orders  [confirmed_fact]
+  resource:infra/aws_db_instance.orders -depends_on-> resource:infra/aws_security_group.db  [confirmed_fact]
+  config:infra/aws_db_instance.orders/engine -part_of-> resource:infra/aws_db_instance.orders  [confirmed_fact]
+  config:infra/aws_db_instance.orders/multi_az -part_of-> resource:infra/aws_db_instance.orders  [confirmed_fact]
+  config:infra/aws_db_instance.orders/identifier -part_of-> resource:infra/aws_db_instance.orders  [confirmed_fact]
+  config:infra/aws_db_instance.orders/instance_class -part_of-> resource:infra/aws_db_instance.orders  [confirmed_fact]
+  config:infra/aws_db_instance.orders/allocated_storage -part_of-> resource:infra/aws_db_instance.orders  [confirmed_fact]
+  config:infra/aws_db_instance.orders/storage_encrypted -part_of-> resource:infra/aws_db_instance.orders  [confirmed_fact]
+  config:infra/aws_db_instance.orders/deletion_protection -part_of-> resource:infra/aws_db_instance.orders  [confirmed_fact]
+  config:infra/aws_db_instance.orders/vpc_security_group_ids -part_of-> resource:infra/aws_db_instance.orders  [confirmed_fact]
+Claims (10):
+  claim:config:infra/aws_db_instance.orders/backup_retention_period/value [confirmed_fact] backup_retention_period is var.backup_retention_days.
+  claim:config:infra/var.backup_retention_days/default [confirmed_fact] var.backup_retention_days defaults to 14.
+  claim:config:infra/aws_db_instance.orders/engine/value [confirmed_fact] engine is "postgres".
+  claim:config:infra/aws_db_instance.orders/multi_az/value [confirmed_fact] multi_az is true.
+  claim:config:infra/aws_db_instance.orders/identifier/value [confirmed_fact] identifier is "orders".
+  claim:config:infra/aws_db_instance.orders/instance_class/value [confirmed_fact] instance_class is "db.t4g.medium".
+  claim:config:infra/aws_db_instance.orders/allocated_storage/value [confirmed_fact] allocated_storage is 50.
+  claim:config:infra/aws_db_instance.orders/storage_encrypted/value [confirmed_fact] storage_encrypted is true.
+  claim:config:infra/aws_db_instance.orders/deletion_protection/value [confirmed_fact] deletion_protection is false.
+  claim:config:infra/aws_db_instance.orders/vpc_security_group_ids/value [confirmed_fact] vpc_security_group_ids is [aws_security_group.db.id].
+Gaps (0):
+Partial: cut by maxDepth. Next: config:infra/aws_security_group.db/name, config:infra/aws_security_group.db/vpc_id, config:infra/aws_security_group.db/description, config:infra/aws_security_group.db/ingress.to_port, config:infra/aws_security_group.db/ingress.protocol, config:infra/aws_security_group.db/ingress.from_port, config:infra/aws_security_group.db/ingress.security_groups
+About 4592 tokens. Use --json for evidence locators and the answering rules.
+What depends on resource:infra/aws_db_instance.orders (aws_db_instance.orders):
+  1  config:infra/aws_db_instance.orders/allocated_storage  via part_of [confirmed_fact]
+  1  config:infra/aws_db_instance.orders/backup_retention_period  via part_of [confirmed_fact]
+  1  config:infra/aws_db_instance.orders/deletion_protection  via part_of [confirmed_fact]
+  1  config:infra/aws_db_instance.orders/engine  via part_of [confirmed_fact]
+  1  config:infra/aws_db_instance.orders/identifier  via part_of [confirmed_fact]
+  1  config:infra/aws_db_instance.orders/instance_class  via part_of [confirmed_fact]
+  1  config:infra/aws_db_instance.orders/multi_az  via part_of [confirmed_fact]
+  1  config:infra/aws_db_instance.orders/storage_encrypted  via part_of [confirmed_fact]
+  1  config:infra/aws_db_instance.orders/vpc_security_group_ids  via part_of [confirmed_fact]
+  1  resource:infra/aws_security_group.db  via aws:attached_to [confirmed_fact]
+  2  config:infra/aws_security_group.db/description  via part_of [confirmed_fact]
+  2  config:infra/aws_security_group.db/ingress.from_port  via part_of [confirmed_fact]
+  2  config:infra/aws_security_group.db/ingress.protocol  via part_of [confirmed_fact]
+  2  config:infra/aws_security_group.db/ingress.security_groups  via part_of [confirmed_fact]
+  2  config:infra/aws_security_group.db/ingress.to_port  via part_of [confirmed_fact]
+  2  config:infra/aws_security_group.db/name  via part_of [confirmed_fact]
+  2  config:infra/aws_security_group.db/vpc_id  via part_of [confirmed_fact]
+Complete: nothing was cut, nothing is in doubt, and nothing of this kind is unanalysed.
+Wrote .atlas/explorer.html
+Open it in a browser. It is one file and loads nothing from the network.
+It holds metadata and locators, and no text of your documents.
+To ask now: 0 changed since you answered, 0 due, 112 new. 0 answered and not due yet.
+
+1. q:claim-subject:0f94cf2696d2c70a  [new, recognition, difficulty 1]
+  Which entity is this statement about?
+    Statement: Recorded status: accepted.
+      a) ingress.to_port (config:infra/aws_security_group.db/ingress.to_port)
+      b) ingress.security_groups (config:infra/aws_security_group.db/ingress.security_groups)
+      c) ADR 0003: Database backup retention (decision:adr-0003)
+      d) ingress.protocol (config:infra/aws_security_group.db/ingress.protocol)
+  Answer with: atlas quiz answer q:claim-subject:0f94cf2696d2c70a <a|b|c|d>
+
+2. q:edge-target:236c280f78c30488  [new, relationships, difficulty 2]
+  Which entity does this relationship lead to?
+    From: aws_security_group.db (resource:infra/aws_security_group.db)
+    Relationship type: aws:attached_to
+      a) multi_az (config:infra/aws_db_instance.orders/multi_az)
+      b) instance_class (config:infra/aws_db_instance.orders/instance_class)
+      c) storage_encrypted (config:infra/aws_db_instance.orders/storage_encrypted)
+      d) aws_db_instance.orders (resource:infra/aws_db_instance.orders)
+  Answer with: atlas quiz answer q:edge-target:236c280f78c30488 <a|b|c|d>
+
+3. q:claim-true-false:ea322b66c3bcc395  [new, rationale, difficulty 3]
+  True or false: this decision is recorded, with evidence, about this entity.
+    Statement: Set the backup retention period to 14 days.
+    Entity: ADR 0005: Multi-AZ database (decision:adr-0005)
+      true) True
+      false) False
+  Answer with: atlas quiz answer q:claim-true-false:ea322b66c3bcc395 <true|false>
+Wrong. The answer is c) var.backup_retention_days (config:infra/var.backup_retention_days).
+This statement is recorded about the entity, as a confirmed record. The record and its evidence are listed below.
+Rests on:
+  claim:config:infra/var.backup_retention_days/default  [confirmed_fact] var.backup_retention_days defaults to 14.
+Evidence:
+  ev:infra/variables.tf#L1-5  infra/variables.tf, lines 1-5  (src:project, revision unversioned)
+Due again now.
+Level          mastered  learning  missed  changed  new   total
+recognition    0         0         1       0        39    40
+relationships  0         0         0       0        50    50
+rationale      0         0         0       0        4     4
+impact         0         0         0       0        18    18
+Answered 1 time, 0 right. 1 answered question can be asked again now.
+What you do not know yet (20 of 91, the worst first):
+  missed         recognition    config:infra/var.backup_retention_days  (1 question)
+  unseen         recognition    config:infra/aws_db_instance.orders/allocated_storage  (1 question)
+  unseen         recognition    config:infra/aws_db_instance.orders/backup_retention_period  (1 question)
+  unseen         recognition    config:infra/aws_db_instance.orders/deletion_protection  (1 question)
+  unseen         recognition    config:infra/aws_db_instance.orders/engine  (1 question)
+  unseen         recognition    config:infra/aws_db_instance.orders/identifier  (1 question)
+  unseen         recognition    config:infra/aws_db_instance.orders/instance_class  (1 question)
+  unseen         recognition    config:infra/aws_db_instance.orders/multi_az  (1 question)
+  unseen         recognition    config:infra/aws_db_instance.orders/storage_encrypted  (1 question)
+  unseen         recognition    config:infra/aws_db_instance.orders/vpc_security_group_ids  (1 question)
+  unseen         recognition    config:infra/aws_ecs_service.api/cluster  (1 question)
+  unseen         recognition    config:infra/aws_ecs_service.api/desired_count  (1 question)
+  unseen         recognition    config:infra/aws_ecs_service.api/name  (1 question)
+  unseen         recognition    config:infra/aws_ecs_service.api/task_definition  (1 question)
+  unseen         recognition    config:infra/aws_security_group.db/description  (1 question)
+  unseen         recognition    config:infra/aws_security_group.db/ingress.from_port  (1 question)
+  unseen         recognition    config:infra/aws_security_group.db/ingress.protocol  (1 question)
+  unseen         recognition    config:infra/aws_security_group.db/ingress.security_groups  (1 question)
+  unseen         recognition    config:infra/aws_security_group.db/ingress.to_port  (1 question)
+  unseen         recognition    config:infra/aws_security_group.db/name  (1 question)
+Not asked about as facts, because the index does not hold it as confirmed with evidence that can be read: 9 unknown, 0 disputed, 0 inferred and 0 proposed records, 0 whose evidence cannot be read now, and 0 about an entity that is not confirmed.
+Ask about one entity with: atlas quiz --entity <id>
+--- <repo>/examples/synthetic-aws-project/source/infra/variables.tf	2026-11-29 11:51:10
++++ $RUN/projects/synthetic-aws-project/infra/variables.tf	2026-01-02 00:00:00
+@@ -1,7 +1,7 @@
+ variable "backup_retention_days" {
+   description = "Days to keep automated database backups"
+   type        = number
+-  default     = 14
++  default     = 21
+ }
+ 
+ variable "vpc_id" {
+Index: .atlas/atlas-index.json
+47 entities, 50 relationships, 38 claims, 54 evidence from 1 source(s)
+Gaps: 9 unknown, 0 conflict, 0 insufficient_evidence, 0 stale_evidence, 0 inaccessible_evidence
+Indexed at 2026-11-29T03:17:38.586Z: 9 documents listed, 9 read (full)
+Since the index was built: 1 document changed, 0 added, 0 removed
+  changed  src:project infra/variables.tf
+Evidence: 2 stale, 0 gone. 4 records rest on it
+Run "atlas index" to bring the index up to date.
+Indexed 9 of 9 documents
+47 entities, 50 relationships, 38 claims, 54 evidence
+Documents: 9 listed, 1 read, 1 worked through, 8 as they were before (incremental)
+Wrote .atlas/atlas-index.json
+Indexed 9 of 9 documents
+47 entities, 50 relationships, 38 claims, 54 evidence
+Documents: 9 listed, 9 read, 9 worked through (full: a full rebuild was asked for)
+Wrote .atlas/atlas-index.json
+SAME DIRECTORY: the update and the full rebuild after it are byte-identical (72257 bytes)
+Indexed 9 of 9 documents
+47 entities, 50 relationships, 38 claims, 54 evidence
+Documents: 9 listed, 9 read, 9 worked through (full: a full rebuild was asked for)
+Wrote .atlas/atlas-index.json
+UPDATE != FULL REBUILD (raw bytes)
+identical once the time of each run (*At fields) is removed: True
+Index: .atlas/atlas-index.json
+47 entities, 50 relationships, 38 claims, 54 evidence from 1 source(s)
+Gaps: 9 unknown, 0 conflict, 0 insufficient_evidence, 0 stale_evidence, 0 inaccessible_evidence
+Indexed at 2026-11-29T03:17:38.930Z: 9 documents listed, 9 read (full)
+Evidence verified: 54 of 54 (0 stale, 0 inaccessible)
+Confirmed records with unverified evidence: 0 of 126
+config:infra/var.backup_retention_days  configuration  var.backup_retention_days
+Days to keep automated database backups
+Status: confirmed_fact, asserted by extractor terraform, evidence sufficient
+Evidence:
+  ev:infra/variables.tf#L1-5  src:project infra/variables.tf:1-5  [available]
+Claims:
+  claim:config:infra/var.backup_retention_days/default [confirmed_fact] var.backup_retention_days defaults to 21.
+Connections:
+  <- references config:infra/aws_db_instance.orders/backup_retention_period (backup_retention_period) [confirmed_fact]
+questions whose evidence changed since they were answered: {'changed': ['q:claim-subject:cd7795e61128ff52'], 'withdrawn': []}
+first asked now: q:claim-subject:cd7795e61128ff52 changed
+Level          mastered  learning  missed  changed  new   total
+recognition    0         0         0       1        39    40
+relationships  0         0         0       0        50    50
+rationale      0         0         0       0        4     4
+impact         0         0         0       0        18    18
+Answered 1 time, 0 right. 1 answered question can be asked again now.
+What you do not know yet (20 of 91, the worst first):
+  changed        recognition    config:infra/var.backup_retention_days  (1 question)
+  unseen         recognition    config:infra/aws_db_instance.orders/allocated_storage  (1 question)
+  unseen         recognition    config:infra/aws_db_instance.orders/backup_retention_period  (1 question)
+  unseen         recognition    config:infra/aws_db_instance.orders/deletion_protection  (1 question)
+  unseen         recognition    config:infra/aws_db_instance.orders/engine  (1 question)
+  unseen         recognition    config:infra/aws_db_instance.orders/identifier  (1 question)
+  unseen         recognition    config:infra/aws_db_instance.orders/instance_class  (1 question)
+  unseen         recognition    config:infra/aws_db_instance.orders/multi_az  (1 question)
+  unseen         recognition    config:infra/aws_db_instance.orders/storage_encrypted  (1 question)
+  unseen         recognition    config:infra/aws_db_instance.orders/vpc_security_group_ids  (1 question)
+  unseen         recognition    config:infra/aws_ecs_service.api/cluster  (1 question)
+  unseen         recognition    config:infra/aws_ecs_service.api/desired_count  (1 question)
+  unseen         recognition    config:infra/aws_ecs_service.api/name  (1 question)
+  unseen         recognition    config:infra/aws_ecs_service.api/task_definition  (1 question)
+  unseen         recognition    config:infra/aws_security_group.db/description  (1 question)
+  unseen         recognition    config:infra/aws_security_group.db/ingress.from_port  (1 question)
+  unseen         recognition    config:infra/aws_security_group.db/ingress.protocol  (1 question)
+  unseen         recognition    config:infra/aws_security_group.db/ingress.security_groups  (1 question)
+  unseen         recognition    config:infra/aws_security_group.db/ingress.to_port  (1 question)
+  unseen         recognition    config:infra/aws_security_group.db/name  (1 question)
+Not asked about as facts, because the index does not hold it as confirmed with evidence that can be read: 9 unknown, 0 disputed, 0 inferred and 0 proposed records, 0 whose evidence cannot be read now, and 0 about an entity that is not confirmed.
+Ask about one entity with: atlas quiz --entity <id>
+$RUN/projects/synthetic-aws-project

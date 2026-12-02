@@ -1,0 +1,25 @@
+[
+  { "query": "バックアップの保持期間", "expect": "decision:adr-0002" },
+  { "query": "ＲＤＳ for PostgreSQL", "expect": "decision:adr-0001" },
+  { "query": "削除保護", "expect": "decision:adr-0003" },
+  { "query": "ｷｬｯｼｭ", "expect": "decision:adr-0004" },
+  { "query": "アクセスログ S3", "expect": "decision:adr-0005" },
+  { "query": "アクセスログの保存期間を 1 年", "expect": "decision:adr-0006" },
+  { "query": "稼働率", "expect": "requirement:NFR-001" },
+  { "query": "NFR-001", "expect": "requirement:NFR-001" },
+  { "query": "復旧時間", "expect": "requirement:NFR-002" },
+  { "query": "保存時の暗号化", "expect": "requirement:SEC-001" },
+  { "query": "過去 13 か月の受注", "expect": "requirement:REQ-002" },
+  { "query": "ＲＥＱ－００１", "expect": "requirement:REQ-001" },
+  { "query": "誤操作からの復旧", "expect": "requirement:REQ-001" },
+  { "query": "自動バックアップの保持日数", "expect": "config:infra/var.backup_retention_days" },
+  { "query": "受注サービスの VPC", "expect": "config:infra/var.vpc_id" },
+  { "query": "ｱｸｾｽﾛｸﾞの保存日数", "expect": "config:infra/var.access_log_retention_days" },
+  { "query": "誤削除を防ぐ", "expect": "config:infra/aws_db_instance.orders/deletion_protection" },
+  {
+    "query": "マルチ AZ にすると決めた",
+    "expect": "config:infra/aws_db_instance.orders/multi_az"
+  },
+  { "query": "受注データベースへの接続", "expect": "resource:infra/aws_security_group.db" },
+  { "query": "ALB のアクセスログの保存先", "expect": "resource:infra/aws_s3_bucket.access_logs" }
+]

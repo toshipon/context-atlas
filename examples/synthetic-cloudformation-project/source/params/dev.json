@@ -1,0 +1,5 @@
+[
+  { "ParameterKey": "Env", "ParameterValue": "dev" },
+  { "ParameterKey": "DbPassword", "ParameterValue": "dev-only-not-a-real-word" },
+  { "ParameterKey": "DesiredCount", "ParameterValue": "1" }
+]

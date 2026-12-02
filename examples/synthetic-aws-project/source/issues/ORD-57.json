@@ -1,0 +1,8 @@
+{
+  "key": "ORD-57",
+  "type": "Proposal",
+  "status": "Open",
+  "created": "2026-06-18",
+  "summary": "Raise database backup retention to 35 days",
+  "description": "Auditors may ask for a month of history. Proposing 35 days. No decision yet."
+}

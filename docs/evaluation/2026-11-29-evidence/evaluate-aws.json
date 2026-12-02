@@ -1,0 +1,849 @@
+{
+  "statement": "This report says how much material each way puts before whoever answers, in estimated tokens, and how much of the evidence a right answer rests on is in that material or pointed to by it. No answer was written or scored: no_provider. It is not a measurement of answer quality, of time saved or of any gain, and none is claimed.",
+  "tasks": 10,
+  "tokenBudget": 16000,
+  "answers": {
+    "state": "not_run",
+    "reason": "no_provider"
+  },
+  "arms": [
+    {
+      "arm": "manual_reading",
+      "description": "Every document of the project, whole: what a person who reads the project has. It has no budget, so its size is the size of the project.",
+      "summary": {
+        "materialTokens": {
+          "mean": 1087,
+          "min": 1087,
+          "max": 1087
+        },
+        "meanEvidenceRecall": 0.95,
+        "minEvidenceRecall": 0.5,
+        "tasksWithEveryEvidence": 9,
+        "tasksAtOrAbove90Percent": 9
+      },
+      "tasks": [
+        {
+          "id": "q01",
+          "materialTokens": 1087,
+          "cut": false,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:adr-0003",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:req-001",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-backup-retention",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-var-backup-retention",
+              "as": "text"
+            }
+          ],
+          "missing": []
+        },
+        {
+          "id": "q02",
+          "materialTokens": 1087,
+          "cut": false,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:tf-backup-retention",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-var-backup-retention",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:runbook-backups",
+              "as": "text"
+            }
+          ],
+          "missing": []
+        },
+        {
+          "id": "q03",
+          "materialTokens": 1087,
+          "cut": false,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:tf-deletion-protection",
+              "as": "text"
+            }
+          ],
+          "missing": []
+        },
+        {
+          "id": "q04",
+          "materialTokens": 1087,
+          "cut": false,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:adr-0005",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:req-002",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-multi-az",
+              "as": "text"
+            }
+          ],
+          "missing": []
+        },
+        {
+          "id": "q05",
+          "materialTokens": 1087,
+          "cut": false,
+          "evidenceRecall": 0.5,
+          "held": [
+            {
+              "evidenceId": "ev:req-001",
+              "as": "text"
+            }
+          ],
+          "missing": [
+            "ev:wiki-dr-policy"
+          ]
+        },
+        {
+          "id": "q06",
+          "materialTokens": 1087,
+          "cut": false,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:tf-sg-description",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-sg-ingress-from-port",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-sg-ingress-to-port",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-sg-ingress-protocol",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-sg-ingress-security-groups",
+              "as": "text"
+            }
+          ],
+          "missing": []
+        },
+        {
+          "id": "q07",
+          "materialTokens": 1087,
+          "cut": false,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:issue-ord-57",
+              "as": "text"
+            }
+          ],
+          "missing": []
+        },
+        {
+          "id": "q08",
+          "materialTokens": 1087,
+          "cut": false,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:readme",
+              "as": "text"
+            }
+          ],
+          "missing": []
+        },
+        {
+          "id": "q09",
+          "materialTokens": 1087,
+          "cut": false,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:tf-ecs-desired-count",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-ecs-cluster",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-var-ecs-cluster-arn",
+              "as": "text"
+            }
+          ],
+          "missing": []
+        },
+        {
+          "id": "q10",
+          "materialTokens": 1087,
+          "cut": false,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:tf-db-storage-encrypted",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-db-engine",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-db-instance-class",
+              "as": "text"
+            }
+          ],
+          "missing": []
+        }
+      ]
+    },
+    {
+      "arm": "unindexed_agent",
+      "description": "The documents that hold a word of the question, those with most of its words first, whole, until the budget of a context is spent. A stand-in for an agent that has the files and no index: one keyword pass, with no model that decides what to read next.",
+      "summary": {
+        "materialTokens": {
+          "mean": 906.3,
+          "min": 662,
+          "max": 1087
+        },
+        "meanEvidenceRecall": 0.917,
+        "minEvidenceRecall": 0.5,
+        "tasksWithEveryEvidence": 8,
+        "tasksAtOrAbove90Percent": 8
+      },
+      "tasks": [
+        {
+          "id": "q01",
+          "materialTokens": 870,
+          "cut": false,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:adr-0003",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:req-001",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-backup-retention",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-var-backup-retention",
+              "as": "text"
+            }
+          ],
+          "missing": []
+        },
+        {
+          "id": "q02",
+          "materialTokens": 843,
+          "cut": false,
+          "evidenceRecall": 0.667,
+          "held": [
+            {
+              "evidenceId": "ev:tf-var-backup-retention",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:runbook-backups",
+              "as": "text"
+            }
+          ],
+          "missing": [
+            "ev:tf-backup-retention"
+          ]
+        },
+        {
+          "id": "q03",
+          "materialTokens": 1087,
+          "cut": false,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:tf-deletion-protection",
+              "as": "text"
+            }
+          ],
+          "missing": []
+        },
+        {
+          "id": "q04",
+          "materialTokens": 662,
+          "cut": false,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:adr-0005",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:req-002",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-multi-az",
+              "as": "text"
+            }
+          ],
+          "missing": []
+        },
+        {
+          "id": "q05",
+          "materialTokens": 843,
+          "cut": false,
+          "evidenceRecall": 0.5,
+          "held": [
+            {
+              "evidenceId": "ev:req-001",
+              "as": "text"
+            }
+          ],
+          "missing": [
+            "ev:wiki-dr-policy"
+          ]
+        },
+        {
+          "id": "q06",
+          "materialTokens": 1087,
+          "cut": false,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:tf-sg-description",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-sg-ingress-from-port",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-sg-ingress-to-port",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-sg-ingress-protocol",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-sg-ingress-security-groups",
+              "as": "text"
+            }
+          ],
+          "missing": []
+        },
+        {
+          "id": "q07",
+          "materialTokens": 855,
+          "cut": false,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:issue-ord-57",
+              "as": "text"
+            }
+          ],
+          "missing": []
+        },
+        {
+          "id": "q08",
+          "materialTokens": 796,
+          "cut": false,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:readme",
+              "as": "text"
+            }
+          ],
+          "missing": []
+        },
+        {
+          "id": "q09",
+          "materialTokens": 933,
+          "cut": false,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:tf-ecs-desired-count",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-ecs-cluster",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-var-ecs-cluster-arn",
+              "as": "text"
+            }
+          ],
+          "missing": []
+        },
+        {
+          "id": "q10",
+          "materialTokens": 1087,
+          "cut": false,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:tf-db-storage-encrypted",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-db-engine",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-db-instance-class",
+              "as": "text"
+            }
+          ],
+          "missing": []
+        }
+      ]
+    },
+    {
+      "arm": "atlas",
+      "description": "The context `atlas context` returns for the question with its default limits: records, their status, and locators of their evidence. No text of a document.",
+      "summary": {
+        "materialTokens": {
+          "mean": 8949.2,
+          "min": 2947,
+          "max": 11658
+        },
+        "meanEvidenceRecall": 1,
+        "minEvidenceRecall": 1,
+        "tasksWithEveryEvidence": 10,
+        "tasksAtOrAbove90Percent": 10
+      },
+      "tasks": [
+        {
+          "id": "q01",
+          "materialTokens": 6869,
+          "cut": true,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:adr-0003",
+              "as": "locator"
+            },
+            {
+              "evidenceId": "ev:req-001",
+              "as": "locator"
+            },
+            {
+              "evidenceId": "ev:tf-backup-retention",
+              "as": "locator"
+            },
+            {
+              "evidenceId": "ev:tf-var-backup-retention",
+              "as": "locator"
+            }
+          ],
+          "missing": []
+        },
+        {
+          "id": "q02",
+          "materialTokens": 10159,
+          "cut": true,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:tf-backup-retention",
+              "as": "locator"
+            },
+            {
+              "evidenceId": "ev:tf-var-backup-retention",
+              "as": "locator"
+            },
+            {
+              "evidenceId": "ev:runbook-backups",
+              "as": "locator"
+            }
+          ],
+          "missing": []
+        },
+        {
+          "id": "q03",
+          "materialTokens": 9910,
+          "cut": true,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:tf-deletion-protection",
+              "as": "locator"
+            }
+          ],
+          "missing": []
+        },
+        {
+          "id": "q04",
+          "materialTokens": 10159,
+          "cut": true,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:adr-0005",
+              "as": "locator"
+            },
+            {
+              "evidenceId": "ev:req-002",
+              "as": "locator"
+            },
+            {
+              "evidenceId": "ev:tf-multi-az",
+              "as": "locator"
+            }
+          ],
+          "missing": []
+        },
+        {
+          "id": "q05",
+          "materialTokens": 7522,
+          "cut": true,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:wiki-dr-policy",
+              "as": "locator"
+            },
+            {
+              "evidenceId": "ev:req-001",
+              "as": "locator"
+            }
+          ],
+          "missing": []
+        },
+        {
+          "id": "q06",
+          "materialTokens": 10368,
+          "cut": true,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:tf-sg-description",
+              "as": "locator"
+            },
+            {
+              "evidenceId": "ev:tf-sg-ingress-from-port",
+              "as": "locator"
+            },
+            {
+              "evidenceId": "ev:tf-sg-ingress-to-port",
+              "as": "locator"
+            },
+            {
+              "evidenceId": "ev:tf-sg-ingress-protocol",
+              "as": "locator"
+            },
+            {
+              "evidenceId": "ev:tf-sg-ingress-security-groups",
+              "as": "locator"
+            }
+          ],
+          "missing": []
+        },
+        {
+          "id": "q07",
+          "materialTokens": 11658,
+          "cut": true,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:issue-ord-57",
+              "as": "locator"
+            }
+          ],
+          "missing": []
+        },
+        {
+          "id": "q08",
+          "materialTokens": 10225,
+          "cut": true,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:readme",
+              "as": "locator"
+            }
+          ],
+          "missing": []
+        },
+        {
+          "id": "q09",
+          "materialTokens": 2947,
+          "cut": true,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:tf-ecs-desired-count",
+              "as": "locator"
+            },
+            {
+              "evidenceId": "ev:tf-ecs-cluster",
+              "as": "locator"
+            },
+            {
+              "evidenceId": "ev:tf-var-ecs-cluster-arn",
+              "as": "locator"
+            }
+          ],
+          "missing": []
+        },
+        {
+          "id": "q10",
+          "materialTokens": 9675,
+          "cut": true,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:tf-db-storage-encrypted",
+              "as": "locator"
+            },
+            {
+              "evidenceId": "ev:tf-db-engine",
+              "as": "locator"
+            },
+            {
+              "evidenceId": "ev:tf-db-instance-class",
+              "as": "locator"
+            }
+          ],
+          "missing": []
+        }
+      ]
+    },
+    {
+      "arm": "atlas_with_text",
+      "description": "The same context with the text behind its locators quoted, as `atlas context --evidence-text` returns it for sources authorized for agent access.",
+      "summary": {
+        "materialTokens": {
+          "mean": 10418.7,
+          "min": 3356,
+          "max": 13468
+        },
+        "meanEvidenceRecall": 1,
+        "minEvidenceRecall": 1,
+        "tasksWithEveryEvidence": 10,
+        "tasksAtOrAbove90Percent": 10
+      },
+      "tasks": [
+        {
+          "id": "q01",
+          "materialTokens": 8114,
+          "cut": true,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:adr-0003",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:req-001",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-backup-retention",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-var-backup-retention",
+              "as": "text"
+            }
+          ],
+          "missing": []
+        },
+        {
+          "id": "q02",
+          "materialTokens": 11790,
+          "cut": true,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:tf-backup-retention",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-var-backup-retention",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:runbook-backups",
+              "as": "text"
+            }
+          ],
+          "missing": []
+        },
+        {
+          "id": "q03",
+          "materialTokens": 11587,
+          "cut": true,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:tf-deletion-protection",
+              "as": "text"
+            }
+          ],
+          "missing": []
+        },
+        {
+          "id": "q04",
+          "materialTokens": 11790,
+          "cut": true,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:adr-0005",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:req-002",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-multi-az",
+              "as": "text"
+            }
+          ],
+          "missing": []
+        },
+        {
+          "id": "q05",
+          "materialTokens": 8953,
+          "cut": true,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:wiki-dr-policy",
+              "as": "locator"
+            },
+            {
+              "evidenceId": "ev:req-001",
+              "as": "text"
+            }
+          ],
+          "missing": []
+        },
+        {
+          "id": "q06",
+          "materialTokens": 12110,
+          "cut": true,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:tf-sg-description",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-sg-ingress-from-port",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-sg-ingress-to-port",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-sg-ingress-protocol",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-sg-ingress-security-groups",
+              "as": "text"
+            }
+          ],
+          "missing": []
+        },
+        {
+          "id": "q07",
+          "materialTokens": 13468,
+          "cut": true,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:issue-ord-57",
+              "as": "text"
+            }
+          ],
+          "missing": []
+        },
+        {
+          "id": "q08",
+          "materialTokens": 11733,
+          "cut": true,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:readme",
+              "as": "text"
+            }
+          ],
+          "missing": []
+        },
+        {
+          "id": "q09",
+          "materialTokens": 3356,
+          "cut": true,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:tf-ecs-desired-count",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-ecs-cluster",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-var-ecs-cluster-arn",
+              "as": "text"
+            }
+          ],
+          "missing": []
+        },
+        {
+          "id": "q10",
+          "materialTokens": 11286,
+          "cut": true,
+          "evidenceRecall": 1,
+          "held": [
+            {
+              "evidenceId": "ev:tf-db-storage-encrypted",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-db-engine",
+              "as": "text"
+            },
+            {
+              "evidenceId": "ev:tf-db-instance-class",
+              "as": "text"
+            }
+          ],
+          "missing": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+address_space      = "10.20.0.0/16"
+log_retention_days = 90
+database_sku_name  = "GP_Standard_D2s_v3"
+redis_sku_name     = "Standard"
+redis_capacity     = 1
+apim_sku_name      = "Standard_1"
+waf_mode           = "Prevention"
+image_tag          = "1.4.0"
+import_schedule    = "0 18 * * 1-5"

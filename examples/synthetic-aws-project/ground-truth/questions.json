@@ -1,0 +1,74 @@
+[
+  {
+    "id": "q01",
+    "question": "Why is the backup retention period 14 days?",
+    "evidenceIds": ["ev:adr-0003", "ev:req-001", "ev:tf-backup-retention", "ev:tf-var-backup-retention"],
+    "recordIds": ["claim:backup-retention-rationale", "decision:adr-0003", "requirement:REQ-001"]
+  },
+  {
+    "id": "q02",
+    "question": "How long are automated database backups kept, and do the documents agree?",
+    "evidenceIds": ["ev:tf-backup-retention", "ev:tf-var-backup-retention", "ev:runbook-backups"],
+    "recordIds": ["claim:backup-retention-value", "claim:backup-retention-conflict"]
+  },
+  {
+    "id": "q03",
+    "question": "Why is deletion protection disabled on the orders database?",
+    "evidenceIds": ["ev:tf-deletion-protection"],
+    "recordIds": ["claim:deletion-protection-value", "claim:deletion-protection-rationale"]
+  },
+  {
+    "id": "q04",
+    "question": "Which requirement does Multi-AZ satisfy, and which decision set it?",
+    "evidenceIds": ["ev:adr-0005", "ev:req-002", "ev:tf-multi-az"],
+    "recordIds": ["decision:adr-0005", "requirement:REQ-002", "claim:multi-az-value"]
+  },
+  {
+    "id": "q05",
+    "question": "What does the disaster recovery policy require of database backups?",
+    "evidenceIds": ["ev:wiki-dr-policy", "ev:req-001"],
+    "recordIds": ["claim:dr-policy-minimum", "constraint:dr-policy"]
+  },
+  {
+    "id": "q06",
+    "question": "Which traffic may reach the orders database?",
+    "evidenceIds": [
+      "ev:tf-sg-description",
+      "ev:tf-sg-ingress-from-port",
+      "ev:tf-sg-ingress-to-port",
+      "ev:tf-sg-ingress-protocol",
+      "ev:tf-sg-ingress-security-groups"
+    ],
+    "recordIds": [
+      "claim:sg-description-value",
+      "claim:sg-ingress-from-port-value",
+      "claim:sg-ingress-to-port-value",
+      "claim:sg-ingress-protocol-value",
+      "claim:sg-ingress-security-groups-value"
+    ]
+  },
+  {
+    "id": "q07",
+    "question": "What does ORD-57 propose, and has it been decided?",
+    "evidenceIds": ["ev:issue-ord-57"],
+    "recordIds": ["claim:backup-retention-35-proposal", "issue:ORD-57"]
+  },
+  {
+    "id": "q08",
+    "question": "What does the orders API depend on?",
+    "evidenceIds": ["ev:readme"],
+    "recordIds": ["component:orders-api", "component:orders-db"]
+  },
+  {
+    "id": "q09",
+    "question": "How many tasks does the orders API service run, and in which cluster?",
+    "evidenceIds": ["ev:tf-ecs-desired-count", "ev:tf-ecs-cluster", "ev:tf-var-ecs-cluster-arn"],
+    "recordIds": ["claim:ecs-desired-count-value", "claim:ecs-cluster-value"]
+  },
+  {
+    "id": "q10",
+    "question": "Is the storage of the orders database encrypted, and which engine and instance class does it use?",
+    "evidenceIds": ["ev:tf-db-storage-encrypted", "ev:tf-db-engine", "ev:tf-db-instance-class"],
+    "recordIds": ["claim:db-storage-encrypted-value", "claim:db-engine-value", "claim:db-instance-class-value"]
+  }
+]

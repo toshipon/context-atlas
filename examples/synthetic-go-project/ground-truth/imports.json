@@ -1,0 +1,39 @@
+{
+  "comment": "Written by hand from the files under source/, never by running an extractor. An import is a file and the directory of the package it names; the module that holds it is the go.mod whose module path is the longest prefix of the import.",
+  "modules": [
+    { "path": "example.com/kura", "manifest": "go.mod", "line": 2 },
+    { "path": "example.com/kura/tools/gen", "manifest": "tools/gen/go.mod", "line": 1 }
+  ],
+  "dependsOn": [["example.com/kura/tools/gen", "example.com/kura", "tools/gen/go.mod", 5]],
+  "imports": [
+    ["cmd/kura/main.go", "internal/api", 8],
+    ["cmd/kura/main.go", "internal/config", 9],
+    ["cmd/kura/main.go", "internal/store", 10],
+    ["internal/api/api.go", "internal/store", 7],
+    ["internal/api/api.go", "pkg/money", 8],
+    ["internal/api/api_test.go", "internal/api", 6],
+    ["internal/api/api_test.go", "internal/store/memstore", 7],
+    ["internal/store/store.go", "pkg/money", 7],
+    ["internal/store/memstore/memstore.go", "internal/store", 7],
+    ["internal/legacy/legacy.go", "pkg/money", 6],
+    ["internal/legacy/legacy.go", "internal/store", 9],
+    ["tools/gen/main.go", "pkg/money", 7],
+    ["tools/gen/main.go", "tools/gen/templates", 8]
+  ],
+  "unresolved": [["internal/legacy/legacy.go", "example.com/kura/internal/removed", 8]],
+  "external": [
+    ["cmd/kura/main.go", "fmt"],
+    ["cmd/kura/main.go", "os"],
+    ["internal/api/api.go", "net/http"],
+    ["internal/api/api.go", "example.com/ledger"],
+    ["internal/api/api_test.go", "testing"],
+    ["internal/store/store.go", "context"],
+    ["internal/store/memstore/memstore.go", "sync"],
+    ["internal/config/config.go", "os"],
+    ["internal/platform/cgo_linux.go", "C"],
+    ["pkg/money/money.go", "strconv"],
+    ["tools/gen/main.go", "os"],
+    ["tools/gen/templates/templates.go", "io"],
+    ["tools/gen/templates/templates.go", "text/template"]
+  ]
+}

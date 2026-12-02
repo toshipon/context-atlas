@@ -1,0 +1,22 @@
+[
+  { "query": "ログの保持日数", "expect": "config:modules/monitoring/var.log_retention_days" },
+  { "query": "監査要件 ログ 保持", "expect": "config:env/prod/terraform.tfvars/log_retention_days" },
+  { "query": "二重起動", "expect": "config:modules/app/azurerm_container_app.main/revision_mode" },
+  { "query": "社内プロキシ", "expect": "resource:modules/network/azurerm_network_security_group.app" },
+  { "query": "コンテナアプリのサイズ", "expect": "config:modules/app/var.container_apps_sizing" },
+  { "query": "Private Endpoint を作成するか", "expect": "config:modules/app/var.enable_private_endpoint" },
+  { "query": "旧ログ用ストレージ", "expect": "config:env/prod/removed.azurerm_storage_account.legacy_logs" },
+  { "query": "命名規約", "expect": "config:env/prod/local.resource_group_name" },
+  { "query": "アドレス空間", "expect": "config:modules/network/var.address_space" },
+  { "query": "サブネットのアドレス範囲", "expect": "config:modules/network/var.subnets" },
+  { "query": "共同作成者", "expect": "resource:env/prod/azurerm_role_assignment.deployer" },
+  { "query": "シークレットを読む権限", "expect": "resource:modules/app/azurerm_role_assignment.vault_reader" },
+  { "query": "WI #4203", "expect": "config:modules/app/azurerm_container_app.main/revision_mode" },
+  { "query": "#4250", "expect": "config:env/prod/removed.azurerm_storage_account.legacy_logs" },
+  { "query": "tsumiki-shared-kv", "expect": "config:env/prod/terraform.tfvars/shared_key_vault_name" },
+  { "query": "監査ログを収集", "expect": "config:modules/monitoring/var.enable_vault_diagnostics" },
+  { "query": "基盤チーム Key Vault", "expect": "resource:env/prod/data.azurerm_key_vault.shared" },
+  { "query": "ストレージアカウント名 ハイフン", "expect": "config:modules/monitoring/local.storage_prefix" },
+  { "query": "バッチ スケールアウト", "expect": "config:env/prod/terraform.tfvars/container_apps_sizing.batch.min_replicas" },
+  { "query": "開発環境 監査ログ 費用", "expect": "config:env/dev/module.monitoring/enable_vault_diagnostics" }
+]

@@ -1,0 +1,84 @@
+$ $RUN/bin/atlas init --dir $RUN/projects/synthetic-aws-project --lang en
+Created .atlas/config.json
+Created .atlas/.gitignore
+Source: this directory, read with the filesystem adapter.
+Next: run "atlas index", then "atlas status".
+[exit 0]
+
+$ $RUN/bin/atlas index --dir $RUN/projects/synthetic-aws-project --lang en
+Indexed 9 of 9 documents
+47 entities, 50 relationships, 38 claims, 54 evidence
+Documents: 9 listed, 9 read, 9 worked through (full: nothing was remembered)
+Wrote .atlas/atlas-index.json
+[exit 0]
+
+$ $RUN/bin/atlas init --dir $RUN/projects/synthetic-aws-project --lang en
+Created .atlas/config.json
+Created .atlas/.gitignore
+Source: this directory, read with the filesystem adapter.
+Next: run "atlas index", then "atlas status".
+[exit 0]
+
+$ $RUN/bin/atlas index --dir $RUN/projects/synthetic-aws-project --lang en
+Indexed 9 of 9 documents
+47 entities, 50 relationships, 38 claims, 54 evidence
+Documents: 9 listed, 9 read, 9 worked through (full: nothing was remembered)
+Wrote .atlas/atlas-index.json
+[exit 0]
+
+$ $RUN/bin/atlas init --dir $RUN/projects/synthetic-aws-project --lang en
+Created .atlas/config.json
+Created .atlas/.gitignore
+Source: this directory, read with the filesystem adapter.
+Next: run "atlas index", then "atlas status".
+[exit 0]
+
+$ $RUN/bin/atlas index --dir $RUN/projects/synthetic-aws-project --lang en
+Indexed 9 of 9 documents
+47 entities, 50 relationships, 38 claims, 54 evidence
+Documents: 9 listed, 9 read, 9 worked through (full: nothing was remembered)
+Wrote .atlas/atlas-index.json
+[exit 0]
+
+$ $RUN/bin/atlas init --dir $RUN/projects/synthetic-aws-project --lang en
+Created .atlas/config.json
+Created .atlas/.gitignore
+Source: this directory, read with the filesystem adapter.
+Next: run "atlas index", then "atlas status".
+[exit 0]
+
+$ $RUN/bin/atlas index --dir $RUN/projects/synthetic-aws-project --lang en
+Indexed 9 of 9 documents
+47 entities, 50 relationships, 38 claims, 54 evidence
+Documents: 9 listed, 9 read, 9 worked through (full: nothing was remembered)
+Wrote .atlas/atlas-index.json
+[exit 0]
+
+$ $RUN/bin/atlas status --dir $RUN/projects/synthetic-aws-project-ground-truth --lang en
+Index: .atlas/atlas-index.json
+39 entities, 44 relationships, 27 claims, 39 evidence from 2 source(s)
+Gaps: 1 unknown, 1 conflict, 2 insufficient_evidence, 0 stale_evidence, 1 inaccessible_evidence
+[exit 0]
+
+$ $RUN/bin/atlas init --dir $RUN/projects/synthetic-aws-project --lang en
+Created .atlas/config.json
+Created .atlas/.gitignore
+Source: this directory, read with the filesystem adapter.
+Next: run "atlas index", then "atlas status".
+[exit 0]
+
+$ $RUN/bin/atlas index --dir $RUN/projects/synthetic-aws-project --lang en
+Indexed 9 of 9 documents
+47 entities, 50 relationships, 38 claims, 54 evidence
+Documents: 9 listed, 9 read, 9 worked through (full: nothing was remembered)
+Wrote .atlas/atlas-index.json
+[exit 0]
+
+$ $RUN/bin/atlas index --dir $RUN/projects/synthetic-aws-project --lang en
+Indexed 9 of 9 documents
+65 entities, 63 relationships, 38 claims, 66 evidence
+Documents: 9 listed, 9 read, 9 worked through (full: the configuration changed)
+Agent extraction: not run. src:project asks for it, and this build has no model provider.
+Wrote .atlas/atlas-index.json
+[exit 0]
+

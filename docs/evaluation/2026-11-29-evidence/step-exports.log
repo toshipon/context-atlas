@@ -1,0 +1,55 @@
+Wrote wiki/README.md and 31 pages, 25 of them with generated text
+The pages of the wiki and what each is about are worked out from the records by fixed rules; a diagram is drawn from the records, or from a flowchart a document draws. What a page says in prose was written by a model from the lines it cites and checked against them: an inference, never a record.
+Wrote s.drawio
+Open it in draw.io. Its icons are named from draw.io's own shape libraries; the file holds no picture.
+24 components in 2 environments, 66 flows.
+Pass --level resources to draw resources instead.
+It holds names, types and statuses of records, and no text of your documents. Look at it before you share it.
+Wrote a.html
+Open it in a browser. It is one file and loads nothing from the network.
+It holds metadata and locators, and no text of your documents.
+Names, descriptions and statements are short pieces of your sources. Look at it before you share it.
+$RUN/x:
+total 7248
+drwxr-xr-x@  5 <user>  <group>      160 Nov 29 12:18 .
+drwx------@ 10 <user>  <group>      320 Nov 29 12:18 ..
+-rw-------@  1 <user>  <group>  3647829 Nov 29 12:18 a.html
+-rw-------@  1 <user>  <group>    59189 Nov 29 12:18 s.drawio
+drwxr-xr-x@ 34 <user>  <group>     1088 Nov 29 12:18 wiki
+
+$RUN/x/wiki:
+total 304
+drwxr-xr-x@ 34 <user>  <group>   1088 Nov 29 12:18 .
+drwxr-xr-x@  5 <user>  <group>    160 Nov 29 12:18 ..
+-rw-------@  1 <user>  <group>   6767 Nov 29 12:18 1-概要.md
+-rw-------@  1 <user>  <group>  11195 Nov 29 12:18 2-システム構成.md
+-rw-------@  1 <user>  <group>   2829 Nov 29 12:18 3-1-為替取込バッチの処理.md
+-rw-------@  1 <user>  <group>   3613 Nov 29 12:18 3-2-価格アラートの処理.md
+-rw-------@  1 <user>  <group>   1621 Nov 29 12:18 3-3-ギフト券発行の申込.md
+-rw-------@  1 <user>  <group>   4190 Nov 29 12:18 3-4-ポートフォリオ登録.md
+-rw-------@  1 <user>  <group>   4324 Nov 29 12:18 3-5-プレミアムプラン課金の申込.md
+-rw-------@  1 <user>  <group>    677 Nov 29 12:18 3-6-口座開設の申込.md
+-rw-------@  1 <user>  <group>    618 Nov 29 12:18 3-7-Zカード連携.md
+-rw-------@  1 <user>  <group>    635 Nov 29 12:18 3-8-Yペイ-API-認可.md
+-rw-------@  1 <user>  <group>   1494 Nov 29 12:18 3-主な処理の流れ.md
+-rw-------@  1 <user>  <group>   3878 Nov 29 12:18 4-1-模擬売買.md
+-rw-------@  1 <user>  <group>    933 Nov 29 12:18 4-10-ログイン.md
+-rw-------@  1 <user>  <group>    969 Nov 29 12:18 4-11-アカウント削除.md
+-rw-------@  1 <user>  <group>   1690 Nov 29 12:18 4-12-ホーム画面.md
+-rw-------@  1 <user>  <group>   1026 Nov 29 12:18 4-13-運営画面.md
+-rw-------@  1 <user>  <group>   1216 Nov 29 12:18 4-14-重複口座検知.md
+-rw-------@  1 <user>  <group>   2134 Nov 29 12:18 4-15-問い合わせ対応.md
+-rw-------@  1 <user>  <group>   1193 Nov 29 12:18 4-16-運営画面のお知らせ一斉送信.md
+-rw-------@  1 <user>  <group>   2426 Nov 29 12:18 4-2-評価額表示.md
+-rw-------@  1 <user>  <group>   3008 Nov 29 12:18 4-3-価格アラート.md
+-rw-------@  1 <user>  <group>   1338 Nov 29 12:18 4-4-配当カレンダー.md
+-rw-------@  1 <user>  <group>    891 Nov 29 12:18 4-5-口座開設フロー.md
+-rw-------@  1 <user>  <group>    921 Nov 29 12:18 4-6-取引銘柄の制限設定.md
+-rw-------@  1 <user>  <group>   1337 Nov 29 12:18 4-7-ギフト券発行フロー.md
+-rw-------@  1 <user>  <group>   3477 Nov 29 12:18 4-8-ポートフォリオ登録.md
+-rw-------@  1 <user>  <group>   2359 Nov 29 12:18 4-9-プレミアムプラン課金.md
+-rw-------@  1 <user>  <group>   1154 Nov 29 12:18 4-機能.md
+-rw-------@  1 <user>  <group>   3125 Nov 29 12:18 5-データと外部連携.md
+-rw-------@  1 <user>  <group>   5649 Nov 29 12:18 6-環境と運用.md
+-rw-------@  1 <user>  <group>   1672 Nov 29 12:18 7-用語集.md
+-rw-------@  1 <user>  <group>   2281 Nov 29 12:18 README.md

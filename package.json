@@ -1,0 +1,35 @@
+{
+  "name": "context-atlas",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Local-first platform for understanding complex projects",
+  "type": "module",
+  "packageManager": "pnpm@10.12.4",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit && tsc --noEmit -p packages/explorer/client && tsc --noEmit -p tests/e2e",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "e2e": "vitest run --config vitest.e2e.config.ts",
+    "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test",
+    "atlas": "go run ./cmd/atlas",
+    "explorer:build": "node packages/explorer/build/write.ts",
+    "overview:check": "node tests/e2e/check-overview.ts"
+  },
+  "devDependencies": {
+    "@context-atlas/explorer": "workspace:*",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.4",
+    "eslint": "^10.15.0",
+    "playwright": "1.65.1",
+    "prettier": "^3.10.1",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,7 @@
+# The questions docs/measurements/ask-speed.md times, about the large synthetic project
+# (go run ./internal/tools/largeproject -scale 12 -sections 300). Do not edit one to make a number come out.
+Overseer はどの環境で有効にしますか？
+本番のデータベースは何日前まで戻せますか？
+ログはどれだけの期間保持しますか？
+WAF を使うと決めたのはなぜですか？
+NAT Gateway について何が決まっていますか？

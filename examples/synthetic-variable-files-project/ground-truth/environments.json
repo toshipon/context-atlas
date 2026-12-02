@@ -1,0 +1,104 @@
+{
+  "about": "Written by hand from what the files under source/ hold, before the rule it measures was written (ADR 0060). One root, infra/, applied with a variable file per environment under infra/env/. For each variable of the root that a variable file of an environment sets (alarm_email is set by none and is not listed), what sets it in each environment: 'set' when the variable file of that environment assigns it, naming the assignment, and 'default' when it does not and the declaration's default is what is left. 'differs' says whether the environments read differently. 'reasons' lists the records that say why the value is what it is, by the entity they come from or lead to, with their status.",
+  "family": "infra/env",
+  "environments": {
+    "dev": "infra/env/dev.tfvars",
+    "prod": "infra/env/prod.tfvars",
+    "stg": "infra/env/stg.tfvars"
+  },
+  "settings": [
+    {
+      "entity": "config:infra/var.api_replicas",
+      "differs": true,
+      "cells": {
+        "dev": {
+          "state": "set",
+          "by": "config:infra/env/dev.tfvars/api_replicas"
+        },
+        "stg": {
+          "state": "set",
+          "by": "config:infra/env/stg.tfvars/api_replicas"
+        },
+        "prod": {
+          "state": "set",
+          "by": "config:infra/env/prod.tfvars/api_replicas"
+        }
+      },
+      "reasons": []
+    },
+    {
+      "entity": "config:infra/var.backup_retention_days",
+      "differs": true,
+      "cells": {
+        "dev": {
+          "state": "default",
+          "declaration": "config:infra/var.backup_retention_days"
+        },
+        "stg": {
+          "state": "default",
+          "declaration": "config:infra/var.backup_retention_days"
+        },
+        "prod": {
+          "state": "set",
+          "by": "config:infra/env/prod.tfvars/backup_retention_days"
+        }
+      },
+      "reasons": [
+        {
+          "entity": "decision:adr-0002",
+          "status": "inference"
+        },
+        {
+          "entity": "decision:adr-0002",
+          "status": "conflict"
+        },
+        {
+          "entity": "issue:LED-12",
+          "status": "proposal"
+        },
+        {
+          "entity": "config:infra/env/prod.tfvars/backup_retention_days",
+          "status": "inference"
+        }
+      ]
+    },
+    {
+      "entity": "config:infra/var.db_instance_class",
+      "differs": true,
+      "cells": {
+        "dev": {
+          "state": "default",
+          "declaration": "config:infra/var.db_instance_class"
+        },
+        "stg": {
+          "state": "set",
+          "by": "config:infra/env/stg.tfvars/db_instance_class"
+        },
+        "prod": {
+          "state": "set",
+          "by": "config:infra/env/prod.tfvars/db_instance_class"
+        }
+      },
+      "reasons": []
+    },
+    {
+      "entity": "config:infra/var.multi_az",
+      "differs": true,
+      "cells": {
+        "dev": {
+          "state": "default",
+          "declaration": "config:infra/var.multi_az"
+        },
+        "stg": {
+          "state": "default",
+          "declaration": "config:infra/var.multi_az"
+        },
+        "prod": {
+          "state": "set",
+          "by": "config:infra/env/prod.tfvars/multi_az"
+        }
+      },
+      "reasons": []
+    }
+  ]
+}

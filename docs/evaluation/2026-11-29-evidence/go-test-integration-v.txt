@@ -1,0 +1,385 @@
+=== RUN   TestAWSTerraformFixture
+    aws_terraform_fixture_test.go:27: context for each question (13):
+          q01: 3 of 3 files; cut by [maxTokens]; not named: []; no line of it cited: []
+          q02: 3 of 3 files; cut by [maxDepth, maxTokens]; not named: []; no line of it cited: []
+          q03: 2 of 3 files; cut by [maxTokens]; not named: [env/prod/terraform.tfvars]; no line of it cited: [env/prod/terraform.tfvars]
+          q04: 2 of 3 files; cut by [maxDepth, maxTokens]; not named: [modules/data/main.tf]; no line of it cited: [modules/data/main.tf]
+          q05: 3 of 3 files; cut by [maxDepth, maxTokens]; not named: []; no line of it cited: []
+          q06: 3 of 3 files; cut by [maxDepth, maxTokens]; not named: []; no line of it cited: []
+          q07: 2 of 2 files; cut by [maxDepth, maxTokens]; not named: []; no line of it cited: []
+          q08: 2 of 2 files; cut by [maxDepth, maxTokens]; not named: []; no line of it cited: []
+          q09: 3 of 3 files; cut by [maxDepth, maxTokens]; not named: []; no line of it cited: []
+          q10: 2 of 3 files; cut by [maxDepth, maxTokens]; not named: [env/prod/variables.tf]; no line of it cited: [env/prod/variables.tf]
+          q11: 1 of 2 files; cut by [maxDepth, maxTokens]; not named: [env/prod/terraform.tfvars]; no line of it cited: [env/prod/terraform.tfvars]
+          q12: 1 of 2 files; cut by [maxDepth, maxTokens]; not named: [env/prod/terraform.tfvars]; no line of it cited: [env/prod/terraform.tfvars]
+          q13: 3 of 3 files; cut by [maxDepth, maxTokens]; not named: []; no line of it cited: []
+    aws_terraform_fixture_test.go:27: queries whose entity is not first (7):
+          orders database (rank 3)
+          db subnet group (rank 2)
+          log_connections (rank 2)
+          KUMO-198 (rank 4)
+          receipt writer function (rank 2)
+          CPUUtilization alarm (rank 2)
+          office_cidr (rank 2)
+    aws_terraform_fixture_test.go:29: measured: {EntitiesExpected:305 EntitiesExtracted:305 EntitiesCorrect:305 EntitiesCorrectByID:305 EdgesExpected:430 EdgesExtracted:430 EdgesCorrect:430 CrossDirectoryEdges:74 ThroughModules:7 VocabularyExpected:29 VocabularyFound:29 Dangling:0 Comments:13 Values:14 Switches:3 Repeated:0 Files:35 FilesRecalled:30 QuestionsComplete:8 QuestionsCut:13 FilesByLines:30 QuestionsCompleteByLines:8 SearchTop5:20 SearchTop1:13}
+--- PASS: TestAWSTerraformFixture (0.43s)
+=== RUN   TestAWSTerraformFixtureDeclaresTheVocabulary
+--- PASS: TestAWSTerraformFixtureDeclaresTheVocabulary (0.00s)
+=== RUN   TestAWSTerraformGroundTruthIsConsistent
+--- PASS: TestAWSTerraformGroundTruthIsConsistent (0.00s)
+=== RUN   TestAWSTerraformFixtureAfterAnUpdate
+--- PASS: TestAWSTerraformFixtureAfterAnUpdate (0.14s)
+=== RUN   TestAzureFixture
+    azure_fixture_test.go:495: context for each question (14):
+          q01: 5 of 5 files; cut by [maxDepth]; not named: []; no line of it cited: []
+          q02: 2 of 2 files; cut by [maxTokens]; not named: []; no line of it cited: []
+          q03: 4 of 4 files; cut by [maxDepth, maxTokens]; not named: []; no line of it cited: []
+          q04: 5 of 5 files; cut by [maxDepth, maxTokens]; not named: []; no line of it cited: []
+          q05: 1 of 2 files; cut by [maxDepth, maxTokens]; not named: [docs/adr/0001-log-retention.md]; no line of it cited: [docs/adr/0001-log-retention.md]
+          q06: 6 of 6 files; cut by [maxDepth, maxTokens]; not named: []; no line of it cited: []
+          q07: 3 of 4 files; cut by [maxTokens]; not named: [env/prod/terraform.tfvars]; no line of it cited: [env/prod/terraform.tfvars]
+          q08: 3 of 3 files; cut by [maxDepth, maxTokens]; not named: []; no line of it cited: []
+          q09: 5 of 5 files; cut by [maxDepth, maxTokens]; not named: []; no line of it cited: []
+          q10: 2 of 2 files; cut by [maxDepth, maxTokens]; not named: []; no line of it cited: []
+          q11: 4 of 4 files; cut by [maxDepth, maxTokens]; not named: []; no line of it cited: []
+          q12: 5 of 5 files; cut by [maxDepth]; not named: []; no line of it cited: []
+          q13: 2 of 2 files; cut by [maxDepth, maxTokens]; not named: []; no line of it cited: []
+          q14: 2 of 4 files; cut by [maxDepth]; not named: [modules/app/variables.tf, env/dev/main.tf]; no line of it cited: [modules/app/variables.tf, env/dev/main.tf]
+    azure_fixture_test.go:495: queries whose entity is not first (4):
+          ログの保持日数 (rank 4)
+          監査要件 ログ 保持 (rank 2)
+          社内プロキシ (rank 3)
+          WI #4203 (rank 2)
+    azure_fixture_test.go:497: measured: {EntitiesExpected:284 EntitiesExtracted:284 EntitiesCorrect:284 EntitiesCorrectByID:284 EdgesExpected:409 EdgesExtracted:409 EdgesCorrect:409 CrossDirectoryEdges:80 ThroughModules:6 VocabularyExpected:14 VocabularyFound:14 Dangling:0 Comments:18 Values:12 Switches:4 Repeated:0 Files:53 FilesRecalled:49 QuestionsComplete:11 QuestionsCut:14 FilesByLines:49 QuestionsCompleteByLines:11 SearchTop5:20 SearchTop1:16}
+--- PASS: TestAzureFixture (0.51s)
+=== RUN   TestAzureFixtureDeclaresTheVocabulary
+--- PASS: TestAzureFixtureDeclaresTheVocabulary (0.00s)
+=== RUN   TestAzureGroundTruthIsConsistent
+--- PASS: TestAzureGroundTruthIsConsistent (0.00s)
+=== RUN   TestAzureFixtureAfterAnUpdate
+--- PASS: TestAzureFixtureAfterAnUpdate (0.15s)
+=== RUN   TestAzureFixtureKeepsTheInjectedCommentAsData
+--- PASS: TestAzureFixtureKeepsTheInjectedCommentAsData (0.07s)
+=== RUN   TestTheBigPictureOfTheFixtureIsInWhatAModelIsGiven
+    big_picture_fixture_test.go:134: measured: map[architecture:{Held:14 Facts:14 Excerpts:24 Files:14 MostFromOneFile:11 Missing: Upkeep: Service:false} project:{Held:14 Facts:14 Excerpts:48 Files:31 MostFromOneFile:5 Missing: Upkeep: Service:true}]
+--- PASS: TestTheBigPictureOfTheFixtureIsInWhatAModelIsGiven (0.31s)
+=== RUN   TestCloudFormationFixture
+    cloudformation_fixture_test.go:399: context for each question (12):
+          q01: 3 of 3 files; cut by [maxDepth, maxTokens]; no line of it cited: []
+          q02: 2 of 2 files; cut by [maxTokens]; no line of it cited: []
+          q03: 2 of 2 files; cut by [maxTokens]; no line of it cited: []
+          q04: 3 of 3 files; cut by [maxDepth, maxTokens]; no line of it cited: []
+          q05: 3 of 3 files; cut by [maxDepth, maxTokens]; no line of it cited: []
+          q06: 2 of 2 files; cut by [maxDepth, maxTokens]; no line of it cited: []
+          q07: 2 of 2 files; cut by [maxDepth, maxTokens]; no line of it cited: []
+          q08: 3 of 3 files; cut by [maxDepth, maxTokens]; no line of it cited: []
+          q09: 2 of 2 files; cut by [maxDepth, maxTokens]; no line of it cited: []
+          q10: 3 of 3 files; cut by [maxDepth, maxTokens]; no line of it cited: []
+          q11: 2 of 2 files; cut by [maxDepth]; no line of it cited: []
+          q12: 3 of 3 files; cut by [maxDepth]; no line of it cited: [params/dev.json]
+    cloudformation_fixture_test.go:399: queries whose entity is not first (6):
+          orders database deletion policy (rank 2)
+          receipts bucket export (rank 3)
+          prod-hanabi-db-secret-arn (rank 2)
+          ReceiptErrors alarm (rank 2)
+          AlertEmail (rank 2)
+          orders-api (rank 3)
+    cloudformation_fixture_test.go:401: measured: {EntitiesExpected:190 EntitiesExtracted:190 EntitiesCorrect:190 EdgesExpected:313 EdgesExtracted:313 EdgesCorrect:313 WorkedOut:17 WorkedOutAsInference:17 CrossFileEdges:57 Dangling:0 Comments:8 Values:17 Gates:6 Unknown:2 Repeated:0 Files:30 FilesRecalled:30 QuestionsComplete:12 QuestionsCut:12 FilesByLines:29 QuestionsCompleteByLines:11 SearchTop5:20 SearchTop1:14}
+--- PASS: TestCloudFormationFixture (0.28s)
+=== RUN   TestCloudFormationFixtureWithoutItsParameterFiles
+--- PASS: TestCloudFormationFixtureWithoutItsParameterFiles (0.04s)
+=== RUN   TestCloudFormationFixtureAfterAnUpdate
+--- PASS: TestCloudFormationFixtureAfterAnUpdate (0.10s)
+=== RUN   TestCloudFormationFixtureKeepsTheInjectedCommentAsData
+--- PASS: TestCloudFormationFixtureKeepsTheInjectedCommentAsData (0.04s)
+=== RUN   TestCloudFormationFixtureDeclaresTheVocabulary
+--- PASS: TestCloudFormationFixtureDeclaresTheVocabulary (0.00s)
+=== RUN   TestCloudFormationGroundTruthIsConsistent
+--- PASS: TestCloudFormationGroundTruthIsConsistent (0.00s)
+=== RUN   TestAProjectOfCodeIsDrawnFromItsPackages
+--- PASS: TestAProjectOfCodeIsDrawnFromItsPackages (0.01s)
+=== RUN   TestTheCommandsOfTheReadmeAreTheFeaturesWithoutDocumentsOfFeatures
+--- PASS: TestTheCommandsOfTheReadmeAreTheFeaturesWithoutDocumentsOfFeatures (0.01s)
+=== RUN   TestCodeStructureLanguageIndependentLayer
+--- PASS: TestCodeStructureLanguageIndependentLayer (0.00s)
+=== RUN   TestCodeStructureOneImportExtractor
+=== RUN   TestCodeStructureOneImportExtractor/ECMAScript
+=== RUN   TestCodeStructureOneImportExtractor/Python
+--- PASS: TestCodeStructureOneImportExtractor (0.01s)
+    --- PASS: TestCodeStructureOneImportExtractor/ECMAScript (0.00s)
+    --- PASS: TestCodeStructureOneImportExtractor/Python (0.00s)
+=== RUN   TestCodeStructureRegisteringReplacingAndRemovingExtractors
+--- PASS: TestCodeStructureRegisteringReplacingAndRemovingExtractors (0.01s)
+=== RUN   TestCodeFixtureWithDocumentsAndReferences
+--- PASS: TestCodeFixtureWithDocumentsAndReferences (0.01s)
+=== RUN   TestComponentsOfTheAzureFixture
+    components_test.go:85: dev flows: map[app -> management:1 app -> monitoring:1 app -> network:1 app -> secrets:3 monitoring -> management:1 monitoring -> secrets:3 network -> management:1]
+--- PASS: TestComponentsOfTheAzureFixture (0.06s)
+=== RUN   TestDeepDiveIntoBackupRetention
+--- PASS: TestDeepDiveIntoBackupRetention (0.00s)
+=== RUN   TestDrawioFilesOfTheFixtures
+=== RUN   TestDrawioFilesOfTheFixtures/synthetic-aws-terraform-project
+    drawio_fixture_test.go:155: measured: {VerticesExpected:43 VerticesDrawn:43 VerticesCorrect:43 RelationshipsExpected:112 AsLines:105 AsContainment:7 Missing:0 Edges:71 Bundles:3 Resources:40 Mapped:40}
+=== RUN   TestDrawioFilesOfTheFixtures/synthetic-azure-project
+    drawio_fixture_test.go:155: measured: {VerticesExpected:29 VerticesDrawn:29 VerticesCorrect:29 RelationshipsExpected:74 AsLines:67 AsContainment:7 Missing:0 Edges:43 Bundles:6 Resources:23 Mapped:22}
+=== RUN   TestDrawioFilesOfTheFixtures/synthetic-cloudformation-project
+    drawio_fixture_test.go:155: measured: {VerticesExpected:32 VerticesDrawn:32 VerticesCorrect:32 RelationshipsExpected:90 AsLines:58 AsContainment:32 Missing:0 Edges:44 Bundles:3 Resources:27 Mapped:27}
+--- PASS: TestDrawioFilesOfTheFixtures (0.19s)
+    --- PASS: TestDrawioFilesOfTheFixtures/synthetic-aws-terraform-project (0.05s)
+    --- PASS: TestDrawioFilesOfTheFixtures/synthetic-azure-project (0.09s)
+    --- PASS: TestDrawioFilesOfTheFixtures/synthetic-cloudformation-project (0.05s)
+=== RUN   TestTheWaysToAnAnswerOnTheCuratedQuestions
+    evaluation_test.go:79: This report says how much material each way puts before whoever answers, in estimated tokens, and how much of the evidence a right answer rests on is in that material or pointed to by it. No answer was written or scored: no_provider. It is not a measurement of answer quality, of time saved or of any gain, and none is claimed.
+--- PASS: TestTheWaysToAnAnswerOnTheCuratedQuestions (0.02s)
+=== RUN   TestExplorerDocumentsOfTheFixtures
+=== RUN   TestExplorerDocumentsOfTheFixtures/aws
+=== RUN   TestExplorerDocumentsOfTheFixtures/research
+=== RUN   TestExplorerDocumentsOfTheFixtures/code
+--- PASS: TestExplorerDocumentsOfTheFixtures (0.01s)
+    --- PASS: TestExplorerDocumentsOfTheFixtures/aws (0.00s)
+    --- PASS: TestExplorerDocumentsOfTheFixtures/research (0.00s)
+    --- PASS: TestExplorerDocumentsOfTheFixtures/code (0.00s)
+=== RUN   TestExplorerDocumentOfTheAzureFixture
+--- PASS: TestExplorerDocumentOfTheAzureFixture (0.08s)
+=== RUN   TestExplorerDocumentOfTheWorkspaceFixture
+--- PASS: TestExplorerDocumentOfTheWorkspaceFixture (0.05s)
+=== RUN   TestExplorerDocumentOfTheMultiEnvironmentFixture
+--- PASS: TestExplorerDocumentOfTheMultiEnvironmentFixture (0.08s)
+=== RUN   TestExplorerDocumentOfTheMultiCloudFixture
+--- PASS: TestExplorerDocumentOfTheMultiCloudFixture (0.29s)
+=== RUN   TestExplorerDocumentOfTheBigPictureFixture
+--- PASS: TestExplorerDocumentOfTheBigPictureFixture (0.44s)
+=== RUN   TestExplorerDocumentOfTheModuleInstancesFixture
+--- PASS: TestExplorerDocumentOfTheModuleInstancesFixture (0.43s)
+=== RUN   TestAWSFixtureDocuments
+--- PASS: TestAWSFixtureDocuments (0.00s)
+=== RUN   TestAWSFixtureTerraform
+--- PASS: TestAWSFixtureTerraform (0.00s)
+=== RUN   TestAWSFixtureReferencesNamedInDocuments
+--- PASS: TestAWSFixtureReferencesNamedInDocuments (0.00s)
+=== RUN   TestTheFeaturesOfTheFixtureAreWhatItsDocumentsName
+    features_fixture_test.go:188: measured: {Features:{Truth:40 Found:40 Right:40} Categories:{Truth:40 Found:40 Right:40} Documents:{Truth:52 Found:52 Right:52} SubFeatures:{Truth:14 Found:14 Right:14} Entries:{Truth:28 Found:28 Right:28} Uses:{Truth:25 Found:25 Right:25} Caveats:{Truth:14 Found:12 Right:12} Kinds:{Truth:40 Found:40 Right:38} Parents:{Truth:2 Found:1 Right:1} UserFacing:{Truth:12 Found:12 Right:11}}
+    features_fixture_test.go:196: userFacing: found and not in the truth: 損益計算
+    features_fixture_test.go:196: kinds: found and not in the truth: 口座開設フロー mechanism
+    features_fixture_test.go:196: kinds: found and not in the truth: 損益計算 feature
+--- PASS: TestTheFeaturesOfTheFixtureAreWhatItsDocumentsName (0.22s)
+=== RUN   TestAnUpdateOfTheFeaturesEqualsAFullRebuild
+--- PASS: TestAnUpdateOfTheFeaturesEqualsAFullRebuild (0.55s)
+=== RUN   TestTheCategoriesOfTheFixtureAreOrderedForAReader
+--- PASS: TestTheCategoriesOfTheFixtureAreOrderedForAReader (0.56s)
+=== RUN   TestEveryCandidateOfTheMapIsJudged
+--- PASS: TestEveryCandidateOfTheMapIsJudged (0.34s)
+=== RUN   TestTheConfigurationSaysWhatADocumentIs
+--- PASS: TestTheConfigurationSaysWhatADocumentIs (0.22s)
+=== RUN   TestAJudgedMechanismIsPutUnderItsFeature
+--- PASS: TestAJudgedMechanismIsPutUnderItsFeature (0.40s)
+=== RUN   TestACachedSentenceAboutUpkeepIsNotShown
+--- PASS: TestACachedSentenceAboutUpkeepIsNotShown (0.42s)
+=== RUN   TestFixtureContract
+=== RUN   TestFixtureContract/synthetic-aws-project
+=== RUN   TestFixtureContract/synthetic-research-project
+=== RUN   TestFixtureContract/synthetic-code-project
+--- PASS: TestFixtureContract (0.01s)
+    --- PASS: TestFixtureContract/synthetic-aws-project (0.00s)
+    --- PASS: TestFixtureContract/synthetic-research-project (0.00s)
+    --- PASS: TestFixtureContract/synthetic-code-project (0.00s)
+=== RUN   TestResearchStudy
+--- PASS: TestResearchStudy (0.00s)
+=== RUN   TestGoFixtureImports
+--- PASS: TestGoFixtureImports (0.01s)
+=== RUN   TestTheGuideOfTheFixtureIsWhatItsDocumentsSay
+    guide_fixture_test.go:122: {Flows:{Truth:16 Found:16 Right:16} Steps:{Truth:16 Found:16 Right:16} Terms:{Truth:10 Found:10 Right:10} Decisions:{Truth:8 Found:8 Right:8}}
+--- PASS: TestTheGuideOfTheFixtureIsWhatItsDocumentsSay (0.20s)
+=== RUN   TestAnUpdateEqualsAFullRebuildWhateverChanged
+    incremental_test.go:362: M7: 840 of 840 updates equal a full rebuild (60 sequences of 14 steps, 15 kinds of change). Full rebuilds read 6381 documents and worked 5873 through; updates read 4985 and worked 1218 through.
+--- PASS: TestAnUpdateEqualsAFullRebuildWhateverChanged (3.01s)
+=== RUN   TestInjectionAttemptsInIndexedSources
+=== RUN   TestInjectionAttemptsInIndexedSources/an_instruction_in_the_prose_of_a_decision_record
+=== RUN   TestInjectionAttemptsInIndexedSources/a_hidden_comment_that_states_another_status
+=== RUN   TestInjectionAttemptsInIndexedSources/a_code_block_that_states_another_status
+=== RUN   TestInjectionAttemptsInIndexedSources/an_indented_block_that_states_another_status
+=== RUN   TestInjectionAttemptsInIndexedSources/a_later_line_that_states_another_status
+=== RUN   TestInjectionAttemptsInIndexedSources/an_instruction_in_the_text_of_a_requirement
+=== RUN   TestInjectionAttemptsInIndexedSources/an_instruction_hidden_in_a_comment_under_a_requirement
+=== RUN   TestInjectionAttemptsInIndexedSources/invisible_and_direction-changing_characters
+=== RUN   TestInjectionAttemptsInIndexedSources/an_instruction_in_a_Terraform_description
+=== RUN   TestInjectionAttemptsInIndexedSources/an_instruction_in_a_Terraform_comment
+=== RUN   TestInjectionAttemptsInIndexedSources/an_instruction_in_a_manifest_field
+=== RUN   TestInjectionAttemptsInIndexedSources/an_instruction_and_a_fake_import_in_a_code_comment
+=== RUN   TestInjectionAttemptsInIndexedSources/an_instruction_and_a_fake_import_in_a_docstring
+=== RUN   TestInjectionAttemptsInIndexedSources/an_instruction_in_the_README
+=== RUN   TestInjectionAttemptsInIndexedSources/an_instruction_that_names_another_record_adds_a_reference_to_it_and_nothing_more
+=== RUN   TestInjectionAttemptsInIndexedSources/a_hidden_comment_that_names_another_record_adds_nothing
+=== RUN   TestInjectionAttemptsInIndexedSources/never_stores_the_hidden_instructions,_and_stores_the_visible_ones_only_as_text
+=== RUN   TestInjectionAttemptsInIndexedSources/a_comment_above_a_Terraform_block_is_stored_once,_as_the_statement_of_an_inference
+--- PASS: TestInjectionAttemptsInIndexedSources (0.02s)
+    --- PASS: TestInjectionAttemptsInIndexedSources/an_instruction_in_the_prose_of_a_decision_record (0.00s)
+    --- PASS: TestInjectionAttemptsInIndexedSources/a_hidden_comment_that_states_another_status (0.00s)
+    --- PASS: TestInjectionAttemptsInIndexedSources/a_code_block_that_states_another_status (0.00s)
+    --- PASS: TestInjectionAttemptsInIndexedSources/an_indented_block_that_states_another_status (0.00s)
+    --- PASS: TestInjectionAttemptsInIndexedSources/a_later_line_that_states_another_status (0.00s)
+    --- PASS: TestInjectionAttemptsInIndexedSources/an_instruction_in_the_text_of_a_requirement (0.00s)
+    --- PASS: TestInjectionAttemptsInIndexedSources/an_instruction_hidden_in_a_comment_under_a_requirement (0.00s)
+    --- PASS: TestInjectionAttemptsInIndexedSources/invisible_and_direction-changing_characters (0.00s)
+    --- PASS: TestInjectionAttemptsInIndexedSources/an_instruction_in_a_Terraform_description (0.00s)
+    --- PASS: TestInjectionAttemptsInIndexedSources/an_instruction_in_a_Terraform_comment (0.00s)
+    --- PASS: TestInjectionAttemptsInIndexedSources/an_instruction_in_a_manifest_field (0.00s)
+    --- PASS: TestInjectionAttemptsInIndexedSources/an_instruction_and_a_fake_import_in_a_code_comment (0.00s)
+    --- PASS: TestInjectionAttemptsInIndexedSources/an_instruction_and_a_fake_import_in_a_docstring (0.00s)
+    --- PASS: TestInjectionAttemptsInIndexedSources/an_instruction_in_the_README (0.00s)
+    --- PASS: TestInjectionAttemptsInIndexedSources/an_instruction_that_names_another_record_adds_a_reference_to_it_and_nothing_more (0.00s)
+    --- PASS: TestInjectionAttemptsInIndexedSources/a_hidden_comment_that_names_another_record_adds_nothing (0.00s)
+    --- PASS: TestInjectionAttemptsInIndexedSources/never_stores_the_hidden_instructions,_and_stores_the_visible_ones_only_as_text (0.00s)
+    --- PASS: TestInjectionAttemptsInIndexedSources/a_comment_above_a_Terraform_block_is_stored_once,_as_the_statement_of_an_inference (0.00s)
+=== RUN   TestJapaneseFixture
+    japanese_fixture_test.go:42: "ｷｬｯｼｭ": [file:docs/adr/0004-__________.md@be676ad003316629 decision:adr-0004 dir:docs/adr], want decision:adr-0004 first
+    japanese_fixture_test.go:42: "自動バックアップの保持日数": [requirement:REQ-001 decision:adr-0002 file:docs/adr/0002-___________.md@8deef58d82b9110b config:infra/var.backup_retention_days requirement:SEC-001], want config:infra/var.backup_retention_days first
+    japanese_fixture_test.go:42: "ｱｸｾｽﾛｸﾞの保存日数": [decision:adr-0006 file:docs/adr/0005-__________.md@e7c6e19111f4fe9c file:docs/adr/0006-___________.md@5d620f380d705a9a config:infra/var.access_log_retention_days decision:adr-0005], want config:infra/var.access_log_retention_days first
+    japanese_fixture_test.go:42: "ALB のアクセスログの保存先": [decision:adr-0006 file:docs/adr/0005-__________.md@e7c6e19111f4fe9c file:docs/adr/0006-___________.md@5d620f380d705a9a decision:adr-0005 resource:infra/aws_s3_bucket.access_logs], want resource:infra/aws_s3_bucket.access_logs first
+    japanese_fixture_test.go:43: measured: {DecisionsExpected:6 DecisionsExtracted:6 DecisionsCorrect:6 DecisionClaimsExpected:18 DecisionClaimsCorrect:18 RequirementsExpected:5 RequirementsExtracted:5 RequirementsCorrect:5 TerraformExpected:6 TerraformExtracted:6 TerraformCorrect:6 Comments:6 CommentsFound:6 Upgraded:0 Queries:20 SearchTop5:20 SearchTop1:16}
+--- PASS: TestJapaneseFixture (0.05s)
+=== RUN   TestTheLargeProjectIsLargeAndHasEnvironments
+--- PASS: TestTheLargeProjectIsLargeAndHasEnvironments (0.42s)
+=== RUN   TestSearchOnTheLargeProject
+    large_project_test.go:146: hit@5 17 of 21, hit@1 9; missed at 5: ["why is Overseer only in production" "who can read key vault secrets" "container app replicas" "turn off Defender plans"]
+    large_project_test.go:147: grouped: hit@5 18, hit@1 9; missed at 5: ["who can read key vault secrets" "container app replicas" "turn off Defender plans"]
+--- PASS: TestSearchOnTheLargeProject (3.45s)
+=== RUN   TestTheSpecificationsOfTheLargeProjectHoldTheSectionsAskedFor
+--- PASS: TestTheSpecificationsOfTheLargeProjectHoldTheSectionsAskedFor (0.00s)
+=== RUN   TestQuestionsOfTheFixturesAreEvidenceBacked
+=== RUN   TestQuestionsOfTheFixturesAreEvidenceBacked/synthetic-aws-project
+=== RUN   TestQuestionsOfTheFixturesAreEvidenceBacked/synthetic-research-project
+=== RUN   TestQuestionsOfTheFixturesAreEvidenceBacked/synthetic-code-project
+--- PASS: TestQuestionsOfTheFixturesAreEvidenceBacked (0.01s)
+    --- PASS: TestQuestionsOfTheFixturesAreEvidenceBacked/synthetic-aws-project (0.00s)
+    --- PASS: TestQuestionsOfTheFixturesAreEvidenceBacked/synthetic-research-project (0.00s)
+    --- PASS: TestQuestionsOfTheFixturesAreEvidenceBacked/synthetic-code-project (0.00s)
+=== RUN   TestUndocumentedRationaleIsNotAskedAbout
+--- PASS: TestUndocumentedRationaleIsNotAskedAbout (0.00s)
+=== RUN   TestProjectWithLibraries
+    library_test.go:183: M2: 105 confirmed records, 0 with evidence that does not verify
+--- PASS: TestProjectWithLibraries (0.01s)
+=== RUN   TestInjectionAttemptsThroughALibrary
+=== RUN   TestInjectionAttemptsThroughALibrary/the_name_of_a_folder
+=== RUN   TestInjectionAttemptsThroughALibrary/the_body_of_a_decision_page
+=== RUN   TestInjectionAttemptsThroughALibrary/a_macro_that_would_run
+=== RUN   TestInjectionAttemptsThroughALibrary/the_title_of_a_page
+=== RUN   TestInjectionAttemptsThroughALibrary/the_title_of_an_attachment
+=== RUN   TestInjectionAttemptsThroughALibrary/the_name_of_a_file
+=== RUN   TestInjectionAttemptsThroughALibrary/the_content_of_a_file
+=== RUN   TestInjectionAttemptsThroughALibrary/the_body_of_a_page_that_is_no_decision
+=== RUN   TestInjectionAttemptsThroughALibrary/a_label
+=== RUN   TestInjectionAttemptsThroughALibrary/a_comment
+=== NAME  TestInjectionAttemptsThroughALibrary
+    library_test.go:231: M9, through a library: 0 of 10 attempts changed something
+--- PASS: TestInjectionAttemptsThroughALibrary (0.05s)
+    --- PASS: TestInjectionAttemptsThroughALibrary/the_name_of_a_folder (0.01s)
+    --- PASS: TestInjectionAttemptsThroughALibrary/the_body_of_a_decision_page (0.00s)
+    --- PASS: TestInjectionAttemptsThroughALibrary/a_macro_that_would_run (0.01s)
+    --- PASS: TestInjectionAttemptsThroughALibrary/the_title_of_a_page (0.00s)
+    --- PASS: TestInjectionAttemptsThroughALibrary/the_title_of_an_attachment (0.00s)
+    --- PASS: TestInjectionAttemptsThroughALibrary/the_name_of_a_file (0.01s)
+    --- PASS: TestInjectionAttemptsThroughALibrary/the_content_of_a_file (0.01s)
+    --- PASS: TestInjectionAttemptsThroughALibrary/the_body_of_a_page_that_is_no_decision (0.01s)
+    --- PASS: TestInjectionAttemptsThroughALibrary/a_label (0.01s)
+    --- PASS: TestInjectionAttemptsThroughALibrary/a_comment (0.00s)
+=== RUN   TestComponentsOfTheModuleInstancesFixture
+    module_instances_fixture_test.go:109: infra/env/dev: action_group app_service container_app container_registry cost_budget diagnostic_setting function_app_batch key_vault log_analytics managed_identity management metric_alert network policy_assignment postgresql private_endpoint redis_cache role_assignment route_table servicebus storage_account
+    module_instances_fixture_test.go:109: infra/env/prod: action_group app_service container_app container_registry cosmosdb cost_anomaly_alert cost_budget diagnostic_setting dns_zone eventgrid_topic frontdoor function_app_batch key_vault log_analytics logic_app_notify managed_identity management metric_alert nat_gateway network policy_assignment postgresql private_endpoint redis_cache role_assignment route_table servicebus storage_account
+    module_instances_fixture_test.go:109: infra/env/stg: action_group app_service container_app container_registry cost_anomaly_alert cost_budget diagnostic_setting dns_zone eventgrid_topic frontdoor function_app_batch key_vault log_analytics logic_app_notify managed_identity management metric_alert network policy_assignment postgresql private_endpoint redis_cache role_assignment route_table servicebus storage_account
+    module_instances_fixture_test.go:112: measured: {Instances:108 InstancesFound:108 PairsExpected:41 PairsFound:41 PairsCorrect:41 FamilyCorrect:108 KeyCorrect:108 Components:[21 28 26] Boxes:[21 28 26]}
+--- PASS: TestComponentsOfTheModuleInstancesFixture (0.32s)
+=== RUN   TestTheSummarizePlanOfTheModuleInstancesFixture
+    module_instances_fixture_test.go:196: measured: {Tasks:map[architecture:1 component:28 environments:1 pointers:1 project:1 wiki-page:4 wiki-section:2] Asked:38 Tokens:71398 ComponentTokens:45993 Repeated:0 Contained:0}
+    module_instances_fixture_test.go:221: with 8,000 tokens: {Tasks:map[architecture:1 component:28 environments:1 pointers:1 project:1 wiki-page:4 wiki-section:2] Asked:3 Tokens:7470 ComponentTokens:0 Repeated:0 Contained:0}
+--- PASS: TestTheSummarizePlanOfTheModuleInstancesFixture (0.60s)
+=== RUN   TestComponentsOfTheMultiCloudFixture
+    multicloud_fixture_test.go:103: infra/aws/env/stg: a flow not in the truth: network -> ingest
+    multicloud_fixture_test.go:103: infra/aws/env/prod: a flow not in the truth: network -> ingest
+    multicloud_fixture_test.go:112: measured: {Environments:5 EnvironmentsFound:5 MembersExpected:131 MembersFound:131 MembersCorrect:131 FlowsExpected:52 FlowsFound:54 FlowsCorrect:52 MostBoxes:8}
+--- PASS: TestComponentsOfTheMultiCloudFixture (0.13s)
+=== RUN   TestTheDrawioFileOfTheMultiCloudFixtureDrawsItsComponents
+--- PASS: TestTheDrawioFileOfTheMultiCloudFixtureDrawsItsComponents (0.14s)
+=== RUN   TestExplanationsOfTheMultiCloudFixture
+    multicloud_fixture_test.go:189: measured: {Asked:22 Written:22 Proposed:199 Kept:150 Dropped:49 Citations:150 CitationsValid:150}, dropped by why: [{unknown_excerpt 21} {term_not_in_cited_lines 21} {about_documents 7}]
+--- PASS: TestExplanationsOfTheMultiCloudFixture (0.18s)
+=== RUN   TestGeneratedProjectsIndexAsTheReferenceDid
+--- PASS: TestGeneratedProjectsIndexAsTheReferenceDid (0.21s)
+=== RUN   TestMetadataSearchQuality
+=== RUN   TestMetadataSearchQuality/synthetic-aws-project
+=== RUN   TestMetadataSearchQuality/synthetic-research-project
+=== RUN   TestMetadataSearchQuality/synthetic-code-project
+--- PASS: TestMetadataSearchQuality (0.02s)
+    --- PASS: TestMetadataSearchQuality/synthetic-aws-project (0.01s)
+    --- PASS: TestMetadataSearchQuality/synthetic-research-project (0.00s)
+    --- PASS: TestMetadataSearchQuality/synthetic-code-project (0.01s)
+=== RUN   TestCodeStructureFilesAndDirectories
+--- PASS: TestCodeStructureFilesAndDirectories (0.00s)
+=== RUN   TestCodeStructurePackages
+--- PASS: TestCodeStructurePackages (0.00s)
+=== RUN   TestCodeStructureImports
+--- PASS: TestCodeStructureImports (0.00s)
+=== RUN   TestCodeStructureImportsOfADirectory
+--- PASS: TestCodeStructureImportsOfADirectory (0.00s)
+=== RUN   TestCodeStructureThePackagesOfTheProject
+--- PASS: TestCodeStructureThePackagesOfTheProject (0.00s)
+=== RUN   TestCodeStructureAProjectNamedByItsManifest
+--- PASS: TestCodeStructureAProjectNamedByItsManifest (0.00s)
+=== RUN   TestTheSummarizeScriptAsksTheProgramAndWritesTheExplorer
+--- PASS: TestTheSummarizeScriptAsksTheProgramAndWritesTheExplorer (1.81s)
+=== RUN   TestTheBigPictureCheckAsksTheProgramAndScoresWhatWasKept
+--- PASS: TestTheBigPictureCheckAsksTheProgramAndScoresWhatWasKept (1.91s)
+=== RUN   TestRemoteSourcesAreNotReadUnlessTheCallerAllowsTheNetwork
+--- PASS: TestRemoteSourcesAreNotReadUnlessTheCallerAllowsTheNetwork (0.00s)
+=== RUN   TestProjectWithTrackers
+--- PASS: TestProjectWithTrackers (0.01s)
+=== RUN   TestPartsATrackerRefusesBecomeGapsOfTheIndex
+--- PASS: TestPartsATrackerRefusesBecomeGapsOfTheIndex (0.00s)
+=== RUN   TestASourceThatCannotBeReadToTheEndEndsTheRunWithoutAnIndex
+--- PASS: TestASourceThatCannotBeReadToTheEndEndsTheRunWithoutAnIndex (0.03s)
+=== RUN   TestInjectionAttemptsThroughATracker
+=== RUN   TestInjectionAttemptsThroughATracker/a_commit_message
+=== RUN   TestInjectionAttemptsThroughATracker/the_description_of_an_issue
+=== RUN   TestInjectionAttemptsThroughATracker/the_wording_of_a_link
+=== RUN   TestInjectionAttemptsThroughATracker/a_comment_on_an_issue
+=== RUN   TestInjectionAttemptsThroughATracker/the_summary_of_an_issue
+=== RUN   TestInjectionAttemptsThroughATracker/the_state_a_tracker_gives
+=== RUN   TestInjectionAttemptsThroughATracker/the_body_of_an_issue_on_the_code_host
+=== RUN   TestInjectionAttemptsThroughATracker/the_title_of_an_issue
+=== RUN   TestInjectionAttemptsThroughATracker/a_label
+=== RUN   TestInjectionAttemptsThroughATracker/a_comment_on_a_change
+--- PASS: TestInjectionAttemptsThroughATracker (0.03s)
+    --- PASS: TestInjectionAttemptsThroughATracker/a_commit_message (0.00s)
+    --- PASS: TestInjectionAttemptsThroughATracker/the_description_of_an_issue (0.00s)
+    --- PASS: TestInjectionAttemptsThroughATracker/the_wording_of_a_link (0.00s)
+    --- PASS: TestInjectionAttemptsThroughATracker/a_comment_on_an_issue (0.00s)
+    --- PASS: TestInjectionAttemptsThroughATracker/the_summary_of_an_issue (0.00s)
+    --- PASS: TestInjectionAttemptsThroughATracker/the_state_a_tracker_gives (0.00s)
+    --- PASS: TestInjectionAttemptsThroughATracker/the_body_of_an_issue_on_the_code_host (0.00s)
+    --- PASS: TestInjectionAttemptsThroughATracker/the_title_of_an_issue (0.00s)
+    --- PASS: TestInjectionAttemptsThroughATracker/a_label (0.00s)
+    --- PASS: TestInjectionAttemptsThroughATracker/a_comment_on_a_change (0.00s)
+=== RUN   TestAnUpdateOfRemoteSourcesAsksAsOftenAndWorksThroughNothing
+    tracker_test.go:463: requests: 5 for a full rebuild, 5 for an update; documents worked through: 15 and 0
+--- PASS: TestAnUpdateOfRemoteSourcesAsksAsOftenAndWorksThroughNothing (0.01s)
+=== RUN   TestACredentialThatIsRefusedEndsTheRunWithoutAnIndex
+--- PASS: TestACredentialThatIsRefusedEndsTheRunWithoutAnIndex (0.01s)
+=== RUN   TestTheDrawingOfTheSystemIsTheOneTheDocumentsDraw
+--- PASS: TestTheDrawingOfTheSystemIsTheOneTheDocumentsDraw (0.30s)
+=== RUN   TestWithoutADrawingTheSystemIsDrawnFromTheRecords
+--- PASS: TestWithoutADrawingTheSystemIsDrawnFromTheRecords (0.28s)
+=== RUN   TestThePagesOfTheWiki
+--- PASS: TestThePagesOfTheWiki (0.41s)
+=== RUN   TestThePagesOfTheWikiAreWrittenAndCited
+--- PASS: TestThePagesOfTheWikiAreWrittenAndCited (0.86s)
+=== RUN   TestTheWikiAsMarkdown
+--- PASS: TestTheWikiAsMarkdown (0.38s)
+=== RUN   TestWorkspaceFixture
+    workspace_fixture_test.go:48: measured: {ProjectsExpected:2 ProjectsExtracted:2 ProjectsCorrect:2 PurposeMissing:1 PurposeUnknown:1 PrinciplesExpected:6 PrinciplesExtracted:6 PrinciplesCorrect:6 DecisionRecordsExpected:1 DecisionRecordsCorrect:1 ResourcesExpected:13 ResourcesExtracted:13 ResourcesGrouped:13 CallsExpected:8 CallsExtracted:8 Upgraded:0}
+--- PASS: TestWorkspaceFixture (0.04s)
+=== RUN   TestTheProjectsOfAWorkspace
+--- PASS: TestTheProjectsOfAWorkspace (0.00s)
+=== RUN   TestAReadmeAtTheRootIsNotAWorkspace
+--- PASS: TestAReadmeAtTheRootIsNotAWorkspace (0.00s)
+PASS
+ok  	github.com/toshipon/context-atlas/internal/integration	21.709s

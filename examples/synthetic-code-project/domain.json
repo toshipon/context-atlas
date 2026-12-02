@@ -1,0 +1,29 @@
+{
+  "id": "code",
+  "version": "0.1.0",
+  "description": "The structure of a code base: directories, files, packages and imports",
+  "entityTypes": [
+    {
+      "name": "code:directory",
+      "description": "A directory of the source tree",
+      "visualization": { "group": "Structure", "shape": "round-rectangle", "color": "#8c8c8c" }
+    },
+    {
+      "name": "code:file",
+      "description": "A file of the source tree",
+      "visualization": { "group": "Structure", "shape": "rectangle", "color": "#4c78a8" }
+    },
+    {
+      "name": "code:package",
+      "extends": "component",
+      "description": "A package declared by a manifest file",
+      "visualization": { "group": "Packages", "shape": "hexagon", "color": "#f58518" }
+    }
+  ],
+  "relationshipTypes": [
+    {
+      "name": "code:imports",
+      "description": "A file imports another file, or the package in a directory, of the project"
+    }
+  ]
+}

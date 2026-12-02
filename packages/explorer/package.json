@@ -1,0 +1,14 @@
+{
+  "name": "@context-atlas/explorer",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./build": "./build/template.ts"
+  },
+  "dependencies": {
+    "rolldown": "1.3.4"
+  }
+}

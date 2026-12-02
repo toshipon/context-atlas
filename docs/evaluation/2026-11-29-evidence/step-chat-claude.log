@@ -1,0 +1,4 @@
+PASS  atlas serve page opens with the chat panel
+PASS  Ask: How long are database backups kept, and why?
+PASS  The page asked nothing but its own server
+3 of 3 steps passed; report $EVIDENCE/aws-served-claude-report.json

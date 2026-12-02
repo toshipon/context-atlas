@@ -1,0 +1,122 @@
+{
+  "mode": "file",
+  "target": "$RUN/projects/synthetic-aws-project",
+  "name": "aws-file",
+  "steps": [
+    {
+      "step": "Overview opens from disk",
+      "ok": true,
+      "title": "Overview · Context Atlas",
+      "statements": 82,
+      "unbacked": 0,
+      "sections": [
+        "summary",
+        "generated-summary",
+        "project",
+        "architecture",
+        "why",
+        "environments",
+        "components",
+        "decisions",
+        "changes",
+        "gaps",
+        "structure",
+        "diagram",
+        "about-index",
+        "kinds"
+      ]
+    },
+    {
+      "step": "Wiki / Overview text names the system (what a newcomer reads first)",
+      "ok": true,
+      "firstChars": "Overview\nWHAT THIS SYSTEM IS\n\nGenerated from the specification and the records: what the system is for, who uses it and its main flows. Every sentence carries its mark and its sources.\n\nNo generated summary. Have one written from the documents of the sources that allow it with the command below; until then, what the records say follows.\n\natlas summarize --provider command --allow-network\n\nMarks: a"
+    },
+    {
+      "step": "Reach config:infra/aws_db_instance.orders/backup_retention_period by following links from the Overview (M3: at most 4 interactions)",
+      "ok": true,
+      "interactions": 1,
+      "path": [
+        "config:infra/aws_db_instance.orders/backup_retention_period"
+      ]
+    },
+    {
+      "step": "Search finds it",
+      "ok": true,
+      "hits": [
+        "config:infra/aws_db_instance.orders/backup_retention_period",
+        "config:infra/var.backup_retention_days",
+        "decision:adr-0003",
+        "file:docs/adr/0003-rds-backup-retention.md",
+        "requirement:REQ-001",
+        "dir:docs/adr",
+        "resource:infra/aws_db_instance.orders"
+      ]
+    },
+    {
+      "step": "Deep Dive of the property: status, evidence, connections, gaps",
+      "ok": false,
+      "heading": "backup_retention_period",
+      "badge": "confirmed fact",
+      "locator": "infra/main.tf:22",
+      "disputed": 0,
+      "gaps": 0,
+      "linkedRecords": [
+        "resource:infra/aws_db_instance.orders",
+        "config:infra/var.backup_retention_days",
+        "resource:infra/aws_security_group.db",
+        "config:infra/aws_db_instance.orders/engine",
+        "config:infra/aws_db_instance.orders/multi_az",
+        "config:infra/aws_db_instance.orders/identifier",
+        "config:infra/aws_db_instance.orders/instance_class",
+        "config:infra/aws_db_instance.orders/allocated_storage",
+        "config:infra/aws_db_instance.orders/storage_encrypted",
+        "config:infra/aws_db_instance.orders/deletion_protection",
+        "config:infra/aws_db_instance.orders/vpc_security_group_ids",
+        "config:infra/aws_security_group.db/name",
+        "config:infra/aws_security_group.db/vpc_id",
+        "config:infra/aws_security_group.db/description",
+        "config:infra/aws_security_group.db/ingress.to_port",
+        "config:infra/aws_security_group.db/ingress.protocol",
+        "config:infra/aws_security_group.db/ingress.from_port",
+        "config:infra/aws_security_group.db/ingress.security_groups"
+      ],
+      "reachesADecision": false,
+      "reachesARequirement": false,
+      "fail": "the Deep Dive names no decision"
+    },
+    {
+      "step": "Context Bridge builds a prompt and copies it",
+      "ok": true,
+      "chars": 21351,
+      "hasQuestion": true,
+      "fenced": true,
+      "hasRetrievalCommand": true,
+      "copiedEqualsPrompt": true
+    },
+    {
+      "step": "Learning: open the mode, answer one question, see the records it rests on",
+      "ok": true,
+      "question": "Which entity is this statement about?",
+      "recordsShownBeforeAnswer": 0,
+      "verdict": "wrong",
+      "restsOn": [
+        {
+          "record": "claim:decision:adr-0003/status",
+          "status": "confirmed_fact",
+          "located": true
+        }
+      ]
+    },
+    {
+      "step": "The page asked the network for nothing",
+      "ok": true,
+      "distinct": [
+        "GET file://<project>/.atlas/explorer.html"
+      ]
+    }
+  ],
+  "requests": [
+    "GET file://<project>/.atlas/explorer.html"
+  ],
+  "consoleErrors": []
+}

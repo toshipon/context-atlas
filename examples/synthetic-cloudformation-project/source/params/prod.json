@@ -1,0 +1,5 @@
+[
+  { "ParameterKey": "Env", "ParameterValue": "prod" },
+  { "ParameterKey": "DbPassword", "UsePreviousValue": true },
+  { "ParameterKey": "DesiredCount", "ParameterValue": "3" }
+]

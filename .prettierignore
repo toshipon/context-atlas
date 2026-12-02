@@ -1,0 +1,19 @@
+pnpm-lock.yaml
+
+# Fixture sources are hashed by evidence records, and ground-truth indexes are stored in the
+# canonical form that serializeIndex produces. Reformatting either breaks the tests.
+examples/*/source/
+examples/*/ground-truth/
+
+# Recorded output of the reference implementation, and the generated JSON Schema.
+testdata/
+schema/
+
+# Documents the explorer is tested with. Written by a test, compared byte for byte.
+packages/explorer/test/golden/
+
+# The explorer page the command line embeds. Written by `pnpm explorer:build`.
+internal/explorerpage/explorer.template.html
+
+# Evidence of a verification run: what the commands printed, kept as they printed it.
+docs/evaluation/*-evidence/

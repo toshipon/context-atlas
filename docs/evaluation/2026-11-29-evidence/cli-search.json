@@ -1,0 +1,108 @@
+{
+  "ok": true,
+  "query": "backup retention",
+  "terms": [
+    "backup",
+    "retention"
+  ],
+  "total": 7,
+  "hits": [
+    {
+      "id": "config:infra/aws_db_instance.orders/backup_retention_period",
+      "type": "configuration",
+      "name": "backup_retention_period",
+      "description": "backup_retention_period of aws_db_instance.orders.",
+      "status": "confirmed_fact",
+      "score": 21.785,
+      "matched": [
+        "id",
+        "name",
+        "configPath",
+        "description",
+        "claim"
+      ],
+      "claimIds": [
+        "claim:config:infra/aws_db_instance.orders/backup_retention_period/value"
+      ],
+      "partClaimIds": [],
+      "why": [
+        {
+          "term": "backup",
+          "field": "name",
+          "word": "backup",
+          "match": "same"
+        },
+        {
+          "term": "retention",
+          "field": "name",
+          "word": "retention",
+          "match": "same"
+        }
+      ]
+    },
+    {
+      "id": "config:infra/var.backup_retention_days",
+      "type": "configuration",
+      "name": "var.backup_retention_days",
+      "description": "Days to keep automated database backups",
+      "status": "confirmed_fact",
+      "score": 21.785,
+      "matched": [
+        "id",
+        "name",
+        "description",
+        "claim"
+      ],
+      "claimIds": [
+        "claim:config:infra/var.backup_retention_days/default"
+      ],
+      "partClaimIds": [],
+      "why": [
+        {
+          "term": "backup",
+          "field": "name",
+          "word": "backup",
+          "match": "same"
+        },
+        {
+          "term": "retention",
+          "field": "name",
+          "word": "retention",
+          "match": "same"
+        }
+      ]
+    },
+    {
+      "id": "decision:adr-0003",
+      "type": "decision",
+      "name": "ADR 0003: Database backup retention",
+      "description": "Set the backup retention period to 14 days.",
+      "status": "confirmed_decision",
+      "score": 21.785,
+      "matched": [
+        "name",
+        "description",
+        "claim"
+      ],
+      "claimIds": [
+        "claim:decision:adr-0003/context",
+        "claim:decision:adr-0003/decision"
+      ],
+      "partClaimIds": [],
+      "why": [
+        {
+          "term": "backup",
+          "field": "name",
+          "word": "backup",
+          "match": "same"
+        },
+        {
+          "term": "retention",
+          "field": "name",
+          "word": "retention",
+          "match": "same"
+        }
+      ]
+    }
+  ]
+}

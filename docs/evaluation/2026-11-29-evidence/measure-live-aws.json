@@ -1,0 +1,342 @@
+{
+ "project": "synthetic-aws-project",
+ "fixture": "synthetic-aws-project",
+ "M13_live": {
+  "queries": 20,
+  "top5": 15,
+  "top1": 11,
+  "expectedEntityNotInIndex": 5,
+  "rows": [
+   {
+    "query": "backup retention",
+    "expect": "config:infra/aws_db_instance.orders/backup_retention_period",
+    "rank": 1,
+    "entityInIndex": true
+   },
+   {
+    "query": "how long are database backups kept",
+    "expect": "config:infra/aws_db_instance.orders/backup_retention_period",
+    "rank": 5,
+    "entityInIndex": true
+   },
+   {
+    "query": "REQ-001",
+    "expect": "requirement:REQ-001",
+    "rank": 1,
+    "entityInIndex": true
+   },
+   {
+    "query": "ADR 0003",
+    "expect": "decision:adr-0003",
+    "rank": 1,
+    "entityInIndex": true
+   },
+   {
+    "query": "why 14 days",
+    "expect": "decision:adr-0003",
+    "rank": 2,
+    "entityInIndex": true
+   },
+   {
+    "query": "deletion protection",
+    "expect": "config:infra/aws_db_instance.orders/deletion_protection",
+    "rank": 1,
+    "entityInIndex": true
+   },
+   {
+    "query": "multi az",
+    "expect": "config:infra/aws_db_instance.orders/multi_az",
+    "rank": 1,
+    "entityInIndex": true
+   },
+   {
+    "query": "availability zone requirement",
+    "expect": "requirement:REQ-002",
+    "rank": 1,
+    "entityInIndex": true
+   },
+   {
+    "query": "security group for the database",
+    "expect": "resource:infra/aws_security_group.db",
+    "rank": 3,
+    "entityInIndex": true
+   },
+   {
+    "query": "orders database instance",
+    "expect": "resource:infra/aws_db_instance.orders",
+    "rank": 1,
+    "entityInIndex": true
+   },
+   {
+    "query": "aws_ecs_service.api",
+    "expect": "resource:infra/aws_ecs_service.api",
+    "rank": 1,
+    "entityInIndex": true
+   },
+   {
+    "query": "disaster recovery policy",
+    "expect": "constraint:dr-policy",
+    "rank": null,
+    "entityInIndex": false
+   },
+   {
+    "query": "ORD-57",
+    "expect": "issue:ORD-57",
+    "rank": null,
+    "entityInIndex": false
+   },
+   {
+    "query": "raise retention to 35 days",
+    "expect": "issue:ORD-57",
+    "rank": null,
+    "entityInIndex": false
+   },
+   {
+    "query": "accidental deletion risk",
+    "expect": "risk:accidental-db-deletion",
+    "rank": null,
+    "entityInIndex": false
+   },
+   {
+    "query": "orders api",
+    "expect": "component:orders-api",
+    "rank": null,
+    "entityInIndex": false
+   },
+   {
+    "query": "desired count",
+    "expect": "config:infra/aws_ecs_service.api/desired_count",
+    "rank": 1,
+    "entityInIndex": true
+   },
+   {
+    "query": "postgres port",
+    "expect": "config:infra/aws_security_group.db/ingress.from_port",
+    "rank": 1,
+    "entityInIndex": true
+   },
+   {
+    "query": "storage encryption",
+    "expect": "config:infra/aws_db_instance.orders/storage_encrypted",
+    "rank": 2,
+    "entityInIndex": true
+   },
+   {
+    "query": "what does the api service run on",
+    "expect": "resource:infra/aws_ecs_service.api",
+    "rank": 1,
+    "entityInIndex": true
+   }
+  ]
+ },
+ "M4_live": {
+  "questions": 10,
+  "by": "evidence locator (path and overlapping lines) of the ground truth",
+  "evidenceWanted": 26,
+  "evidenceFound": 23,
+  "questionsAtOrAbove90Percent": 7,
+  "maxEstimatedTokens": 12240,
+  "rows": [
+   {
+    "id": "q01",
+    "question": "Why is the backup retention period 14 days?",
+    "evidenceWanted": [
+     "ev:adr-0003",
+     "ev:req-001",
+     "ev:tf-backup-retention",
+     "ev:tf-var-backup-retention"
+    ],
+    "found": [
+     "ev:adr-0003",
+     "ev:req-001",
+     "ev:tf-backup-retention",
+     "ev:tf-var-backup-retention"
+    ],
+    "estimatedTokens": 8378,
+    "gaps": 3,
+    "limitsHit": [
+     "maxDepth"
+    ]
+   },
+   {
+    "id": "q02",
+    "question": "How long are automated database backups kept, and do the documents agree?",
+    "evidenceWanted": [
+     "ev:tf-backup-retention",
+     "ev:tf-var-backup-retention",
+     "ev:runbook-backups"
+    ],
+    "found": [
+     "ev:tf-backup-retention",
+     "ev:tf-var-backup-retention"
+    ],
+    "estimatedTokens": 9282,
+    "gaps": 3,
+    "limitsHit": [
+     "maxDepth"
+    ]
+   },
+   {
+    "id": "q03",
+    "question": "Why is deletion protection disabled on the orders database?",
+    "evidenceWanted": [
+     "ev:tf-deletion-protection"
+    ],
+    "found": [
+     "ev:tf-deletion-protection"
+    ],
+    "estimatedTokens": 12053,
+    "gaps": 3,
+    "limitsHit": [
+     "maxDepth"
+    ]
+   },
+   {
+    "id": "q04",
+    "question": "Which requirement does Multi-AZ satisfy, and which decision set it?",
+    "evidenceWanted": [
+     "ev:adr-0005",
+     "ev:req-002",
+     "ev:tf-multi-az"
+    ],
+    "found": [
+     "ev:adr-0005",
+     "ev:req-002",
+     "ev:tf-multi-az"
+    ],
+    "estimatedTokens": 8886,
+    "gaps": 3,
+    "limitsHit": [
+     "maxDepth"
+    ]
+   },
+   {
+    "id": "q05",
+    "question": "What does the disaster recovery policy require of database backups?",
+    "evidenceWanted": [
+     "ev:wiki-dr-policy",
+     "ev:req-001"
+    ],
+    "found": [
+     "ev:req-001"
+    ],
+    "estimatedTokens": 5693,
+    "gaps": 3,
+    "limitsHit": [
+     "maxDepth"
+    ]
+   },
+   {
+    "id": "q06",
+    "question": "Which traffic may reach the orders database?",
+    "evidenceWanted": [
+     "ev:tf-sg-description",
+     "ev:tf-sg-ingress-from-port",
+     "ev:tf-sg-ingress-to-port",
+     "ev:tf-sg-ingress-protocol",
+     "ev:tf-sg-ingress-security-groups"
+    ],
+    "found": [
+     "ev:tf-sg-description",
+     "ev:tf-sg-ingress-from-port",
+     "ev:tf-sg-ingress-to-port",
+     "ev:tf-sg-ingress-protocol",
+     "ev:tf-sg-ingress-security-groups"
+    ],
+    "estimatedTokens": 12240,
+    "gaps": 3,
+    "limitsHit": [
+     "maxDepth"
+    ]
+   },
+   {
+    "id": "q07",
+    "question": "What does ORD-57 propose, and has it been decided?",
+    "evidenceWanted": [
+     "ev:issue-ord-57"
+    ],
+    "found": [
+     "ev:issue-ord-57"
+    ],
+    "estimatedTokens": 9221,
+    "gaps": 3,
+    "limitsHit": [
+     "maxDepth"
+    ]
+   },
+   {
+    "id": "q08",
+    "question": "What does the orders API depend on?",
+    "evidenceWanted": [
+     "ev:readme"
+    ],
+    "found": [],
+    "estimatedTokens": 10262,
+    "gaps": 1,
+    "limitsHit": [
+     "maxDepth"
+    ]
+   },
+   {
+    "id": "q09",
+    "question": "How many tasks does the orders API service run, and in which cluster?",
+    "evidenceWanted": [
+     "ev:tf-ecs-desired-count",
+     "ev:tf-ecs-cluster",
+     "ev:tf-var-ecs-cluster-arn"
+    ],
+    "found": [
+     "ev:tf-ecs-desired-count",
+     "ev:tf-ecs-cluster",
+     "ev:tf-var-ecs-cluster-arn"
+    ],
+    "estimatedTokens": 2907,
+    "gaps": 1,
+    "limitsHit": [
+     "maxDepth"
+    ]
+   },
+   {
+    "id": "q10",
+    "question": "Is the storage of the orders database encrypted, and which engine and instance class does it use?",
+    "evidenceWanted": [
+     "ev:tf-db-storage-encrypted",
+     "ev:tf-db-engine",
+     "ev:tf-db-instance-class"
+    ],
+    "found": [
+     "ev:tf-db-storage-encrypted",
+     "ev:tf-db-engine",
+     "ev:tf-db-instance-class"
+    ],
+    "estimatedTokens": 7363,
+    "gaps": 0,
+    "limitsHit": [
+     "maxDepth"
+    ]
+   }
+  ]
+ },
+ "M10_live": {
+  "search": {
+   "mean_ms": 12.0,
+   "stdev_ms": 0.4,
+   "runs": 20
+  },
+  "context": {
+   "mean_ms": 12.7,
+   "stdev_ms": 0.9,
+   "runs": 20
+  },
+  "index_update_nothing_changed": {
+   "mean_ms": 21.9,
+   "stdev_ms": 1.5,
+   "runs": 20
+  },
+  "index_full": {
+   "mean_ms": 23.8,
+   "stdev_ms": 1.1,
+   "runs": 20
+  }
+ }
+}

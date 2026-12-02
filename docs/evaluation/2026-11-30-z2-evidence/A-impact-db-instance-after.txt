@@ -1,0 +1,21 @@
+aws_db_instance.orders (infra/main.tf) を変えると、コード 18 件・テスト 0 件・文書 7 件に影響します。
+テストなし：これを確かめるテストは記録されていません。
+その中に矛盾が 1 件記録されています。
+この変更に関わる決定・チケット・矛盾：
+  決定「ADR 0003: Database backup retention」：Set the backup retention period to 14 days. [docs/adr/0003-rds-backup-retention.md]
+  未クローズのチケット「ORD-57」：Raise database backup retention to 35 days [issues/ORD-57.json:6]
+  矛盾：docs/runbook.md says 7 days at line 5; the configuration sets 14. [docs/runbook.md:5, infra/main.tf:22, infra/variables.tf:1]
+コードの依存（18）：
+  1  orders-db (README.md)  経由：実装の関係（推測）
+  1  aws_db_instance.orders (infra/main.tf) の設定 9 件（allocated_storage, backup_retention_period, deletion_protection, engine, identifier, instance_class, …）
+  1  aws_security_group.db (infra/main.tf)  経由：割り当ての関係（確定した事実）
+  2  aws_security_group.db (infra/main.tf) の設定 7 件（description, ingress.from_port, ingress.protocol, ingress.security_groups, ingress.to_port, name, …）
+文書（7）：
+  1  docs/risks.md  経由：参照の関係（確定した事実）
+  1  Accidental deletion of the orders database  経由：影響の関係（確定した事実）、参照の関係（確定した事実）
+  2  ADR 0003: Database backup retention  経由：緩和の関係（確定した事実）
+  ほかに文書 4 件（--full ですべて表示）
+完全ではありません。上の一覧は下限です。理由：
+  上の矛盾 1 件は解消していません
+  import を読む抽出器がなく、3 件のファイルの import を解析していません
+    解消するには：それぞれを atlas inspect <id> で確かめ、不明なことや食い違いをソースに書き足します

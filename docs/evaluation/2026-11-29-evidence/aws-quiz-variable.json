@@ -1,0 +1,171 @@
+{
+  "ok": true,
+  "questions": [
+    {
+      "id": "q:claim-subject:cd7795e61128ff52",
+      "level": "recognition",
+      "kind": "multiple_choice",
+      "objective": "Say which entity a recorded fact is about.",
+      "prompt": "Which entity is this statement about?",
+      "given": [
+        {
+          "label": "Statement",
+          "text": "var.backup_retention_days defaults to 14."
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "ingress.to_port",
+          "entityId": "config:infra/aws_security_group.db/ingress.to_port"
+        },
+        {
+          "id": "b",
+          "text": "vpc_id",
+          "entityId": "config:infra/aws_security_group.db/vpc_id"
+        },
+        {
+          "id": "c",
+          "text": "var.backup_retention_days",
+          "entityId": "config:infra/var.backup_retention_days"
+        },
+        {
+          "id": "d",
+          "text": "name",
+          "entityId": "config:infra/aws_security_group.db/name"
+        }
+      ],
+      "difficulty": 2,
+      "reason": "new"
+    },
+    {
+      "id": "q:edge-true-false:e2ddcbb545d843b6",
+      "level": "relationships",
+      "kind": "true_false",
+      "objective": "Say what an entity is connected to, and how.",
+      "prompt": "True or false: this relationship is recorded, with evidence, from the first entity to the second.",
+      "given": [
+        {
+          "label": "From",
+          "text": "backup_retention_period",
+          "entityId": "config:infra/aws_db_instance.orders/backup_retention_period"
+        },
+        {
+          "label": "Relationship type",
+          "text": "references"
+        },
+        {
+          "label": "To",
+          "text": "ingress.protocol",
+          "entityId": "config:infra/aws_security_group.db/ingress.protocol"
+        }
+      ],
+      "options": [
+        {
+          "id": "true",
+          "text": "True"
+        },
+        {
+          "id": "false",
+          "text": "False"
+        }
+      ],
+      "difficulty": 2,
+      "reason": "new"
+    },
+    {
+      "id": "q:impact-dependent:51be00bcd0a4e9f8",
+      "level": "impact",
+      "kind": "multiple_choice",
+      "objective": "Say what a change to an entity reaches, directly or through other entities.",
+      "prompt": "Which of these would a change to this entity reach? A change reaches what has a chain of recorded relationships leading to the entity, directly or through others.",
+      "given": [
+        {
+          "label": "Entity that changes",
+          "text": "var.backup_retention_days",
+          "entityId": "config:infra/var.backup_retention_days"
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "backup_retention_period",
+          "entityId": "config:infra/aws_db_instance.orders/backup_retention_period"
+        },
+        {
+          "id": "b",
+          "text": "var.api_task_definition_arn",
+          "entityId": "config:infra/var.api_task_definition_arn"
+        },
+        {
+          "id": "c",
+          "text": "var.api_security_group_id",
+          "entityId": "config:infra/var.api_security_group_id"
+        },
+        {
+          "id": "d",
+          "text": "var.ecs_cluster_arn",
+          "entityId": "config:infra/var.ecs_cluster_arn"
+        }
+      ],
+      "difficulty": 4,
+      "reason": "new"
+    },
+    {
+      "id": "q:describe:fa6bad65d2ab6bea",
+      "level": "recognition",
+      "kind": "multiple_choice",
+      "objective": "Recognize an entity from its description.",
+      "prompt": "Which entity has this description?",
+      "given": [
+        {
+          "label": "Description",
+          "text": "Days to keep automated database backups"
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "identifier",
+          "entityId": "config:infra/aws_db_instance.orders/identifier"
+        },
+        {
+          "id": "b",
+          "text": "var.backup_retention_days",
+          "entityId": "config:infra/var.backup_retention_days"
+        },
+        {
+          "id": "c",
+          "text": "engine",
+          "entityId": "config:infra/aws_db_instance.orders/engine"
+        },
+        {
+          "id": "d",
+          "text": "deletion_protection",
+          "entityId": "config:infra/aws_db_instance.orders/deletion_protection"
+        }
+      ],
+      "difficulty": 2,
+      "reason": "new"
+    }
+  ],
+  "counts": {
+    "changed": 0,
+    "due": 0,
+    "new": 4,
+    "later": 0
+  },
+  "total": 112,
+  "stale": {
+    "changed": [],
+    "withdrawn": []
+  },
+  "notAsked": {
+    "unknown": 9,
+    "conflict": 0,
+    "inference": 0,
+    "proposal": 0,
+    "insufficientEvidence": 0,
+    "unconfirmedEntity": 0
+  }
+}

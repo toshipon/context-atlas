@@ -1,0 +1,8 @@
+$ $RUN/bin/atlas index --dir $RUN/projects/synthetic-big-picture-project --lang en
+Indexed 107 of 107 documents
+1382 entities, 1845 relationships, 580 claims, 1270 evidence
+Documents: 107 listed, 107 read, 107 worked through (full: nothing was remembered)
+Agent extraction: not run. src:mirai asks for it, and this build has no model provider.
+Wrote .atlas/atlas-index.json
+[exit 0]
+

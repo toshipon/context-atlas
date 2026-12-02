@@ -1,0 +1,3 @@
+[mcp_servers.context-atlas]
+command = "atlas"
+args = ["mcp"]

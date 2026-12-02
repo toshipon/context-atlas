@@ -1,0 +1,124 @@
+%% ミライ資産ノートのシステム構成図。インフラ設計 システム構成 設計書 の 1. 全体構成 を図にしたもの。
+flowchart TB
+  subgraph Internet
+    investor["個人投資家のアプリ<br/>iOS・Android"]
+    console["運営画面<br/>Web ブラウザ"]
+    appstore["App Store<br/>アプリ内課金"]
+    googleplay["Google Play<br/>アプリ内課金"]
+    zpay["Zカード 決済 API<br/>カード決済"]
+    firebase["Firebase Cloud Messaging<br/>Androidプッシュ通知"]
+    applepush["Apple Push Notification<br/>iOSプッシュ通知"]
+    sendgrid["SendGrid<br/>メール配信"]
+    twilio["Twilio<br/>SMS 認証"]
+    sentry["Sentry<br/>エラー監視"]
+    ziplookup["ZipLookup<br/>住所検索 API"]
+  end
+  frontdoor["CDN・WAF<br/>Front Door<br/>・DDoS 対策 ・グローバル負荷分散"]
+  subgraph analytics["Analytics"]
+    lake["Data Lake"]
+    bq["BigQuery"]
+    looker["Looker"]
+  end
+  subgraph devops["DevOps"]
+    actions["GitHub Actions<br/>CI/CD"]
+    registry["Container Registry<br/>イメージの置き場"]
+  end
+  subgraph vnet["Virtual Network（東日本リージョン）"]
+    subgraph agw["Application Gateway Subnet"]
+      apim["API Management"]
+    end
+    subgraph cae["Container Apps Environment"]
+      subgraph apisvc["API Services"]
+        userapi["User API<br/>Container Apps"]
+        api["api<br/>Container Apps"]
+      end
+      subgraph bgsvc["Background Services"]
+        notifier["notifier<br/>Container Apps"]
+        fxjob["spot-fx-feed<br/>Container Apps Job"]
+      end
+    end
+    subgraph datalayer["Data Layer"]
+      db[("PostgreSQL")]
+      migrate["Migration Job<br/>DB マイグレーション"]
+      subgraph zcardapi["Zカード API"]
+        zvault[("Zカード API<br/>クレカ・個人情報保存")]
+        zcache[("Redis<br/>Zカード トークンのキャッシュ")]
+      end
+      subgraph ypay["Yペイ API"]
+        ypcache[("Redis<br/>Yペイ トークンのキャッシュ")]
+        yplog[("yp-requests<br/>Table Storage")]
+      end
+      subgraph account["Storage Account (stmiraiprod)"]
+        assets[("app-assets コンテナ<br/>画像の CDN 配信")]
+        web[("$web コンテナ<br/>Web アプリの CDN 配信")]
+        raw[("raw<br/>Blob Storage")]
+        archive[("archive<br/>Blob Storage")]
+        rejected[("rejected<br/>Blob Storage")]
+        reports[("reports<br/>Blob Storage")]
+        images[("images<br/>Blob Storage")]
+        exports[("exports<br/>Blob Storage")]
+        backups[("backups<br/>Blob Storage")]
+        logs[("logs<br/>Blob Storage")]
+      end
+    end
+    subgraph notify["Notification Layer"]
+      queue["Service Bus"]
+      logic["Logic Apps<br/>メール送信"]
+      hub["Notification Hubs<br/>プッシュ通知の振り分け"]
+    end
+    subgraph secmgmt["Security/Management"]
+      entra["Entra ID External ID<br/>認証基盤"]
+      vault["Key Vault<br/>シークレット管理"]
+      insights["Application Insights"]
+      loganalytics["Log Analytics"]
+      monitor["Azure Monitor<br/>アラート"]
+      defender["Defender for Cloud"]
+      identity["Managed Identity"]
+      policy["Azure Policy"]
+      sentinel["Sentinel<br/>SIEM"]
+    end
+  end
+  investor -->|HTTPS| frontdoor
+  console -->|HTTPS| frontdoor
+  frontdoor -->|Origin Route / Origin Fetch If Not Cached| apim
+  frontdoor -->|Static Content Origin| web
+  frontdoor -->|Origin Fetch| assets
+  apim -->|Load Balance / Admin| userapi
+  apim --> api
+  api -->|SQL Query| db
+  migrate -->|Migrate| db
+  api -->|Charge| zpay
+  zpay -.->|Webhook| api
+  googleplay -.->|Webhook| api
+  db -->|Backup| backups
+  api -->|Enqueue| queue
+  queue -->|Dequeue| notifier
+  notifier -->|Send| hub
+  hub -->|Android Push| firebase
+  hub -->|iOS Push| applepush
+  notifier -->|Mail| logic
+  raw -->|Read File| fxjob
+  fxjob -->|Archive| archive
+  fxjob -->|Reject| rejected
+  fxjob -->|SQL Query| db
+  api -->|Write Report| reports
+  userapi -->|Upload Image| images
+  userapi -->|Export| exports
+  db -->|Daily Export| lake
+  lake --> bq
+  bq --> looker
+  api -->|Token Cache| ypcache
+  api -->|Request Log| yplog
+  actions -->|Push Image| registry
+  registry -->|Pull Image| api
+  api -->|Card Data| zvault
+  api -->|Card Token| zcache
+  logic -->|Send Mail| sendgrid
+  userapi -->|SMS| twilio
+  api -->|Notify| hub
+  api -->|Error Report| sentry
+  userapi -->|Address Lookup| ziplookup
+  investor -->|GET Image| assets
+  console -->|Static Files| web
+  investor -->|In-App Purchase| appstore
+  investor -->|In-App Purchase| googleplay

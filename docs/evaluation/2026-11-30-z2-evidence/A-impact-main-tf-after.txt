@@ -1,0 +1,27 @@
+infra/main.tf を変えると、コード 24 件・テスト 0 件・文書 6 件に影響します。
+テストなし：これを確かめるテストは記録されていません。
+その中に矛盾が 1 件記録されています。
+この変更に関わる決定・チケット・矛盾：
+  決定「ADR 0003: Database backup retention」：Set the backup retention period to 14 days. [docs/adr/0003-rds-backup-retention.md]
+  未クローズのチケット「ORD-57」：Raise database backup retention to 35 days [issues/ORD-57.json:6]
+  矛盾：docs/runbook.md says 7 days at line 5; the configuration sets 14. [docs/runbook.md:5, infra/main.tf:22, infra/variables.tf:1]
+コードの依存（24）：
+  1  infra  経由：一部の関係（確定した事実）
+  1  aws_db_instance.orders (infra/main.tf)  ここで宣言
+  1  aws_ecs_service.api (infra/main.tf)  ここで宣言
+  1  aws_security_group.db (infra/main.tf)  ここで宣言
+  2  aws_db_instance.orders (infra/main.tf) の設定 9 件（allocated_storage, backup_retention_period, deletion_protection, engine, identifier, instance_class, …）
+  2  aws_ecs_service.api (infra/main.tf) の設定 4 件（cluster, desired_count, name, task_definition）
+  2  aws_security_group.db (infra/main.tf) の設定 7 件（description, ingress.from_port, ingress.protocol, ingress.security_groups, ingress.to_port, name, …）
+文書（6）：
+  1  docs/runbook.md  経由：参照の関係（確定した事実）
+  2  docs/risks.md  経由：参照の関係（確定した事実）
+  2  Accidental deletion of the orders database  経由：影響の関係（確定した事実）、参照の関係（確定した事実）
+  ほかに文書 3 件（--full ですべて表示）
+完全ではありません。上の一覧は下限です。理由：
+  上の矛盾 1 件は解消していません
+  import を読む抽出器がなく、4 件のファイルの import を解析していません
+    解消するには：それぞれを atlas inspect <id> で確かめ、不明なことや食い違いをソースに書き足します
+  この種類のエンティティ 6 件には不明として記録されたことがあり、これらも依存している可能性があります：
+    import を読む抽出器がなく、そのうち 6 件のファイルの import を解析していません
+    解消するには：それぞれを atlas inspect <id> で確かめます。不明なことが infra/main.tf への依存かもしれません

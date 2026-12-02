@@ -1,0 +1,2862 @@
+/*
+ * The style sheet of the explorer. docs/design.md says what each part is for.
+ * In this order: tokens, base, the frame of a page, parts, statements, pages, the diagram.
+ */
+
+/* Tokens. The colours are listed in docs/design.md, and a test holds the two together. */
+:root {
+  color-scheme: light dark;
+  --paper: #f6f4ee;
+  --surface: #fffefa;
+  --sunken: #eeebe2;
+  --ink: #18212b;
+  --ink-muted: #4a5563;
+  --ink-faint: #5f6975;
+  --line: #dedacd;
+  --line-strong: #8a8778;
+  --grid: #e6e2d7;
+  --accent: #1a4f8b;
+  --accent-ink: #ffffff;
+  --accent-soft: #e2eaf4;
+  --confirmed: #038871;
+  --confirmed-soft: #e0f1ec;
+  --proposed: #5b46c2;
+  --proposed-soft: #ebe8f8;
+  --inferred: #b37903;
+  --inferred-soft: #f6ecd2;
+  --disputed: #b3202a;
+  --disputed-soft: #f8e2e2;
+  --unknown: #5f6873;
+  --unknown-soft: #e9e9e4;
+  --chrome: #15273f;
+  --chrome-ink: #f6f4ee;
+  --chrome-muted: #b8c3d1;
+  --chrome-line: #34496a;
+  --generated: #fbf5e4;
+  --contour: #e2dccb;
+
+  --font-text:
+    system-ui, -apple-system, 'Segoe UI', Roboto, 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP',
+    sans-serif;
+  --font-data:
+    ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  --text-1: 0.75rem;
+  --text-2: 0.8125rem;
+  --text-3: 0.9375rem;
+  --text-4: 1.0625rem;
+  --text-5: 1.75rem;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --radius-1: 0.25rem;
+  --radius-2: 0.5rem;
+  --bar: 3.5rem;
+  --mark-column: 9.75rem;
+  /* The left edge of whatever a model wrote: the line and the colour of an inference. */
+  --generated-edge: 3px dashed var(--inferred);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0f141a;
+    --surface: #161d26;
+    --sunken: #0a0e13;
+    --ink: #e6e9ec;
+    --ink-muted: #a7b0bb;
+    --ink-faint: #8590a0;
+    --line: #27303b;
+    --line-strong: #66727f;
+    --grid: #131a22;
+    --accent: #8cbcf4;
+    --accent-ink: #0b1520;
+    --accent-soft: #1a2b40;
+    --confirmed: #22b5b0;
+    --confirmed-soft: #10302f;
+    --proposed: #8f80f5;
+    --proposed-soft: #232046;
+    --inferred: #d49838;
+    --inferred-soft: #33280f;
+    --disputed: #e0457a;
+    --disputed-soft: #3a1622;
+    --unknown: #8a94a0;
+    --unknown-soft: #222932;
+    --chrome: #1a2940;
+    --chrome-ink: #e6e9ec;
+    --chrome-muted: #b3bdca;
+    --chrome-line: #31476a;
+    --generated: #1c1a13;
+    --contour: #1a222c;
+  }
+}
+
+/* How a record stands: one colour and one line for whatever shows a status. */
+[data-status='confirmed_fact'],
+[data-status='confirmed_decision'],
+[data-badge='confirmed_fact'],
+[data-badge='confirmed_decision'] {
+  --status: var(--confirmed);
+  --status-soft: var(--confirmed-soft);
+  --status-line: solid;
+}
+[data-status='proposal'],
+[data-badge='proposal'] {
+  --status: var(--proposed);
+  --status-soft: var(--proposed-soft);
+  --status-line: dotted;
+}
+[data-status='inference'],
+[data-badge='inference'] {
+  --status: var(--inferred);
+  --status-soft: var(--inferred-soft);
+  --status-line: dashed;
+}
+[data-status='conflict'],
+[data-badge='conflict'] {
+  --status: var(--disputed);
+  --status-soft: var(--disputed-soft);
+  --status-line: dashed;
+}
+[data-status='unknown'],
+[data-badge='unknown'] {
+  --status: var(--unknown);
+  --status-soft: var(--unknown-soft);
+  --status-line: dotted;
+}
+
+/* Base */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--text-3);
+  line-height: 1.55;
+}
+a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+a:hover {
+  text-decoration-color: currentColor;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-1);
+}
+/* A heading or the text of the page takes the keyboard after a jump, and shows no ring. */
+[tabindex='-1']:focus {
+  outline: none;
+}
+code,
+pre,
+textarea {
+  font-family: var(--font-data);
+  font-size: var(--text-2);
+  line-height: 1.5;
+}
+code {
+  overflow-wrap: anywhere;
+}
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  line-height: 1.25;
+}
+h1 {
+  font-size: var(--text-5);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+h3 {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--text-4);
+  font-weight: 650;
+}
+h4,
+.label {
+  margin: var(--space-4) 0 var(--space-1);
+  color: var(--ink-faint);
+  font-size: var(--text-1);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.project-scope > h4 {
+  margin-top: var(--space-5);
+  color: var(--ink);
+  font-size: var(--text-3);
+  letter-spacing: 0;
+  text-transform: none;
+}
+p {
+  margin: var(--space-2) 0;
+}
+.icon {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon__fill {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* Fields and actions */
+input:not([type='radio'], [type='checkbox']),
+textarea,
+button,
+.button {
+  min-height: 2rem;
+  padding: 0.3125rem 0.625rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-1);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--text-3);
+  line-height: 1.3;
+}
+textarea {
+  display: block;
+  width: 100%;
+  font-family: var(--font-data);
+  font-size: var(--text-2);
+  line-height: 1.5;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--ink-faint);
+  opacity: 1;
+}
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+button:hover,
+.button:hover {
+  background: var(--accent-soft);
+}
+.button--primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.button--primary:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+input[type='radio'],
+input[type='checkbox'] {
+  accent-color: var(--accent);
+}
+/* A choice: a label around its radio button or its checkbox. */
+label:has(> input[type='radio']),
+label:has(> input[type='checkbox']) {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  min-height: 1.5rem;
+  cursor: pointer;
+}
+/* The label of a field stands above it. */
+label[for] {
+  display: block;
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--text-2);
+  font-weight: 600;
+}
+
+/* The frame of a page: the bar, the list of sections, the text, the foot */
+.skip {
+  position: absolute;
+  top: -4rem;
+  left: var(--space-2);
+  z-index: 3;
+}
+.skip:focus {
+  top: var(--space-2);
+}
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  min-height: var(--bar);
+  padding: var(--space-2) var(--space-5);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink);
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.brand .icon {
+  width: 1.375rem;
+  height: 1.375rem;
+  color: var(--accent);
+  stroke-width: 1.5;
+}
+.modes {
+  display: flex;
+  gap: var(--space-1);
+}
+.mode {
+  padding: 0.1875rem 0.625rem;
+  border-radius: 999px;
+  color: var(--ink-muted);
+  font-size: var(--text-2);
+  font-weight: 600;
+  text-decoration: none;
+}
+.mode:hover,
+.mode[aria-current] {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+.languages {
+  display: flex;
+  gap: var(--space-1);
+}
+.language {
+  min-height: 1.75rem;
+  padding: 0.125rem 0.5rem;
+  border-color: var(--line);
+  color: var(--ink-muted);
+  font-size: var(--text-2);
+  white-space: nowrap;
+}
+.language[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+.search {
+  display: flex;
+  gap: var(--space-1);
+}
+.search input {
+  width: 21rem;
+  max-width: 100%;
+}
+.shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 90rem;
+  margin: 0 auto;
+  padding: 0 var(--space-5);
+}
+.column {
+  grid-column: -2 / -1;
+  min-width: 0;
+  max-width: 72rem;
+}
+main {
+  counter-reset: section;
+}
+.toc {
+  margin: 0 calc(-1 * var(--space-5));
+  padding: var(--space-2) var(--space-5);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+}
+.toc .label {
+  display: none;
+}
+.toc ol {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: toc;
+}
+.toc button {
+  display: flex;
+  gap: 0.375rem;
+  align-items: baseline;
+  min-height: 1.75rem;
+  padding: 0.125rem 0.5rem;
+  border-color: transparent;
+  background: none;
+  color: var(--ink-muted);
+  font-size: var(--text-2);
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+.toc button::before {
+  flex: none;
+  min-width: 1.5em;
+  color: var(--ink-faint);
+  font-family: var(--font-data);
+  font-size: var(--text-1);
+  font-weight: 400;
+  content: counter(toc, decimal-leading-zero);
+  counter-increment: toc;
+}
+.toc button:hover {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+/* How fresh the page is (ADR 0073): a line under the bar, and a band when it may be old */
+.freshness {
+  padding: var(--space-1) var(--space-5);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-muted);
+  font-size: var(--text-2);
+}
+.freshness__line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+  margin: 0;
+}
+.freshness__band {
+  max-width: 72rem;
+  margin: var(--space-1) 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px dashed var(--inferred);
+  background: var(--inferred-soft);
+  color: var(--ink);
+  font-size: var(--text-2);
+}
+.live-root:empty {
+  display: none;
+}
+.live-root .freshness__band {
+  max-width: none;
+  margin: 0;
+  padding-inline: var(--space-5);
+}
+/* The projects of one server (ADR 0083): the switch in the bar, and what changed since it was
+   last shown */
+.projects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  font-size: var(--text-2);
+}
+.projects__link {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--chrome-line);
+  border-radius: 999px;
+  color: var(--chrome-ink);
+  text-decoration: none;
+}
+.projects__link:hover {
+  border-color: var(--chrome-muted);
+}
+.projects__link[aria-current='page'] {
+  background: var(--chrome-ink);
+  color: var(--chrome);
+  font-weight: 600;
+}
+.seen-root:empty {
+  display: none;
+}
+/* Above the page and the panel, not in the column of either. */
+.seen-root {
+  grid-column: 1 / -1;
+}
+.seen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  align-items: baseline;
+  padding: var(--space-2) var(--space-5);
+  border-bottom: 1px solid var(--line);
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: var(--text-2);
+}
+.seen p {
+  margin: 0;
+}
+.seen__lead {
+  font-weight: 600;
+}
+.seen__counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.seen__close {
+  margin-left: auto;
+}
+footer {
+  margin-top: var(--space-7);
+  padding: var(--space-5) 0 var(--space-7);
+  border-top: 1px solid var(--line);
+  color: var(--ink-muted);
+  font-size: var(--text-2);
+}
+.key {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: var(--space-2) var(--space-5);
+  margin: var(--space-2) 0 var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+.key li {
+  display: grid;
+  grid-template-columns: var(--mark-column) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: baseline;
+}
+.key .badge {
+  justify-self: start;
+}
+
+/* Sections: a numbered label on a rule */
+.section {
+  margin: var(--space-6) 0 var(--space-7);
+  scroll-margin-top: calc(var(--bar) + var(--space-4));
+}
+.section > h2 {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line-strong);
+  font-size: var(--text-2);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.section > h2::before {
+  color: var(--ink-faint);
+  font-family: var(--font-data);
+  font-weight: 400;
+  letter-spacing: 0;
+  content: counter(section, decimal-leading-zero);
+  counter-increment: section;
+}
+.section--head {
+  margin-bottom: var(--space-5);
+}
+.meaning,
+.notice,
+.matched,
+.why,
+.cited-by {
+  max-width: 46rem;
+  color: var(--ink-muted);
+  font-size: var(--text-2);
+}
+
+/* Parts */
+.card,
+.decision,
+.root,
+.hit,
+.gap {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-2);
+  background: var(--surface);
+}
+.callout {
+  display: flex;
+  gap: var(--space-2);
+  max-width: 46rem;
+  margin: var(--space-3) 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-1);
+  background: var(--paper);
+  color: var(--ink-muted);
+  font-size: var(--text-2);
+}
+.callout .icon {
+  margin-top: 0.15rem;
+  color: var(--accent);
+}
+.chip {
+  display: inline-block;
+  padding: 0 0.4375rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink-muted);
+  font-size: var(--text-1);
+  white-space: nowrap;
+}
+.meter {
+  display: block;
+  width: 100%;
+  max-width: 10rem;
+  height: auto;
+}
+.meter__track {
+  fill: var(--sunken);
+  stroke: var(--line);
+}
+.meter__fill {
+  fill: var(--status, var(--accent));
+}
+.list {
+  margin: var(--space-1) 0;
+  padding: 0;
+  list-style: none;
+}
+.list > li {
+  margin: var(--space-1) 0;
+}
+.list > li > .card,
+.list > li > .decision,
+.list > li > .root,
+.list > li > .hit,
+.list > li > .gap {
+  margin: var(--space-2) 0;
+}
+.list .list {
+  margin-left: 0.5rem;
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--line);
+}
+details > summary {
+  color: var(--accent);
+  font-size: var(--text-2);
+  line-height: 1.5rem;
+  cursor: pointer;
+}
+details.more,
+details.quote {
+  display: inline-block;
+}
+pre {
+  max-height: 16em;
+  margin: var(--space-1) 0;
+  padding: var(--space-2) var(--space-3);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-1);
+  background: var(--sunken);
+  text-align: left;
+  white-space: pre-wrap;
+}
+.table-wrap {
+  overflow-x: auto;
+}
+table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+th,
+td {
+  padding: 0.3125rem var(--space-5) 0.3125rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  border-bottom-color: var(--line-strong);
+  color: var(--ink-faint);
+  font-size: var(--text-1);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* The status mark */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  padding: 0.0625rem 0.4375rem 0.0625rem 0.3125rem;
+  border: 1px var(--status-line, solid) var(--status, var(--line-strong));
+  border-radius: var(--radius-1);
+  background: var(--status-soft, var(--surface));
+  color: var(--ink);
+  font-size: var(--text-1);
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.glyph {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  color: var(--status, currentColor);
+}
+.glyph__fill {
+  fill: currentColor;
+}
+.glyph__line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A statement: the mark, the words of the record, where its evidence is */
+.statement {
+  display: grid;
+  grid-template-columns: var(--mark-column) minmax(0, 1fr);
+  gap: 0.125rem var(--space-3);
+  align-items: baseline;
+  padding: 0.25rem 0;
+}
+.statement > .badge {
+  justify-self: start;
+}
+.statement__body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.125rem var(--space-2);
+  min-width: 0;
+}
+.statement > .evidence {
+  grid-column: 2;
+}
+.statement--relationship {
+  color: var(--ink-muted);
+  font-size: var(--text-2);
+}
+/* The edge that says a thing is part of another, above the thing: its mark without a box. */
+.statement--relationship:has(+ .statement) {
+  padding-bottom: 0;
+}
+.statement--relationship:has(+ .statement) > .badge {
+  border-color: transparent;
+  background: none;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+.ref {
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.ref:hover {
+  text-decoration: underline;
+}
+.ref--proposal,
+.ref--inference,
+.ref--conflict,
+.ref--unknown {
+  text-decoration-line: underline;
+  text-decoration-color: var(--status);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.25em;
+}
+.ref--proposal {
+  --status: var(--proposed);
+  text-decoration-style: dotted;
+}
+.ref--inference {
+  --status: var(--inferred);
+  text-decoration-style: dashed;
+}
+.ref--conflict {
+  --status: var(--disputed);
+  text-decoration-style: dashed;
+}
+.ref--unknown {
+  --status: var(--unknown);
+  text-decoration-style: dotted;
+}
+.type,
+.edge-type,
+.about {
+  color: var(--ink-muted);
+  font-size: var(--text-2);
+}
+.type {
+  font-family: var(--font-data);
+  font-size: var(--text-1);
+}
+.config-path {
+  padding: 0 0.3em;
+  border-radius: 3px;
+  background: var(--sunken);
+}
+.description,
+.claim-text {
+  flex: 1 1 20rem;
+  max-width: 46rem;
+}
+.evidence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.125rem var(--space-3);
+  min-width: 0;
+  color: var(--ink-muted);
+  font-size: var(--text-2);
+}
+.evidence--none {
+  color: var(--ink-faint);
+}
+.locator {
+  font-family: var(--font-data);
+  font-size: var(--text-1);
+  overflow-wrap: anywhere;
+}
+a.locator {
+  text-decoration: none;
+}
+a.locator:hover {
+  text-decoration: underline;
+}
+.availability {
+  display: inline-block;
+  margin-left: 0.4em;
+  padding: 0 0.375em;
+  border: 1px dashed var(--disputed);
+  border-radius: 3px;
+  color: var(--ink);
+  font-size: var(--text-1);
+  font-weight: 600;
+}
+.availability--insufficient,
+.availability--stale {
+  border-color: var(--inferred);
+}
+
+/* Gaps: a band on the left in the colour and the line of the kind */
+.gap {
+  border-left: 3px solid var(--inferred);
+}
+.gap--conflict {
+  border-left: 3px dashed var(--disputed);
+}
+.gap--unknown {
+  border-left: 3px dotted var(--unknown);
+}
+.cited-by {
+  margin-left: var(--space-2);
+}
+
+/* Overview: how the index stands */
+.standing-list {
+  display: grid;
+  grid-template-columns: var(--mark-column) max-content minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+  max-width: 34rem;
+  margin: var(--space-3) 0;
+  padding: 0;
+  list-style: none;
+}
+.standing-list li {
+  display: contents;
+}
+.standing-list .badge {
+  justify-self: start;
+}
+.count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  text-align: right;
+}
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin: var(--space-4) 0 0;
+}
+.stats div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.stats dt {
+  color: var(--ink-faint);
+  font-size: var(--text-1);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.stats dd {
+  margin: 0;
+  font-size: var(--text-4);
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+
+/* An entity */
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem var(--space-1);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  font-size: var(--text-2);
+  list-style: none;
+}
+.crumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.crumbs .icon {
+  width: 0.75rem;
+  height: 0.75rem;
+  color: var(--ink-faint);
+}
+.section--entity {
+  margin-top: var(--space-4);
+}
+/* The mark and the kind on one row, then the name, the description, the facts, the evidence. */
+.section--entity > .statement {
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+}
+.section--entity .statement__body {
+  display: contents;
+}
+.section--entity .statement__body > *,
+.section--entity > .statement > .evidence {
+  grid-column: 1 / -1;
+  justify-content: flex-start;
+  max-width: none;
+  text-align: left;
+}
+.section--entity .statement__body > .kind {
+  grid-column: 2;
+  grid-row: 1;
+}
+.section--entity > .statement > .evidence::before {
+  color: var(--ink-faint);
+  font-weight: 600;
+  content: 'Evidence';
+}
+.kind {
+  margin: 0;
+  color: var(--ink-faint);
+  font-size: var(--text-1);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.section--entity .statement__body > .description {
+  max-width: 46rem;
+  margin: 0;
+  font-size: var(--text-4);
+}
+.facts {
+  display: grid;
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-2) 0;
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-2);
+}
+.facts dt {
+  color: var(--ink-faint);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+/* A name of code or of a resource is one long word: it breaks where it must. */
+.facts dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.frontier {
+  font-size: var(--text-2);
+}
+
+/* Search */
+.hit .matched,
+.hit .why,
+.hit .elsewhere {
+  margin: 0 0 0 calc(var(--mark-column) + var(--space-3));
+}
+
+/* Context Bridge: the one place where something leaves the page */
+.bridge {
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-2);
+  background: var(--surface);
+}
+.bridge > p:first-child {
+  max-width: 46rem;
+  margin-top: 0;
+}
+.bridge textarea {
+  margin-bottom: var(--space-3);
+}
+.bridge .prompt {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+.prompt__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin: 0 0 var(--space-2);
+}
+.bridge .prompt textarea {
+  background: var(--sunken);
+}
+.bridge .prompt [data-region='copy-state'] {
+  font-size: var(--text-2);
+  font-weight: 600;
+}
+
+/* The diagram */
+.diagram {
+  max-height: 80vh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-2);
+  background-color: var(--sunken);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 1.5rem 1.5rem;
+  background-attachment: local;
+}
+.diagram svg {
+  display: block;
+  font-family: var(--font-text);
+}
+.diagram a {
+  text-decoration: none;
+}
+.node {
+  fill: var(--surface);
+  stroke: var(--status, var(--line-strong));
+  stroke-width: 1.25;
+}
+.node--inference,
+.node--conflict {
+  stroke-dasharray: 5 3;
+}
+.node--proposal,
+.node--unknown {
+  stroke-dasharray: 1.5 3;
+}
+.node--seed {
+  stroke-width: 2.75;
+}
+.diagram a:hover .node,
+.diagram a:focus-visible .node {
+  fill: var(--accent-soft);
+}
+.diagram a:focus-visible {
+  outline: none;
+}
+/* A flow of the diagram of components is a line: its ring is the ring of every control. */
+.diagram a[data-flow]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.diagram a:focus-visible .node {
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+.node__name {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.node__type {
+  fill: var(--ink-muted);
+  font-family: var(--font-data);
+}
+.edge {
+  fill: none;
+  stroke: var(--status, var(--ink-muted));
+}
+.arrowhead {
+  fill: var(--ink-muted);
+  fill: context-stroke;
+}
+.edge__label {
+  fill: var(--ink-muted);
+  font-family: var(--font-data);
+  paint-order: stroke;
+  stroke: var(--sunken);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  color: var(--ink-muted);
+  font-size: var(--text-2);
+}
+.legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-right: var(--space-4);
+  white-space: nowrap;
+}
+
+/* Wide: the list of sections beside the text, evidence at the end of the row */
+@media (min-width: 64rem) {
+  .shell {
+    grid-template-columns: 12.5rem minmax(0, 1fr);
+    column-gap: var(--space-6);
+  }
+  .toc {
+    position: sticky;
+    top: calc(var(--bar) + var(--space-5));
+    align-self: start;
+    max-height: calc(100vh - var(--bar) - var(--space-6));
+    margin: var(--space-6) 0 0;
+    padding: 0;
+    overflow-y: auto;
+    border-bottom: 0;
+  }
+  .toc .label {
+    display: block;
+    margin: 0 0 var(--space-2);
+    padding: 0 0.5rem;
+  }
+  .toc ol {
+    display: block;
+  }
+  .toc button {
+    width: 100%;
+    white-space: normal;
+  }
+  .statement {
+    grid-template-columns: var(--mark-column) minmax(0, 1fr) minmax(7rem, max-content);
+  }
+  .statement > .evidence {
+    grid-column: 3;
+    justify-content: flex-end;
+    max-width: 26rem;
+    text-align: right;
+  }
+  /* In a card of search the locator goes under the words, which keep the width of the card. */
+  .hit > .statement {
+    grid-template-columns: var(--mark-column) minmax(0, 1fr);
+  }
+  .hit > .statement > .evidence {
+    grid-column: 2;
+    justify-content: flex-start;
+    max-width: none;
+    text-align: left;
+  }
+}
+
+/*
+ * Not wide: the search on a row of its own. The bar is then two rows, so it scrolls away with
+ * the page, and the list of sections stays at the top in its place.
+ */
+@media (max-width: 48rem) {
+  :root {
+    --bar: 2.75rem;
+  }
+  .bar {
+    position: static;
+  }
+  .search {
+    flex: 1 1 100%;
+  }
+  .search input {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+  .toc {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--paper);
+  }
+}
+
+/* Narrow: one column */
+@media (max-width: 40rem) {
+  .bar {
+    padding: var(--space-2) var(--space-4);
+  }
+  .shell {
+    padding: 0 var(--space-4);
+  }
+  .toc {
+    margin: 0 calc(-1 * var(--space-4));
+    padding: var(--space-2) var(--space-4);
+  }
+  .statement,
+  .key li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .statement > .evidence {
+    grid-column: 1;
+  }
+  .hit .matched,
+  .hit .why,
+  .hit .elsewhere {
+    margin-left: 0;
+  }
+  .bridge {
+    padding: var(--space-3) var(--space-4) var(--space-4);
+  }
+  h1 {
+    font-size: 1.5rem;
+  }
+}
+
+/*
+ * Japanese. The faces of the system that hold Japanese come before the generic ones, so that a
+ * system whose own face has no kana does not mix two. Text is set looser, as Japanese is read
+ * with more space between lines; a line does not start with a closing bracket or a small kana
+ * (strict line breaking), and a heading or a label breaks between phrases where the browser can
+ * tell them. Letter spacing for capitals means nothing to kana and is taken back.
+ */
+:root:lang(ja) {
+  --font-text:
+    system-ui, -apple-system, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP',
+    'Noto Sans CJK JP', 'Yu Gothic UI', 'Yu Gothic', Meiryo, sans-serif;
+}
+:root:lang(ja) body {
+  line-height: 1.75;
+  line-break: strict;
+  overflow-wrap: anywhere;
+}
+:root:lang(ja) :is(h1, h2, h3, h4) {
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+  word-break: auto-phrase;
+}
+:root:lang(ja) :is(h2, h4, .label, .chip, .mode) {
+  letter-spacing: 0.04em;
+}
+:root:lang(ja) :is(button, .button, .mode, .chip, .badge) {
+  word-break: keep-all;
+}
+/* The one word the style sheet writes itself. */
+:root:lang(ja) .section--entity > .statement > .evidence::before {
+  content: '根拠';
+}
+
+/* What moves, only for a reader who has not asked for less */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  a,
+  button,
+  input,
+  textarea,
+  .node {
+    transition:
+      background-color 120ms ease-out,
+      border-color 120ms ease-out,
+      color 120ms ease-out,
+      fill 120ms ease-out;
+  }
+}
+/* Learning. The screens are built from the parts above. Right and wrong are said in words and
+   with weight: they are not statuses of a record and have none of the colours of one. */
+.actions,
+.chips,
+.learning-gap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+.actions {
+  margin: var(--space-4) 0 var(--space-2);
+}
+.learning-gap {
+  align-items: baseline;
+}
+.learning-gap__kind {
+  font-weight: 600;
+}
+.learning-gap__ask {
+  font-size: var(--text-2);
+}
+.levels td:first-child {
+  font-weight: 600;
+}
+.levels .meter {
+  width: 10rem;
+  margin-top: 0.4375rem;
+}
+.question {
+  max-width: 46rem;
+  margin: var(--space-4) 0;
+}
+.question__prompt {
+  margin-top: 0;
+  font-size: var(--text-4);
+}
+.shown {
+  min-width: 0;
+}
+.options {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-3) 0;
+}
+.option {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.confidence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-3) 0;
+  color: var(--ink-muted);
+  font-size: var(--text-2);
+}
+.feedback {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line-strong);
+  overflow-wrap: anywhere;
+}
+.feedback h3 {
+  margin-top: var(--space-4);
+}
+.verdict {
+  font-size: var(--text-4);
+}
+
+/* Where an entity is, and the environments set side by side */
+.place {
+  padding: 0 0.3em;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--ink-muted);
+  font-family: var(--font-data);
+  font-size: var(--text-1);
+  white-space: nowrap;
+}
+.more-link,
+.elsewhere {
+  margin: var(--space-2) 0;
+  font-size: var(--text-2);
+}
+.elsewhere {
+  color: var(--ink-muted);
+}
+.pager {
+  display: flex;
+  gap: var(--space-4);
+  margin: var(--space-3) 0;
+  font-size: var(--text-2);
+}
+details.lazy,
+details.rest {
+  margin: var(--space-1) 0;
+}
+.lazy__content {
+  margin-top: var(--space-2);
+}
+.family h3 .action-link {
+  margin-left: var(--space-3);
+  font-size: var(--text-2);
+  font-weight: 400;
+}
+table.compare {
+  min-width: 100%;
+  table-layout: fixed;
+}
+table.compare thead th:first-child {
+  width: max(12rem, 28%);
+}
+table.compare thead th,
+table.compare thead th code {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+/* The name of a setting and why its values differ keep a column wide enough to read across;
+   the cells of the environments share the rest, so that three fit beside it (the interviews of
+   2026-11-30: the names broke a letter a line and STG was cut). */
+table.compare td {
+  min-width: 8rem;
+  overflow-wrap: anywhere;
+}
+table.compare td * {
+  overflow-wrap: anywhere;
+}
+table.compare th.setting-name {
+  min-width: 12rem;
+  overflow-wrap: anywhere;
+}
+table.compare th.setting-name {
+  color: var(--ink);
+  font-family: var(--font-data);
+  font-size: var(--text-2);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: normal;
+}
+tr[data-differs='true'] th.setting-name {
+  border-left: 3px solid var(--accent);
+  padding-left: var(--space-2);
+}
+.setting {
+  margin: var(--space-1) 0;
+}
+.via {
+  display: block;
+  color: var(--ink-muted);
+  font-size: var(--text-1);
+}
+.counterpart {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: baseline;
+}
+/* A cell is narrow: its statements stack, the mark above the words, the locator below. */
+table.compare .statement {
+  grid-template-columns: minmax(0, 1fr);
+}
+table.compare .statement > .evidence {
+  grid-column: 1;
+}
+table.compare .statement__body {
+  overflow-wrap: anywhere;
+}
+/* The value of a cell is what a reader compares: larger than the lines it is set at. */
+table.compare .setting-value {
+  font-family: var(--font-data);
+  font-size: var(--text-4);
+  font-weight: 600;
+}
+
+/* Generated text (ADR 0027): each sentence with its mark and the lines it cites. */
+.explanation {
+  margin: var(--space-3) 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: var(--generated-edge);
+  background: var(--surface);
+}
+.explanation__head {
+  margin: 0 0 var(--space-2);
+}
+.sentences {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+.sentence {
+  margin: 0.25rem 0;
+}
+.sentence .evidence {
+  display: inline;
+  margin-left: 0.25rem;
+}
+pre.command {
+  overflow-x: auto;
+  padding: var(--space-2);
+  background: var(--sunken);
+  font-family: var(--font-data);
+}
+
+/* The map of features (ADR 0029): a card for each feature, by category; an inference. */
+.feature-category {
+  margin: var(--space-4) 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: var(--space-3);
+}
+.feature-category > h3 {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.feature-card {
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-left: 3px dashed var(--inferred);
+  border-radius: var(--radius-1);
+  background: var(--surface);
+  min-width: 0;
+}
+.feature-card > h4 {
+  margin: 0 0 var(--space-2);
+  overflow-wrap: anywhere;
+}
+.feature-card__rows {
+  margin: var(--space-2) 0 0;
+}
+.feature-card__row {
+  margin: var(--space-2) 0 0;
+}
+.feature-card__row > dt {
+  color: var(--ink-muted);
+  font-size: var(--text-2);
+}
+.feature-card__row > dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.feature-card__row ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+.feature-card__line {
+  margin: 0 0 var(--space-2);
+  color: var(--ink-muted);
+  font-size: var(--text-2);
+}
+.feature-card__details > summary {
+  cursor: pointer;
+  font-size: var(--text-2);
+}
+
+/* Roughly how it is built (ADR 0030): a few lines and a small drawing, before the map. */
+.architecture-brief__lines {
+  margin: var(--space-2) 0;
+  padding-left: 1.1rem;
+}
+.architecture-brief__lines li {
+  margin: var(--space-1) 0;
+  overflow-wrap: anywhere;
+}
+.diagram-thumbnail .diagram {
+  max-height: 16rem;
+}
+.diagram-thumbnail .diagram svg {
+  width: 100%;
+  max-width: 48rem;
+  height: auto;
+  max-height: 15.5rem;
+}
+
+/* The main flows (ADR 0037): each a chain of its steps, in the order the document lists them. */
+.flow {
+  margin: var(--space-4) 0;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--confirmed);
+  border-radius: var(--radius-1);
+  background: var(--surface);
+}
+.flow__name {
+  margin: 0 0 var(--space-1);
+  overflow-wrap: anywhere;
+}
+.flow__where,
+.flow__components {
+  margin: var(--space-1) 0;
+  color: var(--ink-muted);
+  font-size: var(--text-2);
+  overflow-wrap: anywhere;
+}
+.flow-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+  padding: 0;
+  list-style: none;
+}
+.flow-step {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+}
+/* The arrow between two steps is drawn, not written: it is not read out or copied. */
+.flow-step + .flow-step::before {
+  content: '→';
+  color: var(--ink-faint);
+}
+.flow-step__box {
+  max-width: 100%;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-2);
+  background: var(--sunken);
+  overflow-wrap: anywhere;
+}
+.flow-step__more {
+  display: inline;
+}
+.flow-step__more > summary {
+  display: inline;
+  cursor: pointer;
+  list-style: none;
+}
+.flow-step__more > summary::-webkit-details-marker {
+  display: none;
+}
+.flow-step__more[open] > summary {
+  display: none;
+}
+.flow-steps__more > summary,
+.flow-operations > summary {
+  cursor: pointer;
+  color: var(--ink-muted);
+  font-size: var(--text-2);
+}
+.flow-step .locator {
+  font-family: var(--font-data);
+  font-size: var(--text-1);
+}
+.term-link {
+  text-decoration-style: dotted;
+}
+
+/* The terms of the service, as the list of terms defines them (ADR 0037). */
+.glossary {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-2) 0;
+}
+.glossary__term > dt {
+  font-weight: 600;
+}
+.glossary__term > dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.glossary__term .locator {
+  font-size: var(--text-1);
+  white-space: nowrap;
+}
+.section--why .reason {
+  display: block;
+  color: var(--ink-muted);
+}
+
+/* The records themselves, folded at the end of the Overview (ADR 0037). */
+details.records {
+  margin: var(--space-6) 0 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+details.records > summary {
+  cursor: pointer;
+  font-size: var(--text-4);
+  font-weight: 600;
+}
+
+/* The features of how the system is built, folded under a heading of their own. */
+.feature-technical {
+  margin: var(--space-4) 0;
+}
+.feature-technical > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.feature-card__description {
+  margin: 0 0 var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+/* What is not a feature a user reaches, by its kind (ADR 0031). */
+.feature-others ul {
+  padding-left: 1.1rem;
+}
+.feature-others li {
+  margin: var(--space-1) 0;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * The wiki (ADR 0039). A page reads like a document: a column of comfortable measure for long
+ * Japanese text, headings that divide it, the numbers of what a sentence cites in small type,
+ * figures as wide as the column, the contents of the wiki on the left.
+ */
+.shell--wiki {
+  grid-template-columns: minmax(0, 1fr);
+}
+.wiki-nav {
+  margin: 0 calc(-1 * var(--space-5));
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-3);
+}
+.wiki-nav .label {
+  margin: 0 0 var(--space-2);
+}
+.wiki-nav ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-nav li {
+  margin: 0;
+}
+.wiki-nav a {
+  display: block;
+  padding: 0.3rem 0.5rem;
+  border-radius: var(--radius-1);
+  color: var(--ink);
+  text-decoration: none;
+  line-height: 1.4;
+}
+.wiki-nav a:hover {
+  background: var(--sunken);
+}
+.wiki-nav a[aria-current='page'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.wiki-nav__children {
+  display: none;
+  margin-left: var(--space-3) !important;
+  border-left: 1px solid var(--line);
+  font-size: var(--text-2);
+}
+.wiki-nav__children--open {
+  display: block;
+}
+.wiki-number {
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+  margin-right: 0.15em;
+}
+[aria-current='page'] .wiki-number {
+  color: inherit;
+}
+.wiki-page {
+  max-width: 46rem;
+  margin: var(--space-6) 0 var(--space-7);
+  font-size: var(--text-4);
+  line-height: 1.9;
+}
+.wiki-page:lang(ja) {
+  line-break: strict;
+  overflow-wrap: anywhere;
+  letter-spacing: 0.02em;
+}
+.wiki-page h1 {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-5);
+  line-height: 1.35;
+}
+.wiki-page h2 {
+  margin: var(--space-6) 0 var(--space-3);
+  padding-bottom: var(--space-1);
+  border-bottom: 1px solid var(--line);
+  font-size: 1.3rem;
+  line-height: 1.4;
+}
+.wiki-crumbs {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-2);
+}
+.wiki-crumbs a {
+  color: var(--ink-muted);
+}
+.wiki-paragraph {
+  margin: 0 0 var(--space-4);
+}
+/*
+ * The measure of prose: about 70 letters a line in English and 37 in Japanese. Figures and
+ * headings keep the width of the column.
+ */
+.wiki-paragraph,
+.wiki-list,
+.wiki-steps,
+.wiki-glossary {
+  max-width: 68ch;
+}
+.wiki-page:lang(ja) :is(.wiki-paragraph, .wiki-list, .wiki-steps, .wiki-glossary) {
+  max-width: 38em;
+}
+/*
+ * What a model wrote (ADR 0053): the dashed edge of an inference in the margin, beside the text,
+ * so that a reader sees where the records end and the generated prose begins without a badge on
+ * every sentence. The text stays where the rest of the page is.
+ */
+.wiki-body [data-generated='true'] {
+  margin-left: calc(-1 * var(--space-4) - 3px);
+  padding-left: var(--space-4);
+  border-left: var(--generated-edge);
+}
+.wiki-body [data-generated='true'] [data-generated='true'] {
+  margin-left: 0;
+  padding-left: 0;
+  border-left: 0;
+}
+.wiki-sentence[title] {
+  cursor: help;
+}
+.wiki-cite {
+  font-size: 0.68em;
+  line-height: 0;
+  margin-left: 0.1em;
+  white-space: nowrap;
+}
+.wiki-cite__mark {
+  color: var(--accent);
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+.wiki-sources,
+.wiki-note {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-2);
+  background: var(--surface);
+  font-size: var(--text-2);
+  line-height: 1.6;
+}
+.wiki-sources summary,
+.wiki-note summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.wiki-sources ul {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-4);
+}
+.wiki-sources li {
+  overflow-wrap: anywhere;
+}
+.wiki-lines,
+.wiki-marks,
+.wiki-count {
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+.wiki-note {
+  border-style: dashed;
+  border-color: var(--inferred);
+  background: var(--inferred-soft);
+}
+.wiki-note .glyph {
+  --status: var(--inferred);
+  margin-right: 0.375rem;
+  vertical-align: -0.0625rem;
+}
+.wiki-note p {
+  margin: var(--space-2) 0 0;
+}
+.wiki-list,
+.wiki-steps {
+  margin: 0 0 var(--space-4);
+  padding-left: 1.6em;
+}
+.wiki-list li,
+.wiki-steps li {
+  margin: 0 0 var(--space-2);
+}
+.wiki-glossary dt {
+  margin-top: var(--space-3);
+  font-weight: 700;
+}
+.wiki-glossary dd {
+  margin: 0 0 var(--space-2) 0;
+}
+.wiki-figure {
+  margin: var(--space-4) 0 var(--space-5);
+}
+/* A figure is drawn on the paper with a faint grid, as the structure diagram is; its boxes on the surface. */
+.wiki-figure__drawing {
+  overflow-x: auto;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-2);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 1.5rem 1.5rem;
+  background-attachment: local;
+}
+.wiki-figure figcaption {
+  margin-top: var(--space-2);
+  color: var(--ink-muted);
+  font-size: var(--text-2);
+  line-height: 1.6;
+}
+.wiki-diagram {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  font-family: var(--font-text);
+}
+.wiki-diagram--steps {
+  max-width: none;
+}
+.wiki-diagram__band {
+  fill: var(--sunken);
+  fill-opacity: 0.55;
+  stroke: none;
+}
+.wiki-diagram__band--aside {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-dasharray: 4 3;
+}
+.wiki-diagram__layer-name {
+  fill: var(--ink-muted);
+  font-weight: 600;
+}
+.wiki-diagram__box {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+}
+[data-role='users'] .wiki-diagram__box,
+[data-role='external'] .wiki-diagram__box {
+  fill: var(--accent-soft);
+}
+[data-role='support'] .wiki-diagram__box {
+  stroke-dasharray: 3 2;
+}
+/* The boundary of the system and the system in its context (ADR 0045). */
+.wiki-diagram__boundary-frame {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.2;
+  stroke-dasharray: 6 4;
+}
+.wiki-diagram__boundary-name {
+  fill: var(--accent);
+  font-weight: 600;
+}
+.wiki-diagram__system-box {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.wiki-operations {
+  margin: 0;
+  padding-left: 1.2em;
+}
+.wiki-diagram__part a:hover .wiki-diagram__box {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.wiki-diagram__part a:focus-visible {
+  outline: none;
+}
+.wiki-diagram__part a:focus-visible .wiki-diagram__box {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+.wiki-diagram__name {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.wiki-diagram__detail {
+  fill: var(--ink-faint);
+}
+.wiki-diagram__line {
+  fill: none;
+  stroke: var(--ink-muted);
+  stroke-width: 1.3;
+}
+[data-inferred='true'] .wiki-diagram__line {
+  stroke-dasharray: 5 3;
+}
+.wiki-diagram__head {
+  fill: var(--ink-muted);
+}
+.wiki-diagram__label {
+  fill: var(--ink);
+}
+.wiki-diagram__label-back {
+  fill: var(--paper);
+  fill-opacity: 0.92;
+}
+.wiki-diagram__lifeline {
+  stroke: var(--line-strong);
+  stroke-dasharray: 4 4;
+}
+.wiki-related {
+  margin-top: var(--space-6);
+}
+.wiki-related ul {
+  padding-left: 1.2em;
+}
+@media (min-width: 64rem) {
+  .shell--wiki {
+    grid-template-columns: 15rem minmax(0, 1fr);
+  }
+  .wiki-nav {
+    position: sticky;
+    top: calc(var(--bar) + var(--space-5));
+    align-self: start;
+    max-height: calc(100vh - var(--bar) - var(--space-6));
+    margin: var(--space-6) 0 0;
+    padding: 0;
+    overflow-y: auto;
+    border-bottom: 0;
+  }
+  .wiki-nav__children {
+    display: block;
+  }
+}
+@media (max-width: 40rem) {
+  .wiki-nav {
+    margin: 0 calc(-1 * var(--space-4));
+    padding: var(--space-2) var(--space-4);
+  }
+  .wiki-body [data-generated='true'] {
+    margin-left: 0;
+    padding-left: var(--space-3);
+  }
+  .wiki-page {
+    margin-top: var(--space-4);
+    font-size: var(--text-3);
+    line-height: 1.85;
+  }
+}
+.wiki-diagram a {
+  text-decoration: none;
+}
+.wiki-detail {
+  margin: 0 0 var(--space-4);
+}
+.wiki-detail > summary {
+  cursor: pointer;
+  color: var(--ink-muted);
+  font-size: var(--text-2);
+}
+.wiki-nav__label {
+  margin: var(--space-2) 0 0;
+  padding: 0.2rem 0.5rem;
+  color: var(--ink-faint);
+  font-size: var(--text-1);
+  font-weight: 600;
+}
+
+/*
+ * The panel of questions (ADR 0048). Served, it stands beside the page on a wide screen and
+ * below it on a narrow one, and stays as the page changes. In the page of a file it is a small
+ * note in the corner, which takes no room from the page.
+ */
+.chat {
+  padding: var(--space-4) var(--space-5);
+  background: var(--surface);
+  font-size: var(--text-2);
+}
+.chat__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-4);
+}
+.chat__lead,
+.chat__dropped {
+  color: var(--ink-muted);
+}
+.chat__turns {
+  margin: var(--space-4) 0;
+  padding: 0;
+  list-style: none;
+}
+.chat__turn {
+  margin: 0 0 var(--space-4);
+  padding: 0 0 var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+.chat__question {
+  margin: 0 0 var(--space-2);
+  font-weight: 600;
+}
+.chat__question .label {
+  margin: 0 var(--space-1) 0 0;
+}
+.chat__sentence {
+  margin: 0 0 var(--space-2);
+  line-height: 1.6;
+}
+.chat__mark {
+  font-size: var(--text-1);
+  font-weight: 700;
+}
+/* An answer is generated: it has the frame of every generated text (ADR 0053). */
+.chat__answer[data-found='true'] {
+  padding-left: var(--space-3);
+  border-left: var(--generated-edge);
+}
+.chat__sources {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-1);
+}
+/* A source hangs from its number, and its chip stays on the line of its locator when it fits. */
+.chat__sources li {
+  margin: 0 0 0.25rem;
+  padding-left: 2.25em;
+  text-indent: -2.25em;
+  overflow-wrap: anywhere;
+}
+.chat__sources .chip {
+  margin-left: 0.25rem;
+  text-indent: 0;
+}
+.chat__form .label {
+  display: block;
+}
+/* The threads (ADR 0052): a new one, then each by its first question, the one shown marked. */
+.chat__threads {
+  margin: var(--space-3) 0;
+}
+.chat__thread-list {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  max-height: 12rem;
+  overflow-y: auto;
+  list-style: none;
+}
+.chat__thread {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+.chat__thread-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chat__thread-name[aria-current='true'] {
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+.chat__thread-waiting {
+  color: var(--ink-faint);
+  font-weight: 400;
+}
+.chat__thread-remove {
+  flex: 0 0 auto;
+  font-size: var(--text-1);
+}
+.chat__actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+body.has-chat .chat-root {
+  border-top: 1px solid var(--line);
+}
+.chat--file {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 5;
+  max-width: min(22rem, calc(100vw - 2 * var(--space-4)));
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-2);
+}
+.chat--file summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+/*
+ * The edge between the page and the panel (ADR 0052): dragged, or moved with the arrows once it
+ * has the focus, it sets --chat-width, which a script holds between the bounds of src/chatwidth.ts.
+ * It is there only where the panel stands beside the page.
+ */
+.chat-edge {
+  display: none;
+}
+@media (min-width: 80rem) {
+  body.has-chat {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--chat-width, 24rem);
+    align-items: start;
+  }
+  body.has-chat .chat-root {
+    position: sticky;
+    top: 0;
+    display: flex;
+    height: 100vh;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+  body.has-chat .chat-panel {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-y: auto;
+    background: var(--surface);
+  }
+  body.has-chat .chat-edge {
+    display: block;
+    flex: 0 0 auto;
+    width: 0.5rem;
+    margin-left: -0.25rem;
+    cursor: col-resize;
+    touch-action: none;
+  }
+  body.has-chat .chat-edge:hover,
+  body.has-chat .chat-edge:focus-visible,
+  body.is-resizing .chat-edge {
+    background: var(--accent-soft);
+  }
+  body.is-resizing {
+    cursor: col-resize;
+    user-select: none;
+  }
+}
+
+/*
+ * The sheet (ADR 0054). The page is drawn as a sheet of a survey: the bar is its title block in
+ * the ink of the map, under a double rule; sections are numbered like the squares of a grid; the
+ * overview of the wiki opens with a legend; what a model wrote lies on a pale band with its tag;
+ * a citation is a small round tag; an identifier in prose is a chip in the face of the text.
+ * Every rule here is drawn from the tokens above; nothing is loaded.
+ */
+
+/* The title block */
+.bar {
+  border-bottom: 0;
+  background-color: var(--chrome);
+  background-image: repeating-radial-gradient(
+    circle at 1.25rem 50%,
+    transparent 0 0.6rem,
+    var(--chrome-line) 0.6rem calc(0.6rem + 1px)
+  );
+  background-repeat: no-repeat;
+  background-size: 18rem 100%;
+  box-shadow:
+    0 2px 0 var(--paper),
+    0 3px 0 var(--chrome);
+  color: var(--chrome-ink);
+}
+.bar :focus-visible {
+  outline-color: var(--chrome-ink);
+}
+.brand {
+  color: var(--chrome-ink);
+}
+.brand .icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--chrome-ink);
+  stroke-width: 1.4;
+}
+.brand__words {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+.brand {
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.brand__words {
+  min-width: 0;
+}
+.brand__name {
+  font-size: var(--text-4);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  /* The name of the project whole: it wraps rather than being cut short. */
+  max-width: 24rem;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.brand__tagline {
+  color: var(--chrome-muted);
+  font-size: var(--text-1);
+  font-weight: 500;
+}
+.mode {
+  border-radius: var(--radius-1);
+  background: var(--chrome);
+  color: var(--chrome-muted);
+}
+.mode:hover,
+.mode[aria-current] {
+  background: var(--chrome-line);
+  color: var(--chrome-ink);
+}
+.mode[aria-current] {
+  box-shadow: inset 0 -2px 0 var(--chrome-ink);
+}
+.search button,
+.language {
+  border-color: var(--chrome-line);
+  background: var(--chrome);
+  color: var(--chrome-ink);
+}
+.language {
+  color: var(--chrome-muted);
+}
+.search button:hover,
+.language:hover,
+.language[aria-pressed='true'] {
+  border-color: var(--chrome-ink);
+  background: var(--chrome-line);
+  color: var(--chrome-ink);
+}
+.bar {
+  column-gap: var(--space-3);
+}
+.search {
+  flex: 1 1 10rem;
+  justify-content: flex-end;
+  max-width: 30rem;
+}
+.search input {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 6rem;
+}
+@media (max-width: 48rem) {
+  .search {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+}
+@media (max-width: 40rem) {
+  .brand__tagline {
+    display: none;
+  }
+}
+/* The panel beside the page opens with a title block of its own, level with the bar. */
+@media (min-width: 80rem) {
+  body.has-chat .chat__title {
+    display: flex;
+    align-items: center;
+    min-height: var(--bar);
+    margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-5)) var(--space-4);
+    padding: 0 var(--space-5);
+    border-bottom: 0;
+    background: var(--chrome);
+    box-shadow:
+      0 2px 0 var(--surface),
+      0 3px 0 var(--chrome);
+    color: var(--chrome-ink);
+  }
+}
+
+/* Headings: the name of the page over a double rule, sections numbered like squares of a grid */
+h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.section--head {
+  padding-bottom: var(--space-4);
+  border-bottom: 3px double var(--line-strong);
+}
+.section > h2 {
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 2px solid var(--ink);
+  color: var(--ink);
+  font-size: var(--text-2);
+}
+.section > h2::before {
+  display: inline-flex;
+  justify-content: center;
+  min-width: 2.25em;
+  padding: 0 0.3em;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--text-1);
+  font-weight: 600;
+  line-height: 1.6;
+}
+.toc .label,
+.wiki-nav .label {
+  padding-bottom: var(--space-1);
+  border-bottom: 2px solid var(--ink);
+  color: var(--ink);
+}
+.wiki-nav a[aria-current='page'],
+.toc button:hover {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.wiki-page h1 {
+  padding-bottom: var(--space-3);
+  border-bottom: 3px double var(--line-strong);
+  font-size: 2rem;
+}
+.wiki-page h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+.wiki-page h2::before {
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  background: var(--accent);
+  content: '';
+}
+footer {
+  border-top: 3px double var(--line-strong);
+}
+
+/* The legend of the map, at the top of the overview of the wiki */
+.atlas-legend {
+  margin: 0 0 var(--space-6);
+  padding: var(--space-4) var(--space-5) var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-2);
+  background-color: var(--surface);
+  background-image: repeating-radial-gradient(
+    circle at 100% 0%,
+    transparent 0 1.25rem,
+    var(--contour) 1.25rem calc(1.25rem + 1px)
+  );
+  background-position: right top;
+  background-repeat: no-repeat;
+  background-size: 22rem 100%;
+  box-shadow:
+    inset 0 0 0 3px var(--surface),
+    inset 0 0 0 4px var(--line);
+  font-size: var(--text-3);
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+.atlas-legend__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.atlas-legend__head .icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--accent);
+}
+.atlas-legend__title {
+  color: var(--ink-faint);
+  font-size: var(--text-1);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.atlas-legend__name {
+  font-size: var(--text-4);
+  font-weight: 700;
+}
+.atlas-legend__line {
+  max-width: 48rem;
+  margin: var(--space-2) 0 var(--space-3);
+  font-size: var(--text-4);
+}
+.atlas-legend__line .glyph {
+  --status: var(--inferred);
+  vertical-align: -0.05rem;
+}
+.atlas-legend__facts {
+  display: grid;
+  gap: var(--space-1);
+  max-width: 52rem;
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-2);
+}
+.atlas-legend__facts > div {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.atlas-legend__facts dt {
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+.atlas-legend__facts dd {
+  margin: 0;
+}
+/* The main parts of a drawing of the code, each with what it is for (ADR 0081). */
+.atlas-legend__parts {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-1);
+  padding: 0;
+  list-style: none;
+}
+/* Every package of a drawing of the code, folded by layer when there are many (ADR 0115). */
+.atlas-legend__parts ul {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.atlas-legend__parts details > ul {
+  margin: var(--space-1) 0 var(--space-2) var(--space-3);
+}
+.atlas-legend__parts summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.atlas-legend__unknown {
+  color: var(--ink-muted);
+}
+@media (max-width: 40rem) {
+  .atlas-legend {
+    padding: var(--space-3);
+  }
+  .atlas-legend__facts > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+/* The counts: one row of as many equal cards as there are counts; three to a row when narrow. */
+.atlas-legend__counts {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-4);
+}
+.atlas-legend__counts > div {
+  display: flex;
+  flex-direction: column-reverse;
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--ink);
+}
+@media (max-width: 40rem) {
+  .atlas-legend__counts {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.atlas-legend__counts dt {
+  color: var(--ink-muted);
+  font-size: var(--text-2);
+}
+.atlas-legend__counts dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.atlas-legend__key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+.atlas-legend__key-label {
+  color: var(--ink-faint);
+  font-size: var(--text-1);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.atlas-legend__key ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.legend-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  padding: 0.0625rem 0.4375rem 0.0625rem 0.3125rem;
+  border: 1px var(--status-line, solid) var(--status, var(--line-strong));
+  border-radius: var(--radius-1);
+  background: var(--status-soft, var(--surface));
+  color: var(--ink);
+  font-size: var(--text-1);
+  font-weight: 600;
+  line-height: 1.5;
+}
+.legend-mark--generated {
+  border: 1px dashed var(--inferred);
+  border-left-width: 3px;
+  background: var(--generated);
+  font-weight: 500;
+}
+
+/* What a model wrote: a pale band, the dashed edge and the tag of an inference */
+.explanation,
+.wiki-body [data-generated='true'],
+.chat__answer[data-found='true'] {
+  border-radius: 0 var(--radius-2) var(--radius-2) 0;
+  background: var(--generated);
+}
+.wiki-body [data-generated='true'] {
+  padding: var(--space-3) var(--space-4);
+}
+.wiki-body section[data-generated='true'] {
+  margin-top: var(--space-5);
+  margin-bottom: var(--space-5);
+}
+.wiki-body [data-generated='true'] > h2:first-child {
+  margin-top: 0;
+}
+.wiki-body [data-generated='true'] > .wiki-paragraph:last-child {
+  margin-bottom: 0;
+}
+.wiki-body [data-generated='true'] [data-generated='true'] {
+  padding: 0;
+  background: none;
+}
+.chat__answer[data-found='true'] {
+  padding: var(--space-2) var(--space-3);
+}
+.generated-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0 0 var(--space-2);
+  padding: 0 0.5rem;
+  border: 1px dashed var(--inferred);
+  border-radius: var(--radius-1);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--text-1);
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+}
+.generated-tag .glyph {
+  --status: var(--inferred);
+}
+
+/* A citation: a small round tag */
+.wiki-cite {
+  font-size: 0.7em;
+  vertical-align: 0.35em;
+}
+.wiki-cite__mark,
+.chat__mark {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0 0.35em;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-text);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+}
+.wiki-cite__mark:hover,
+.chat__mark:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* An identifier in prose: a chip in the face of the text, at the size of the text around it */
+:is(.wiki-page, .chat__sentence, .sentence, .description, .claim-text, .flow-step, .atlas-legend)
+  code {
+  padding: 0 0.3em;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--sunken);
+  font-family: var(--font-text);
+  font-size: 0.9em;
+  line-height: inherit;
+}
+
+/* Boxes of the wiki and of the panel: one family of cards */
+.wiki-sources,
+.wiki-note {
+  border-radius: var(--radius-2);
+}
+.wiki-sources summary,
+.wiki-note summary {
+  letter-spacing: 0.02em;
+}
+.chat__title {
+  padding-bottom: var(--space-2);
+  border-bottom: 3px double var(--line-strong);
+}
+.chat__thread-name[aria-current='true'] {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.chat__question .label {
+  padding: 0 0.4rem;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  color: var(--ink);
+}
+.card,
+.hit,
+.decision,
+.root {
+  border-color: var(--line);
+  box-shadow: inset 3px 0 0 var(--line-strong);
+}
+
+/* The drawings: boxes in the ink of the map, the boundary of the system in its accent */
+.wiki-diagram__box {
+  stroke: var(--ink-muted);
+}
+.wiki-diagram__boundary-frame {
+  stroke-width: 1.5;
+}
+.wiki-diagram__layer-name {
+  letter-spacing: 0.06em;
+}
+.wiki-diagram__system-box {
+  fill: var(--accent-soft);
+  stroke-width: 2.5;
+}
+
+/* Where things stand, and what is open (ADR 0077) */
+/* As the counts of the legend: one row of as many equal cards as there are; three to a row when
+   narrow (ADR 0077). */
+.status-cards {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--space-2);
+  margin: var(--space-4) 0;
+}
+@media (max-width: 40rem) {
+  .status-cards {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .status-card {
+    padding: var(--space-2);
+  }
+}
+.status-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-1);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  min-width: 0;
+}
+.status-card:hover,
+.status-card:focus-visible {
+  border-color: var(--accent);
+}
+.status-card__count {
+  font-size: var(--text-4);
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+.status-card__label {
+  font-size: var(--text-2);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.status-card__note {
+  color: var(--ink-muted);
+  font-size: var(--text-1);
+  overflow-wrap: anywhere;
+}
+.audit-row {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+.audit-row__bearing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding-left: var(--mark-column);
+}
+.audit-row__record {
+  display: grid;
+  gap: var(--space-1);
+}
+.audit-row__none {
+  color: var(--ink-muted);
+}
+.audit-row__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.status-lines {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-1);
+}
+.status-lines li {
+  display: grid;
+  grid-template-columns: minmax(6rem, max-content) minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: baseline;
+}
+@media (max-width: 40rem) {
+  .status-lines li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* A line of the source a model said again in the language of the page (ADR 0120). */
+.generated-line__tag {
+  color: var(--ink-muted);
+  font-size: 0.85em;
+}

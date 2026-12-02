@@ -1,0 +1,61 @@
+== synthetic-aws-project: atlas init + atlas index of source/ (binary built from 3758f10), compared with ground-truth/atlas-index.json
+entities: gt=39 index=47 both=32 gt_only=7 index_only=15
+relationships: gt=44 index=50 both=0 gt_only=44 index_only=50
+claims: gt=27 index=38 both=0 gt_only=27 index_only=38
+evidence: gt=39 index=54 both=0 gt_only=39 index_only=54
+gt claim status Counter({'confirmed_fact': 22, 'proposal': 1, 'conflict': 1, 'confirmed_decision': 1, 'unknown': 1, 'inference': 1})
+index claim status Counter({'confirmed_fact': 27, 'unknown': 9, 'confirmed_decision': 2})
+gt rel types Counter({'part_of': 22, 'references': 8, 'justified_by': 2, 'depends_on': 2, 'decided_by': 2, 'satisfies': 2, 'implements': 2, 'affects': 2, 'constrained_by': 1, 'aws:attached_to': 1})
+index rel types Counter({'part_of': 33, 'references': 15, 'aws:attached_to': 1, 'depends_on': 1})
+gt entities missing from index: ['component:orders-api', 'component:orders-db', 'constraint:dr-policy', 'issue:ORD-42', 'issue:ORD-57', 'project:orders', 'risk:accidental-db-deletion']
+edges by (from,type,to): gt 44 index 50 both 29
+  MISSING ('component:orders-api', 'depends_on', 'component:orders-db')
+  MISSING ('component:orders-api', 'part_of', 'project:orders')
+  MISSING ('component:orders-db', 'part_of', 'project:orders')
+  MISSING ('config:infra/aws_db_instance.orders/backup_retention_period', 'decided_by', 'decision:adr-0003')
+  MISSING ('config:infra/aws_db_instance.orders/backup_retention_period', 'satisfies', 'requirement:REQ-001')
+  MISSING ('config:infra/aws_db_instance.orders/multi_az', 'decided_by', 'decision:adr-0005')
+  MISSING ('config:infra/aws_db_instance.orders/multi_az', 'satisfies', 'requirement:REQ-002')
+  MISSING ('decision:adr-0003', 'justified_by', 'requirement:REQ-001')
+  MISSING ('decision:adr-0005', 'justified_by', 'requirement:REQ-002')
+  MISSING ('issue:ORD-42', 'references', 'decision:adr-0003')
+  MISSING ('issue:ORD-57', 'affects', 'config:infra/aws_db_instance.orders/backup_retention_period')
+  MISSING ('requirement:REQ-001', 'constrained_by', 'constraint:dr-policy')
+  MISSING ('resource:infra/aws_db_instance.orders', 'implements', 'component:orders-db')
+  MISSING ('resource:infra/aws_ecs_service.api', 'implements', 'component:orders-api')
+  MISSING ('risk:accidental-db-deletion', 'affects', 'resource:infra/aws_db_instance.orders')
+
+== synthetic-research-project: atlas init + atlas index of source/ (binary built from 3758f10), compared with ground-truth/atlas-index.json
+entities: gt=8 index=10 both=0 gt_only=8 index_only=10
+relationships: gt=9 index=11 both=0 gt_only=9 index_only=11
+claims: gt=6 index=5 both=0 gt_only=6 index_only=5
+evidence: gt=9 index=9 both=0 gt_only=9 index_only=9
+gt claim status Counter({'confirmed_decision': 2, 'proposal': 1, 'confirmed_fact': 1, 'unknown': 1, 'conflict': 1})
+index claim status Counter({'unknown': 5})
+gt rel types Counter({'part_of': 3, 'affects': 2, 'research:tests': 1, 'research:uses': 1, 'constrained_by': 1, 'contradicts': 1})
+index rel types Counter({'part_of': 8, 'references': 3})
+gt entities missing from index: ['analysis:A1', 'constraint:two-nights', 'dataset:sleep-recall-v1', 'decision:sample-size', 'decision:stop-recruitment', 'hypothesis:H1', 'project:sleep-memory', 'risk:underpowered']
+edges by (from,type,to): gt 9 index 11 both 0
+  MISSING ('analysis:A1', 'part_of', 'project:sleep-memory')
+  MISSING ('analysis:A1', 'research:tests', 'hypothesis:H1')
+  MISSING ('analysis:A1', 'research:uses', 'dataset:sleep-recall-v1')
+  MISSING ('dataset:sleep-recall-v1', 'part_of', 'project:sleep-memory')
+  MISSING ('decision:stop-recruitment', 'affects', 'dataset:sleep-recall-v1')
+  MISSING ('decision:stop-recruitment', 'contradicts', 'decision:sample-size')
+  MISSING ('hypothesis:H1', 'part_of', 'project:sleep-memory')
+  MISSING ('project:sleep-memory', 'constrained_by', 'constraint:two-nights')
+  MISSING ('risk:underpowered', 'affects', 'analysis:A1')
+
+== synthetic-code-project: atlas init + atlas index of source/ (binary built from 3758f10), compared with ground-truth/atlas-index.json
+entities: gt=38 index=38 both=37 gt_only=1 index_only=1
+relationships: gt=48 index=48 both=47 gt_only=1 index_only=1
+claims: gt=16 index=15 both=15 gt_only=1 index_only=0
+evidence: gt=42 index=40 both=39 gt_only=3 index_only=1
+gt claim status Counter({'unknown': 10, 'confirmed_fact': 3, 'confirmed_decision': 1, 'proposal': 1, 'conflict': 1})
+index claim status Counter({'unknown': 10, 'confirmed_fact': 3, 'confirmed_decision': 1, 'proposal': 1})
+gt rel types Counter({'part_of': 34, 'code:imports': 7, 'references': 5, 'depends_on': 1, 'affects': 1})
+index rel types Counter({'part_of': 35, 'code:imports': 7, 'references': 5, 'depends_on': 1})
+gt entities missing from index: ['risk:duplicate-sku-check']
+edges by (from,type,to): gt 48 index 48 both 47
+  MISSING ('risk:duplicate-sku-check', 'affects', 'file:services/worker/worker/util.py')
+

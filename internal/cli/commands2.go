@@ -1,0 +1,1060 @@
+package cli
+
+import (
+	"context"
+	"os"
+	"os/exec"
+	pathpkg "path"
+	"path/filepath"
+	"regexp"
+	"runtime"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/toshipon/context-atlas/internal/core"
+	"github.com/toshipon/context-atlas/internal/jsonx"
+	"github.com/toshipon/context-atlas/internal/jstext"
+	"github.com/toshipon/context-atlas/internal/query"
+	"github.com/toshipon/context-atlas/internal/storage"
+	"github.com/toshipon/context-atlas/internal/wiki"
+)
+
+// ---------------------------------------------------------------------------------------------
+// context
+// ---------------------------------------------------------------------------------------------
+
+// Evidence texts quoted in one call. The rest is reported as skipped.
+const maxQuoted = 20
+
+func summarizeContext(p *project, graph *core.Graph, words recordWords, found *query.GroundedContext, summary query.ContextSummary) []string {
+	ja := words.japanese
+	if len(found.Parts) > 0 {
+		return summarizeParts(p, graph, ja, found, summary)
+	}
+	seeds := make([]string, len(found.Seeds))
+	for i, seed := range found.Seeds {
+		seeds[i] = seed.ID + " (" + seed.Origin + ")"
+	}
+	entities, referenceEntities, gaps, referenceGaps := splitByReference(found, summary)
+	lines := append([]string{"Question: " + found.Question}, summaryLines(p, graph, ja, found, summary)...)
+	lines = append(lines,
+		"Seeds: "+strings.Join(seeds, ", "),
+		"Entities ("+number(len(entities))+"):",
+	)
+	for _, entity := range entities {
+		lines = append(lines, "  "+entity.ID+"  "+entity.Name+"  ["+entity.Status+"]")
+	}
+	lines = append(lines, "Relationships ("+number(len(found.Relationships))+"):")
+	for _, edge := range found.Relationships {
+		lines = append(lines, "  "+edge.From+" -"+edge.Type+"-> "+edge.To+"  ["+edge.Status+"]")
+	}
+	lines = append(lines, "Claims ("+number(len(found.Claims))+"):")
+	for _, claim := range found.Claims {
+		lines = append(lines, "  "+claim.ID+" ["+claim.Status+"] "+words.claim(claim))
+	}
+	lines = append(lines, "Gaps ("+number(len(gaps))+"):")
+	for _, gap := range gaps {
+		lines = append(lines, "  "+gap.Kind+" "+gap.RecordID)
+	}
+	if len(referenceEntities)+len(referenceGaps) > 0 {
+		lines = append(lines, "For reference, further than one step from the question ("+number(len(referenceEntities))+" entities, "+number(len(referenceGaps))+" gaps):")
+		for _, entity := range referenceEntities {
+			lines = append(lines, "  "+entity.ID+"  "+entity.Name+"  ["+entity.Status+"]")
+		}
+		for _, gap := range referenceGaps {
+			lines = append(lines, "  "+gap.Kind+" "+gap.RecordID)
+		}
+	}
+	if len(found.Truncation.LimitsHit) == 0 {
+		lines = append(lines, "Complete for the reachable neighbourhood.")
+	} else {
+		lines = append(lines, "Partial: cut by "+strings.Join(found.Truncation.LimitsHit, ", ")+". Next: "+strings.Join(found.Truncation.Frontier, ", "))
+	}
+	if least := found.Truncation.MinimumTokens; least > 0 {
+		lines = append(lines, "A budget of "+number(found.Limits.MaxTokens)+" tokens holds nothing: the first seed with its evidence needs at least "+number(least)+" (--max-tokens "+strconv.Itoa(least)+").")
+	}
+	return append(lines, "About "+number(found.Usage.EstimatedTokens)+" tokens. Use --json for evidence locators and the answering rules.")
+}
+
+// summarizeParts is the text of a context of a question about the structure (ADR 0115): every
+// part with what it is for, and the rest of the context counted by kind, not listed.
+func summarizeParts(p *project, graph *core.Graph, ja bool, found *query.GroundedContext, summary query.ContextSummary) []string {
+	lines := []string{"Question: " + found.Question}
+	for _, line := range summaryLines(p, graph, ja, found, summary) {
+		if strings.HasPrefix(line, "What refers to it: ") && len(summary.Impact) > 0 {
+			line = "What refers to it (--json lists them under summary.impact): " + countedByKind(graph, summary.Impact) + "."
+		}
+		lines = append(lines, line)
+	}
+	parts := map[string]bool{}
+	for _, part := range found.Parts {
+		parts[part.ID] = true
+	}
+	searched := 0
+	for _, seed := range found.Seeds {
+		if seed.Origin != "role" {
+			searched++
+		}
+	}
+	lines = append(lines, "Seeds: the parts above, and "+number(searched)+" records search found")
+	var others []string
+	for _, entity := range found.Entities {
+		if !parts[entity.ID] {
+			others = append(others, entity.ID)
+		}
+	}
+	lines = append(lines, "Also in the context (--json lists them): "+countedByKind(graph, others)+".")
+	_, _, gaps, _ := splitByReference(found, summary)
+	lines = append(lines, "Gaps ("+number(len(gaps))+"):")
+	for _, gap := range gaps {
+		lines = append(lines, "  "+gap.Kind+" "+gap.RecordID)
+	}
+	if len(found.Truncation.LimitsHit) == 0 {
+		lines = append(lines, "Complete for the reachable neighbourhood.")
+	} else {
+		var left []string
+		for _, id := range found.Truncation.Frontier {
+			if !parts[id] {
+				left = append(left, id)
+			}
+		}
+		lines = append(lines, "Partial: cut by "+strings.Join(found.Truncation.LimitsHit, ", ")+". Left out (--json lists them under truncation.frontier): "+countedByKind(graph, left)+".")
+	}
+	return append(lines, "About "+number(found.Usage.EstimatedTokens)+" tokens. Use --json for evidence locators and the answering rules.")
+}
+
+// countedByKind says how many of some records are directories, files, sections of documents,
+// decision records and other records.
+func countedByKind(graph *core.Graph, ids []string) string {
+	counts := map[string]int{}
+	for _, id := range ids {
+		kind := "other"
+		if entity := graph.Entity(id); entity != nil {
+			switch entity.Type {
+			case "code:directory", "code:file", "sections:section", "decision":
+				kind = entity.Type
+			}
+		}
+		counts[kind]++
+	}
+	return "directories " + number(counts["code:directory"]) + ", files " + number(counts["code:file"]) +
+		", sections of documents " + number(counts["sections:section"]) + ", decision records " + number(counts["decision"]) +
+		", others " + number(counts["other"])
+}
+
+type limitOption struct{ option, limit string }
+
+// limitsFrom reads the limits a command line gives. The second result names an option whose
+// value is not a whole number.
+func limitsFrom(arguments *parsed, options []limitOption) (jsonx.Object, string) {
+	limits := jsonx.Object{}
+	for _, entry := range options {
+		value, valid := integerOption(arguments, entry.option)
+		if !valid {
+			return nil, entry.option
+		}
+		if value != nil {
+			limits = append(limits, jsonx.Member{Key: entry.limit, Value: *value})
+		}
+	}
+	return limits, ""
+}
+
+var contextCommand = command{
+	name:    "context",
+	summary: "Bounded, evidence-backed context for a question, with its gaps and answering rules",
+	usage:   "atlas context <question> [--seed <id>]... [--depth <n>] [--max-entities <n>] [--max-evidence <n>] [--max-tokens <n>] [--evidence-text] [--full]",
+	options: map[string]option{
+		"full":          {},
+		"seed":          {takesValue: true, multiple: true},
+		"max-seeds":     {takesValue: true},
+		"depth":         {takesValue: true},
+		"max-entities":  {takesValue: true},
+		"max-evidence":  {takesValue: true},
+		"max-tokens":    {takesValue: true},
+		"evidence-text": {},
+	},
+	run: func(in input) (*output, *core.Failure) {
+		if len(in.positionals) == 0 {
+			return nil, fail(usage, "context needs a question")
+		}
+		limits, invalid := limitsFrom(in.arguments, []limitOption{
+			{"depth", "maxDepth"}, {"max-entities", "maxEntities"}, {"max-evidence", "maxEvidence"}, {"max-tokens", "maxTokens"},
+		})
+		if invalid != "" {
+			return nil, fail(usage, "--"+invalid+" must be a whole number")
+		}
+		maxSeeds, valid := integerOption(in.arguments, "max-seeds")
+		if !valid {
+			return nil, fail(usage, "--max-seeds must be a whole number")
+		}
+
+		opened, failure := openIndex(in.project)
+		if failure != nil {
+			return nil, failure
+		}
+		request := query.ContextRequest{
+			Question: strings.Join(in.positionals, " "),
+			SeedIDs:  in.arguments.lists["seed"],
+			MaxSeeds: maxSeeds,
+			Limits:   limits,
+			Words:    opened.words,
+		}
+		found, failure := query.GroundContext(opened.index, opened.graph, request)
+		if failure != nil {
+			return nil, failure
+		}
+		leaveOutCoverage(found)
+		summary := query.JudgeContext(opened.index, opened.graph, request, found, leaveOutCoverage, withholdsIn(opened.graph))
+		// When the sources cost less than the context, where to read them instead (ADR 0085). A
+		// reader who asks for the quotes of the records asks for the records.
+		if !in.arguments.flags["full"] && !in.arguments.flags["evidence-text"] {
+			if data, lines := readWholeInstead(in.project, opened.graph, languageOfRun(in) == "ja", found, summary); data != nil {
+				return &output{data: data, text: lines}, nil
+			}
+		}
+		data := withSummary(in.project, found, summary)
+		if in.arguments.flags["evidence-text"] {
+			evidence := make([]cited, len(found.Evidence))
+			for i, item := range found.Evidence {
+				evidence[i] = cited{item.ID, item.Locator.SourceID}
+			}
+			data = append(data, jsonx.Member{Key: "evidenceText", Value: quoteEvidence(in.project, opened.graph, evidence, quoteLimits{maxQuoted: maxQuoted}).JSON()})
+		}
+		return &output{data: data, text: summarizeContext(in.project, opened.graph, recordWordsOf(in, opened.graph), found, summary)}, nil
+	},
+}
+
+// ---------------------------------------------------------------------------------------------
+// impact
+// ---------------------------------------------------------------------------------------------
+
+var impactCommand = command{
+	name:    "impact",
+	summary: "What depends on an entity, transitively, and what makes that answer incomplete",
+	usage:   "atlas impact <entity-id or path> [--depth <n>] [--max-entities <n>] [--max-tokens <n>] [--full]",
+	options: map[string]option{"depth": {takesValue: true}, "max-entities": {takesValue: true}, "max-tokens": {takesValue: true}, "full": {}},
+	run: func(in input) (*output, *core.Failure) {
+		if len(in.positionals) != 1 {
+			return nil, fail(usage, "impact needs exactly one entity ID")
+		}
+		limits, invalid := limitsFrom(in.arguments, []limitOption{{"depth", "maxDepth"}, {"max-entities", "maxEntities"}, {"max-tokens", "maxTokens"}})
+		if invalid != "" {
+			return nil, fail(usage, "--"+invalid+" must be a whole number")
+		}
+		opened, failure := openIndex(in.project)
+		if failure != nil {
+			return nil, failure
+		}
+		id, failure := query.ResolveEntity(opened.index, in.positionals[0])
+		if failure != nil {
+			return nil, failure
+		}
+		impact, failure := query.ImpactOf(opened.index, opened.graph, query.ImpactRequest{EntityID: id, Limits: limits})
+		if failure != nil {
+			return nil, failure
+		}
+
+		text := impactText(impact, opened.index, opened.graph, recordWordsOf(in, opened.graph), in.arguments.flags["full"])
+		if names, callers := environmentsReached(opened, impact); len(names) > 0 {
+			text = append([]string{"Environments it reaches: " + strings.Join(names, ", ") + " (" + countOf(callers, "caller", "callers") + ")"}, text...)
+		}
+		return &output{data: impactJSON(opened, impact), text: text}, nil
+	},
+}
+
+// impactJSON is what impact and the tool of the server return: with the environments the change
+// reaches, when it reaches one (ADR 0173).
+func impactJSON(opened *openedIndex, impact *query.Impact) jsonx.Object {
+	data := impact.JSON().(jsonx.Object)
+	if names, callers := environmentsReached(opened, impact); len(names) > 0 {
+		data = append(data, jsonx.Member{Key: "environments", Value: jsonx.Object{{Key: "names", Value: names}, {Key: "callers", Value: callers}}})
+	}
+	return data
+}
+
+// environmentsReached are the environments page 6 names (wiki.EnvironmentsOf) that hold what
+// depends on the target, stages in the order a change goes through them, and the callers there: what depends on it in them that is
+// not a setting, a file or a folder, such as the call of a module (ADR 0173).
+func environmentsReached(opened *openedIndex, impact *query.Impact) ([]string, int) {
+	environments := wiki.EnvironmentsOf(opened.index, opened.graph, wiki.Options{})
+	reached := map[string]bool{}
+	callers := 0
+	for _, dependent := range impact.Dependents {
+		entity := opened.graph.Entity(dependent.ID)
+		if entity == nil || opened.graph.CoreTypeOf(entity.Type) == "configuration" || strings.HasPrefix(entity.Type, "code:") || len(entity.EvidenceIDs) == 0 {
+			continue
+		}
+		cited := opened.graph.Evidence(entity.EvidenceIDs[0])
+		if cited == nil {
+			continue
+		}
+		at := cited.Record.Locator
+		for _, environment := range environments {
+			if environment.SourceID == at.SourceID && (environment.Path == "." || strings.HasPrefix(at.Path, environment.Path+"/")) {
+				reached[environment.Name] = true
+				callers++
+				break
+			}
+		}
+	}
+	var names []string
+	for _, environment := range environments {
+		if reached[environment.Name] && !slices.Contains(names, environment.Name) {
+			names = append(names, environment.Name)
+		}
+	}
+	// In the order a change goes through them: dev, stg, prod.
+	slices.SortStableFunc(names, func(a, b string) int { return wiki.StageRank(a) - wiki.StageRank(b) })
+	return names, callers
+}
+
+// How many gaps the text of an impact lists; the JSON holds all of them.
+const maxGapsShown = 10
+
+// How many documents and decisions the text of an impact names without --full, how many names
+// of settings a folded line says, and how many places the walk would go on from it names; the
+// JSON holds all of them (ADR 0107).
+const (
+	maxDocumentsShown = 3
+	maxDecisionsShown = 3
+	maxSettingsNamed  = 6
+	maxFrontierNamed  = 5
+)
+
+// impactText is the answer as text to paste (ADR 0063, ADR 0084, ADR 0107): a sentence of the
+// counts, whether a test is recorded, the decisions, open tickets and disagreements that bear on
+// the change, the code and the tests whole with the settings of a resource folded into it, the
+// documents counted and the first named, and each reason it is incomplete with what to run about
+// it. Everything is named by its path, its number and title or its name: identifiers are in
+// --json only.
+func impactText(impact *query.Impact, index *core.Index, graph *core.Graph, words recordWords, full bool) []string {
+	counts := impact.Counts()
+	text := []string{"Changing " + impactLabel(graph, impact.TargetID) + " affects " + number(counts[query.GroupCode]) + " of code, " +
+		number(counts[query.GroupTest]) + " tests and " + number(counts[query.GroupDocument]) + " documents."}
+	if counts[query.GroupTest] == 0 {
+		text = append(text, "No test is recorded for it.")
+	}
+	if len(impact.Conflicts) > 0 {
+		text = append(text, number(len(impact.Conflicts))+" conflicts are recorded among them.")
+	}
+	text = append(text, bearingOnTheChange(impact, index, graph, words, full)...)
+	if len(impact.Dependents) == 0 {
+		text = append(text, "  nothing recorded")
+	}
+	byID := map[string]query.Dependent{}
+	for _, dependent := range impact.Dependents {
+		byID[dependent.ID] = dependent
+	}
+	headings := map[string]string{query.GroupCode: "Code and configuration", query.GroupTest: "Tests", query.GroupDocument: "Documents"}
+	for _, kind := range query.GroupOrder {
+		ids := impact.Groups[kind]
+		if len(ids) == 0 {
+			continue
+		}
+		text = append(text, headings[kind]+" ("+number(len(ids))+"):")
+		if kind == query.GroupDocument {
+			ids = byWhatTheyName(graph, impact.TargetID, ids)
+		}
+		if kind == query.GroupTest && !full && len(ids) > maxTestsListed {
+			text = append(text, testsByDirectory(ids, graph)...)
+			text = append(text, "  --full lists every test")
+			continue
+		}
+		lines := dependentLines(ids, byID, graph)
+		if kind == query.GroupDocument && !full && len(lines) > maxDocumentsShown {
+			text = append(text, lines[:maxDocumentsShown]...)
+			text = append(text, "  and "+number(len(lines)-maxDocumentsShown)+" more documents; --full lists them")
+			continue
+		}
+		text = append(text, lines...)
+	}
+	if impact.Complete {
+		return append(text, "Complete: nothing was cut, nothing is in doubt, and nothing of this kind is unanalysed.")
+	}
+	text = append(text, "Not complete. The list above is a lower bound, because:")
+	claims := map[string]*core.Claim{}
+	for i := range index.Claims {
+		claims[index.Claims[i].ID] = &index.Claims[i]
+	}
+	for _, reason := range impact.Incomplete() {
+		switch reason.Reason {
+		case "limit":
+			text = append(text, "  the walk was cut by "+strings.Join(impact.LimitsHit, ", ")+"; next: "+labelsOf(graph, impact.Frontier, maxFrontierNamed))
+		case "gap":
+			text = append(text, gapLines(impact, claims, index, graph)...)
+		case "not_analysed":
+			text = append(text, "  "+number(impact.NotAnalysedTotal)+" entities of this kind have something recorded as unknown and may depend on it too:")
+			coverage := 0
+			for _, item := range impact.NotAnalysedListed {
+				if claim := claims[item.ClaimID]; claim != nil && auditRules.AboutCoverage(claim) {
+					coverage++
+					continue
+				}
+				text = append(text, "    about “"+labelsOf(graph, item.SubjectIDs, len(item.SubjectIDs))+"”: "+item.Statement)
+			}
+			if coverage > 0 {
+				text = append(text, "    the imports of "+number(coverage)+" of them were not analysed: no import extractor covers them")
+			}
+		}
+		resolve := reason.Resolve
+		if reason.Reason == "not_analysed" {
+			resolve = strings.ReplaceAll(resolve, impact.TargetID, impactLabel(graph, impact.TargetID))
+		}
+		text = append(text, "    To resolve: "+resolve)
+	}
+	return text
+}
+
+// gapLines are the gaps of an impact in sentences: the imports that were not analysed in one
+// line, a disagreement said above by its count, and every other gap by what it is about.
+func gapLines(impact *query.Impact, claims map[string]*core.Claim, index *core.Index, graph *core.Graph) []string {
+	edges := map[string]*core.Relationship{}
+	for i := range index.Relationships {
+		edges[index.Relationships[i].ID] = &index.Relationships[i]
+	}
+	var lines []string
+	coverage, conflicts := 0, 0
+	for _, gap := range impact.Gaps {
+		claim := claims[gap.RecordID]
+		switch {
+		case claim != nil && auditRules.AboutCoverage(claim):
+			coverage++
+			continue
+		case gap.Kind == core.Conflict:
+			conflicts++
+			continue
+		}
+		var said string
+		switch {
+		case claim != nil:
+			said = claim.Statement
+		case graph.Entity(gap.RecordID) != nil:
+			said = impactLabel(graph, gap.RecordID)
+		case edges[gap.RecordID] != nil:
+			edge := edges[gap.RecordID]
+			said = impactLabel(graph, edge.From) + " " + relationshipWords(edge.Type) + " " + impactLabel(graph, edge.To)
+		default:
+			said = linesOf(graph, []string{gap.RecordID})
+			said = strings.TrimSuffix(strings.TrimPrefix(said, " ["), "]")
+		}
+		lines = append(lines, "  "+gap.Kind+": "+said)
+	}
+	if len(lines) > maxGapsShown {
+		more := len(lines) - maxGapsShown
+		lines = append(lines[:maxGapsShown], "  and "+number(more)+" more gaps; --json lists them")
+	}
+	if conflicts > 0 {
+		lines = append([]string{"  " + number(conflicts) + " disagreements above are not settled"}, lines...)
+	}
+	if coverage > 0 {
+		lines = append(lines, "  the imports of "+number(coverage)+" files were not analysed: no import extractor covers them")
+	}
+	return lines
+}
+
+// impactLabel is how the text of an impact names an entity: a file or a directory by its path, a
+// ticket by its number and title, what a file declares by its name and that file, anything else
+// by its name.
+func impactLabel(graph *core.Graph, id string) string {
+	entity := graph.Entity(id)
+	if entity == nil {
+		return id
+	}
+	name := entity.Name
+	if name == "" {
+		name = id
+	}
+	path := ""
+	if len(entity.EvidenceIDs) > 0 {
+		if resolved := graph.Evidence(entity.EvidenceIDs[0]); resolved != nil {
+			path = resolved.Record.Locator.Path
+		}
+	}
+	switch graph.CoreTypeOf(entity.Type) {
+	case "issue":
+		if entity.Description != "" && entity.Description != name {
+			return name + ": " + entity.Description
+		}
+	case "resource", "configuration", "component":
+		if path != "" && !strings.Contains(name, path) {
+			return name + " (" + path + ")"
+		}
+	}
+	return name
+}
+
+// labelsOf names some entities, at most `most` of them, and counts the rest.
+func labelsOf(graph *core.Graph, ids []string, most int) string {
+	names := []string{}
+	for _, id := range ids[:min(len(ids), most)] {
+		names = append(names, impactLabel(graph, id))
+	}
+	if len(ids) > most {
+		names = append(names, "and "+number(len(ids)-most)+" more")
+	}
+	return strings.Join(names, ", ")
+}
+
+// dependentLines is a line per dependent, nearest first, with the settings that are part of one
+// resource folded into one line at the place of the nearest of them.
+func dependentLines(ids []string, byID map[string]query.Dependent, graph *core.Graph) []string {
+	settingsOf := map[string][]query.Dependent{}
+	parentOf := map[string]string{}
+	for _, id := range ids {
+		if parent := settingParent(graph, id); parent != "" {
+			parentOf[id] = parent
+			settingsOf[parent] = append(settingsOf[parent], byID[id])
+		}
+	}
+	var lines []string
+	folded := map[string]bool{}
+	for _, id := range ids {
+		dependent := byID[id]
+		parent, isSetting := parentOf[id]
+		if !isSetting {
+			lead := "  " + number(dependent.Distance) + "  " + impactLabel(graph, dependent.ID) + "  "
+			if len(dependent.Via) > 0 && dependent.Via[0].Type == query.ViaDeclared {
+				lines = append(lines, lead+"declared in it")
+				continue
+			}
+			via := []string{}
+			said := map[string]bool{}
+			for _, edge := range dependent.Via {
+				words := relationshipWords(edge.Type)
+				if words += " (" + strings.ReplaceAll(edge.Status, "_", " ") + ")"; !said[words] {
+					said[words] = true
+					via = append(via, words)
+				}
+			}
+			lines = append(lines, lead+"via "+strings.Join(via, "; "))
+			continue
+		}
+		if folded[parent] {
+			continue
+		}
+		folded[parent] = true
+		settings := settingsOf[parent]
+		names := []string{}
+		for _, setting := range settings[:min(len(settings), maxSettingsNamed)] {
+			names = append(names, setting.Name)
+		}
+		if len(settings) > maxSettingsNamed {
+			names = append(names, "…")
+		}
+		lines = append(lines, "  "+number(dependent.Distance)+"  "+impactLabel(graph, parent)+": "+number(len(settings))+" settings ("+strings.Join(names, ", ")+")")
+	}
+	return lines
+}
+
+// byWhatTheyName orders records so that the ones whose references are most of all to the target
+// or to a part of it come first (the interviews of 2026-11-30): a decision about two files of a
+// package before one that lists every package, and one that names only another decision last.
+// Records that reference nothing keep their place after them, in the order given.
+func byWhatTheyName(graph *core.Graph, target string, ids []string) []string {
+	share := namingShare(graph, target)
+	ordered := slices.Clone(ids)
+	slices.SortStableFunc(ordered, func(a, b string) int {
+		shareA, shareB := share(a), share(b)
+		switch {
+		case shareA > shareB:
+			return -1
+		case shareA < shareB:
+			return 1
+		}
+		return 0
+	})
+	return ordered
+}
+
+// namingShare is, for a record, the share of its references that are to the target or to a part
+// of it, and -1 for a record that references nothing. The target, a part of it, and a record read
+// from a file that is a part of it come before every other: 2.
+func namingShare(graph *core.Graph, target string) func(id string) float64 {
+	parts := map[string]bool{target: true}
+	for queue := []string{target}; len(queue) > 0; queue = queue[1:] {
+		for _, edge := range graph.RelationshipsOf(queue[0]) {
+			if edge.Type == "part_of" && edge.To == queue[0] && !parts[edge.From] {
+				parts[edge.From] = true
+				queue = append(queue, edge.From)
+			}
+		}
+	}
+	return func(id string) float64 {
+		if parts[id] {
+			return 2
+		}
+		if entity := graph.Entity(id); entity != nil {
+			for _, evidenceID := range entity.EvidenceIDs {
+				if resolved := graph.Evidence(evidenceID); resolved != nil && parts["file:"+resolved.Record.Locator.Path] {
+					return 2
+				}
+			}
+		}
+		inside, all := 0, 0
+		for _, edge := range graph.RelationshipsOf(id) {
+			if edge.From == id && edge.Type == "references" {
+				all++
+				if parts[edge.To] {
+					inside++
+				}
+			}
+		}
+		if all == 0 {
+			return -1
+		}
+		return float64(inside) / float64(all)
+	}
+}
+
+// oneLine is the first sentence of what a source says, without the marks of Markdown, cut short.
+func oneLine(text string) string {
+	text = strings.Join(strings.Fields(strings.NewReplacer("**", "", "__", "", "`", "").Replace(text)), " ")
+	text = leadingNumber.ReplaceAllString(text, "")
+	if end := sentenceEnd.FindStringIndex(text); end != nil {
+		text = text[:end[0]+1]
+	}
+	if jstext.Len16(text) > maxOneLine {
+		cut := jstext.Slice16(text, maxOneLine)
+		if space := strings.LastIndexByte(cut, ' '); space > maxOneLine/2 {
+			cut = cut[:space]
+		}
+		text = strings.TrimRight(cut, " ,;:") + "…"
+	}
+	return text
+}
+
+var (
+	leadingNumber = regexp.MustCompile(`^\d+\.\s+`)
+	// The end of a sentence: a full stop that a space and a capital letter or a digit follow.
+	sentenceEnd = regexp.MustCompile(`[.。](\s+[A-Z0-9]|$)`)
+)
+
+// How long one line of a decision is, in UTF-16 code units, and how many tests an impact lists
+// before it counts them by directory.
+const (
+	maxOneLine     = 160
+	maxTestsListed = 3
+	maxTestsNamed  = 3
+)
+
+// testsByDirectory is the tests of an impact counted by the directory they are in, with the
+// names of the first files of each.
+func testsByDirectory(ids []string, graph *core.Graph) []string {
+	var order []string
+	files := map[string][]string{}
+	for _, id := range ids {
+		entity := graph.Entity(id)
+		if entity == nil {
+			continue
+		}
+		// A file or a directory of tests is counted in the directory it is in.
+		path := strings.TrimPrefix(strings.TrimPrefix(id, "file:"), "dir:")
+		name := pathpkg.Base(path)
+		if strings.HasPrefix(id, "dir:") {
+			name += "/"
+		}
+		directory := pathpkg.Dir(path)
+		if _, seen := files[directory]; !seen {
+			order = append(order, directory)
+		}
+		files[directory] = append(files[directory], name)
+	}
+	var lines []string
+	for _, directory := range order {
+		names := files[directory]
+		shown := strings.Join(names[:min(len(names), maxTestsNamed)], ", ")
+		if len(names) > maxTestsNamed {
+			shown += ", …"
+		}
+		unit := " tests ("
+		if len(names) == 1 {
+			unit = " test ("
+		}
+		lines = append(lines, "  "+directory+"/: "+number(len(names))+unit+shown+")")
+	}
+	return lines
+}
+
+// settingParent is the resource or the component a setting is part of, or "" for what is not a
+// setting.
+func settingParent(graph *core.Graph, id string) string {
+	entity := graph.Entity(id)
+	if entity == nil || graph.CoreTypeOf(entity.Type) != "configuration" {
+		return ""
+	}
+	for _, edge := range graph.RelationshipsOf(id) {
+		if edge.Type == "part_of" && edge.From == id {
+			if parent := graph.Entity(edge.To); parent != nil {
+				if coreType := graph.CoreTypeOf(parent.Type); coreType == "resource" || coreType == "component" {
+					return parent.ID
+				}
+			}
+		}
+	}
+	return ""
+}
+
+// relationshipWords is the name of a relationship type in words: without the domain that
+// defines it, its parts apart (`aws:attached_to` is "attached to").
+func relationshipWords(relationshipType string) string {
+	if colon := strings.IndexByte(relationshipType, ':'); colon >= 0 {
+		relationshipType = relationshipType[colon+1:]
+	}
+	return strings.ReplaceAll(relationshipType, "_", " ")
+}
+
+// bearingOnTheChange is what bears on the change, in sentences with their lines: each decision
+// recorded among the target and what depends on it, the first three without --full, each ticket
+// still open (ADR 0077), and each disagreement by what its claim says (ADR 0084).
+func bearingOnTheChange(impact *query.Impact, index *core.Index, graph *core.Graph, words recordWords, full bool) []string {
+	var lines []string
+	consider := append([]string{impact.TargetID}, func() []string {
+		ids := make([]string, len(impact.Dependents))
+		for i, dependent := range impact.Dependents {
+			ids[i] = dependent.ID
+		}
+		return ids
+	}()...)
+	decisions, shown := 0, 0
+	share := namingShare(graph, impact.TargetID)
+	for _, id := range byWhatTheyName(graph, impact.TargetID, consider) {
+		entity := graph.Entity(id)
+		if entity == nil {
+			continue
+		}
+		switch graph.CoreTypeOf(entity.Type) {
+		case "decision":
+			// What was decided, and what is proposed, said as it stands (ADR 0066, ADR 0142);
+			// without --full, only what names the target or a part of it, the most named first.
+			lead := map[string]string{core.ConfirmedDecision: "Decided in", core.Proposal: "Proposed in"}[entity.Status]
+			if lead == "" {
+				continue
+			}
+			decisions++
+			if full || (shown < maxDecisionsShown && share(id) > 0) {
+				shown++
+				lines = append(lines, "  "+lead+" “"+impactLabel(graph, entity.ID)+"”: "+oneLine(entity.Description)+linesOf(graph, entity.EvidenceIDs))
+			}
+		case "issue":
+			if auditRules.IssueOpen(graph, entity.ID) {
+				lines = append(lines, "  Open ticket “"+entity.Name+"”: "+entity.Description+linesOf(graph, entity.EvidenceIDs))
+			}
+		}
+	}
+	if !full && decisions > shown {
+		lines = append(lines, "  and "+number(decisions-shown)+" more decision records; --full lists them")
+	}
+	disagreements := map[string]string{}
+	for i := range index.Claims {
+		claim := &index.Claims[i]
+		disagreements[claim.ID] = words.claim(claim) + linesOf(graph, claim.EvidenceIDs)
+	}
+	for i := range index.Relationships {
+		edge := &index.Relationships[i]
+		disagreements[edge.ID] = impactLabel(graph, edge.From) + " " + relationshipWords(edge.Type) + " " + impactLabel(graph, edge.To) + linesOf(graph, edge.EvidenceIDs)
+	}
+	for _, id := range impact.Conflicts {
+		if said, found := disagreements[id]; found {
+			lines = append(lines, "  Disagreement: "+said)
+		}
+	}
+	if len(lines) == 0 {
+		return nil
+	}
+	return append([]string{"What bears on the change:"}, lines...)
+}
+
+// linesOf is where the evidence is, `path:line`, in brackets after a sentence.
+func linesOf(graph *core.Graph, evidenceIDs []string) string {
+	var at []string
+	for _, id := range evidenceIDs {
+		resolved := graph.Evidence(id)
+		if resolved == nil {
+			continue
+		}
+		locator := resolved.Record.Locator
+		place := locator.Path
+		if locator.Lines != nil {
+			place += ":" + number(locator.Lines.Start)
+		}
+		at = append(at, place)
+	}
+	if len(at) == 0 {
+		return ""
+	}
+	return " [" + strings.Join(at, ", ") + "]"
+}
+
+// ---------------------------------------------------------------------------------------------
+// doctor
+// ---------------------------------------------------------------------------------------------
+
+type check struct {
+	id     string
+	status string
+	// In this command's own words. Never a path of this machine or the text of an error.
+	message string
+	// Where a prompt of each command goes, for the line of the model (ADR 0108).
+	sendsTo jsonx.Object
+}
+
+// ignoredByGit reports whether Git ignores the index. The second result is false when the
+// project is not in a repository.
+func ignoredByGit(directory string) (bool, bool) {
+	git := func(args ...string) error {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		return exec.CommandContext(ctx, "git", append([]string{"--no-optional-locks", "-c", "core.fsmonitor=false", "-C", directory}, args...)...).Run()
+	}
+	if git("rev-parse", "--is-inside-work-tree") != nil {
+		return false, false
+	}
+	return git("check-ignore", "--quiet", indexFile) == nil, true
+}
+
+// probe lists a source until the first document, to see that it can be listed at all.
+func probe(adapter core.SourceAdapter) string {
+	found := false
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	err := adapter.Discover(ctx, func(item core.SourceItem) bool {
+		// A place that could not be listed is not a document.
+		found = item.Unlisted == ""
+		return !found
+	})
+	switch {
+	case found:
+		return "readable"
+	case err != nil:
+		return "unreadable"
+	}
+	return "empty"
+}
+
+var doctorCommand = command{
+	name:       "doctor",
+	standalone: true,
+	summary:    "Check the configuration, the sources and the index",
+	usage:      "atlas doctor [--verify-build <SHA256SUMS> [--snapshot <file>]]",
+	options:    map[string]option{"verify-build": {takesValue: true}, "snapshot": {takesValue: true}},
+	run: func(in input) (*output, *core.Failure) {
+		sums, _ := in.arguments.value("verify-build")
+		snapshotFile, _ := in.arguments.value("snapshot")
+		if snapshotFile != "" && sums == "" {
+			return nil, fail(usage, "--snapshot is for --verify-build: the build it records is looked for in that file")
+		}
+		var checks []check
+		done := func() (*output, *core.Failure) {
+			failed := false
+			listed := make([]any, len(checks))
+			var text []string
+			for i, c := range checks {
+				failed = failed || c.status == "failed"
+				scope := scopeOf(c.id)
+				line := c.status + strings.Repeat(" ", max(0, 8-len(c.status))) + c.id + "  " + c.message
+				// What a person reads is in the language of the run, as the text says it; the
+				// ID, the grade and where a prompt goes stay as they are (ADR 0141).
+				message, assures, doesNotAssure := c.message, scope[0], scope[1]
+				if languageOfRun(in) == "ja" {
+					if _, said, found := strings.Cut(newJapanese().say(line), " "+c.id+"  "); found {
+						message = said
+					}
+					assures, doesNotAssure = scopeJa(assures), scopeJa(doesNotAssure)
+				}
+				entry := jsonx.Object{{Key: "id", Value: c.id}, {Key: "status", Value: c.status}, {Key: "message", Value: message},
+					{Key: "assures", Value: assures}, {Key: "doesNotAssure", Value: doesNotAssure}}
+				if c.sendsTo != nil {
+					entry = append(entry, jsonx.Member{Key: "sendsTo", Value: c.sendsTo})
+				}
+				listed[i] = entry
+				text = append(text, line, strings.Repeat(" ", 8)+"Shows: "+scope[0]+" Does not show: "+scope[1])
+			}
+			return &output{data: jsonx.Object{{Key: "checks", Value: listed}}, text: text, failed: failed}, nil
+		}
+		add := func(id, status, message string) {
+			checks = append(checks, check{id: id, status: status, message: message})
+		}
+
+		// A single binary needs nothing installed to run. The check says what it was built with.
+		add("runtime", "ok", "Go "+strings.TrimPrefix(runtime.Version(), "go"))
+		if sums != "" {
+			checks = append(checks, buildChecks(in.io.Cwd, sums, snapshotFile, in.io.build())...)
+		}
+
+		// What may leave this machine, and on whose word (ADR 0071). Variables are named, and
+		// no value but the name of a provider is shown.
+		getenv := in.io.Getenv
+		if getenv == nil {
+			getenv = func(string) string { return "" }
+		}
+		if offline(in.io) {
+			add("offline", "ok", envOffline+"=1: no command connects to a service or sends anything to a model, whatever its command line says.")
+		} else {
+			add("offline", "warning", "Not offline: a command given --allow-network may read a remote source or ask a model off this machine. Set "+envOffline+"=1 to forbid both.")
+		}
+		grade, said, sendsTo := whereAPromptGoes(getenv, offline(in.io))
+		checks = append(checks, check{id: "model", status: grade, message: said, sendsTo: sendsTo})
+
+		loaded, failure := loadConfig(in.directory)
+		if failure != nil {
+			add("config", "failed", failure.Message)
+			return done()
+		}
+		add("config", "ok", number(len(loaded.sources))+" source(s) configured")
+		// Said first: a value compared as "not set" may be set in a file no source reads
+		// (ADR 0084). A source outside the project is not looked at.
+		if unread := unreadValueFiles(in.directory, loaded.sources, in.io); len(unread) > 0 {
+			checks = append([]check{{id: "value-files", status: "warning", message: valueFilesLine(unread)}}, checks...)
+		}
+
+		// A source elsewhere on the machine is refused by every command. Say which and why,
+		// and read nothing of it.
+		if outside := sourcesOutside(in.directory, loaded.sources); len(outside) > 0 {
+			for _, source := range loaded.sources {
+				if !slices.Contains(outside, source.id) {
+					continue
+				}
+				message := "Its root is not the project directory or a directory in it, so every command refuses this configuration. " +
+					whyOutsideIsRefused + " The configuration is a file in the project; it must not be able to point atlas at the rest of the machine."
+				if source.agentAccess {
+					message += " With agentAccess, the text of that place could be quoted to an agent."
+				}
+				add("source-root:"+source.id, "failed", message)
+			}
+			return done()
+		}
+
+		opened, failure := openProject(in.directory, in.io)
+		if failure != nil {
+			add("domains", "failed", failure.Message)
+			return done()
+		}
+		domainIDs := make([]string, len(opened.domains))
+		for i, domain := range opened.domains {
+			domainIDs[i] = domain.Definition.ID
+		}
+		if len(domainIDs) == 0 {
+			add("domains", "ok", "none")
+		} else {
+			add("domains", "ok", strings.Join(domainIDs, ", "))
+		}
+
+		var featured []string
+		for _, source := range loaded.sources {
+			if source.features {
+				featured = append(featured, source.id)
+			}
+		}
+		if len(featured) > 0 {
+			add("features", "ok", "on for "+strings.Join(featured, ", "))
+		} else {
+			add("features", "ok", "off. "+featuresHint)
+		}
+
+		for _, source := range opened.sources {
+			id := "source:" + source.Record.ID
+			// A source that is read over the network is not asked here: doctor was not allowed
+			// the network. What it needs from the environment is named, never shown.
+			if remote, ok := source.Adapter.(*remoteSource); ok {
+				if missing := remote.missing(); len(missing) > 0 {
+					verb := "are"
+					if len(missing) == 1 {
+						verb = "is"
+					}
+					said := "Read over the network with the " + source.Record.Adapter + " adapter. It needs " + joined(missing) + " in the environment, which " + verb + " not set."
+					for _, name := range missing {
+						if isToken(name) {
+							said += " A token may be kept in the keychain under the name of its variable instead."
+							break
+						}
+					}
+					add(id, "warning", said)
+				} else {
+					add(id, "ok", "Read over the network with the "+source.Record.Adapter+" adapter, and only by a command given --allow-network. Not asked now.")
+				}
+				// How fresh it is (ADR 0078).
+				if fresh := freshnessOfRemote(opened, remote.config.id, in.io.Now()); fresh.line != "" {
+					add("fetched:"+source.Record.ID, fresh.check, fresh.line)
+				}
+				continue
+			}
+			outcome := "unreadable"
+			if len(core.CheckSourceAdapter(source.Adapter)) == 0 {
+				outcome = probe(source.Adapter)
+			}
+			switch outcome {
+			case "readable":
+				add(id, "ok", "Readable with the "+source.Record.Adapter+" adapter")
+			case "empty":
+				add(id, "warning", "Lists no documents")
+			default:
+				hint := ""
+				if source.Record.Adapter == adapterGit {
+					hint = " Is its root a Git working tree, and is git installed?"
+				}
+				add(id, "failed", "Could not be listed. Does its root exist and can it be read?"+hint)
+			}
+		}
+		// The kinds of remote source none of which is configured, and how to connect one: what
+		// ask points to when its question touches none of them (the interviews of 2026-11-30).
+		var unconnected, adapters []string
+		for _, kind := range consultable {
+			if !slices.ContainsFunc(loaded.sources, func(source sourceConfig) bool { return source.adapter == kind.adapter }) {
+				unconnected = append(unconnected, kind.name)
+				adapters = append(adapters, `"`+kind.adapter+`"`)
+			}
+		}
+		if len(unconnected) > 0 {
+			add("connectors", "ok", "Not connected: "+strings.Join(unconnected, ", ")+". To connect one, add a source with the adapter "+strings.Join(adapters, ", ")+" to "+configFile+"; its address and credential come from the environment.")
+		}
+
+		if ignored, inRepository := ignoredByGit(in.directory); inRepository {
+			if ignored {
+				add("git-ignore", "ok", "Git ignores "+atlasDirectory+"/")
+			} else {
+				add("git-ignore", "failed", "Git does not ignore "+indexFile+`. It could be committed. Add "*" to `+atlasDirectory+"/.gitignore.")
+			}
+		}
+
+		index, failure := openIndex(opened)
+		if failure != nil {
+			if failure.Code == "no_index" {
+				add("index", "warning", `Not built yet. Run "atlas index".`)
+			} else {
+				add("index", "failed", indexFile+` does not load or does not build. Run "atlas index" to rebuild it.`)
+			}
+			return done()
+		}
+		records := len(index.index.Entities) + len(index.index.Relationships) + len(index.index.Claims)
+		add("index", "ok", number(records)+" records")
+
+		// Made-up material that crowds out the project's own (ADR 0021). Said only when there
+		// is some.
+		if fromFixtures, directories := entitiesFromFixtures(index.index); fromFixtures > 0 {
+			counted := number(fromFixtures) + " of " + number(len(index.index.Entities)) + " entities come from directories that look like fixtures or test data (" + namedFixtures(directories) + ")."
+			if 2*fromFixtures > len(index.index.Entities) {
+				add("fixtures", "warning", counted+` The explorer and search will mostly show them. To leave them out, add them to "ignore" in `+configFile+", as atlas init --ignore-fixtures does.")
+			} else {
+				add("fixtures", "ok", counted)
+			}
+		}
+
+		if info, err := os.Lstat(filepath.Join(opened.atlasDirectory, storage.IndexFileName)); err == nil && info.Mode().Perm()&0o077 == 0 {
+			add("index-private", "ok", "Readable by its owner only")
+		} else {
+			add("index-private", "warning", "Others on this machine can read the index. It summarizes the sources.")
+		}
+
+		// The index and the explorer an earlier run wrote, by the judgment the index is written
+		// with (ADR 0099, decision 6): an earlier version wrote what it now withholds.
+		if places := secretPlaces(index.index, opened.atlasDirectory); len(places) == 0 {
+			add("index-secrets", "ok", "No secret detected")
+		} else {
+			add("index-secrets", "failed", "Text that reads as a secret, in "+strings.Join(places, "; ")+`. Run "atlas index" and "atlas explore" to write them again.`)
+		}
+		return done()
+	},
+}

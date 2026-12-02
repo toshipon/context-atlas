@@ -1,0 +1,92 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Data of the Hanabi shop
+Parameters:
+  Env:
+    Type: String
+  DbPassword:
+    Type: String
+    NoEcho: true
+  SubnetA:
+    Type: String
+  DbSecurityGroupId:
+    Type: String
+  # Thirty-five days is what the auditors asked for in production (#318).
+  BackupRetentionDays:
+    Type: Number
+    Default: 7
+Mappings:
+  Sizes:
+    dev:
+      Class: db.t4g.micro
+    prod:
+      Class: db.r6g.large
+Conditions:
+  IsProd: !Equals [!Ref Env, prod]
+Resources:
+  DbSubnets:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupDescription: Where the orders database may run
+      SubnetIds:
+        - !Ref SubnetA
+  DbParameters:
+    Type: AWS::RDS::DBParameterGroup
+    Properties:
+      Family: postgres16
+      Parameters:
+        log_min_duration_statement: "500"
+  # Kept when the stack is deleted: the orders are the business (docs/adr/0001).
+  OrdersDb:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Snapshot
+    Properties:
+      Engine: postgres
+      DBInstanceClass: !FindInMap [Sizes, !Ref Env, Class]
+      MultiAZ: !If [IsProd, true, false]
+      BackupRetentionPeriod: !Ref BackupRetentionDays
+      MasterUsername: orders
+      MasterUserPassword: !Ref DbPassword
+      DBSubnetGroupName: !Ref DbSubnets
+      DBParameterGroupName: !Ref DbParameters
+      VPCSecurityGroups:
+        - !Ref DbSecurityGroupId
+  OrdersReplica:
+    Type: AWS::RDS::DBInstance
+    Condition: IsProd
+    DeletionPolicy: Delete
+    Properties:
+      SourceDBInstanceIdentifier: !Ref OrdersDb
+  Receipts:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    Properties:
+      VersioningConfiguration:
+        Status: Enabled
+  ReceiptsPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Receipts
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Deny
+            Principal: "*"
+            Action: s3:*
+            Resource: !Sub "${Receipts.Arn}/*"
+            Condition:
+              Bool:
+                aws:SecureTransport: "false"
+Outputs:
+  DbEndpoint:
+    Value: !GetAtt OrdersDb.Endpoint.Address
+  ReceiptsBucket:
+    Description: The bucket the receipts are written to
+    Value: !Ref Receipts
+    Export:
+      Name: !Sub "${Env}-hanabi-receipts"
+  DbSecretArn:
+    Condition: IsProd
+    Value: arn:aws:secretsmanager:eu-west-1:000000000000:secret:hanabi-orders-AbCdEf
+    Export:
+      Name: prod-hanabi-db-secret-arn

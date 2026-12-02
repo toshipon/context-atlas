@@ -1,0 +1,10 @@
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"verify-context-atlas","version":"1"}}}
+{"jsonrpc":"2.0","method":"notifications/initialized"}
+{"jsonrpc":"2.0","id":2,"method":"tools/list"}
+{"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"search","arguments":{"query":"backup retention","limit":3}}}
+{"jsonrpc":"2.0","id":11,"method":"tools/call","params":{"name":"inspect","arguments":{"entityId":"config:infra/aws_db_instance.orders/backup_retention_period"}}}
+{"jsonrpc":"2.0","id":12,"method":"tools/call","params":{"name":"context","arguments":{"question":"Why 14 days?","seedIds":["config:infra/aws_db_instance.orders/backup_retention_period"]}}}
+{"jsonrpc":"2.0","id":13,"method":"tools/call","params":{"name":"impact","arguments":{"entityId":"resource:infra/aws_db_instance.orders"}}}
+{"jsonrpc":"2.0","id":14,"method":"tools/call","params":{"name":"quiz_material","arguments":{"limit":5}}}
+{"jsonrpc":"2.0","id":15,"method":"tools/call","params":{"name":"features","arguments":{}}}
+{"jsonrpc":"2.0","id":99,"method":"tools/call","params":{"name":"write_file","arguments":{"path":"x","text":"y"}}}

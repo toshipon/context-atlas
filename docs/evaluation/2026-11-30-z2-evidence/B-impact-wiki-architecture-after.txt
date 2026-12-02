@@ -1,0 +1,31 @@
+internal/wiki/architecture.go を変えると、コード 7 件・テスト 5 件・文書 65 件に影響します。
+この変更に関わる決定・チケット・矛盾：
+  決定「ADR 0020: Architecture diagrams with the clouds' own icons」：`atlas export --format drawio --out <file>` writes an uncompressed draw.io file (`mxfile`, one page, `mxGraphModel`). draw.io ships shape libraries for the three clouds, and a cell names a shape by its style (`shape=mxgraph.aws4.rds_instance`, `image=img/lib/azure2/security/Key_Vaults.svg`, `shape=mxgraph.gcp2.compute_engine_2`). The file holds those names and no picture: draw.io draws them from what it ships. Nothing of an icon set is copied into this repository or into the file. [docs/adr/0020-architecture-diagrams-with-the-clouds-icons.md]
+  決定「ADR 0059: Risks from what documents call risks, and dependencies a model proposes」：1. **A risk is what a document calls a risk** (`internal/domaindocs/risks.go`). In Markdown, a section whose heading is Risk, Risks, Known risks, リスク or a heading ending in one of them gives a risk for each item of its lists; a table whose header has a column named Risk or リスク gives a risk for each row, wherever it is. The risk is named by the item or the cell, is a confirmed fact (the document states it) and cites its line. Every other column of the row is a claim about the risk, in the column… [docs/adr/0059-risks-from-what-documents-call-risks-and-dependencies-a-model-proposes.md]
+  決定「ADR 0070: Options before the command, no English left in Japanese, and the MCP entry of a project」：1. **The options of every command may come before it.** When the command is looked for, the value of `--dir` or `--lang` given as the next argument is skipped. `atlas --lang ja doctor`, `atlas --dir <path> status` and `atlas doctor --lang ja` are the same run. The recorded output of the reference (ADR 0010) has no invocation of that form: none of it changes. 2. **English the command line left in a Japanese line is a failure of a test.** Every string literal of `internal/cli` is cut into runs of… [docs/adr/0070-options-before-the-command-japanese-everywhere-and-mcp-entries.md]
+  ほかに決定 1 件（--full ですべて表示）
+コードの依存（7）：
+  1  internal/wiki  経由：一部の関係（確定した事実）
+  2  internal/cli/drawio.go  経由：importの関係（確定した事実）
+  2  internal/cli/japanese.go  経由：importの関係（確定した事実）
+  2  internal/cli/project.go  経由：importの関係（確定した事実）
+  2  internal/cli/summarize.go  経由：importの関係（確定した事実）
+  2  internal/cli/wiki.go  経由：importの関係（確定した事実）
+  3  aws_lambda_function.receipt_writer (examples/synthetic-aws-terraform-project/source/modules/app/main.tf) の設定 1 件（depends_on）
+テスト（5）：
+  2  internal/integration/wiki_fixture_test.go  経由：importの関係（確定した事実）
+  2  internal/wiki/wiki_test.go  経由：一部の関係（確定した事実）
+  4  packages/explorer/test/golden/aws-backup-retention.ja.prompt.txt  経由：参照の関係（確定した事実）
+  4  packages/explorer/test/golden/aws-backup-retention.prompt.txt  経由：参照の関係（確定した事実）
+  4  packages/explorer/test/golden/aws-backup-retention.quoted.prompt.txt  経由：参照の関係（確定した事実）
+文書（65）：
+  1  ADR 0041: Users apart from systems outside, arrows that say what goes along them, operators apart  経由：参照の関係（確定した事実）
+  1  ADR 0042: Parts named by what they are, only what people use is a user, each layer written by a model  経由：参照の関係（確定した事実）
+  1  ADR 0063: Impact through what a thing implements and the package it is in, said by kind  経由：参照の関係（確定した事実）
+  ほかに文書 62 件（--full ですべて表示）
+完全ではありません。上の一覧は下限です。理由：
+  import を読む抽出器がなく、44 件のファイルの import を解析していません
+    解消するには：それぞれを atlas inspect <id> で確かめ、不明なことや食い違いをソースに書き足します
+  この種類のエンティティ 685 件には不明として記録されたことがあり、これらも依存している可能性があります：
+    import を読む抽出器がなく、そのうち 20 件のファイルの import を解析していません
+    解消するには：それぞれを atlas inspect <id> で確かめます。不明なことが internal/wiki/architecture.go への依存かもしれません

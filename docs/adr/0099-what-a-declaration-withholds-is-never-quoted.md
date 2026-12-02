@@ -1,0 +1,223 @@
+# ADR 0099: What a declaration withholds is never quoted
+
+- Status: proposed. The owner asked for the change on 2026-11-30 and has not reviewed this record.
+  It extends two sentences of `docs/architecture.md` (Terraform: "the lines on which a value or a
+  comment is withheld are never quoted", said of variable files only; and what a linker adds),
+  flagged here for the owner. No other principle of that document changes.
+- Date: 2026-11-30. Decision 5 added on 2026-11-30 by the owner's decision; it replaces the
+  exception for a mention in decision 1. Decision 6 added on 2026-11-30 after the sixth round of
+  interviews (main 0dbe466); it extends the sentence of `docs/architecture.md` on what is never
+  stored to the free text of a record, flagged here for the owner.
+- Changes: ADR 0095, decision 2 (only the lines of a file of values were withheld) and the item
+  it left open; ADR 0015, decision on module calls (what a call gives a module was stated by the
+  extractor).
+
+## Context
+
+ADR 0095 kept the lines of a file of values out of every quote where the index withholds a value.
+It left open what it found next to it: in a Terraform file, the default of a variable declared
+`sensitive` was withheld by the index (`var.db_password has a default, withheld because the
+variable is sensitive.`), and the lines of the block were quoted all the same to a source given
+`agentAccess`, and sent to a model by `ask` and `summarize` for one given `agentExtraction`.
+
+Reproduced with an invented project (`TestAValueDeclaredSensitiveReachesNoOutput`): a variable
+declared sensitive with a default on one line and one in a heredoc, an output declared sensitive
+with a literal, a parameter of CloudFormation declared `NoEcho` with a default, a parameter file
+and a stack that set it, a stack whose template is not in the source, and a call of a module of
+the source that gives a variable the module declares sensitive. None of the values has the form of
+a secret the scan of the pipeline knows. Before this change every one of them was in what
+`context --evidence-text` printed, in the explorer file, in what `atlas export` wrote as a page, a
+wiki and a snapshot, in what the tool `context` of `atlas mcp` returned, and in the prompts a
+model was sent. `ask --dry-run --report` held none: it lists lines, not their text.
+
+The call of a module was worse: the value it gave was in the index itself and in what the run
+remembers (`setup_phrase is "..."`). Whether a variable is sensitive is said where the module
+declares it, another document, and an extractor reads one document.
+
+## Decisions
+
+### 1. The lines on which the index withholds a value or a comment are never quoted
+
+Wherever text behind evidence is quoted or sent (`context --evidence-text`, the explorer and
+`atlas export` with evidence text, the tool of `atlas mcp`, `ask`, `summarize`), evidence whose
+lines meet the lines of a claim that withholds is `withheld` with the reason `value_withheld`, in
+every document of Terraform and of CloudFormation, not only in files of values. A claim withholds
+when it says that a value is not stated because a declaration says so or because it cannot be
+told: a variable or an output declared `sensitive`, a parameter declared `NoEcho`, a value of a
+file of values or of a parameter file whose declaration is sensitive or not known, a value a stack
+gives where the template withholds it or is not read, an argument of a call as in decision 2, a
+value under a name that suggests a secret, and a comment that is not repeated.
+`terraform.Withholds` and `cloudformation.Withholds` say which claims those are, from the
+sentences their extractors and linkers write; the command line asks them and nothing else.
+
+A value withheld because it mentions a secret-like name (`"Key Vault Secrets User"`) is not one of
+them: the mention is a word, not a declaration, and withholding its lines took a whole resource
+block out of the explanations of two fixtures. Its lines were quoted, redacted by the scan, until
+decision 5, which withholds them for the word.
+
+The lines of a block withheld this way are the whole block where the claim cites the block: the
+default of a variable is cited by the block that declares it, so its description is not quoted
+either. The index still states the description.
+
+### 2. What a call gives a variable of a module of the source is stated by the linker
+
+The extractor states nothing of the value of an argument of a call whose module is a directory of
+the source, nor of what the value holds, nor a comment next to it. The linker states it, under the
+same IDs and in the same words, when the module declares the variable and no declaration of it is
+sensitive. Otherwise the value is `withheld because the module declares that variable sensitive`,
+or `not repeated here` because the module declares no variable of that name or a Terraform file
+of the source could not be read; its entries say the same, and a comment next to it is located and
+not repeated. A value that only points elsewhere (`var.x`, `data.….value`) is stated wherever it
+is given: it names where the value comes from and is not the value. The text of the call is read
+again in every run and nothing of it is kept, as for a file of values.
+
+### 3. What a model wrote before is shown without what these lines held
+
+An explanation kept by an earlier `summarize` may cite lines that are now withheld. Every place
+that shows what a model wrote (the explorer, `export --format wiki`, the map of features) and
+`summarize` when it keeps the explanations of the other language reads them through one function
+that leaves out each sentence citing such lines; the count of what was dropped says so.
+
+### 4. The explorer says it in Japanese
+
+A record that withholds a default, an output or a `NoEcho` default is shown in Japanese by a
+pattern of its own, and an argument of a call by the reasons of ADR 0096, which this adds to: "…の
+既定値は示しません。変数が sensitive と宣言されているためです。", "…の値は示しません。モジュールがその変数を
+sensitive と宣言しているためです。" (`JAPANESE_PATTERNS`, `WITHHELD_BECAUSE`, ADR 0037).
+
+### 5. A line that holds a word that suggests a secret is never quoted and never sent
+
+Added on 2026-11-30 by the owner's decision. It extends the sentence of `docs/architecture.md` on what is never quoted (Terraform), flagged here for the owner. A value that no declaration withholds was still quoted
+when its line said what it was: `The staging Password is ... Hunter-Shaped-71x` in a document, `Ask
+ops for the API-Key ...`, `connection_string = "Server=db;Password=..."` in a setting whose name
+suggests nothing. The scan redacts a secret of a form it knows, and these have none.
+
+So a text read behind evidence that holds a word of `pipeline.SecretWords` (password, passwd, pwd,
+secret, token, api_key, access_key, private_key, credential; in any case, with `_` standing for
+`_`, `-` or nothing, so `API-Key` and `apikey` are `api_key`) is treated as the lines of decision 1:
+
+- it is not quoted: `context --evidence-text`, the explorer and `atlas export` with evidence text and
+  the tool `context` of `atlas mcp` list it as `withheld` with the reason `secret_like_word`, "it
+  holds a word that suggests a secret", and `atlas explore` says how many were withheld so apart
+  from those of a source that is not authorized;
+- it is not sent: `ask` and `summarize` leave it out of the excerpts, so a dry run and its report do
+  not list it either;
+- it keeps no words for search (ADR 0102); the file of words is of version 2, so one an earlier
+  version wrote, which may hold the words of such a text, is read as no words;
+- a sentence a model wrote before whose text or quote holds such a word is not shown
+  (`shownExplanations`, decision 3).
+
+The word is looked for in the text itself, when it is read: the index holds no text and is not
+changed by this decision. A line that holds such a word and no secret ("the token budget", "the
+Key Vault Secrets User role") is withheld all the same: the owner chose that over a value that is
+quoted. The evidence is withheld whole, as in decision 1: a section of a document that holds the
+word in one of its lines is not quoted.
+
+`pipeline.SecretWords` is the one list. The readings of Terraform and of CloudFormation make the
+rule of a name that suggests a secret and of a comment that reads as if it gave one from it, so the
+reading of Terraform now takes `api-key`, `apikey` and `private-key` for such names as the reading
+of CloudFormation did, and both take `pwd` as their rule for comments did. In the module-instances
+fixture one value more is withheld for its name (`"${var.name}-api-key"`).
+
+What it costs, on this branch (`go test ./internal/integration`, the golden documents written again
+with `-update`): the built indexes of the AWS, code and research fixtures, and every measure of ADR
+0056, do not move. What a model is sent does: the plan of `summarize` of the module-instances
+fixture sends 72,964 tokens (73,803), 46,925 in the components (47,764): the module
+`key_vault_secret`, its call and the role assignment that names "Key Vault Secrets User" are not
+sent, 710 tokens fewer for `key_vault` and 129 for `role_assignment`. The explanations the fake
+writes of the multi-cloud fixture lose the sentence about that role assignment in each language
+(198 proposed, 149 kept; 199 and 150), and those of the big-picture fixture the Japanese one. The
+recorded outputs of the command line differ in 3 of the 1,945 steps, all of the scenario of errors,
+whose decision record holds `token` and `password`: its `context --evidence-text` lists 3 texts as
+withheld for the word, and `explore --evidence-text` quotes 7 texts in place of 11.
+`TestALineWithASecretLikeWordIsNeitherQuotedNorSent` and
+`TestAnExplanationThatQuotesASecretLikeWordIsNotShown` hold it.
+
+### 6. Free text that reads as a secret is not stored, and every output is checked by the same judgment
+
+Added on 2026-11-30. Decisions 1 to 5 hold for the lines of a document and for values; they did not
+reach the words a source gives a record of its own. Reproduced on a copy of the invented AWS
+project (main 0dbe466) with `variable "db_password" { description = "Master password
+CANARY-PW-9f3a1c77" ... sensitive = true }` and `description = "Use api_key CANARY-DESC-KEY-99 to
+reach"`: both canaries were in `.atlas/atlas-index.json`, `.atlas/atlas-state.jsonl`,
+`.atlas/explorer.html`, the `explorer.html` of `atlas export --format audit-pack` and the
+`description` of `atlas search db_password --json`, and `atlas doctor` said `ok index-secrets No
+secret detected`. The scan knew no form in them, and decision 5 looks at lines quoted, not at a
+description stored.
+
+- **One judgment.** `pipeline.ReadsAsSecret` says whether a text reads as if it gave a secret: a
+  secret of a form the scan knows, or a word of `pipeline.SecretWords` and a value after it. After
+  `=`, `:` and a space, "is", "was" or "to", a value is anything of six characters or more, as the
+  rule for comments of Terraform and CloudFormation had it: "the password is changeme" reads as a
+  secret. After a space alone, it is a word of six characters or more that holds a digit or a sign
+  other than `-`, `_` and `.`. A reference, a placeholder, the marker of the scan and an ARN are no
+  value. So "Master password Inv3nted-77" and "use api_key Abc-12 to reach" read as secrets, and so
+  does "DbPassword is declared with Type String", which gives none: as decision 5, a text that
+  gives no secret is withheld rather than one that does is shown (the owner's decision of
+  2026-11-30). "Password of the database", "the token budget" and "MasterUserPassword of OrdersDb"
+  do not. The readings of Terraform and CloudFormation ask it of a comment, in place of the rule
+  each had.
+- **At the boundary of the index.** `pipeline.RedactSecrets`, which every record passes before the
+  index and what the run remembers are written, writes the free text of a record whole when it
+  still reads as a secret after the known forms are redacted: the description of an entity becomes
+  "The description is not shown: it reads as if it gave a secret." (in Japanese
+  「説明は秘密らしいため出しません。」), and a name of an entity, a statement of a claim, a summary of
+  evidence or a description of a source "The text is not shown: it reads as if it gave a secret."
+  (「秘密らしい文のため出しません。」, pattern `withheld-description` and `withheld-text`, ADR 0037). A
+  known form keeps the marker `[redacted]` in place, as before: what it removes is the secret
+  alone, and the recorded outputs of ADR 0010 are not changed. A document whose records hold such
+  text is not remembered (`.atlas/atlas-state.jsonl`), and neither is what a linker kept that holds
+  it. An identifier is not judged by words: only a known form drops a record, as before.
+- **Every output.** What is not in the index is in no output built from it: the explorer, every
+  format of `atlas export`, `search`, `inspect`, `context`, the tools of `atlas mcp`, `ask` and
+  `summarize`. An index an earlier version wrote is found by `ScanForSecrets` when it is loaded,
+  which now asks the same judgment, so `explore`, `export`, `mcp` and the others refuse it until
+  `atlas index` writes it again. `TestFreeTextThatReadsAsASecretReachesNoOutput` holds all of them
+  to six canaries: two descriptions of Terraform, one of a variable declared sensitive, a
+  Description of a CloudFormation parameter, a comment and a heading of a document.
+- **doctor.** `index-secrets` reads the index and `.atlas/explorer.html` (its data document) by the
+  same judgment, and says `failed` ("要対応") with where: `.atlas/atlas-index.json: entity
+config:infra/var.db_password (description)`, `.atlas/explorer.html: config:infra/var.db_password
+(description)`; never the text.
+- **The audit pack** is read back before `doctor.json` and `SHA256SUMS` are written: the data of
+  the page, every string of a JSON file, the labels of the drawing and every line of the wiki. A
+  file that holds such text stops the pack, which leaves the directory empty, and the failure says
+  where. `doctor.json` says what was looked at (`packSecrets`).
+- **An index written before this decision** may hold such text. The next `atlas index` writes it
+  without it, whatever the run remembered (`TestDoctorFindsFreeTextThatReadsAsASecretAndTheNextIndexRemovesIt`);
+  `docs/security-summary.md` asks for every index of an earlier version to be written again.
+
+What it costs: the built indexes of thirteen of the fourteen fixtures, the explorer documents of
+the golden files and the measures of ADR 0056 do not move (`go test ./internal/integration`, and
+the explorer documents compared as they are). In the CloudFormation fixture four claims are
+written as "The text is not shown": the declaration of `Parameters.DbPassword` in two templates,
+the condition of `Outputs.DbSecretArn` and the name it exports. They give no secret; they hold the
+word and a value after "is". One condition fewer is stated (5 of 6) and the query
+`prod-hanabi-db-secret-arn` no longer finds its entity in the first five (19 of 20;
+`docs/measurements/cloudformation.md`). The recorded outputs of the command line differ in 93 of
+1,945 steps: the 28 of `doctor` say what `index-secrets` assures in other words, and those of
+`explore` and `export` the size and the hash of the explorer file, whose table of Japanese
+sentences grew. A comment such as "the password is changeme", unquoted, is not repeated, as
+before; quoted, the scan redacts it as before.
+
+## Consequences
+
+- The built indexes of the fixtures hold the same records: the explorer documents of six fixtures
+  (`go test ./internal/integration -run ExplorerDocuments -update`) differ only in the asserter of
+  the claims of what calls give, `terraform-project` where it was `terraform`. The one argument of
+  a fixture that gives a sensitive variable (`alert_webhook_url` of the Azure fixture) gives a
+  reference, which is stated as before. No measure moves.
+- The recorded outputs of the command line differ in the size and the hash of the explorer file
+  only (36 sizes and 64 hashes, `go test ./internal/cli -run TestCommandLineEqualsTheReference
+-accept`), because its table of Japanese sentences grew.
+- `TestCommentsAreClaims` reads a call of a module from a registry: a comment on an argument of a
+  call of a local module is the linker's now (`TestWhatACallGivesAModuleIsStatedAsTheModuleAllows`).
+- Open: a description that gives a secret without a word of `pipeline.SecretWords` before it, or
+  right after the word with a value of letters alone and no `=`, `:`, "is", "was" or "to"
+  ("password hunter-shaped"), is stored, as `docs/security.md` says.
+- Open: a value under a name that gives no hint, in a variable not declared sensitive, on a line
+  that holds no word of `pipeline.SecretWords`, is stated and quoted, as `docs/security.md` says.
+  A sentence an earlier `summarize` kept that repeats the value of such a line without the word,
+  and quotes none, is shown until `summarize` runs again: what it is sent changes, so the
+  explanation is asked for again. A `locals` value is never sensitive in Terraform's terms
+  and is treated as any other value.

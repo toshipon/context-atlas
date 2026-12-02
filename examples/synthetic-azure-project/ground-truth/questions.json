@@ -1,0 +1,103 @@
+[
+  {
+    "id": "q01",
+    "question": "本番の core_api コンテナアプリの CPU とメモリはいくつで、その値はどこからコンテナに渡るか",
+    "files": [
+      "env/prod/terraform.tfvars",
+      "env/prod/variables.tf",
+      "env/prod/main.tf",
+      "modules/app/variables.tf",
+      "modules/app/main.tf"
+    ]
+  },
+  {
+    "id": "q02",
+    "question": "Why must the container apps stay in Single revision mode, and which other setting was changed for the same work item?",
+    "files": ["modules/app/main.tf", "env/prod/terraform.tfvars"]
+  },
+  {
+    "id": "q03",
+    "question": "Which environments create the private endpoint for the Key Vault, and what switches it on?",
+    "files": ["modules/app/main.tf", "modules/app/variables.tf", "env/prod/main.tf", "env/dev/main.tf"]
+  },
+  {
+    "id": "q04",
+    "question": "ログの保持期間は本番と開発でそれぞれ何日か。その理由はどこに書かれているか",
+    "files": [
+      "env/prod/terraform.tfvars",
+      "env/dev/terraform.tfvars",
+      "modules/monitoring/main.tf",
+      "modules/monitoring/variables.tf",
+      "docs/adr/0001-log-retention.md"
+    ]
+  },
+  {
+    "id": "q05",
+    "question": "What happened to the legacy logs storage account in production, and will Terraform destroy it?",
+    "files": ["env/prod/main.tf", "docs/adr/0001-log-retention.md"]
+  },
+  {
+    "id": "q06",
+    "question": "Which subnet is the container apps environment injected into, and where is the address range of that subnet defined?",
+    "files": [
+      "modules/app/main.tf",
+      "modules/app/variables.tf",
+      "env/prod/main.tf",
+      "modules/network/outputs.tf",
+      "modules/network/main.tf",
+      "modules/network/variables.tf"
+    ]
+  },
+  {
+    "id": "q07",
+    "question": "本番でアプリ用サブネットに HTTPS で到達できる送信元はどこか。なぜその範囲に絞られているか",
+    "files": ["modules/network/main.tf", "modules/network/variables.tf", "env/prod/main.tf", "env/prod/terraform.tfvars"]
+  },
+  {
+    "id": "q08",
+    "question": "Which identity can read secrets from the shared Key Vault, with which role, and where does the vault come from?",
+    "files": ["modules/app/main.tf", "env/prod/main.tf", "env/prod/data.tf"]
+  },
+  {
+    "id": "q09",
+    "question": "Where do the audit logs of the Key Vault go, and is that collection switched on in dev?",
+    "files": [
+      "modules/monitoring/main.tf",
+      "modules/monitoring/variables.tf",
+      "env/dev/main.tf",
+      "env/dev/variables.tf",
+      "env/prod/main.tf"
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "本番のリソースグループ名はどう組み立てられているか",
+    "files": ["env/prod/locals.tf", "env/prod/main.tf"]
+  },
+  {
+    "id": "q11",
+    "question": "Where does the webhook URL of the ops action group come from?",
+    "files": ["modules/monitoring/main.tf", "modules/monitoring/variables.tf", "env/prod/main.tf", "env/prod/data.tf"]
+  },
+  {
+    "id": "q12",
+    "question": "What would be affected if the address space of the dev virtual network changed?",
+    "files": [
+      "env/dev/terraform.tfvars",
+      "env/dev/variables.tf",
+      "env/dev/main.tf",
+      "modules/network/variables.tf",
+      "modules/network/main.tf"
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "デプロイ用サービスプリンシパルには本番でどの権限が付いているか。その割り当ては Terraform にどう取り込まれたか",
+    "files": ["env/prod/main.tf", "env/prod/data.tf"]
+  },
+  {
+    "id": "q14",
+    "question": "Which sizes of the container apps differ between dev and prod, and where is each set?",
+    "files": ["env/prod/terraform.tfvars", "modules/app/variables.tf", "env/prod/main.tf", "env/dev/main.tf"]
+  }
+]

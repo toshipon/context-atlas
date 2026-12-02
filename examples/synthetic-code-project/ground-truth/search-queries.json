@@ -1,0 +1,22 @@
+[
+  { "query": "validate sku", "expect": "file:packages/shared/src/validate.ts" },
+  { "query": "shared package", "expect": "package:@inventory/shared" },
+  { "query": "@inventory/web", "expect": "package:@inventory/web" },
+  { "query": "worker", "expect": "package:inventory-worker" },
+  { "query": "ADR 0001", "expect": "decision:adr-0001" },
+  { "query": "managed queue", "expect": "decision:adr-0002" },
+  { "query": "why is validation shared", "expect": "decision:adr-0001" },
+  { "query": "main.py", "expect": "file:services/worker/worker/main.py" },
+  { "query": "view", "expect": "file:packages/web/src/view.ts" },
+  { "query": "types.ts", "expect": "file:packages/web/src/types.ts" },
+  { "query": "ruby report script", "expect": "file:tools/report.rb" },
+  { "query": "format.rb", "expect": "file:tools/lib/format.rb" },
+  { "query": "pyproject", "expect": "file:services/worker/pyproject.toml" },
+  { "query": "node version", "expect": "package:inventory" },
+  { "query": "duplicate sku check", "expect": "risk:duplicate-sku-check" },
+  { "query": "docs/adr", "expect": "dir:docs/adr" },
+  { "query": "which files are in packages/web/src", "expect": "dir:packages/web/src" },
+  { "query": "inventory", "expect": "package:inventory" },
+  { "query": "jobs", "expect": "file:services/worker/worker/jobs.py" },
+  { "query": "root directory", "expect": "dir:." }
+]

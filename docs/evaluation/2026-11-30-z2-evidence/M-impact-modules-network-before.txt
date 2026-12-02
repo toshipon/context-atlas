@@ -1,0 +1,22 @@
+dir:infra/modules/network（infra/modules/network）を変えると、コード 4 件・テスト 0 件・文書 1 件に影響します。
+テストなし：これを確かめるテストは記録されていません。
+コードの依存（4）：
+  1  dir:infra/modules  経由：一部の関係（確定した事実）
+  1  file:infra/modules/network/main.tf  経由：一部の関係（確定した事実）
+  1  file:infra/modules/network/outputs.tf  経由：一部の関係（確定した事実）
+  1  file:infra/modules/network/variables.tf  経由：一部の関係（確定した事実）
+文書（1）：
+  2  file:README.md  経由：参照の関係（確定した事実）
+完全ではありません。上の一覧は下限です。理由：
+  不明 claim:file:infra/modules/network/main.tf/imports-not-analysed
+  不明 claim:file:infra/modules/network/outputs.tf/imports-not-analysed
+  不明 claim:file:infra/modules/network/variables.tf/imports-not-analysed
+  不明 claim:file:README.md/imports-not-analysed
+  不明 claim:file:infra/modules/app/main.tf/imports-not-analysed
+  不明 claim:file:infra/modules/app/variables.tf/imports-not-analysed
+  不明 claim:file:infra/modules/dns/main.tf/imports-not-analysed
+  不明 claim:file:infra/modules/dns/variables.tf/imports-not-analysed
+  不明 claim:file:infra/modules/waf/main.tf/imports-not-analysed
+  不明 claim:file:infra/modules/waf/variables.tf/imports-not-analysed
+  ほかにギャップ 7 件（--json ですべて表示）
+    解消するには：それぞれを atlas inspect <id> で確かめ、不明なことや食い違いをソースに書き足します

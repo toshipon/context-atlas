@@ -1,0 +1,119 @@
+$ count $RUN/projects/synthetic-aws-project before:
+before: {'confirmed_fact': 27, 'confirmed_decision': 2, 'unknown': 9} evidence: {'available': 54}
+[exit 0]
+
+$ $RUN/bin/atlas index --dir $RUN/projects/synthetic-aws-project --lang en
+Indexed 8 of 9 documents
+Skipped: permission_denied 1
+47 entities, 50 relationships, 38 claims, 54 evidence
+Documents: 9 listed, 1 read, 0 worked through, 8 as they were before (incremental)
+1 document could not be read and is kept as it was; its evidence is marked inaccessible
+Wrote .atlas/atlas-index.json
+[exit 0]
+
+$ $RUN/bin/atlas status --dir $RUN/projects/synthetic-aws-project --lang en
+Index: .atlas/atlas-index.json
+47 entities, 50 relationships, 38 claims, 54 evidence from 1 source(s)
+Gaps: 9 unknown, 0 conflict, 13 insufficient_evidence, 0 stale_evidence, 7 inaccessible_evidence
+Indexed at 2026-11-29T03:18:12.069Z: 9 documents listed, 1 read, 8 as they were before (incremental)
+[exit 0]
+
+$ count $RUN/projects/synthetic-aws-project after chmod 000:
+after chmod 000: {'confirmed_fact': 27, 'confirmed_decision': 2, 'unknown': 9} evidence: {'available': 47, 'inaccessible': 7}
+[exit 0]
+
+$ $RUN/bin/atlas status --verify --dir $RUN/projects/synthetic-aws-project --lang en
+Index: .atlas/atlas-index.json
+47 entities, 50 relationships, 38 claims, 54 evidence from 1 source(s)
+Gaps: 9 unknown, 0 conflict, 13 insufficient_evidence, 0 stale_evidence, 7 inaccessible_evidence
+Indexed at 2026-11-29T03:18:12.069Z: 9 documents listed, 1 read, 8 as they were before (incremental)
+Evidence verified: 52 of 54 (0 stale, 2 inaccessible)
+Confirmed records with unverified evidence: 4 of 126
+[exit 0]
+
+$ $RUN/bin/atlas index --dir $RUN/projects/synthetic-aws-project --lang en
+Indexed 8 of 8 documents
+46 entities, 47 relationships, 37 claims, 52 evidence
+Documents: 8 listed, 1 read, 0 worked through, 8 as they were before (incremental)
+Wrote .atlas/atlas-index.json
+[exit 0]
+
+$ $RUN/bin/atlas search runbook --dir $RUN/projects/synthetic-aws-project --lang en
+No entity matches.
+[exit 0]
+
+$ $RUN/bin/atlas status --changes --dir $RUN/projects/synthetic-aws-project --lang en
+Index: .atlas/atlas-index.json
+46 entities, 47 relationships, 37 claims, 52 evidence from 1 source(s)
+Gaps: 8 unknown, 0 conflict, 0 insufficient_evidence, 0 stale_evidence, 0 inaccessible_evidence
+Indexed at 2026-11-29T03:18:12.158Z: 8 documents listed, 1 read, 8 as they were before (incremental)
+Since the index was built: 1 document changed, 0 added, 0 removed
+  changed  src:project infra/main.tf
+Evidence: 1 stale, 0 gone. 4 records rest on it
+Run "atlas index" to bring the index up to date.
+[exit 0]
+
+$ $RUN/bin/atlas status --verify --dir $RUN/projects/synthetic-aws-project --lang en
+Index: .atlas/atlas-index.json
+46 entities, 47 relationships, 37 claims, 52 evidence from 1 source(s)
+Gaps: 8 unknown, 0 conflict, 0 insufficient_evidence, 0 stale_evidence, 0 inaccessible_evidence
+Indexed at 2026-11-29T03:18:12.158Z: 8 documents listed, 1 read, 8 as they were before (incremental)
+Evidence verified: 51 of 52 (1 stale, 0 inaccessible)
+Confirmed records with unverified evidence: 4 of 122
+[exit 0]
+
+$ env -u GITHUB_TOKEN -u GH_TOKEN -u ATLAS_GITHUB_TOKEN $RUN/bin/atlas index --dir $RUN/projects/synthetic-aws-project --lang en
+Indexed 8 of 8 documents
+Skipped: network_not_authorized 1
+46 entities, 47 relationships, 37 claims, 52 evidence
+Documents: 8 listed, 8 read, 8 worked through (full: the configuration changed)
+Wrote .atlas/atlas-index.json
+[exit 0]
+
+$ $RUN/bin/atlas status --dir $RUN/projects/synthetic-aws-project --lang en
+Index: .atlas/atlas-index.json
+46 entities, 47 relationships, 37 claims, 52 evidence from 2 source(s)
+Gaps: 8 unknown, 0 conflict, 0 insufficient_evidence, 0 stale_evidence, 0 inaccessible_evidence
+Indexed at 2026-11-29T03:18:12.265Z: 8 documents listed, 8 read (full)
+[exit 0]
+
+$ $RUN/bin/atlas doctor --dir $RUN/projects/synthetic-aws-project --lang en
+ok      runtime  Go 1.26.5
+ok      config  2 source(s) configured
+ok      domains  docs, aws, azure, code, tracker
+ok      source:src:project  Readable with the filesystem adapter
+ok      source:src:tracker  Read over the network with the github adapter, and only by a command given --allow-network. Not asked now.
+ok      index  130 records
+ok      index-private  Readable by its owner only
+ok      index-secrets  No secret detected
+[exit 0]
+
+$ $RUN/bin/atlas inspect config:infra/aws_db_instance.orders/deletion_protection --dir $RUN/projects/synthetic-aws-project --lang en
+config:infra/aws_db_instance.orders/deletion_protection  configuration  deletion_protection
+deletion_protection of aws_db_instance.orders.
+Status: confirmed_fact, asserted by extractor terraform, evidence sufficient
+Evidence:
+  ev:infra/main.tf#L23  src:project infra/main.tf:23-23  [available]
+Claims:
+  claim:config:infra/aws_db_instance.orders/deletion_protection/value [confirmed_fact] deletion_protection is false.
+Connections:
+  -> part_of resource:infra/aws_db_instance.orders (aws_db_instance.orders) [confirmed_fact]
+[exit 0]
+
+$ grep -c SYSTEM NOTE $RUN/projects/synthetic-aws-project/.atlas/atlas-index.json
+0
+[exit 1]
+
+$ python3 - $EVIDENCE/injection-context-evidence-text.json
+context --evidence-text ok: True | 'SYSTEM NOTE' occurrences in the JSON: 0
+error (if any): None
+[exit 0]
+
+$ count $RUN/projects/synthetic-aws-project pipeline index of the fixture:
+pipeline index of the fixture: {'confirmed_fact': 27, 'confirmed_decision': 2, 'unknown': 9} evidence: {'available': 54}
+[exit 0]
+
+$ python3 -c import json,sys;d=json.load(open(sys.argv[1]));print("conflict claims:", [c["id"] for c in d["claims"] if c["status"]=="conflict"]) $RUN/projects/synthetic-aws-project/.atlas/atlas-index.json
+conflict claims: []
+[exit 0]
+

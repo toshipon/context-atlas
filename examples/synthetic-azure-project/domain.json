@@ -1,0 +1,125 @@
+{
+  "id": "azure",
+  "version": "0.1.0",
+  "description": "Microsoft Azure resources as declared in Terraform",
+  "entityTypes": [
+    {
+      "name": "azure:resource_group",
+      "extends": "resource",
+      "description": "A container that holds related resources",
+      "visualization": { "group": "Management", "shape": "rectangle", "color": "#5c6b7a" }
+    },
+    {
+      "name": "azure:virtual_network",
+      "extends": "resource",
+      "description": "A private network",
+      "visualization": { "group": "Network", "shape": "round-rectangle", "color": "#2f7d4f" }
+    },
+    {
+      "name": "azure:subnet",
+      "extends": "resource",
+      "description": "A range of addresses within a virtual network",
+      "visualization": { "group": "Network", "shape": "round-rectangle", "color": "#3f8f5f" }
+    },
+    {
+      "name": "azure:network_security_group",
+      "extends": "resource",
+      "description": "A set of network access rules",
+      "visualization": { "group": "Network", "shape": "diamond", "color": "#6a8f1f" }
+    },
+    {
+      "name": "azure:private_dns_zone",
+      "extends": "resource",
+      "description": "A DNS zone that is resolved inside linked networks",
+      "visualization": { "group": "Network", "shape": "ellipse", "color": "#4f7f8f" }
+    },
+    {
+      "name": "azure:private_endpoint",
+      "extends": "resource",
+      "description": "A network interface through which a service is reached privately",
+      "visualization": { "group": "Network", "shape": "diamond", "color": "#2f6f9f" }
+    },
+    {
+      "name": "azure:key_vault",
+      "extends": "resource",
+      "description": "A store of secrets, keys and certificates",
+      "visualization": { "group": "Security", "shape": "hexagon", "color": "#8a5a1f" }
+    },
+    {
+      "name": "azure:role_assignment",
+      "extends": "resource",
+      "description": "A role granted to a principal on a scope",
+      "visualization": { "group": "Security", "shape": "diamond", "color": "#9a4f3f" }
+    },
+    {
+      "name": "azure:user_assigned_identity",
+      "extends": "resource",
+      "description": "A managed identity that resources run as",
+      "visualization": { "group": "Security", "shape": "ellipse", "color": "#8f4a6b" }
+    },
+    {
+      "name": "azure:storage_account",
+      "extends": "resource",
+      "description": "A storage account",
+      "visualization": { "group": "Data", "shape": "hexagon", "color": "#3b58b0" }
+    },
+    {
+      "name": "azure:container_app",
+      "extends": "resource",
+      "description": "A containerized application",
+      "visualization": { "group": "Compute", "shape": "round-rectangle", "color": "#c05a1a" }
+    },
+    {
+      "name": "azure:container_app_environment",
+      "extends": "resource",
+      "description": "The environment a group of container apps runs in",
+      "visualization": { "group": "Compute", "shape": "rectangle", "color": "#a8641f" }
+    },
+    {
+      "name": "azure:log_analytics_workspace",
+      "extends": "resource",
+      "description": "A workspace that collects logs",
+      "visualization": { "group": "Monitoring", "shape": "hexagon", "color": "#5a4fa3" }
+    },
+    {
+      "name": "azure:monitor_diagnostic_setting",
+      "extends": "resource",
+      "description": "A rule that sends the logs of a resource somewhere",
+      "visualization": { "group": "Monitoring", "shape": "diamond", "color": "#6f5fb0" }
+    }
+  ],
+  "relationshipTypes": [
+    {
+      "name": "azure:attached_to",
+      "description": "A network security group is attached to the subnet it filters"
+    },
+    {
+      "name": "azure:linked_to",
+      "description": "A private DNS zone is linked to the virtual network that resolves it"
+    },
+    {
+      "name": "azure:connects_to",
+      "description": "A private endpoint connects to the resource it gives private access to"
+    },
+    {
+      "name": "azure:monitors",
+      "description": "A diagnostic setting collects the logs of a resource"
+    },
+    {
+      "name": "azure:sends_to",
+      "description": "A diagnostic setting sends what it collects to a destination"
+    },
+    {
+      "name": "azure:grants_on",
+      "description": "A role assignment grants its role on a scope"
+    },
+    {
+      "name": "azure:grants_to",
+      "description": "A role assignment grants its role to a principal"
+    },
+    {
+      "name": "azure:runs_in",
+      "description": "A container app runs in an environment"
+    }
+  ]
+}

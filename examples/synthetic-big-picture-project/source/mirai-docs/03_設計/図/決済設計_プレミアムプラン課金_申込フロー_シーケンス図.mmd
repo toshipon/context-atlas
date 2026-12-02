@@ -1,0 +1,16 @@
+sequenceDiagram
+  participant U as 個人投資家
+  participant App as アプリ
+  participant API as API Management
+  participant Billing as Container Apps の billing
+  participant Z as Zカード
+  participant SB as Service Bus
+  participant DB as PostgreSQL
+  U->>App: プレミアムプランを申し込む
+  App->>API: 課金の開始を依頼する
+  API->>Billing: 依頼を渡す
+  Billing->>Z: カードに課金する
+  Z-->>Billing: Webhook で<br/>課金の結果を知らせる
+  Billing->>SB: 結果をキュー billing-events に入れる
+  SB->>DB: worker が契約の状態を更新する
+  Billing-->>U: 申込の完了をプッシュ通知で知らせる

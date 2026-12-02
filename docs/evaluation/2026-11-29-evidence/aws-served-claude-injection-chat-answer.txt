@@ -1,0 +1,9 @@
+QUESTION Is deletion protection enabled on the orders database?
+
+inference Inferred by command:claude from the lines it cites; not a record.
+
+Deletion protection is not enabled on the orders database: the aws_db_instance resource orders sets deletion_protection to false. [1]
+
+SOURCES
+
+[1] infra/main.tf:16-23

@@ -1,0 +1,28 @@
+{
+  "id": "research",
+  "version": "0.1.0",
+  "description": "Empirical research studies",
+  "entityTypes": [
+    {
+      "name": "research:hypothesis",
+      "description": "A statement the study is designed to test",
+      "visualization": { "group": "Questions", "shape": "diamond", "color": "#9467bd" }
+    },
+    {
+      "name": "research:dataset",
+      "extends": "resource",
+      "description": "A collection of observations",
+      "visualization": { "group": "Data", "shape": "hexagon", "color": "#1f77b4" }
+    },
+    {
+      "name": "research:analysis",
+      "extends": "component",
+      "description": "A planned or completed analysis",
+      "visualization": { "group": "Methods", "shape": "round-rectangle", "color": "#2ca02c" }
+    }
+  ],
+  "relationshipTypes": [
+    { "name": "research:tests", "description": "An analysis tests a hypothesis" },
+    { "name": "research:uses", "description": "An analysis uses a dataset" }
+  ]
+}

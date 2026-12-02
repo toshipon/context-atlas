@@ -1,0 +1,125 @@
+# セキュリティの要約（審査担当向け）
+
+Context Atlas（`atlas`）を社内で使ってよいかを判断する人のための 1 枚です。何が、いつ、どこへ出るか、
+どう止めるかだけを書きます。統制の一覧と根拠のテストは [security.md](security.md#threats-and-controls)
+にあり、下の表の「統制」欄はその表の行名です。
+
+## 前提
+
+- 1 つのバイナリが手元で動きます。テレメトリはありません。外部サービスへの書き込みは一切しません。
+- インデックス（`.atlas/atlas-index.json`）はプロジェクトの中に置き、所有者だけが読めるファイルとして書きます。Git には入れません（`atlas doctor` が確かめます）。
+- クイズの回答の記録はプロジェクトの中に置きません。実行する人の設定フォルダ（`$XDG_CONFIG_HOME/context-atlas/learning/`、なければ `~/.config/context-atlas/learning/`）に、案件ごとに置きます（ADR 0097）。
+- 設定ファイル `.atlas/config.json` はリポジトリに含められるので、そこからはプログラム・接続先・認証情報を一切読みません。これらは実行する人の環境変数からだけ読みます。
+
+## このマシンの外に出るもの
+
+| いつ                                                                                                                                                                                     | 何が                                                                                                                                                                                                                                                                                                         | どこへ                                                                                         | 条件                                                                            | 統制（security.md）                                                                                                                      |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `atlas index` / `atlas status --verify` / `atlas serve --refresh`（GitHub・Jira・Confluence・Google Drive をソースにしたとき。`--refresh` は指定した間隔で問い合わせ直します、ADR 0073） | GET のリクエストと認証情報。本文は受け取るだけで、送りません                                                                                                                                                                                                                                                 | 環境変数で指定したサービスのアドレス                                                           | `--allow-network` を付けたときだけ                                              | Data leaves the machine without consent / A configuration sends a credential somewhere, or names what to send                            |
+| `atlas summarize`                                                                                                                                                                        | `"agentExtraction": true` を付けたソースの抜粋（秘密情報は伏せ字）と、レコードの名前                                                                                                                                                                                                                         | `--provider` で指定したモデル（`claude -p` などのプログラム、Anthropic、OpenAI、Azure OpenAI） | `--allow-network` を付けたときだけ。ただし `ATLAS_MODEL_LOCAL=1` は例外（下記） | `atlas summarize` sends private text to a model (ADR 0027)                                                                               |
+| `atlas ask` / `atlas serve` の質問欄                                                                                                                                                     | 質問と、同じ条件の抜粋（1 回に最大 12 か所・各 40 行）                                                                                                                                                                                                                                                       | 同上（既定は `claude -p`）                                                                     | 同上                                                                            | `atlas ask` and `atlas serve` send private text to a model, or keep a conversation (ADR 0048)                                            |
+| `atlas mcp`                                                                                                                                                                              | インデックスの内容を、起動したエージェントに標準入出力で渡します。本文を引用するのは `"agentAccess": true` のソースだけです                                                                                                                                                                                  | MCP クライアント（そのエージェントが使うモデルへ渡る可能性があります）                         | エージェントが呼び出したとき。読み取りだけ                                      | An agent changes the project through the server, or the server is reached by something else                                              |
+| `atlas mcp --projects`（ADR 0116）                                                                                                                                                       | 登録した案件ごとに、呼び出しが名指した 1 つの案件の内容だけを渡します。どの案件の本文を引用するか（`agentAccess`）はその案件の設定で決まり、案件をまたいで混ぜません。応答には必ず案件 ID と表示名が入ります。`list_projects` が渡すのは ID・表示名・最終 index の時刻・件数だけで、ディレクトリは渡しません | 同上                                                                                           | 同上                                                                            | An agent answers about one project from what another holds, or reads a project nobody registered (one server of every project, ADR 0116) |
+| `atlas explore` / `atlas export`                                                                                                                                                         | メタデータと所在（`--evidence-text` を付けると、`agentAccess` のソースの本文も含めます）                                                                                                                                                                                                                     | 書き出したファイル。共有するかどうかは人が決めます                                             | コマンドを実行したとき                                                          | An agent reading CLI output or a pasted prompt receives content the owner did not mean to share                                          |
+
+`atlas serve` は 127.0.0.1 だけで待ち受けます。会話はメモリにだけ置き、ディスクには書きません。`atlas index` の
+エージェント抽出は、このビルドではプロバイダを持たないため実行されません。
+
+**`ATLAS_MODEL_LOCAL=1` は申告です。** `ATLAS_MODEL_COMMAND` のプログラムが外へ送らないという、実行する人の
+申告にすぎず、atlas は確かめません。`atlas doctor` はこの設定を warning として表示します。
+
+## 値を出さないもの
+
+宣言が「表示しない」と言っている値は、インデックスに記録せず、引用もせず、モデルにも送りません（ADR 0095、ADR 0099）。
+
+- Terraform の `sensitive = true` の変数の既定値と、`sensitive = true` の output の値
+- CloudFormation の `NoEcho` のパラメータの既定値
+- 上の変数やパラメータに、tfvars ファイル、パラメータファイル、ネストしたスタック、ソース内のモジュールの呼び出しが渡す値。宣言を読めずに sensitive かどうか分からない値も同じ扱いです
+- 秘密情報らしい名前（`password`、`token` など）の値と、その隣のコメント
+
+インデックスには値を記録せず、「sensitive なので値は示さない」という記録だけを残します（explorer の日本語表示では「〜の既定値は示しません。変数が sensitive と宣言されているためです。」）。その行は、`agentAccess` を付けたソースでも `context --evidence-text`、explorer、`atlas export`（html / wiki / snapshot）、`atlas mcp` の引用に含めず（`value_withheld`）、`atlas ask` と `atlas summarize` がモデルに送る抜粋からも除きます。修正前の `summarize` が書いた説明文にその行を引いた文があれば、表示しません。
+
+secret らしい語（`password`、`passwd`、`pwd`、`secret`、`token`、`api_key`、`access_key`、`private_key`、`credential`。大文字小文字、`_` と `-` の違い、`_` の有無を問いません）を含む行も、設定でも文書でも、同じように引用せず、モデルにも送りません（ADR 0099 の決定 5）。理由は「secret らしい語を含むため」（`secret_like_word`）と記録します。検索用の語も残しません。値が secret でなくても、語を含む行は伏せます（オーナーの判断です）。語の一覧はコードの 1 か所（`pipeline.SecretWords`）にあり、Terraform と CloudFormation で値を伏せる名前の判定も同じ一覧を使います。
+
+変数の description、CloudFormation の Description、コメント、文書の見出しなど、ソースが自分の言葉で書いた文が秘密らしいとき（既知の秘密の形、または上の語のあとに値が続くもの。例：`Master password Inv3nted-77`、`Use api_key Abc-12 to reach`）は、インデックスにも保存しません（ADR 0099 の決定 6）。インデックスには「説明は秘密らしいため出しません」とだけ残すので、explorer、`atlas export` のすべての形式、`search`・`inspect`・`context`、`atlas mcp`、モデルに送る抜粋のどこにも出ません。判定はコードの 1 か所（`pipeline.ReadsAsSecret`）です。
+
+**この版より前の index は作り直してください。** 以前の版が書いたインデックスと explorer には、こうした文がそのまま入っていることがあります。`atlas doctor` の `index-secrets` は、インデックスと `.atlas/explorer.html` を同じ判定で調べ、見つかれば「要対応」と場所（レコードの ID と欄。本文は出しません）を出します。そのあいだは `atlas explore` などもそのインデックスを読みません。`atlas index` と `atlas explore` を実行すると、前回の記憶（`.atlas/atlas-state.jsonl`）にかかわらず、その文を含まないものに書き直されます。以前に `atlas export` で書き出して共有したファイルは、atlas からは直せないので、書き出し直して差し替えてください。
+
+宣言がなく、名前にも特徴がなく、行にも上の語を含まない値は対象外です。記録も引用もされます。
+
+## 送る前に確かめる（承認資料）
+
+```sh
+atlas summarize --dry-run --report approval.md            # 送るファイルと行の範囲、送信先、日時
+atlas ask "質問" --dry-run --report ask.md                 # 1 つの質問で送る範囲
+atlas summarize --dry-run --report approval.md --lang ja  # 日本語の資料
+```
+
+どちらもモデルには何も送りません。資料には、作成日時、プロバイダと送信先（ホスト名まで）、送ってよいソース、ファイルごとの
+行の範囲、送らないソースの件数、止め方が載ります。実際に送ったプロンプトと返答は、`summarize` の場合
+`.atlas/summarize-log/` に記録されます。
+
+`ask --dry-run --report` と `summarize --dry-run --report` の資料には「除いた行」の表もあります。値を伏せている行（sensitive などの宣言。ADR 0099）、
+secret らしい語を含む行、モデルへの指示らしい文（「ignore all previous instructions」など）を含む行のため送らなかった根拠と、
+`agentExtraction` のないソースの根拠を、ファイルと行（行のない根拠は「ファイル全体」）と理由で挙げます。`--json` では `leftOut` です。
+行の本文は載せません（ADR 0109）。dry-run は何も送らないので、`ATLAS_OFFLINE=1` の環境でも作れます。
+
+## 監査に残す
+
+```sh
+atlas export --format audit-pack --out audit-2026-11-30   # 1 つのディレクトリにまとめる（--confirmed-only も渡せる）
+cd audit-2026-11-30 && shasum -a 256 -c SHA256SUMS
+atlas diff old/snapshot.json audit-2026-11-30/snapshot.json   # 2 つの snapshot の差
+```
+
+監査パックには `explorer.html`、`wiki/`、`structure.drawio`、`snapshot.json`、`doctor.json`（`doctor --json` の出力）、
+`send-log.json`（直近の `summarize` の送信ログのパス・サイズ・SHA-256。ログ自体はプロンプトを含むので写しません）と、
+それらの `SHA256SUMS` が入ります。書き出したファイルは、`doctor.json` と `SHA256SUMS` を書く前に秘密らしい文がないか同じ判定で読み直し、見つかればパックを空に戻して、ファイルと場所を出して止まります。`doctor.json` の `packSecrets` に、調べたファイルを残します。snapshot（バージョン 2）は、本文を含めずに、全レコードの ID・種類・状態・根拠の ID と、
+全根拠の場所と照合結果（`fetched` / `stale` / `inaccessible`）を持ちます。`atlas diff` は、追加・削除・状態が変わった
+レコードと、状態が変わった根拠を、ID と `ファイル:行` つきで出します（ADR 0109）。
+
+## 止め方
+
+| 止めたいもの                       | 方法                                                                                                                                                      |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| すべての接続とモデルへの送信       | 環境変数 `ATLAS_OFFLINE=1`。どのコマンドも `--allow-network` を拒否し（`serve --refresh` が裏で走らせる index も同じ）、fake 以外のプロバイダを作りません |
+| あるソースの本文をモデルに送ること | `.atlas/config.json` でそのソースの `agentExtraction` を外す                                                                                              |
+| エージェントへの本文の引用         | `.atlas/config.json` でそのソースの `agentAccess` を外す                                                                                                  |
+| 個々の実行での送信                 | `--allow-network` を付けない                                                                                                                              |
+
+状態は `atlas doctor` の `offline` と `model` の行で確かめられます（ADR 0071、0108）。`model` の行は、今の環境で
+`ask`・`serve`・`summarize` のプロンプトがどこへ行くか（なし／このマシンのプログラム／このマシンの外のアドレス）と、
+`--allow-network` が要るかを 1 行で言います。`--json` では `sendsTo` に同じことがコマンドごとにあります。
+各行の次の行は、その行が保証すること・しないことです（たとえば `index-secrets` は既知の形と「secret らしい語＋値」による
+検出で、インデックスと `.atlas/explorer.html` だけを調べます。ほかの形の秘密情報がないことや、`atlas export` で書き出したファイルの中身は保証しません）。
+
+## 配布物の確認
+
+```sh
+CGO_ENABLED=0 go build -trimpath -o dist/atlas ./cmd/atlas
+node scripts/release-evidence.ts --out dist/evidence dist/atlas
+```
+
+`dist/evidence/` に、Go モジュールの SBOM（`sbom-go.cdx.json`、CycloneDX 1.5）、pnpm パッケージの SBOM
+（`sbom-pnpm.cdx.json`。開発時にだけ使うものは `scope: excluded`）、各ファイルの SHA-256（`SHA256SUMS`）を
+書きます。Go モジュールは標準ライブラリ以外に依存しません（ADR 0010）。署名と公開はしません。
+
+### 署名がない配布物の確かめ方
+
+署名がないので、バイナリと同じ経路で届いた `SHA256SUMS` は、バイナリと一緒に差し替えられているかもしれません。
+`SHA256SUMS` だけは別の経路で受け取ります（作った人から直接、チャットや対面で、など。バイナリを送った経路とは
+別のもの）。そのうえで次を実行します。
+
+```sh
+shasum -a 256 -c SHA256SUMS --ignore-missing         # 受け取ったファイルが SHA256SUMS の行と一致するか
+./atlas doctor --verify-build SHA256SUMS             # いま動いているプログラムが SHA256SUMS の行にあるか（build の行）
+./atlas doctor --verify-build SHA256SUMS --snapshot snapshot.json   # snapshot の tool.build も行にあるか（snapshot-build の行）
+```
+
+`build` と `snapshot-build` は、一致すれば `ok`、しなければ `failed`（終了コード 1）です。確かめるのは SHA-256 が
+ファイルの行にあることだけで、`SHA256SUMS` 自体が正しいことは、受け取った経路でしか保証できません（ADR 0108）。
+
+## 残るリスク
+
+security.md の「Residual risks」を参照してください。特に、秘密情報の検出はパターンによるもので、
+名前や形式に特徴のない文字列は検出できません。共有する前に、書き出したファイルを人が確かめてください。

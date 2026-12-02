@@ -1,0 +1,7 @@
+full rebuild                 6336.8 ±  307.9 ms    99.7 MiB  x 1.00  full {'listed': 837, 'read': 836, 'extracted': 503, 'reused': 0}
+update, nothing changed       373.0 ±   12.5 ms    78.3 MiB  x16.99  incremental {'listed': 837, 'read': 0, 'extracted': 0, 'reused': 837}
+update, one file changed      370.5 ±    7.0 ms    76.3 MiB  x17.10  incremental {'listed': 837, 'read': 1, 'extracted': 1, 'reused': 836}
+status                         57.6 ±    2.7 ms    61.9 MiB  x109.98   {}
+atlas-index.json: 3156927 bytes
+atlas-state.jsonl: 2850045 bytes
+20 runs each; load average 4.7

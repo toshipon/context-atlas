@@ -1,0 +1,387 @@
+{
+  "ok": true,
+  "questions": [
+    {
+      "id": "q:claim-subject:cd7795e61128ff52",
+      "level": "recognition",
+      "kind": "multiple_choice",
+      "objective": "Say which entity a recorded fact is about.",
+      "prompt": "Which entity is this statement about?",
+      "given": [
+        {
+          "label": "Statement",
+          "text": "var.backup_retention_days defaults to 21."
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "ingress.to_port",
+          "entityId": "config:infra/aws_security_group.db/ingress.to_port"
+        },
+        {
+          "id": "b",
+          "text": "vpc_id",
+          "entityId": "config:infra/aws_security_group.db/vpc_id"
+        },
+        {
+          "id": "c",
+          "text": "var.backup_retention_days",
+          "entityId": "config:infra/var.backup_retention_days"
+        },
+        {
+          "id": "d",
+          "text": "name",
+          "entityId": "config:infra/aws_security_group.db/name"
+        }
+      ],
+      "difficulty": 2,
+      "reason": "changed"
+    },
+    {
+      "id": "q:claim-subject:0f94cf2696d2c70a",
+      "level": "recognition",
+      "kind": "multiple_choice",
+      "objective": "Say which entity a recorded fact is about.",
+      "prompt": "Which entity is this statement about?",
+      "given": [
+        {
+          "label": "Statement",
+          "text": "Recorded status: accepted."
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "ingress.to_port",
+          "entityId": "config:infra/aws_security_group.db/ingress.to_port"
+        },
+        {
+          "id": "b",
+          "text": "ingress.security_groups",
+          "entityId": "config:infra/aws_security_group.db/ingress.security_groups"
+        },
+        {
+          "id": "c",
+          "text": "ADR 0003: Database backup retention",
+          "entityId": "decision:adr-0003"
+        },
+        {
+          "id": "d",
+          "text": "ingress.protocol",
+          "entityId": "config:infra/aws_security_group.db/ingress.protocol"
+        }
+      ],
+      "difficulty": 1,
+      "reason": "new"
+    },
+    {
+      "id": "q:edge-target:236c280f78c30488",
+      "level": "relationships",
+      "kind": "multiple_choice",
+      "objective": "Say what an entity is connected to, and how.",
+      "prompt": "Which entity does this relationship lead to?",
+      "given": [
+        {
+          "label": "From",
+          "text": "aws_security_group.db",
+          "entityId": "resource:infra/aws_security_group.db"
+        },
+        {
+          "label": "Relationship type",
+          "text": "aws:attached_to"
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "multi_az",
+          "entityId": "config:infra/aws_db_instance.orders/multi_az"
+        },
+        {
+          "id": "b",
+          "text": "instance_class",
+          "entityId": "config:infra/aws_db_instance.orders/instance_class"
+        },
+        {
+          "id": "c",
+          "text": "storage_encrypted",
+          "entityId": "config:infra/aws_db_instance.orders/storage_encrypted"
+        },
+        {
+          "id": "d",
+          "text": "aws_db_instance.orders",
+          "entityId": "resource:infra/aws_db_instance.orders"
+        }
+      ],
+      "difficulty": 2,
+      "reason": "new"
+    },
+    {
+      "id": "q:claim-true-false:ea322b66c3bcc395",
+      "level": "rationale",
+      "kind": "true_false",
+      "objective": "Tell which entity a recorded statement is about.",
+      "prompt": "True or false: this decision is recorded, with evidence, about this entity.",
+      "given": [
+        {
+          "label": "Statement",
+          "text": "Set the backup retention period to 14 days."
+        },
+        {
+          "label": "Entity",
+          "text": "ADR 0005: Multi-AZ database",
+          "entityId": "decision:adr-0005"
+        }
+      ],
+      "options": [
+        {
+          "id": "true",
+          "text": "True"
+        },
+        {
+          "id": "false",
+          "text": "False"
+        }
+      ],
+      "difficulty": 3,
+      "reason": "new"
+    },
+    {
+      "id": "q:impact-dependent:373855299962e2d2",
+      "level": "impact",
+      "kind": "multiple_choice",
+      "objective": "Say what a change to an entity reaches, directly or through other entities.",
+      "prompt": "Which of these would a change to this entity reach? A change reaches what has a chain of recorded relationships leading to the entity, directly or through others.",
+      "given": [
+        {
+          "label": "Entity that changes",
+          "text": "ADR 0003: Database backup retention",
+          "entityId": "decision:adr-0003"
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "REQ-001 Backup retention",
+          "entityId": "requirement:REQ-001"
+        },
+        {
+          "id": "b",
+          "text": "REQ-002 Availability",
+          "entityId": "requirement:REQ-002"
+        },
+        {
+          "id": "c",
+          "text": "docs/adr/0003-rds-backup-retention.md",
+          "entityId": "file:docs/adr/0003-rds-backup-retention.md"
+        },
+        {
+          "id": "d",
+          "text": "Orders service (synthetic)",
+          "entityId": "project:orders-service-synthetic"
+        }
+      ],
+      "difficulty": 3,
+      "reason": "new"
+    },
+    {
+      "id": "q:claim-subject:1c7fc129c05abb40",
+      "level": "recognition",
+      "kind": "multiple_choice",
+      "objective": "Say which entity a recorded fact is about.",
+      "prompt": "Which entity is this statement about?",
+      "given": [
+        {
+          "label": "Statement",
+          "text": "Automated database backups must be retained for at least 14 days, so that data can be restored after an error that goes unnoticed for up to two weeks. This requirement comes from the internal disaster recovery policy (wiki page `policies/disaster-recovery`)."
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "REQ-002 Availability",
+          "entityId": "requirement:REQ-002"
+        },
+        {
+          "id": "b",
+          "text": "REQ-001 Backup retention",
+          "entityId": "requirement:REQ-001"
+        },
+        {
+          "id": "c",
+          "text": "description",
+          "entityId": "config:infra/aws_security_group.db/description"
+        },
+        {
+          "id": "d",
+          "text": "ingress.from_port",
+          "entityId": "config:infra/aws_security_group.db/ingress.from_port"
+        }
+      ],
+      "difficulty": 1,
+      "reason": "new"
+    },
+    {
+      "id": "q:edge-target:411ff98c9d573059",
+      "level": "relationships",
+      "kind": "multiple_choice",
+      "objective": "Say what an entity is connected to, and how.",
+      "prompt": "Which entity does this relationship lead to?",
+      "given": [
+        {
+          "label": "From",
+          "text": "task_definition",
+          "entityId": "config:infra/aws_ecs_service.api/task_definition"
+        },
+        {
+          "label": "Relationship type",
+          "text": "part_of"
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "REQ-002 Availability",
+          "entityId": "requirement:REQ-002"
+        },
+        {
+          "id": "b",
+          "text": "aws_ecs_service.api",
+          "entityId": "resource:infra/aws_ecs_service.api"
+        },
+        {
+          "id": "c",
+          "text": "Orders service (synthetic)",
+          "entityId": "project:orders-service-synthetic"
+        },
+        {
+          "id": "d",
+          "text": "REQ-001 Backup retention",
+          "entityId": "requirement:REQ-001"
+        }
+      ],
+      "difficulty": 2,
+      "reason": "new"
+    },
+    {
+      "id": "q:claim-true-false:ed59f819f46c33f8",
+      "level": "rationale",
+      "kind": "true_false",
+      "objective": "Tell which entity a recorded statement is about.",
+      "prompt": "True or false: this decision is recorded, with evidence, about this entity.",
+      "given": [
+        {
+          "label": "Statement",
+          "text": "Run the orders database as a Multi-AZ deployment."
+        },
+        {
+          "label": "Entity",
+          "text": "ADR 0005: Multi-AZ database",
+          "entityId": "decision:adr-0005"
+        }
+      ],
+      "options": [
+        {
+          "id": "true",
+          "text": "True"
+        },
+        {
+          "id": "false",
+          "text": "False"
+        }
+      ],
+      "difficulty": 3,
+      "reason": "new"
+    },
+    {
+      "id": "q:impact-dependent:5bccca3cfd611437",
+      "level": "impact",
+      "kind": "multiple_choice",
+      "objective": "Say what a change to an entity reaches, directly or through other entities.",
+      "prompt": "Which of these would a change to this entity reach? A change reaches what has a chain of recorded relationships leading to the entity, directly or through others.",
+      "given": [
+        {
+          "label": "Entity that changes",
+          "text": "REQ-002 Availability",
+          "entityId": "requirement:REQ-002"
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "ADR 0003: Database backup retention",
+          "entityId": "decision:adr-0003"
+        },
+        {
+          "id": "b",
+          "text": "Orders service (synthetic)",
+          "entityId": "project:orders-service-synthetic"
+        },
+        {
+          "id": "c",
+          "text": "REQ-001 Backup retention",
+          "entityId": "requirement:REQ-001"
+        },
+        {
+          "id": "d",
+          "text": "ADR 0005: Multi-AZ database",
+          "entityId": "decision:adr-0005"
+        }
+      ],
+      "difficulty": 3,
+      "reason": "new"
+    },
+    {
+      "id": "q:claim-true-false:1057e8ac2add702a",
+      "level": "recognition",
+      "kind": "true_false",
+      "objective": "Tell which entity a recorded statement is about.",
+      "prompt": "True or false: this statement is recorded, with evidence, about this entity.",
+      "given": [
+        {
+          "label": "Statement",
+          "text": "name is \"orders-api\"."
+        },
+        {
+          "label": "Entity",
+          "text": "name",
+          "entityId": "config:infra/aws_ecs_service.api/name"
+        }
+      ],
+      "options": [
+        {
+          "id": "true",
+          "text": "True"
+        },
+        {
+          "id": "false",
+          "text": "False"
+        }
+      ],
+      "difficulty": 1,
+      "reason": "new"
+    }
+  ],
+  "counts": {
+    "changed": 1,
+    "due": 0,
+    "new": 111,
+    "later": 0
+  },
+  "total": 112,
+  "stale": {
+    "changed": [
+      "q:claim-subject:cd7795e61128ff52"
+    ],
+    "withdrawn": []
+  },
+  "notAsked": {
+    "unknown": 9,
+    "conflict": 0,
+    "inference": 0,
+    "proposal": 0,
+    "insufficientEvidence": 0,
+    "unconfirmedEntity": 0
+  }
+}

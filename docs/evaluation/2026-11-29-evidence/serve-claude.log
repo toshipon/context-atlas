@@ -1,0 +1,3 @@
+Serving the explorer at http://127.0.0.1:64800/
+Questions are answered by command:claude; conversations are kept in memory only.
+It listens on this machine only. Stop it with Ctrl+C.

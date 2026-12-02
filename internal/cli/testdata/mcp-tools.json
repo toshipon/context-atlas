@@ -1,0 +1,252 @@
+{
+  "tools": [
+    {
+      "name": "search",
+      "title": "Search the index",
+      "description": "Find entities of the project by name, ID, description, configuration path or the claims about them. Use it first, to get the IDs the other tools take. Arguments: `query` (words), `limit` (hits to return, 10 by default), `types` (only entities of these types). Returns the hits, best first, each with its status, and how many entities matched in all. It reads no source and uses no model.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10
+          },
+          "types": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 100,
+              "pattern": "^(?:[a-z][a-z0-9-]*:)?[a-z][a-z0-9_]*$"
+            }
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "inspect",
+      "title": "Inspect one entity",
+      "description": "Everything the index says about one entity, and on what basis: who asserted it, its evidence locators, the claims about it and the entities it is connected to. Argument: `entityId`, as `search` returns it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "entityId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@#-]{0,199}$"
+          }
+        },
+        "required": [
+          "entityId"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "context",
+      "title": "Context for a question",
+      "description": "A bounded, evidence-backed context for a question: the records around the entities the question is about, where their evidence is, what is unknown or disputed among them, and where the context was cut. Context Atlas retrieves; you write the answer, by the rules the result states. Arguments: `question`; `seedIds` (entities to start from; the best matches for the question when empty); `maxSeeds`; `limits` (`maxDepth`, `maxEntities`, `maxEvidence`, `maxTokens`: each has a default and a hard maximum); `evidenceText` (true to quote the text behind the locators: only sources the owner authorized for agent access are quoted, the rest are listed as withheld); `full` (true for the records even when reading the indexed sources whole costs less: otherwise such a result lists the documents to read instead, under `wholeSources.documents`; `evidenceText` asks for the records too).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "seedIds": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@#-]{0,199}$"
+            },
+            "default": []
+          },
+          "maxSeeds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "default": 5
+          },
+          "limits": {
+            "type": "object",
+            "properties": {
+              "maxDepth": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 8,
+                "default": 2
+              },
+              "maxEntities": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500,
+                "default": 50
+              },
+              "maxEvidence": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 200,
+                "default": 60
+              },
+              "maxTokens": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 200000,
+                "default": 8000
+              }
+            },
+            "additionalProperties": false,
+            "default": {}
+          },
+          "evidenceText": {
+            "type": "boolean",
+            "default": false
+          },
+          "full": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "impact",
+      "title": "What depends on an entity",
+      "description": "What depends on an entity, directly and through others, nearest first, and what makes that list incomplete. Call it before you recommend a change. Arguments: `entityId`; `limits` (`maxDepth`, `maxEntities`, `maxTokens`); `maxListed` (how many unanalysed entities to list).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "entityId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@#-]{0,199}$"
+          },
+          "limits": {
+            "type": "object",
+            "properties": {
+              "maxDepth": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "maxEntities": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "maxTokens": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false,
+            "default": {}
+          },
+          "maxListed": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        },
+        "required": [
+          "entityId"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "quiz_material",
+      "title": "Records a quiz question may rest on",
+      "description": "The records a question about the project may be written from: only those that are confirmed and whose evidence can currently be read. What is unknown, inferred, proposed or disputed is counted and never listed, so that nobody is taught a guess as a fact. The tool writes no question and keeps no score. Arguments: `entityIds` (the entities to ask about; the whole index when empty); `limit` (how many entities, relationships and claims to list, each).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "entityIds": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@#-]{0,199}$"
+            },
+            "default": []
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "features",
+      "title": "The features of the system",
+      "description": "The features the documents of the project name, and the foundations of the system: for each, its category, the documents that specify and design it, its parts, where a user reaches it (screens, API endpoints, menus, commands), the components its documents name, and what is not known. Every item is an inference read from names and headings, with the lines it rests on. Argument: `name` (one feature; all when absent). It reads no source and uses no model.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ]
+}

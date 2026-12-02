@@ -1,0 +1,56 @@
+$ for t in <type>; do grep -rln "\"<type>\"" internal --include="*.go" | grep -v _test | grep -v internal/core/; done   (3758f10)
+depends_on: internal/terraform/terraform.go internal/terraform/linker.go internal/domaincode/structure.go internal/wiki/architecture.go internal/cli/ask.go internal/components/components.go internal/cloudformation/parameters.go internal/cloudformation/template.go internal/cloudformation/linker.go 
+references: internal/terraform/linker.go internal/terraform/terraform.go internal/domainlibrary/library.go internal/pipeline/referencelinker.go internal/domaintracker/tracker.go internal/wiki/tasks.go internal/wiki/architecture.go internal/cli/ask.go internal/cloudformation/linker.go internal/cloudformation/template.go 
+part_of: internal/terraform/tfvars.go internal/terraform/terraform.go internal/domainlibrary/library.go internal/domaindocs/sections.go internal/domaindocs/diagram.go internal/domaindocs/guide.go internal/domaincode/structure.go internal/wiki/flows.go internal/wiki/wiki.go internal/wiki/code.go internal/wiki/architecture.go internal/agent/plan.go internal/domainfeatures/features.go internal/drawio/drawio.go internal/domainfeatures/featuremap.go internal/query/search.go internal/components/components.go internal/cloudformation/template.go 
+implements: 
+satisfies: internal/learning/questions.go 
+constrained_by: internal/learning/questions.go 
+decided_by: internal/learning/questions.go 
+justified_by: internal/learning/questions.go 
+supersedes: 
+contradicts: 
+affects: 
+mitigates: 
+conflict: internal/learning/questions.go internal/cli/commands.go 
+proposal: internal/learning/questions.go 
+inference: internal/learning/questions.go 
+
+$ grep -rn "core\.Conflict" internal | grep -v _test
+internal/learning/questions.go:348:		case record.Status == core.Conflict:
+internal/learning/questions.go:391:		if edge.Status == core.Unknown || edge.Status == core.Conflict {
+internal/learning/questions.go:424:			if claim.Status == core.Unknown || claim.Status == core.Conflict {
+internal/cli/commands.go:299:		case core.Conflict:
+internal/drawio/xml.go:19:	core.Conflict:          "strokeColor=#b3202a;dashed=1;dashPattern=8 4;",
+internal/drawio/xml.go:28:	{core.Conflict, "conflict: dashed"},
+
+$ grep -rn "core\.\(Inference\|Proposal\)" internal | grep -v _test | grep -v internal/core/   (statuses are written through constants)
+internal/terraform/terraform.go:589:		pipeline.Asserted{Evidence: evidence, Status: core.Inference, Confidence: commentConfidence})
+internal/terraform/linker.go:479:		worked.Relationship(found.kind, found.from, found.to, pipeline.Asserted{Evidence: evidence, Status: core.
+internal/domaindocs/decisions.go:75:		return core.Proposal
+internal/domaindocs/decisions.go:79:	return core.Inference
+internal/domaindocs/decisions.go:279:	if standing == core.Inference {
+internal/domaindocs/guide.go:371:		asserted := pipeline.Asserted{Evidence: []core.Evidence{evidence}, Status: core.Inference, Confidence: 0.
+internal/domaindocs/workspace.go:82:			pipeline.Asserted{Status: core.Inference, Confidence: confidenceWorkspaceProject},
+internal/domaindocs/project.go:342:		return pipeline.Asserted{Evidence: evidence, Status: core.Inference, Confidence: confidencePrinciple}
+internal/domaincode/structure.go:400:			pipeline.Asserted{Evidence: named.evidence, Status: core.Inference, Confidence: confidenceNamedProje
+internal/domaincode/structure.go:403:				pipeline.Asserted{Evidence: entry.evidence[:1], Status: core.Inference, Confidence: confidenceNamed
+internal/domaincode/structure.go:410:				pipeline.Asserted{Evidence: []core.Evidence{entry.evidence[0], project.evidence}, Status: core.Infe
+internal/domaincode/structure.go:446:				pipeline.Asserted{Evidence: []core.Evidence{entry.evidence[0], project.evidence}, Status: core.Infe
+internal/learning/questions.go:315:	if claim.Status != core.Inference || claim.AssertedBy.Kind != "extractor" || !strings.HasPrefix(claim.St
+internal/learning/questions.go:350:		case record.Status == core.Inference:
+internal/learning/questions.go:352:		case record.Status == core.Proposal:
+internal/agent/extraction.go:227:					Status:      core.Inference,
+internal/agent/reply.go:392:		{Key: "status", Value: core.Inference},
+internal/agent/agent.go:407:		{Key: "status", Value: core.Inference},
+internal/agent/explain.go:831:		{Key: "status", Value: core.Inference},
+internal/agent/explain.go:896:	schema.Field{Key: "status", Schema: schema.Enum(core.Inference)},
+internal/agent/explain.go:1114:			{Key: "status", Value: core.Inference},
+internal/drawio/xml.go:18:	core.Inference:         "strokeColor=#b37903;dashed=1;dashPattern=8 4;",
+internal/drawio/xml.go:20:	core.Proposal:          "strokeColor=#5b46c2;dashed=1;dashPattern=1 4;",
+internal/drawio/xml.go:27:	{core.Inference, "inference: dashed"},
+internal/drawio/xml.go:29:	{core.Proposal, "proposal: dotted"},
+internal/domainfeatures/features.go:440:	return pipeline.Asserted{Status: core.Inference, Confidence: confidence, Evidence: evidence}
+internal/cloudformation/linker.go:602:			asserted.Status, asserted.Confidence = core.Inference, found.confidence
+internal/cloudformation/template.go:806:		pipeline.Asserted{Evidence: evidence, Status: core.Inference, Confidence: commentConfidence})
+
+Note: a type that appears only in internal/learning/questions.go (and cli/drawio for conflict) is read there, not written: questions.go:45 lists rationale types; :348/:391/:424 skip conflict records.

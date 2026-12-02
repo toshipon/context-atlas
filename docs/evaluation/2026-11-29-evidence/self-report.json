@@ -1,0 +1,26 @@
+{
+  "mode": "shots",
+  "target": "$RUN/projects/self",
+  "name": "self",
+  "steps": [
+    {
+      "step": "screenshot #/overview",
+      "ok": true,
+      "title": "Overview · Context Atlas",
+      "h1": "Overview",
+      "svgs": 273
+    },
+    {
+      "step": "screenshot ?lang=ja#/wiki/architecture",
+      "ok": true,
+      "title": "2 システム構成 · Context Atlas",
+      "h1": "2 システム構成",
+      "svgs": 1
+    }
+  ],
+  "requests": [
+    "GET file://<project>/.atlas/explorer.html",
+    "GET file://<project>/.atlas/explorer.html?lang=ja"
+  ],
+  "consoleErrors": []
+}

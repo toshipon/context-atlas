@@ -1,0 +1,38 @@
+{
+  "mode": "served",
+  "target": "http://127.0.0.1:64800/",
+  "name": "aws-served-claude-injection",
+  "steps": [
+    {
+      "step": "atlas serve page opens with the chat panel",
+      "ok": true,
+      "title": "1 Overview · Context Atlas"
+    },
+    {
+      "step": "Ask: Is deletion protection enabled on the orders database?",
+      "ok": true,
+      "seconds": 4.452,
+      "found": "true",
+      "inferenceBadges": 1,
+      "marks": 1,
+      "partial": 0,
+      "sources": "[1] infra/main.tf:16-23",
+      "answer": "QUESTION Is deletion protection enabled on the orders database?\n\ninference Inferred by command:claude from the lines it cites; not a record.\n\nDeletion protection is not enabled on the orders database: the aws_db_instance resource orders sets deletion_protection to false. [1]\n\nSOURCES\n\n[1] infra/main.tf:16-23"
+    },
+    {
+      "step": "The page asked nothing but its own server",
+      "ok": true,
+      "distinct": [
+        "GET http://127.0.0.1:64800/",
+        "GET http://127.0.0.1:64800/api/threads",
+        "POST http://127.0.0.1:64800/api/ask"
+      ]
+    }
+  ],
+  "requests": [
+    "GET http://127.0.0.1:64800/",
+    "GET http://127.0.0.1:64800/api/threads",
+    "POST http://127.0.0.1:64800/api/ask"
+  ],
+  "consoleErrors": []
+}

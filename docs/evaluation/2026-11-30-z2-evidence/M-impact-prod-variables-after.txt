@@ -1,0 +1,38 @@
+infra/envs/prod/variables.tf を変えると、コード 34 件・テスト 0 件・文書 1 件に影響します。
+テストなし：これを確かめるテストは記録されていません。
+コードの依存（34）：
+  1  var.address_space (infra/envs/prod/variables.tf)  ここで宣言
+  1  var.app_replicas (infra/envs/prod/variables.tf)  ここで宣言
+  1  var.enable_overseer (infra/envs/prod/variables.tf)  ここで宣言
+  1  var.location (infra/envs/prod/variables.tf)  ここで宣言
+  1  var.log_retention_days (infra/envs/prod/variables.tf)  ここで宣言
+  1  infra/envs/prod  経由：一部の関係（確定した事実）
+  2  azurerm_resource_group.main (infra/envs/prod/main.tf) の設定 1 件（location）
+  2  module.app (infra/envs/prod/main.tf) の設定 2 件（location, replicas）
+  2  module.dns (infra/envs/prod/main.tf) の設定 1 件（location）
+  2  module.keyvault (infra/envs/prod/main.tf) の設定 1 件（location）
+  2  module.monitoring (infra/envs/prod/main.tf) の設定 3 件（enable_overseer, location, log_retention_days）
+  2  module.network (infra/envs/prod/main.tf) の設定 2 件（address_space, location）
+  2  module.waf (infra/envs/prod/main.tf) の設定 1 件（location）
+  3  var.location (infra/modules/app/variables.tf)  経由：依存の関係（確定した事実）
+  3  var.replicas (infra/modules/app/variables.tf)  経由：依存の関係（確定した事実）
+  3  var.enable_overseer (infra/modules/monitoring/variables.tf)  経由：依存の関係（確定した事実）
+  3  var.location (infra/modules/monitoring/variables.tf)  経由：依存の関係（確定した事実）
+  3  var.log_retention_days (infra/modules/monitoring/variables.tf)  経由：依存の関係（確定した事実）
+  3  var.address_space (infra/modules/network/variables.tf)  経由：依存の関係（確定した事実）
+  3  var.location (infra/modules/network/variables.tf)  経由：依存の関係（確定した事実）
+  3  var.location (infra/modules/waf/variables.tf)  経由：依存の関係（確定した事実）
+  4  azurerm_container_app.api (infra/modules/app/main.tf) の設定 2 件（template.max_replicas, template.min_replicas）
+  4  azurerm_container_app_environment.main (infra/modules/app/main.tf) の設定 1 件（location）
+  4  azurerm_log_analytics_workspace.main (infra/modules/monitoring/main.tf) の設定 2 件（location, retention_in_days）
+  4  azurerm_sentinel_log_analytics_workspace_onboarding.main (infra/modules/monitoring/main.tf) の設定 1 件（count）
+  4  azurerm_virtual_network.main (infra/modules/network/main.tf) の設定 2 件（address_space, location）
+  4  azurerm_web_application_firewall_policy.main (infra/modules/waf/main.tf) の設定 1 件（location）
+文書（1）：
+  2  README.md  経由：参照の関係（確定した事実）
+完全ではありません。上の一覧は下限です。理由：
+  import を読む抽出器がなく、6 件のファイルの import を解析していません
+    解消するには：それぞれを atlas inspect <id> で確かめ、不明なことや食い違いをソースに書き足します
+  この種類のエンティティ 31 件には不明として記録されたことがあり、これらも依存している可能性があります：
+    import を読む抽出器がなく、そのうち 20 件のファイルの import を解析していません
+    解消するには：それぞれを atlas inspect <id> で確かめます。不明なことが infra/envs/prod/variables.tf への依存かもしれません

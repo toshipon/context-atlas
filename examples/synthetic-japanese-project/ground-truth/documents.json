@@ -1,0 +1,78 @@
+{
+  "decisions": [
+    {
+      "id": "decision:adr-0001",
+      "status": "confirmed_decision",
+      "statusText": "承認済み",
+      "decision": "受注データベースには Amazon RDS for PostgreSQL を使う。マルチ AZ 構成にする。",
+      "context": "confirmed_fact"
+    },
+    {
+      "id": "decision:adr-0002",
+      "status": "confirmed_decision",
+      "statusText": "承認済み（2026年2月10日）",
+      "decision": "バックアップの保持期間を 14 日にする。本番と検証の両方に適用する。",
+      "context": "confirmed_fact"
+    },
+    {
+      "id": "decision:adr-0003",
+      "status": "confirmed_decision",
+      "statusText": "決定",
+      "decision": "本番の受注データベースでは削除保護を有効にする。",
+      "context": "unknown"
+    },
+    {
+      "id": "decision:adr-0004",
+      "status": "proposal",
+      "statusText": "提案中",
+      "decision": "受注照会の結果を ElastiCache for Redis に 5 分間キャッシュする。",
+      "context": "confirmed_fact"
+    },
+    {
+      "id": "decision:adr-0005",
+      "status": "confirmed_decision",
+      "statusText": "置き換え（ADR-0006 による）",
+      "decision": "ALB のアクセスログを S3 バケットに保存し、90 日で削除する。",
+      "context": "confirmed_fact"
+    },
+    {
+      "id": "decision:adr-0006",
+      "status": "inference",
+      "statusText": "承認待ち",
+      "decision": "ALB のアクセスログの保存期間を 365 日にする。",
+      "context": "confirmed_fact"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "requirement:REQ-001",
+      "description": "受注データベースの自動バックアップを 14 日以上保持する。"
+    },
+    { "id": "requirement:REQ-002", "description": "利用者は過去 13 か月分の受注を照会できる。" },
+    { "id": "requirement:NFR-001", "description": "本番環境の月間稼働率は 99.9% 以上とする。" },
+    {
+      "id": "requirement:NFR-002",
+      "description": "障害の発生から 1 時間以内にサービスを復旧する。"
+    },
+    {
+      "id": "requirement:SEC-001",
+      "description": "受注データベースとバックアップは、保存時に暗号化する。"
+    }
+  ],
+  "terraform": [
+    "resource:infra/aws_db_instance.orders",
+    "resource:infra/aws_security_group.db",
+    "resource:infra/aws_s3_bucket.access_logs",
+    "config:infra/var.backup_retention_days",
+    "config:infra/var.vpc_id",
+    "config:infra/var.access_log_retention_days"
+  ],
+  "comments": {
+    "resource:infra/aws_db_instance.orders": "受注データベース（ADR-0001）",
+    "config:infra/aws_db_instance.orders/multi_az": "ADR-0001 でマルチ AZ にすると決めた",
+    "config:infra/aws_db_instance.orders/deletion_protection": "誤削除を防ぐため（ADR-0003）",
+    "resource:infra/aws_security_group.db": "データベース用のセキュリティグループ",
+    "resource:infra/aws_s3_bucket.access_logs": "ALB のアクセスログの保存先（ADR-0005）",
+    "config:infra/var.access_log_retention_days": "ｱｸｾｽﾛｸﾞの保存日数。ADR-0006 が承認されたら 365 にする"
+  }
+}

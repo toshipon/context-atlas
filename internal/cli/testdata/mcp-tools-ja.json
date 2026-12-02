@@ -1,0 +1,252 @@
+{
+  "tools": [
+    {
+      "name": "search",
+      "title": "インデックスを検索する",
+      "description": "プロジェクトのエンティティを、名前・ID・説明・設定のパス・それについての主張から探します。最初に使い、ほかの tool に渡す ID を得てください。引数：`query`（語）、`limit`（返す件数。既定は 10）、`types`（この型のエンティティだけ）。一致したものを良い順に、それぞれの status とともに返し、全部で何件一致したかも返します。ソースを読まず、モデルも使いません。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10
+          },
+          "types": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 100,
+              "pattern": "^(?:[a-z][a-z0-9-]*:)?[a-z][a-z0-9_]*$"
+            }
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "inspect",
+      "title": "1 つのエンティティを調べる",
+      "description": "1 つのエンティティについてインデックスが持っていることすべてと、その根拠です。誰が記録したか、根拠の所在、それについての主張、つながっているエンティティを返します。引数：`entityId`（`search` が返すもの）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "entityId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@#-]{0,199}$"
+          }
+        },
+        "required": [
+          "entityId"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "context",
+      "title": "質問のための context",
+      "description": "質問のための、範囲を区切った根拠つきの context です。質問が指すエンティティのまわりのレコード、その根拠の所在、その中で不明なことや食い違っていること、context をどこで打ち切ったかを返します。Context Atlas は取り出すだけです。答えは、結果が示す規則に従ってあなたが書きます。引数：`question`（必須）。ほかは省略できます。`seedIds`（出発するエンティティ。空なら質問にいちばん合うもの）、`maxSeeds`、`limits`（`maxDepth`、`maxEntities`、`maxEvidence`、`maxTokens`。それぞれ既定値と上限があります）、`evidenceText`（true で所在の先の本文を引用します。持ち主が agent に許可したソースだけを引用し、残りは引用しなかったものとして挙げます）、`full`（true で、インデックスしたソースを全部読むほうが安いときもレコードを返します。そうでなければ代わりに読む文書を `wholeSources.documents` に挙げます。`evidenceText` もレコードを求めます）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "seedIds": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@#-]{0,199}$"
+            },
+            "default": []
+          },
+          "maxSeeds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "default": 5
+          },
+          "limits": {
+            "type": "object",
+            "properties": {
+              "maxDepth": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 8,
+                "default": 2
+              },
+              "maxEntities": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500,
+                "default": 50
+              },
+              "maxEvidence": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 200,
+                "default": 60
+              },
+              "maxTokens": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 200000,
+                "default": 8000
+              }
+            },
+            "additionalProperties": false,
+            "default": {}
+          },
+          "evidenceText": {
+            "type": "boolean",
+            "default": false
+          },
+          "full": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "impact",
+      "title": "エンティティに依存しているもの",
+      "description": "エンティティに直接、またはほかを通して依存しているものを近い順に返し、その一覧が完全でない理由も返します。変更を勧める前に呼んでください。引数：`entityId`（必須）。`limits`（`maxDepth`、`maxEntities`、`maxTokens`）、`maxListed`（解析していないエンティティを何件挙げるか）は省略できます。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "entityId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@#-]{0,199}$"
+          },
+          "limits": {
+            "type": "object",
+            "properties": {
+              "maxDepth": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "maxEntities": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "maxTokens": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false,
+            "default": {}
+          },
+          "maxListed": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        },
+        "required": [
+          "entityId"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "quiz_material",
+      "title": "クイズの問題のもとにできるレコード",
+      "description": "プロジェクトについての問題のもとにできるレコードです。確定していて、根拠をいま読めるものだけを返します。不明・推測・提案・食い違いのものは数えるだけで挙げません。推測を事実として教えないためです。この tool は問題を書かず、点数も記録しません。引数：`entityIds`（問うエンティティ。空ならインデックス全体）、`limit`（エンティティ・関係・主張をそれぞれ何件挙げるか）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "entityIds": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@#-]{0,199}$"
+            },
+            "default": []
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "features",
+      "title": "システムの機能",
+      "description": "プロジェクトの文書が名前を挙げる機能と、システムの基盤です。それぞれについて、分類、仕様と設計の文書、部品、利用者が使う入口（画面、API、メニュー、コマンド）、文書が挙げるコンポーネント、分からないことを返します。どの項目も名前と見出しから読んだ推測で、もとになった行がついています。引数：`name`（1 つの機能。なければすべて）。ソースを読まず、モデルも使いません。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ]
+}

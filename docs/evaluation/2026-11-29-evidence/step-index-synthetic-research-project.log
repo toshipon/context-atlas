@@ -1,0 +1,8 @@
+Indexed 5 of 5 documents
+10 entities, 11 relationships, 5 claims, 9 evidence
+Documents: 5 listed, 5 read, 5 worked through (full: nothing was remembered)
+Wrote .atlas/atlas-index.json
+$RUN/projects/synthetic-research-project
+Wrote .atlas/explorer.html
+Open it in a browser. It is one file and loads nothing from the network.
+It holds metadata and locators, and no text of your documents.

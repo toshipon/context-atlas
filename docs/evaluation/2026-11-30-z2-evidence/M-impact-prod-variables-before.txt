@@ -1,0 +1,36 @@
+file:infra/envs/prod/variables.tf（infra/envs/prod/variables.tf）を変えると、コード 1 件・テスト 0 件・文書 1 件に影響します。
+テストなし：これを確かめるテストは記録されていません。
+コードの依存（1）：
+  1  dir:infra/envs/prod  経由：一部の関係（確定した事実）
+文書（1）：
+  2  file:README.md  経由：参照の関係（確定した事実）
+完全ではありません。上の一覧は下限です。理由：
+  不明 claim:file:infra/envs/prod/variables.tf/imports-not-analysed
+  不明 claim:file:README.md/imports-not-analysed
+  不明 claim:file:infra/envs/prod/main.tf/imports-not-analysed
+  不明 claim:file:infra/envs/prod/backend.tf/imports-not-analysed
+  不明 claim:file:infra/envs/prod/outputs.tf/imports-not-analysed
+  不明 claim:file:infra/envs/prod/terraform.tfvars/imports-not-analysed
+    解消するには：それぞれを atlas inspect <id> で確かめ、不明なことや食い違いをソースに書き足します
+  この種類のエンティティ 31 件には不明として記録されたことがあり、これらも依存している可能性があります：
+    file:bootstrap/main.tf: The imports of bootstrap/main.tf were not analysed: no import extractor covers it.
+    file:infra/envs/dev/backend.tf: The imports of infra/envs/dev/backend.tf were not analysed: no import extractor covers it.
+    file:infra/envs/dev/main.tf: The imports of infra/envs/dev/main.tf were not analysed: no import extractor covers it.
+    file:infra/envs/dev/outputs.tf: The imports of infra/envs/dev/outputs.tf were not analysed: no import extractor covers it.
+    file:infra/envs/dev/terraform.tfvars: The imports of infra/envs/dev/terraform.tfvars were not analysed: no import extractor covers it.
+    file:infra/envs/dev/variables.tf: The imports of infra/envs/dev/variables.tf were not analysed: no import extractor covers it.
+    file:infra/envs/edge/backend.tf: The imports of infra/envs/edge/backend.tf were not analysed: no import extractor covers it.
+    file:infra/envs/edge/main.tf: The imports of infra/envs/edge/main.tf were not analysed: no import extractor covers it.
+    file:infra/envs/edge/terraform.tfvars: The imports of infra/envs/edge/terraform.tfvars were not analysed: no import extractor covers it.
+    file:infra/envs/edge/variables.tf: The imports of infra/envs/edge/variables.tf were not analysed: no import extractor covers it.
+    file:infra/envs/stg/backend.tf: The imports of infra/envs/stg/backend.tf were not analysed: no import extractor covers it.
+    file:infra/envs/stg/main.tf: The imports of infra/envs/stg/main.tf were not analysed: no import extractor covers it.
+    file:infra/envs/stg/outputs.tf: The imports of infra/envs/stg/outputs.tf were not analysed: no import extractor covers it.
+    file:infra/envs/stg/terraform.tfvars: The imports of infra/envs/stg/terraform.tfvars were not analysed: no import extractor covers it.
+    file:infra/envs/stg/variables.tf: The imports of infra/envs/stg/variables.tf were not analysed: no import extractor covers it.
+    file:infra/modules/app/main.tf: The imports of infra/modules/app/main.tf were not analysed: no import extractor covers it.
+    file:infra/modules/app/variables.tf: The imports of infra/modules/app/variables.tf were not analysed: no import extractor covers it.
+    file:infra/modules/dns/main.tf: The imports of infra/modules/dns/main.tf were not analysed: no import extractor covers it.
+    file:infra/modules/dns/variables.tf: The imports of infra/modules/dns/variables.tf were not analysed: no import extractor covers it.
+    file:infra/modules/keyvault/main.tf: The imports of infra/modules/keyvault/main.tf were not analysed: no import extractor covers it.
+    解消するには：それぞれを atlas inspect <id> で確かめます。不明なことが file:infra/envs/prod/variables.tf への依存かもしれません

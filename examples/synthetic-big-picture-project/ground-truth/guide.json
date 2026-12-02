@@ -1,0 +1,296 @@
+{
+  "notice": "Written by hand from the documents of mirai-docs, never by running an extractor. flows: every part of a document that says step by step how something moves (a section headed for a flow, a sequence or steps, below the title, whose steps are its subsections or the items of a numbered list, or a mermaid sequence diagram), with its steps in order as the document names them. A mermaid step is named by its message. A step is its words without the marks of Markdown and the tags of HTML (a <br/> is a space); what it quotes in backticks stays. kind says whether a flow is how the service works (service) or a procedure of operations: incidents, alerts, setting up, backup and restore, tests, deployment (operations); feature is the feature its document is of (or, for a mechanism, the feature it is part of; for a diagram, the feature its name says), when there is one. terms: the terms the list of terms defines, in its order, with the first words of the definition. decisions: the decisions the documents record, and whether each is about the service (its product, architecture or operations) or about how the documents themselves are written and kept (upkeep). A section headed 選定理由, 方針 or 決定事項 in a document that is no decision record says a decision too. Paths are relative to mirai-docs.",
+  "flows": [
+    {
+      "document": "02_要件定義/アプリ要件_ギフト券発行フロー要件定義書.md",
+      "name": "申込の流れ",
+      "kind": "service",
+      "feature": "ギフト券発行フロー",
+      "steps": [
+        "金額の選択",
+        "受け取る人の登録"
+      ]
+    },
+    {
+      "document": "02_要件定義/アプリ要件_ポートフォリオ登録要件定義書.md",
+      "name": "登録の流れ",
+      "kind": "service",
+      "feature": "ポートフォリオ登録",
+      "steps": [
+        "個人投資家が、アプリの 銘柄登録画面 で銘柄を検索し、保有数量を入力して登録ボタンを押す。 入力は端末で検証する。",
+        "アプリが、API Management を通して `POST /v1/portfolios/{id}/holdings` を呼ぶ。",
+        "Container Apps の api が、保有数量を PostgreSQL の `holdings` テーブルに書く。",
+        "api が、Redis にある評価額のキャッシュを消す。",
+        "アプリが、ポートフォリオ一覧画面に戻って新しい評価額を出す。"
+      ]
+    },
+    {
+      "document": "02_要件定義/アプリ要件_口座開設フロー要件定義書.md",
+      "name": "申込の手順",
+      "kind": "service",
+      "feature": "口座開設フロー",
+      "steps": [
+        "本人確認書類の撮影",
+        "申込内容の確認"
+      ]
+    },
+    {
+      "document": "02_要件定義/運用要件_監視運用要件定義書.md",
+      "name": "障害を知らせる流れ",
+      "kind": "operations",
+      "steps": [
+        "Application Insights が API の 5xx の件数を数える。",
+        "件数が閾値を超えると、アクショングループ `oncall` が当番にメールと電話で知らせる。",
+        "当番は運営画面で、影響を受けた利用者を確かめる。"
+      ]
+    },
+    {
+      "document": "03_設計/アプリ設計_価格アラート設計書.md",
+      "name": "処理の流れ",
+      "kind": "service",
+      "feature": "価格アラート",
+      "steps": [
+        "条件の評価",
+        "Service Bus への通知",
+        "プッシュ通知の送信"
+      ]
+    },
+    {
+      "document": "03_設計/インフラ設計_コンテナ配備フロー設計書.md",
+      "name": "手順",
+      "kind": "operations",
+      "steps": [
+        "イメージの作成",
+        "配備"
+      ]
+    },
+    {
+      "document": "03_設計/コア機能設計_為替取込バッチ設計書.md",
+      "name": "処理フロー",
+      "kind": "service",
+      "feature": "模擬売買",
+      "steps": [
+        "ジョブ `spot-fx-feed` の起動",
+        "ファイル取得",
+        "検証",
+        "PostgreSQL への登録",
+        "Service Bus への完了通知"
+      ]
+    },
+    {
+      "document": "03_設計/図/決済設計_プレミアムプラン課金_申込フロー_シーケンス図.mmd",
+      "name": "決済設計_プレミアムプラン課金_申込フロー_シーケンス図",
+      "kind": "service",
+      "feature": "プレミアムプラン課金",
+      "steps": [
+        "プレミアムプランを申し込む",
+        "課金の開始を依頼する",
+        "依頼を渡す",
+        "カードに課金する",
+        "Webhook で 課金の結果を知らせる",
+        "結果をキュー billing-events に入れる",
+        "worker が契約の状態を更新する",
+        "申込の完了をプッシュ通知で知らせる"
+      ]
+    },
+    {
+      "document": "03_設計/決済設計_Zカード連携設計書.md",
+      "name": "連携の手順",
+      "kind": "service",
+      "steps": [
+        "課金の通知の受け取り",
+        "払い戻しの依頼"
+      ]
+    },
+    {
+      "document": "03_設計/認証設計_Yペイ_API_認可フロー設計書.md",
+      "name": "手順",
+      "kind": "service",
+      "steps": [
+        "トークンの取得",
+        "トークンの更新"
+      ]
+    },
+    {
+      "document": "04_運用/バックアップ・リストア.md",
+      "name": "データリストア手順",
+      "kind": "operations",
+      "steps": [
+        "復元する時点を運用担当者が決める。",
+        "PostgreSQL を新しいサーバーとして、その時点に復元する。",
+        "Container Apps の api の接続先を、新しいサーバーに切り替える。",
+        "評価額の画面が出ることを確かめる。"
+      ]
+    },
+    {
+      "document": "04_運用/バックアップ・リストア.md",
+      "name": "バックアップの流れ",
+      "kind": "operations",
+      "steps": [
+        "PostgreSQL の自動バックアップを 7 日間保持する。",
+        "毎週日曜に、バックアップを別のリージョンのストレージに複製する。",
+        "複製の結果を Application Insights に記録する。"
+      ]
+    },
+    {
+      "document": "04_運用/負荷テスト計画書.md",
+      "name": "テスト実行フロー",
+      "kind": "operations",
+      "steps": [
+        "テスト用の Container Apps 環境を用意する",
+        "PostgreSQL にテスト用の利用者を 1 万人登録する",
+        "Redis のキャッシュを空にする",
+        "負荷生成のジョブを Container Apps Job で用意する",
+        "Front Door の WAF をテスト用の設定に切り替える",
+        "API Management のレート制限をテスト用に緩める",
+        "Application Insights のダッシュボードを開く",
+        "シナリオ 1 を 10 分間流し、応答時間とエラー率を記録する。",
+        "シナリオ 2 を 10 分間流し、応答時間とエラー率を記録する。",
+        "シナリオ 3 を 10 分間流し、応答時間とエラー率を記録する。",
+        "シナリオ 4 を 10 分間流し、応答時間とエラー率を記録する。",
+        "シナリオ 5 を 10 分間流し、応答時間とエラー率を記録する。",
+        "シナリオ 6 を 10 分間流し、応答時間とエラー率を記録する。",
+        "シナリオ 7 を 10 分間流し、応答時間とエラー率を記録する。",
+        "シナリオ 8 を 10 分間流し、応答時間とエラー率を記録する。",
+        "シナリオ 9 を 10 分間流し、応答時間とエラー率を記録する。",
+        "シナリオ 10 を 10 分間流し、応答時間とエラー率を記録する。",
+        "シナリオ 11 を 10 分間流し、応答時間とエラー率を記録する。",
+        "シナリオ 12 を 10 分間流し、応答時間とエラー率を記録する。",
+        "シナリオ 13 を 10 分間流し、応答時間とエラー率を記録する。",
+        "シナリオ 14 を 10 分間流し、応答時間とエラー率を記録する。",
+        "シナリオ 15 を 10 分間流し、応答時間とエラー率を記録する。",
+        "シナリオ 16 を 10 分間流し、応答時間とエラー率を記録する。",
+        "シナリオ 17 を 10 分間流し、応答時間とエラー率を記録する。",
+        "シナリオ 18 を 10 分間流し、応答時間とエラー率を記録する。",
+        "シナリオ 19 を 10 分間流し、応答時間とエラー率を記録する。",
+        "シナリオ 20 を 10 分間流し、応答時間とエラー率を記録する。",
+        "シナリオ 21 を 10 分間流し、応答時間とエラー率を記録する。",
+        "シナリオ 22 を 10 分間流し、応答時間とエラー率を記録する。",
+        "シナリオ 23 を 10 分間流し、応答時間とエラー率を記録する。",
+        "シナリオ 24 を 10 分間流し、応答時間とエラー率を記録する。",
+        "シナリオ 25 を 10 分間流し、応答時間とエラー率を記録する。",
+        "シナリオ 26 を 10 分間流し、応答時間とエラー率を記録する。",
+        "シナリオ 27 を 10 分間流し、応答時間とエラー率を記録する。",
+        "シナリオ 28 を 10 分間流し、応答時間とエラー率を記録する。"
+      ]
+    },
+    {
+      "document": "04_運用/障害対応手順書.md",
+      "name": "アラート種別ごとの対応フロー",
+      "kind": "operations",
+      "steps": [
+        "5xx の増加",
+        "応答時間の悪化",
+        "キューの滞留",
+        "証明書の期限切れ"
+      ]
+    },
+    {
+      "document": "04_運用/障害対応手順書.md",
+      "name": "主要障害パターン別の対応手順",
+      "kind": "operations",
+      "steps": [
+        "Front Door の 5xx が増えたら、WAF ポリシーの遮断ログを確かめる。 誤検知なら除外ルールを足す。",
+        "API Management の応答が遅いときは、流量制御のポリシーと Container Apps の api の CPU を確かめる。",
+        "Container Apps の api が再起動を繰り返すときは、直前のリビジョンに切り戻す。",
+        "PostgreSQL の接続数が上限に近いときは、api のレプリカ数を減らす。",
+        "Redis の使用量が 90% を超えたら、評価額のキャッシュを消す。",
+        "Service Bus のキューに 1,000 件を超えるメッセージが溜まったら、notifier のレプリカ数を増やす。",
+        "Key Vault の秘密の期限が切れたら、新しい秘密を登録してアプリを再起動する。",
+        "復旧したら、運営画面のお知らせで利用者に知らせる。",
+        "障害の記録を残し、翌営業日に振り返る。"
+      ]
+    },
+    {
+      "document": "mirai-infra/docs/Private_Endpoint_設定手順.md",
+      "name": "設定手順",
+      "kind": "operations",
+      "steps": [
+        "network モジュールで、Private Endpoint 用のサブネットを作る。",
+        "key_vault に Private Endpoint を作り、プライベート DNS ゾーンに登録する。",
+        "postgresql に Private Endpoint を作る。",
+        "redis に Private Endpoint を作る。",
+        "公開のアクセスを無効にする。",
+        "Container Apps から名前が引けることを確かめる。"
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "term": "個人投資家",
+      "definition": "ミライ資産ノートを使って、自分の資産を記録する利用者。"
+    },
+    {
+      "term": "運用担当者",
+      "definition": "運営画面を使って、サービスを運用する社内の担当者。"
+    },
+    {
+      "term": "ポートフォリオ",
+      "definition": "個人投資家が登録した、保有銘柄と数量の一覧。"
+    },
+    {
+      "term": "評価額",
+      "definition": "保有数量に最新の終値と為替レートを掛けた、円での金額。"
+    },
+    {
+      "term": "終値",
+      "definition": "配信事業者が営業日の終わりに配る、銘柄ごとの価格。"
+    },
+    {
+      "term": "為替レート",
+      "definition": "外貨建ての銘柄を円に直すための、日ごとのレート。"
+    },
+    {
+      "term": "模擬売買",
+      "definition": "実際の注文を出さずに、売買した場合の損益を試すこと。"
+    },
+    {
+      "term": "価格アラート",
+      "definition": "銘柄の価格が条件に合ったときに送る通知。"
+    },
+    {
+      "term": "プレミアムプラン",
+      "definition": "月額で課金する有料のプラン。"
+    },
+    {
+      "term": "取込",
+      "definition": "外部から届いたファイルを検証して、データベースに登録する処理。"
+    }
+  ],
+  "decisions": [
+    {
+      "name": "ADR 0001: コンテナ基盤に Container Apps を使う",
+      "about": "service"
+    },
+    {
+      "name": "ADR 0002: API の入口に API Management を置く",
+      "about": "service"
+    },
+    {
+      "name": "ADR 0003: 文書は 1 文で 1 つのことだけ言う",
+      "about": "upkeep"
+    },
+    {
+      "name": "ADR 0004: 表記の揺れは make lint で確かめる",
+      "about": "upkeep"
+    },
+    {
+      "name": "ADR 0005: 模擬売買は実際の注文を出さない",
+      "about": "service"
+    },
+    {
+      "name": "ADR 0006: 為替取込は毎朝 1 回だけ動かす",
+      "about": "service"
+    },
+    {
+      "document": "03_設計/アプリ設計_価格アラート設計書.md",
+      "heading": "方針",
+      "about": "service"
+    },
+    {
+      "document": "03_設計/インフラ設計_システム構成設計書.md",
+      "heading": "選定理由",
+      "about": "service"
+    }
+  ]
+}

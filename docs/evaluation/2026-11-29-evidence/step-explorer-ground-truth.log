@@ -1,0 +1,9 @@
+PASS  Overview opens from disk
+PASS  Wiki / Overview text names the system (what a newcomer reads first)
+PASS  Reach config:infra/aws_db_instance.orders/backup_retention_period by following links from the Overview (M3: at most 4 interactions)
+PASS  Search finds it
+PASS  Deep Dive of the property: status, evidence, connections, gaps
+PASS  Context Bridge builds a prompt and copies it
+PASS  Learning: open the mode, answer one question, see the records it rests on
+PASS  The page asked the network for nothing
+8 of 8 steps passed; report $EVIDENCE/aws-groundtruth-report.json

@@ -1,0 +1,249 @@
+{
+  "notice": "Written by hand from the files of the fixture. A fact is held by a text when one of its terms is in it, letters compared as search compares them.",
+  "kinds": {
+    "project": [
+      {
+        "id": "what",
+        "about": "what the service is",
+        "any": [
+          "資産管理サービス"
+        ],
+        "where": "mirai-docs/02_要件定義/アプリ要件_ポートフォリオ登録要件定義書.md:5, mirai-docs/README.md:3"
+      },
+      {
+        "id": "investors",
+        "about": "who uses it: retail investors",
+        "any": [
+          "個人投資家"
+        ],
+        "where": "mirai-docs/02_要件定義/アプリ要件_ポートフォリオ登録要件定義書.md:5, mirai-docs/02_要件定義/アプリ要件_価格アラート要件定義書.md:9"
+      },
+      {
+        "id": "operators",
+        "about": "who uses it: the operators",
+        "any": [
+          "運用担当者"
+        ],
+        "where": "mirai-docs/02_要件定義/アプリ要件_評価額表示要件定義書.md:9, mirai-docs/02_要件定義/データ要件_為替取込要件定義書.md:17"
+      },
+      {
+        "id": "app",
+        "about": "how it is used: a smartphone app",
+        "any": [
+          "スマートフォンアプリ"
+        ],
+        "where": "mirai-docs/02_要件定義/アプリ要件_ポートフォリオ登録要件定義書.md:14, mirai-docs/02_要件定義/アプリ要件_価格アラート要件定義書.md:9"
+      },
+      {
+        "id": "browser",
+        "about": "how it is used: a web browser",
+        "any": [
+          "ブラウザ"
+        ],
+        "where": "mirai-docs/02_要件定義/管理画面要件_問い合わせ対応要件定義書.md:5, mirai-docs/03_設計/インフラ設計_システム構成設計書.md:5"
+      },
+      {
+        "id": "out-of-scope",
+        "about": "what it does not do",
+        "any": [
+          "対象外"
+        ],
+        "where": "mirai-docs/02_要件定義/アプリ要件_ポートフォリオ登録要件定義書.md:36"
+      },
+      {
+        "id": "feature-portfolio",
+        "about": "main feature: registering holdings",
+        "any": [
+          "ポートフォリオ登録"
+        ],
+        "where": "mirai-docs/02_要件定義/API要件_ポートフォリオ登録要件定義書.md:1, mirai-docs/02_要件定義/アプリ要件_ポートフォリオ登録要件定義書.md:1"
+      },
+      {
+        "id": "feature-valuation",
+        "about": "main feature: the valuation",
+        "any": [
+          "評価額表示",
+          "評価額と損益"
+        ],
+        "where": "mirai-docs/02_要件定義/アプリ要件_評価額表示要件定義書.md:1, mirai-docs/02_要件定義/コア機能要件_損益計算要件定義書.md:5"
+      },
+      {
+        "id": "feature-alert",
+        "about": "main feature: price alerts",
+        "any": [
+          "価格アラート"
+        ],
+        "where": "mirai-docs/02_要件定義/アプリ要件_価格アラート要件定義書.md:1, mirai-docs/02_要件定義/コア機能要件_損益計算要件定義書.md:5"
+      },
+      {
+        "id": "feature-import",
+        "about": "main feature: the daily import of prices",
+        "any": [
+          "為替取込"
+        ],
+        "where": "mirai-docs/02_要件定義/アプリ要件_価格アラート要件定義書.md:19, mirai-docs/02_要件定義/データ要件_為替取込要件定義書.md:1"
+      },
+      {
+        "id": "feature-admin",
+        "about": "main feature: the admin console",
+        "any": [
+          "管理画面"
+        ],
+        "where": "mirai-docs/02_要件定義/管理画面要件_問い合わせ対応要件定義書.md:1, mirai-docs/03_設計/UI_UX設計_問い合わせ対応設計書.md:5"
+      },
+      {
+        "id": "flow-inquiry",
+        "about": "main flow: looking at a portfolio",
+        "any": [
+          "ポートフォリオ照会"
+        ],
+        "where": "mirai-docs/02_要件定義/アプリ要件_評価額表示要件定義書.md:13"
+      },
+      {
+        "id": "flow-notification",
+        "about": "main flow: notifying an alert",
+        "any": [
+          "プッシュ通知"
+        ],
+        "where": "mirai-docs/02_要件定義/アプリ要件_価格アラート要件定義書.md:5"
+      },
+      {
+        "id": "infra-repository",
+        "about": "where the infrastructure is",
+        "any": [
+          "mirai-infra"
+        ],
+        "where": "mirai-docs/README.md:4"
+      }
+    ],
+    "architecture": [
+      {
+        "id": "clients",
+        "about": "the clients",
+        "any": [
+          "スマートフォンアプリ"
+        ],
+        "where": "mirai-docs/02_要件定義/アプリ要件_ポートフォリオ登録要件定義書.md:14, mirai-docs/02_要件定義/アプリ要件_価格アラート要件定義書.md:9"
+      },
+      {
+        "id": "edge",
+        "about": "the entry point and CDN",
+        "any": [
+          "Front Door",
+          "frontdoor"
+        ],
+        "where": "mirai-docs/03_設計/インフラ設計_システム構成設計書.md:5, mirai-docs/03_設計/インフラ設計_ネットワーク設計書.md:5"
+      },
+      {
+        "id": "waf",
+        "about": "the WAF",
+        "any": [
+          "WAF",
+          "firewall_policy"
+        ],
+        "where": "mirai-docs/03_設計/インフラ設計_システム構成設計書.md:6, mirai-docs/03_設計/インフラ設計_ネットワーク設計書.md:7"
+      },
+      {
+        "id": "gateway",
+        "about": "the API gateway",
+        "any": [
+          "API Management",
+          "api_management"
+        ],
+        "where": "mirai-docs/03_設計/インフラ設計_システム構成設計書.md:6, mirai-docs/adr/0002-api-の入口に-api-management-を置く.md:1"
+      },
+      {
+        "id": "containers",
+        "about": "the apps on Container Apps",
+        "any": [
+          "Container Apps",
+          "container_app"
+        ],
+        "where": "mirai-docs/03_設計/インフラ設計_システム構成設計書.md:7, mirai-docs/03_設計/コア機能設計_為替取込バッチ設計書.md:5"
+      },
+      {
+        "id": "messaging",
+        "about": "the messaging",
+        "any": [
+          "Service Bus",
+          "servicebus"
+        ],
+        "where": "mirai-docs/03_設計/アプリ設計_価格アラート設計書.md:13, mirai-docs/03_設計/インフラ設計_システム構成設計書.md:9"
+      },
+      {
+        "id": "database",
+        "about": "the database",
+        "any": [
+          "PostgreSQL",
+          "postgresql"
+        ],
+        "where": "mirai-docs/03_設計/アプリ設計_ポートフォリオ登録設計書.md:15, mirai-docs/03_設計/アプリ設計_評価額表示設計書.md:13"
+      },
+      {
+        "id": "cache",
+        "about": "the cache",
+        "any": [
+          "Redis",
+          "redis_cache"
+        ],
+        "where": "mirai-docs/03_設計/アプリ設計_ポートフォリオ登録設計書.md:11, mirai-docs/03_設計/アプリ設計_評価額表示設計書.md:9"
+      },
+      {
+        "id": "user-identity",
+        "about": "how users sign in",
+        "any": [
+          "Entra ID"
+        ],
+        "where": "mirai-docs/03_設計/インフラ設計_システム構成設計書.md:10"
+      },
+      {
+        "id": "managed-identity",
+        "about": "how the apps reach other resources",
+        "any": [
+          "マネージド ID",
+          "user_assigned_identity"
+        ],
+        "where": "mirai-docs/03_設計/インフラ設計_システム構成設計書.md:10"
+      },
+      {
+        "id": "secrets",
+        "about": "where secrets are kept",
+        "any": [
+          "Key Vault",
+          "key_vault"
+        ],
+        "where": "mirai-docs/03_設計/API設計_プレミアムプラン課金設計書.md:11, mirai-docs/03_設計/インフラ設計_システム構成設計書.md:11"
+      },
+      {
+        "id": "monitoring",
+        "about": "the monitoring",
+        "any": [
+          "Application Insights",
+          "application_insights",
+          "Log Analytics",
+          "log_analytics"
+        ],
+        "where": "mirai-docs/03_設計/インフラ設計_システム構成設計書.md:12"
+      },
+      {
+        "id": "network",
+        "about": "the virtual network",
+        "any": [
+          "仮想ネットワーク",
+          "virtual_network"
+        ],
+        "where": "mirai-docs/03_設計/インフラ設計_ネットワーク設計書.md:5"
+      },
+      {
+        "id": "batch",
+        "about": "the import job, as one part among others",
+        "any": [
+          "為替取込",
+          "spot_fx_feed",
+          "spot-fx-feed"
+        ],
+        "where": "mirai-docs/02_要件定義/アプリ要件_価格アラート要件定義書.md:19, mirai-docs/02_要件定義/データ要件_為替取込要件定義書.md:1"
+      }
+    ]
+  }
+}

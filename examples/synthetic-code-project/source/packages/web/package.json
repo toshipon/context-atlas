@@ -1,0 +1,10 @@
+{
+  "name": "@inventory/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@inventory/shared": "workspace:*",
+    "synthetic-http": "^1.0.0"
+  }
+}

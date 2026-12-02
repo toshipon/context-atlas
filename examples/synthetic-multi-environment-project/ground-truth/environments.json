@@ -1,0 +1,65 @@
+{
+  "about": "Written by hand from what the files under source/ hold, before the rule it measures was written. Which directories are the roots of an environment, which are applied on their own and are not environments, and which are modules. For a few settings, what sets them in each environment: 'set' when a record of that environment sets it (a line of its variable file, an argument it passes), 'default' when nothing of that environment sets it and the declaration's default is what is left, naming the declaration, and 'absent' when the environment does not declare it. 'unused' marks a declaration that nothing of its environment refers to.",
+  "directories": {
+    "bootstrap": "root",
+    "infra/envs/dev": "environment",
+    "infra/envs/stg": "environment",
+    "infra/envs/prod": "environment",
+    "infra/envs/edge": "root",
+    "infra/modules/app": "module",
+    "infra/modules/dns": "module",
+    "infra/modules/keyvault": "module",
+    "infra/modules/monitoring": "module",
+    "infra/modules/network": "module",
+    "infra/modules/storage": "module",
+    "infra/modules/waf": "module"
+  },
+  "families": [["infra/envs/dev", "infra/envs/prod", "infra/envs/stg"]],
+  "settings": [
+    {
+      "entity": "config:infra/modules/monitoring/var.enable_overseer",
+      "cells": {
+        "infra/envs/dev": { "state": "default", "declaration": "config:infra/modules/monitoring/var.enable_overseer" },
+        "infra/envs/stg": { "state": "default", "declaration": "config:infra/envs/stg/var.enable_overseer" },
+        "infra/envs/prod": { "state": "set", "by": "config:infra/envs/prod/terraform.tfvars/enable_overseer" }
+      }
+    },
+    {
+      "entity": "config:infra/modules/monitoring/var.log_retention_days",
+      "cells": {
+        "infra/envs/dev": { "state": "default", "declaration": "config:infra/modules/monitoring/var.log_retention_days" },
+        "infra/envs/stg": { "state": "set", "by": "config:infra/envs/stg/terraform.tfvars/log_retention_days" },
+        "infra/envs/prod": { "state": "set", "by": "config:infra/envs/prod/terraform.tfvars/log_retention_days" }
+      }
+    },
+    {
+      "entity": "config:infra/envs/prod/var.enable_overseer",
+      "cells": {
+        "infra/envs/dev": { "state": "default", "declaration": "config:infra/envs/dev/var.enable_overseer", "unused": true },
+        "infra/envs/stg": { "state": "default", "declaration": "config:infra/envs/stg/var.enable_overseer" },
+        "infra/envs/prod": { "state": "set", "by": "config:infra/envs/prod/terraform.tfvars/enable_overseer" }
+      }
+    },
+    {
+      "entity": "config:infra/envs/prod/var.log_retention_days",
+      "cells": {
+        "infra/envs/dev": { "state": "absent" },
+        "infra/envs/stg": { "state": "set", "by": "config:infra/envs/stg/terraform.tfvars/log_retention_days" },
+        "infra/envs/prod": { "state": "set", "by": "config:infra/envs/prod/terraform.tfvars/log_retention_days" }
+      }
+    },
+    {
+      "entity": "config:infra/modules/app/var.replicas",
+      "cells": {
+        "infra/envs/dev": { "state": "set", "by": "config:infra/envs/dev/terraform.tfvars/app_replicas" },
+        "infra/envs/stg": { "state": "set", "by": "config:infra/envs/stg/terraform.tfvars/app_replicas" },
+        "infra/envs/prod": { "state": "set", "by": "config:infra/envs/prod/terraform.tfvars/app_replicas" }
+      }
+    }
+  ],
+  "familySettings": {
+    "differ": ["var.address_space", "var.app_replicas", "var.enable_overseer"],
+    "same": ["local.tags", "output.resource_group_name", "var.location"],
+    "onlyInSome": { "var.log_retention_days": ["infra/envs/prod", "infra/envs/stg"] }
+  }
+}

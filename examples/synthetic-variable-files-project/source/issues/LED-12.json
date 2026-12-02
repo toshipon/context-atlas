@@ -1,0 +1,8 @@
+{
+  "key": "LED-12",
+  "type": "Proposal",
+  "status": "Open",
+  "created": "2026-09-14",
+  "summary": "Raise backup retention to 14 days",
+  "description": "Staging restores have been asked for after a week. Proposing 14 days for stg. No decision yet."
+}

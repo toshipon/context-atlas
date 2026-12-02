@@ -1,0 +1,520 @@
+Overview
+WHAT THIS SYSTEM IS
+
+Generated from the specification and the records: what the system is for, who uses it and its main flows. Every sentence carries its mark and its sources.
+
+No generated summary. Have one written from the documents of the sources that allow it with the command below; until then, what the records say follows.
+
+atlas summarize --provider command --allow-network
+
+Marks: a fact is a record with its source; an inference is generated or inferred, with its source; unknown is not recorded.
+
+PROJECT
+What it is for
+
+What the project is, as its own documents say it: the first paragraph under the title of its README, or of a section such as "Overview" or "概要".
+
+confirmed fact
+Orders service
+src:orders-repo .
+project
+Accepts and stores customer orders and keeps them recoverable.
+README.md
+What it can do
+
+What the project can do, as its documents list it: the items of a section about what it does, and the commands its usage shows. Then what was decided for it.
+
+Not recorded. No document of the index lists what the project can do: a section of its README such as "## Features" or "## 機能", with a list, would.
+
+DECIDED FOR IT
+
+confirmed decision
+ADR 0003: Database backup retention
+src:orders-repo docs/adr
+decision
+Set the backup retention period to 14 days.
+docs/adr/0003-rds-backup-retention.md
+confirmed decision
+ADR 0005: Multi-AZ database
+src:orders-repo docs/adr
+decision
+Run the orders database as a Multi-AZ deployment.
+docs/adr/0005-multi-az.md
+
+All 2 decisions are in the decision log.
+
+What it is made of
+
+The packages and components recorded, and where things are in each: under a package, the parts that hold something, by name, and the same one level further down.
+
+confirmed fact
+orders-api
+src:orders-repo .
+component
+Container service that handles HTTP requests.
+README.md
+confirmed fact
+orders-db
+src:orders-repo .
+component
+PostgreSQL database that stores orders.
+README.md
+COMPONENTS AND DATA FLOWS
+
+What each environment is made of, a box per component, and the relationships from one to another as lines. Open a box for the resources it was made of.
+
+Environment infra
+
+Drawn from the index of revision fixture-1, as written at 2026-11-29T03:18:14.552Z.
+
+×1
+×1
+containers
+containers · 1
+database
+database · 1
+networking
+networking · 1
+
+The 2 flows with the relationships they stand for
+
+WHY
+
+The reasons the sources give: decisions, and comments next to what they explain. Then the settings that differ between environments with no reason recorded.
+
+Reasons recorded
+confirmed decision
+ADR 0003: Database backup retention
+src:orders-repo docs/adr
+decision
+Set the backup retention period to 14 days.
+docs/adr/0003-rds-backup-retention.md
+confirmed decision
+ADR 0005: Multi-AZ database
+src:orders-repo docs/adr
+decision
+Run the orders database as a Multi-AZ deployment.
+docs/adr/0005-multi-az.md
+Differs between environments, no reason recorded
+
+Settings whose records read differently in the environments of a family, with no decision and no comment about them.
+
+No setting differs between environments without a reason, among those compared.
+
+ENVIRONMENTS
+
+An environment is the root of what is applied on its own, set beside others of its kind. A directory is one when it holds configuration, nothing else calls into it, no part of its path is a directory of modules, it shows a sign of a root (it calls something, values are set for it from a file of their own, it is named like a stage, such as dev or prod, or it is in a directory such as env or envs), and it shares at least half of what it declares with another such directory beside it. Each entity on these pages says which one it is in. A project can name its environments in .atlas/config.json instead.
+
+No environments are recognized: no two roots side by side declare mostly the same things.
+
+COMPONENTS AND MODULES
+
+Components recorded in the index.
+
+confirmed fact
+orders-api
+src:orders-repo .
+component
+Container service that handles HTTP requests.
+README.md
+confirmed fact
+orders-db
+src:orders-repo .
+component
+PostgreSQL database that stores orders.
+README.md
+KEY DECISIONS
+
+Decisions recorded in the sources, with how each stands. The page of a decision shows what it decides, what it rests on and what is said about it.
+
+confirmed decision
+ADR 0003: Database backup retention
+src:orders-repo docs/adr
+decision
+Set the backup retention period to 14 days.
+docs/adr/0003-rds-backup-retention.md
+confirmed decision
+ADR 0005: Multi-AZ database
+src:orders-repo docs/adr
+decision
+Run the orders database as a Multi-AZ deployment.
+docs/adr/0005-multi-az.md
+RECENT CHANGES
+confirmed fact
+ORD-57
+src:orders-repo issues
+issue
+Raise database backup retention to 35 days.
+issues/ORD-57.json
+confirmed fact
+ORD-42
+src:orders-repo issues
+issue
+Increase database backup retention from 7 to 14 days.
+issues/ORD-42.json
+KNOWN GAPS
+
+What the index records as unknown or disputed, and what it can no longer check. A gap is a finding, not an error: it marks where the sources do not give an answer.
+
+1 conflict
+
+Disputed: the evidence disagrees. Both sides are cited.
+
+conflict
+The runbook says automated backups are kept for 7 days. The Terraform configuration sets 14.
+about backup_retention_period
+docs/runbook.md:5-6
+infra/variables.tf:1-5
+1 unknown
+
+Unknown: nothing in the sources records it. It was not looked up and found empty; it is not written down.
+
+unknown
+No indexed document explains why deletion protection is disabled.
+about deletion_protection
+not recorded: no evidence
+2 insufficient evidence
+
+Not checkable now: too little of the cited evidence can be read to back the status.
+
+confirmed fact
+Disaster recovery policy
+src:orders-wiki policies
+constraint
+Internal policy that sets minimum backup retention.
+policies/disaster-recoveryinaccessible
+cannot be checked now
+confirmed fact
+The disaster recovery policy requires at least 14 days of database backups.
+about Disaster recovery policy
+policies/disaster-recoveryinaccessible
+cannot be checked now
+1 inaccessible evidence
+
+Inaccessible evidence: the source can no longer be read.
+
+policies/disaster-recoveryinaccessiblecited by 2 records:
+confirmed fact
+Disaster recovery policy
+src:orders-wiki policies
+constraint
+Internal policy that sets minimum backup retention.
+policies/disaster-recoveryinaccessible
+cannot be checked now
+confirmed fact
+The disaster recovery policy requires at least 14 days of database backups.
+about Disaster recovery policy
+policies/disaster-recoveryinaccessible
+cannot be checked now
+STRUCTURE
+
+What is part of what, from the records that say so. 4 entities contain others and are contained in nothing. Follow a name to see everything recorded about it.
+
+confirmed fact
+Orders service
+src:orders-repo .
+project
+Accepts and stores customer orders and keeps them recoverable.
+README.md
+confirmed fact
+part of this:
+README.md
+confirmed fact
+orders-api
+src:orders-repo .
+component
+Container service that handles HTTP requests.
+README.md
+confirmed fact
+part of this:
+README.md
+confirmed fact
+orders-db
+src:orders-repo .
+component
+PostgreSQL database that stores orders.
+README.md
+confirmed fact
+aws_db_instance.orders
+src:orders-repo infra
+aws:db_instance
+PostgreSQL database instance for orders.
+infra/main.tf:16-26
+confirmed fact
+part of this:
+infra/main.tf:16-26
+confirmed fact
+backup_retention_period
+src:orders-repo infra
+configuration
+backup_retention_period
+Days that automated backups of the orders database are kept.
+infra/main.tf:22
+infra/variables.tf:1-5
+confirmed fact
+part of this:
+infra/main.tf:16-26
+confirmed fact
+allocated_storage
+src:orders-repo infra
+configuration
+allocated_storage
+Storage allocated to the orders database, in GiB.
+infra/main.tf:20
+confirmed fact
+part of this:
+infra/main.tf:16-26
+confirmed fact
+engine
+src:orders-repo infra
+configuration
+engine
+Database engine of the orders database.
+infra/main.tf:18
+confirmed fact
+part of this:
+infra/main.tf:16-26
+confirmed fact
+identifier
+src:orders-repo infra
+configuration
+identifier
+Identifier of the orders database instance.
+infra/main.tf:17
+confirmed fact
+part of this:
+infra/main.tf:16-26
+confirmed fact
+instance_class
+src:orders-repo infra
+configuration
+instance_class
+Instance size of the orders database.
+infra/main.tf:19
+confirmed fact
+part of this:
+infra/main.tf:16-26
+confirmed fact
+storage_encrypted
+src:orders-repo infra
+configuration
+storage_encrypted
+Whether the storage of the orders database is encrypted.
+infra/main.tf:24
+confirmed fact
+part of this:
+infra/main.tf:16-26
+confirmed fact
+vpc_security_group_ids
+src:orders-repo infra
+configuration
+vpc_security_group_ids
+Security groups attached to the orders database.
+infra/main.tf:25
+confirmed fact
+part of this:
+infra/main.tf:16-26
+confirmed fact
+deletion_protection
+src:orders-repo infra
+configuration
+deletion_protection
+Whether the orders database is protected against deletion.
+infra/main.tf:23
+confirmed fact
+part of this:
+infra/main.tf:16-26
+confirmed fact
+multi_az
+src:orders-repo infra
+configuration
+multi_az
+Whether the orders database runs in more than one availability zone.
+infra/main.tf:21
+confirmed fact
+aws_ecs_service.api
+src:orders-repo infra
+aws:ecs_service
+Container service running the orders API.
+infra/main.tf:28-33
+confirmed fact
+part of this:
+infra/main.tf:28-33
+confirmed fact
+cluster
+src:orders-repo infra
+configuration
+cluster
+Cluster the API service runs in.
+infra/main.tf:30
+confirmed fact
+part of this:
+infra/main.tf:28-33
+confirmed fact
+desired_count
+src:orders-repo infra
+configuration
+desired_count
+Number of API tasks to keep running.
+infra/main.tf:32
+confirmed fact
+part of this:
+infra/main.tf:28-33
+confirmed fact
+name
+src:orders-repo infra
+configuration
+name
+Name of the API container service.
+infra/main.tf:29
+confirmed fact
+part of this:
+infra/main.tf:28-33
+confirmed fact
+task_definition
+src:orders-repo infra
+configuration
+task_definition
+Task definition the API service runs.
+infra/main.tf:31
+confirmed fact
+aws_security_group.db
+src:orders-repo infra
+aws:security_group
+Allows PostgreSQL traffic from the orders API only.
+infra/main.tf:3-14
+confirmed fact
+part of this:
+infra/main.tf:3-14
+confirmed fact
+description
+src:orders-repo infra
+configuration
+description
+Description of the database security group.
+infra/main.tf:5
+confirmed fact
+part of this:
+infra/main.tf:3-14
+confirmed fact
+ingress.from_port
+src:orders-repo infra
+configuration
+ingress.from_port
+First port of the allowed inbound range.
+infra/main.tf:9
+confirmed fact
+part of this:
+infra/main.tf:3-14
+confirmed fact
+ingress.protocol
+src:orders-repo infra
+configuration
+ingress.protocol
+Protocol of the allowed inbound traffic.
+infra/main.tf:11
+confirmed fact
+part of this:
+infra/main.tf:3-14
+confirmed fact
+ingress.security_groups
+src:orders-repo infra
+configuration
+ingress.security_groups
+Security groups allowed to connect.
+infra/main.tf:12
+confirmed fact
+part of this:
+infra/main.tf:3-14
+confirmed fact
+ingress.to_port
+src:orders-repo infra
+configuration
+ingress.to_port
+Last port of the allowed inbound range.
+infra/main.tf:10
+confirmed fact
+part of this:
+infra/main.tf:3-14
+confirmed fact
+name
+src:orders-repo infra
+configuration
+name
+Name of the database security group.
+infra/main.tf:4
+confirmed fact
+part of this:
+infra/main.tf:3-14
+confirmed fact
+vpc_id
+src:orders-repo infra
+configuration
+vpc_id
+Network the security group belongs to.
+infra/main.tf:6
+STRUCTURE DIAGRAM
+part_of
+depends_on
+part_of
+implements
+implements
+Orders service
+project
+orders-api
+component
+orders-db
+component
+aws_ecs_service.api
+aws:ecs_service
+aws_db_instance.orders
+aws:db_instance
+
+confirmed by a source
+inferred or disputed
+proposed or unknown
+where the diagram starts
+
+Cut by maxDepth (depth 2, at most 40 entities): 5 entities are drawn, and 15 more lie one step further.
+
+One step further
+ABOUT THE INDEX
+Orders service repository (synthetic) src:orders-repo read with filesystem, available
+Internal wiki (synthetic); access was revoked after indexing src:orders-wiki read with wiki, inaccessible
+
+110 records: 39 entities, 44 relationships and 27 claims. Each has one of six statuses, and this is how many have which.
+
+confirmed fact
+95
+confirmed decision
+5
+proposal
+2
+inference
+6
+conflict
+1
+unknown
+1
+SOURCES
+2
+EVIDENCE RECORDS
+39
+GAPS
+5
+ENTITIES BY TYPE
+
+11 types, the most common first.
+
+TYPE	IS A	ENTITIES
+configuration	configuration	25
+component	component	2
+decision	decision	2
+issue	issue	2
+requirement	requirement	2
+aws:db_instance	resource	1
+aws:ecs_service	resource	1
+aws:security_group	resource	1
+constraint	constraint	1
+project	project	1
+risk	risk	1

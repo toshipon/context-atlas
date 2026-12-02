@@ -1,0 +1,22 @@
+[
+  { "query": "orders database deletion policy", "expect": "config:stacks/data.yaml/OrdersDb/DeletionPolicy" },
+  { "query": "WI-2044", "expect": "resource:stacks/network.yaml/DbFromApp" },
+  { "query": "#318", "expect": "config:stacks/data.yaml/Parameters.BackupRetentionDays" },
+  { "query": "WI-2107", "expect": "config:functions/template.yaml/Globals.Function.Timeout" },
+  { "query": "receipts bucket export", "expect": "config:stacks/data.yaml/Outputs.ReceiptsBucket" },
+  { "query": "db.r6g.large", "expect": "config:stacks/data.yaml/Mappings.Sizes/prod.Class" },
+  { "query": "MultiAZ", "expect": "config:stacks/data.yaml/OrdersDb/Properties.MultiAZ" },
+  { "query": "WriteReceipt", "expect": "resource:functions/template.yaml/WriteReceipt" },
+  { "query": "prod-hanabi-db-secret-arn", "expect": "config:stacks/data.yaml/Outputs.DbSecretArn/Export.Name" },
+  { "query": "DesiredCount prod", "expect": "config:params/prod.json/DesiredCount" },
+  { "query": "ReceiptErrors alarm", "expect": "resource:functions/template.yaml/ReceiptErrors" },
+  { "query": "security group ingress 5432", "expect": "resource:stacks/network.yaml/DbFromApp" },
+  { "query": "TemplateURL network.yaml", "expect": "config:stacks/root.yaml/Network/Properties.TemplateURL" },
+  { "query": "UpdateReplacePolicy Snapshot", "expect": "config:stacks/data.yaml/OrdersDb/UpdateReplacePolicy" },
+  { "query": "python3.12", "expect": "config:functions/template.yaml/Globals.Function.Runtime" },
+  { "query": "AlertEmail", "expect": "config:functions/template.yaml/Parameters.AlertEmail" },
+  { "query": "orders-api", "expect": "config:stacks/root.yaml/App/Properties.Parameters.ServiceLabel" },
+  { "query": "WI-2110", "expect": "resource:functions/template.yaml/ReceiptErrors" },
+  { "query": "log_min_duration_statement", "expect": "config:stacks/data.yaml/DbParameters/Properties.Parameters.log_min_duration_statement" },
+  { "query": "TaskRole", "expect": "resource:stacks/app.json/TaskRole" }
+]
