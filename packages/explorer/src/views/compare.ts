@@ -20,6 +20,7 @@ import {
   headView,
   recordLine,
   sectionView,
+  staleNote,
   statementView,
 } from './common.ts';
 
@@ -128,7 +129,7 @@ function reasonsView(lookup: Lookup, row: Row): Child {
       h(
         'div',
         { class: 'reason', 'data-reason': reason.entity.id, 'data-status': reason.status },
-        reason.records.map((record) => recordLine(lookup, record)),
+        reason.records.map((record) => [recordLine(lookup, record), staleNote(lookup, record.id)]),
       ),
     ),
   );

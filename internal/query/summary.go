@@ -51,6 +51,9 @@ type ContextSummary struct {
 	ConflictsUnverified bool
 	// Of a question that asks what a change breaks: what depends on what it names (ADR 0151).
 	Change *ChangeImpact
+	// Of the records of Reasons, those that may be out of date: the value they are next to
+	// changed after them (ADR 0174).
+	Stale []ValueChange
 	// What the claims named above say, those left out too; not part of the JSON.
 	Statements map[string]string
 	// The claims and the edges of the walk the summary was judged on, by ID, for saying what
@@ -404,6 +407,13 @@ func (s ContextSummary) JSON() any {
 	}
 	if s.Reasons != nil {
 		out = append(out, jsonx.Member{Key: "reasons", Value: core.ReasonsJSON(s.Reasons)})
+	}
+	if len(s.Stale) > 0 {
+		stale := make([]any, len(s.Stale))
+		for i, reason := range s.Stale {
+			stale[i] = reason.StaleJSON()
+		}
+		out = append(out, jsonx.Member{Key: "staleReasons", Value: stale})
 	}
 	out = append(out, jsonx.Member{Key: "conflicts", Value: s.Conflicts})
 	if s.ConflictsUnverified {

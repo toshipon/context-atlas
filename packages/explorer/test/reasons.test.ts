@@ -74,3 +74,52 @@ describe('the reasons of a setting', () => {
     expect(textOf(statement ?? h('div'))).toContain('infra/envs/prod/terraform.tfvars:5');
   });
 });
+
+describe('a reason that may be out of date (ADR 0174)', () => {
+  const comment = 'claim:config:infra/envs/stg/terraform.tfvars/log_retention_days/comment';
+  const golden = JSON.parse(readFileSync(GOLDEN + 'multienv.data.json', 'utf8')) as ExplorerData;
+  const data: ExplorerData = {
+    ...golden,
+    audit: {
+      items: golden.audit?.items ?? [],
+      lastRun: {
+        at: '2026-12-03T00:00:00.000Z',
+        mode: 'update',
+        values: [],
+        staleReasons: [{ claimId: comment, setting: 'log_retention_days', from: '30', to: '60' }],
+      },
+    },
+  };
+  const stale = (tree: ReturnType<typeof pageView>): string[] =>
+    elementsOf(tree)
+      .filter((element) => element.attrs['data-stale'] === comment)
+      .map((element) => textOf(element));
+
+  it('is said beside the reason on the page of the setting, in the comparison and on page 6', () => {
+    for (const [language, said] of [
+      ['en', ' (may be out of date: the value changed 30 → 60)'],
+      ['ja', '（理由が古い可能性：値が 30 → 60 に変わった）'],
+    ] as const) {
+      const lookup = createLookup(data, language);
+      const pages = [
+        pageView(lookup, {
+          page: 'entity',
+          id: 'config:infra/envs/stg/terraform.tfvars/log_retention_days',
+        }),
+        pageView(lookup, { page: 'environments', family: 'infra/envs' }),
+        pageView(lookup, { page: 'wiki', id: 'operations' }),
+      ];
+      for (const page of pages) expect(stale(page)).toContain(said);
+    }
+  });
+
+  it('is not said when no run says it', () => {
+    const lookup = createLookup(golden, 'ja');
+    const page = pageView(lookup, {
+      page: 'entity',
+      id: 'config:infra/envs/stg/terraform.tfvars/log_retention_days',
+    });
+    expect(stale(page)).toEqual([]);
+    expect(textOf(h('div', {}, page))).not.toContain('理由が古い可能性');
+  });
+});

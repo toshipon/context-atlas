@@ -17,6 +17,7 @@ import {
   locatorText,
   sectionView,
   shownSentence,
+  staleNote,
   statementView,
   withCode,
 } from './common.ts';
@@ -210,6 +211,7 @@ function reasonSection(lookup: Lookup, entity: EntityRecord): VElement | null {
                 ? record.statement.slice(record.statement.indexOf(SAYS) + SAYS.length)
                 : withCode(shownSentence(lookup, record, record.statement))
               : entityRef(words, reason.entity, lookup),
+            staleNote(lookup, record.id),
           ),
         ),
       ),

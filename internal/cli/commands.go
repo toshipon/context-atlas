@@ -730,7 +730,7 @@ var inspectCommand = command{
 		data := inspectedJSON(opened.graph, result)
 		if opened.graph.CoreTypeOf(entity.Type) == "configuration" {
 			if reasons := core.ReasonsOfSetting(opened.graph, entity.ID); len(reasons) > 0 {
-				text = append(text, reasonsSaid(opened.graph, languageOfRun(in) == "ja", reasons)...)
+				text = append(text, reasonsSaid(opened.graph, languageOfRun(in) == "ja", reasons, staleReasonsOf(in.project))...)
 			} else {
 				text = append(text, "Reason: no (no reason is recorded)")
 				text = append(text, whereToWriteAReason(opened.graph, settersOf(opened.graph, entity.ID))...)

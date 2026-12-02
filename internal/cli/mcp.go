@@ -173,6 +173,7 @@ var agentTools = []agentTool{
 			}
 			leaveOutCoverage(found)
 			summary := query.JudgeContext(opened.index, opened.graph, request, found, leaveOutCoverage, withholdsIn(opened.graph))
+			withStale(p, &summary)
 			// When the sources cost less than the context, where to read them instead (ADR 0085).
 			full, _ := arguments.Get("full")
 			quotes, _ := arguments.Get("evidenceText")

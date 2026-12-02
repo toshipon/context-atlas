@@ -208,6 +208,7 @@ var contextCommand = command{
 		}
 		leaveOutCoverage(found)
 		summary := query.JudgeContext(opened.index, opened.graph, request, found, leaveOutCoverage, withholdsIn(opened.graph))
+		withStale(in.project, &summary)
 		// When the sources cost less than the context, where to read them instead (ADR 0085). A
 		// reader who asks for the quotes of the records asks for the records.
 		if !in.arguments.flags["full"] && !in.arguments.flags["evidence-text"] {

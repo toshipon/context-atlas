@@ -512,6 +512,24 @@ export function gapView(lookup: Lookup, gap: Gap): VElement {
   return h('div', attrs, h('code', {}, gap.recordId));
 }
 
+/**
+ * That a reason may be out of date, when the value next to it changed while it did not (ADR
+ * 0174): "(may be out of date: the value changed 30 → 60)"; nothing for any other record.
+ */
+export function staleNote(lookup: Lookup, recordId: string): Child {
+  const stale = lookup.data.audit?.lastRun?.staleReasons?.find(
+    (reason) => reason.claimId === recordId,
+  );
+  return (
+    stale !== undefined &&
+    h(
+      'span',
+      { class: 'notice', 'data-stale': recordId },
+      lookup.words.entity.staleReason(stale.from, stale.to),
+    )
+  );
+}
+
 export function recordLine(lookup: Lookup, record: AssertionRecord): VElement {
   if ('statement' in record) return claimLine(lookup, record);
   if ('from' in record) {

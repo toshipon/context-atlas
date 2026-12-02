@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/toshipon/context-atlas/internal/core"
 	"github.com/toshipon/context-atlas/internal/jsonx"
@@ -147,4 +148,69 @@ func ValueChangesOf(value any) []ValueChange {
 			From: text(object, "from"), To: text(object, "to"), Withheld: withheld == true})
 	}
 	return out
+}
+
+// StaleReasons are the reasons that may be out of date after a run (ADR 0174): a comment next to
+// a value that changed while the comment did not, each with the value it was written next to
+// (From) and the value now (To), keyed by the claim of the comment (ClaimID). One found by an
+// earlier run is kept while its comment is unchanged and the value is not what it was again; a
+// value that is withheld is never said. previous are those of the run before, changes the values
+// this run changed, before and after the indexes on either side of it.
+func StaleReasons(previous, changes []ValueChange, before, after *core.Index) []ValueChange {
+	if before == nil || after == nil {
+		return nil
+	}
+	said := func(index *core.Index) (map[string]*core.Claim, map[string][]*core.Claim) {
+		claims, about := map[string]*core.Claim{}, map[string][]*core.Claim{}
+		for i := range index.Claims {
+			claim := &index.Claims[i]
+			claims[claim.ID] = claim
+			for _, subject := range claim.SubjectIDs {
+				about[subject] = append(about[subject], claim)
+			}
+		}
+		return claims, about
+	}
+	old, _ := said(before)
+	now, about := said(after)
+	unchanged := func(id string) bool {
+		return now[id] != nil && old[id] != nil && now[id].Statement == old[id].Statement
+	}
+	valueOf := func(subject string) (string, bool) {
+		for _, claim := range about[subject] {
+			if found := valueStated.FindStringSubmatch(claim.Statement); claim.Status == core.ConfirmedFact && found != nil {
+				return found[1], true
+			}
+		}
+		return "", false
+	}
+	out := []ValueChange{}
+	for _, stale := range previous {
+		comment := now[stale.ClaimID]
+		if !unchanged(stale.ClaimID) || len(comment.SubjectIDs) == 0 {
+			continue
+		}
+		if value, ok := valueOf(comment.SubjectIDs[0]); ok && value != stale.From {
+			out = append(out, ValueChange{ClaimID: stale.ClaimID, At: stale.At, Setting: stale.Setting, From: stale.From, To: value})
+		}
+	}
+	for _, change := range changes {
+		value := now[change.ClaimID]
+		if change.Withheld || value == nil || len(value.SubjectIDs) == 0 {
+			continue
+		}
+		for _, comment := range about[value.SubjectIDs[0]] {
+			if strings.HasPrefix(comment.Statement, core.CommentOpening) && unchanged(comment.ID) &&
+				!slices.ContainsFunc(out, func(stale ValueChange) bool { return stale.ClaimID == comment.ID }) {
+				out = append(out, ValueChange{ClaimID: comment.ID, At: change.At, Setting: change.Setting, From: change.From, To: change.To})
+			}
+		}
+	}
+	return out
+}
+
+// StaleJSON returns a reason that may be out of date as a JSON object: the claim of the reason,
+// the setting, the value it was written next to and the value now.
+func (c ValueChange) StaleJSON() any {
+	return jsonx.Object{{Key: "claimId", Value: c.ClaimID}, {Key: "setting", Value: c.Setting}, {Key: "from", Value: c.From}, {Key: "to", Value: c.To}}
 }

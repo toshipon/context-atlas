@@ -344,7 +344,7 @@ func reasonLines(graph *core.Graph, ja bool, found *query.GroundedContext, summa
 	case summary.Answer == "found":
 		return append([]string{"Reason: yes"}, recordLines(graph, ja, summary, summary.AnswerClaimIDs)...)
 	case len(summary.Reasons) > 0:
-		return reasonsSaid(graph, ja, summary.Reasons)
+		return reasonsSaid(graph, ja, summary.Reasons, summary.Stale)
 	case summary.Reason == "over_budget":
 		return []string{"Reason: not included (the budget did not hold it; ask again with a larger --max-tokens)"}
 	}
@@ -362,7 +362,7 @@ func reasonLines(graph *core.Graph, ja bool, found *query.GroundedContext, summa
 // reasonsSaid is a line for every record of the reasons: its status, what it says and where its
 // line is. A comment is said in its own words, never translated; what an extractor or a linker
 // wrote in its own voice is said in Japanese by its pattern (ADR 0106) when ja.
-func reasonsSaid(graph *core.Graph, ja bool, reasons []core.Reason) []string {
+func reasonsSaid(graph *core.Graph, ja bool, reasons []core.Reason, stale []query.ValueChange) []string {
 	var lines []string
 	for _, reason := range reasons {
 		for _, id := range reason.Records {
@@ -394,6 +394,12 @@ func reasonsSaid(graph *core.Graph, ja bool, reasons []core.Reason) []string {
 			line := "Reason (" + reason.Status + "): " + text
 			if at := firstLine(graph, evidence); at != "" {
 				line += " (source " + at + ")"
+			}
+			// A reason whose value changed while it did not (ADR 0174).
+			for _, change := range stale {
+				if change.ClaimID == id {
+					line += " (may be out of date: the value changed " + change.From + " → " + change.To + ")"
+				}
 			}
 			lines = append(lines, line)
 		}
@@ -487,4 +493,24 @@ func splitByReference(found *query.GroundedContext, summary query.ContextSummary
 		}
 	}
 	return entities, referenceEntities, gaps, referenceGaps
+}
+
+// staleReasonsOf are the reasons that may be out of date, as the state of the run that wrote the
+// index says (ADR 0174); none when the state is not that of the index.
+func staleReasonsOf(p *project) []query.ValueChange {
+	if last := lastRunOf(p); last != nil {
+		return last.StaleReasons
+	}
+	return nil
+}
+
+// withStale gives a summary the reasons among its own that may be out of date (ADR 0174).
+func withStale(p *project, summary *query.ContextSummary) {
+	for _, change := range staleReasonsOf(p) {
+		for _, reason := range summary.Reasons {
+			if slices.Contains(reason.Records, change.ClaimID) {
+				summary.Stale = append(summary.Stale, change)
+			}
+		}
+	}
 }

@@ -104,6 +104,10 @@ func writeWikiMarkdown(in input, directory, shown string, confirmedOnly bool) (*
 	}
 	plan := wikiOf(in.project, opened)
 	plan.Environments.ConfirmedOnly = confirmedOnly
+	plan.Environments.StaleReasons = map[string]string{}
+	for _, change := range staleReasonsOf(in.project) {
+		plan.Environments.StaleReasons[change.ClaimID] = change.From + " → " + change.To
+	}
 	for _, file := range unreadValueFiles(in.project.directory, in.project.config.sources, in.io) {
 		plan.Environments.Unread = append(plan.Environments.Unread, wiki.EnvironmentOf{SourceID: file.sourceID, Path: file.path})
 	}

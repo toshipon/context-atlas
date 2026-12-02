@@ -513,6 +513,8 @@ export const ja: Words = {
     reasonRecorded: '理由の記録：あり。',
     reasonNone: '理由の記録：なし（理由の記録なし）。',
     reasonStated: (status: string): string => `理由（${status}）：`,
+    staleReason: (from: string, to: string): string =>
+      `（理由が古い可能性：値が ${from} → ${to} に変わった）`,
     reasonWhere: '書き足すなら、',
     reasonDecisions: (directory: string): string => `決定の記録（${directory}）`,
     reasonDecisionsAnywhere: '決定の記録（ADR など）',

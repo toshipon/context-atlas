@@ -48,6 +48,9 @@ type stateHeader struct {
 	removed int
 	// The values of settings this run changed (ADR 0172).
 	values []query.ValueChange
+	// The reasons that may be out of date: a comment next to a value that changed while the
+	// comment did not, carried from run to run (ADR 0174).
+	stale []query.ValueChange
 }
 
 func documentsJSON(listed, read, extracted, reused int) jsonx.Object {
@@ -55,7 +58,7 @@ func documentsJSON(listed, read, extracted, reused int) jsonx.Object {
 }
 
 func (h stateHeader) text() string {
-	return jsonx.Stringify(jsonx.Object{
+	header := jsonx.Object{
 		{Key: "version", Value: stateVersion},
 		{Key: "build", Value: h.build},
 		{Key: "index", Value: h.index},
@@ -66,7 +69,11 @@ func (h stateHeader) text() string {
 		{Key: "first", Value: h.first},
 		{Key: "removed", Value: h.removed},
 		{Key: "values", Value: valueChangesJSON(h.values)},
-	}, 0)
+	}
+	if len(h.stale) > 0 {
+		header = append(header, jsonx.Member{Key: "staleReasons", Value: valueChangesJSON(h.stale)})
+	}
+	return jsonx.Stringify(header, 0)
 }
 
 func valueChangesJSON(changes []query.ValueChange) []any {
@@ -127,6 +134,8 @@ func readState(text string) (stateHeader, string, bool) {
 	header.first = wasFirst == true
 	values, _ := object.Get("values")
 	header.values = query.ValueChangesOf(values)
+	stale, _ := object.Get("staleReasons")
+	header.stale = query.ValueChangesOf(stale)
 	if header.build == "" || header.index == "" || (header.mode != modeUpdate && header.mode != modeFull) {
 		return stateHeader{}, "", false
 	}
@@ -311,7 +320,15 @@ var indexCommand = command{
 		// state goes: it belongs to an index that is no longer there.
 		documents := report.Documents
 		changes := valueChangesOfRun(in.project, previous, index)
-		header := stateHeader{build: build, indexedAt: now, mode: mode, remembered: memory.Documents(), values: changes, first: first, removed: removed}
+		// The reasons the run before found may be out of date, carried on (ADR 0174).
+		var earlier []query.ValueChange
+		if text, found := storage.LoadState(in.project.atlasDirectory); found {
+			if last, _, ok := readState(text); ok {
+				earlier = last.stale
+			}
+		}
+		header := stateHeader{build: build, indexedAt: now, mode: mode, remembered: memory.Documents(), values: changes, first: first, removed: removed,
+			stale: query.StaleReasons(earlier, changes, previous, index)}
 		header.documents.listed, header.documents.read, header.documents.extracted, header.documents.reused = documents.Listed, documents.Read, documents.Extracted, documents.Reused
 		hash, hashed := hashOfIndexFile(in.project)
 		header.index = hash

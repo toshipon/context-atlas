@@ -565,6 +565,8 @@ export const en = {
     reasonRecorded: 'Reason recorded: yes.',
     reasonNone: 'Reason recorded: no (no reason is recorded).',
     reasonStated: (status: string): string => `Reason (${status}): `,
+    staleReason: (from: string, to: string): string =>
+      ` (may be out of date: the value changed ${from} → ${to})`,
     reasonWhere: 'To write one, use ',
     reasonDecisions: (directory: string): string => `a decision record (${directory})`,
     reasonDecisionsAnywhere: 'a decision record (an ADR)',

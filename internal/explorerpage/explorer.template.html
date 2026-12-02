@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DJIANGjLdXmNMLy8Jazmpbw9327SSazPn5NmfDHfsi0='; style-src 'sha256-ARtERAbj9WBnhSHsiM/vRSNfZrQ5/jJvk3zy02irf6I='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fY4l851bsD2Ry0mw/pNm7MJ1uECweYv+h0Hb1kb7qEY='; style-src 'sha256-ARtERAbj9WBnhSHsiM/vRSNfZrQ5/jJvk3zy02irf6I='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Context Atlas</title>
@@ -3297,6 +3297,7 @@ footer {
 			reasonRecorded: "Reason recorded: yes.",
 			reasonNone: "Reason recorded: no (no reason is recorded).",
 			reasonStated: (status) => `Reason (${status}): `,
+			staleReason: (from, to) => ` (may be out of date: the value changed ${from} → ${to})`,
 			reasonWhere: "To write one, use ",
 			reasonDecisions: (directory) => `a decision record (${directory})`,
 			reasonDecisionsAnywhere: "a decision record (an ADR)",
@@ -4963,6 +4964,7 @@ footer {
 			reasonRecorded: "理由の記録：あり。",
 			reasonNone: "理由の記録：なし（理由の記録なし）。",
 			reasonStated: (status) => `理由（${status}）：`,
+			staleReason: (from, to) => `（理由が古い可能性：値が ${from} → ${to} に変わった）`,
 			reasonWhere: "書き足すなら、",
 			reasonDecisions: (directory) => `決定の記録（${directory}）`,
 			reasonDecisionsAnywhere: "決定の記録（ADR など）",
@@ -7375,6 +7377,13 @@ footer {
 			return h("div", attrs, locatorView(lookup, evidence), h("span", { class: "cited-by" }, lookup.words.citedBy(citing.length)), boundedList(lookup.words, citing, (record) => recordLine(lookup, record), 5));
 		}
 		return h("div", attrs, h("code", {}, gap.recordId));
+	}
+	function staleNote(lookup, recordId) {
+		const stale = lookup.data.audit?.lastRun?.staleReasons?.find((reason) => reason.claimId === recordId);
+		return stale !== void 0 && h("span", {
+			class: "notice",
+			"data-stale": recordId
+		}, lookup.words.entity.staleReason(stale.from, stale.to));
 	}
 	function recordLine(lookup, record) {
 		if ("statement" in record) return claimLine(lookup, record);
@@ -10744,7 +10753,7 @@ footer {
 			class: "reason",
 			"data-reason": reason.entity.id,
 			"data-status": reason.status
-		}, reason.records.map((record) => recordLine(lookup, record)))));
+		}, reason.records.map((record) => [recordLine(lookup, record), staleNote(lookup, record.id)]))));
 	}
 	function rowView(lookup, row, brief, link) {
 		return h("tr", {
@@ -10975,7 +10984,7 @@ footer {
 		if (reasons.length > 0) return h("div", {
 			class: "notice reason",
 			"data-reason": "inferred"
-		}, reasons.flatMap((reason) => reason.records.map((record) => statementView(lookup, record, words.entity.reasonStated(words.status[reason.status]), "statement" in record ? record.statement.startsWith("A comment on ") && record.statement.includes(SAYS) ? record.statement.slice(record.statement.indexOf(SAYS) + 7) : withCode(shownSentence(lookup, record, record.statement)) : entityRef(words, reason.entity, lookup)))));
+		}, reasons.flatMap((reason) => reason.records.map((record) => statementView(lookup, record, words.entity.reasonStated(words.status[reason.status]), "statement" in record ? record.statement.startsWith("A comment on ") && record.statement.includes(SAYS) ? record.statement.slice(record.statement.indexOf(SAYS) + 7) : withCode(shownSentence(lookup, record, record.statement)) : entityRef(words, reason.entity, lookup), staleNote(lookup, record.id)))));
 		const folders = /* @__PURE__ */ new Map();
 		for (const decision of lookup.data.index.entities) {
 			if (lookup.coreTypeOf(decision.type) !== "decision") continue;
@@ -12658,7 +12667,7 @@ footer {
 			return h("tr", { "data-setting": row.entity }, h("th", {}, h("code", {}, row.label)), row.cells.map((cell) => {
 				const said = cell.claims.flatMap((id) => lookup.claim(id)?.statement ?? []);
 				return h("td", { "data-state": cell.state }, cell.state === "absent" || cell.state === "unset" ? words.wiki.cellState[cell.state] : [(cell.state === "default" || cell.state === "unknown") && words.wiki.cellState[cell.state], said.map((statement, i) => [i > 0 && h("br", {}), statement])]);
-			}), h("td", { "data-reasons": statuses.join(" ") }, statuses.length === 0 ? words.wiki.whyNone : words.wiki.whySome(statuses.map((status) => `${words.status[status]} ${String(row.reasons.filter((reason) => reason.status === status).reduce((sum, reason) => sum + reason.records.length, 0))}`).join(words.wiki.comma))));
+			}), h("td", { "data-reasons": statuses.join(" ") }, statuses.length === 0 ? words.wiki.whyNone : words.wiki.whySome(statuses.map((status) => `${words.status[status]} ${String(row.reasons.filter((reason) => reason.status === status).reduce((sum, reason) => sum + reason.records.length, 0))}`).join(words.wiki.comma)), row.reasons.flatMap((reason) => reason.records.map((id) => staleNote(lookup, id)))));
 		}))), paragraph(h("a", { href: hrefOf({
 			page: "environments",
 			family: family.path

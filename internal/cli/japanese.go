@@ -99,6 +99,8 @@ func init() {
 	for _, status := range slices.Sorted(maps.Keys(terms.Japanese.Statuses)) {
 		said := terms.Status(status)
 		reasons = append(reasons,
+			rule(`Reason \(`+status+`\): (.*) \(source (\S+)\) \(may be out of date: the value changed (.+) → (.+)\)`, "理由（"+said+"）：${1}（出典 ${2}）（理由が古い可能性：値が ${3} → ${4} に変わった）"),
+			rule(`Reason \(`+status+`\): (.*) \(may be out of date: the value changed (.+) → (.+)\)`, "理由（"+said+"）：${1}（理由が古い可能性：値が ${2} → ${3} に変わった）"),
 			rule(`Reason \(`+status+`\): (.*) \(source (\S+)\)`, "理由（"+said+"）：${1}（出典 ${2}）"),
 			rule(`Reason \(`+status+`\): (.*)`, "理由（"+said+"）：${1}"),
 		)

@@ -43,6 +43,10 @@ type Environments struct {
 	// The records are the confirmed ones only (--confirmed-only): a reason a comment gives, an
 	// inference, is not shown, and the Markdown does not say where one can be written.
 	ConfirmedOnly bool
+	// The reasons that may be out of date, by the claim of each, with how the value changed
+	// ("30 → 60"), as the command line knows them for the Markdown (ADR 0174); the explorer
+	// reads them from its document.
+	StaleReasons map[string]string
 }
 
 // EnvironmentFamily is the environments of one family and the settings whose values differ.
@@ -1039,7 +1043,7 @@ var environmentWords = map[string]map[string]string{
 	"en": {
 		"drawing": "Environments and the modules they call", "envRow": "Environments", "moduleRow": "Modules they call",
 		"drawingNote": "A line is the record of a module call of an environment.", "module": "Module",
-		"differ": "How the values differ between the environments", "setting": "Setting", "why": "A record of why",
+		"differ": "How the values differ between the environments", "setting": "Setting", "why": "A record of why", "stale": " (may be out of date: the value changed ", "staleEnd": ")",
 		"state:default": "default: ", "state:unknown": "not known: ", "state:absent": "not declared", "state:unset": "no value recorded",
 		"none": "none", "some": "yes", "same": "The values the records give are the same in every environment of the family.",
 		"writeReason":              "A row whose reason is none gets one when a comment is written on the line before its value (for example `# Reason: …`): the next `atlas index` shows it as a reason, an inference.",
@@ -1059,7 +1063,7 @@ var environmentWords = map[string]map[string]string{
 	"ja": {
 		"drawing": "環境と呼び出すモジュール", "envRow": "環境", "moduleRow": "呼び出すモジュール",
 		"drawingNote": "線は、各環境のモジュール呼び出しの記録です。", "module": "モジュール",
-		"differ": "環境ごとの値の違い", "setting": "設定", "why": "理由の記録",
+		"differ": "環境ごとの値の違い", "setting": "設定", "why": "理由の記録", "stale": "（理由が古い可能性：値が ", "staleEnd": " に変わった）",
 		"state:default": "既定値：", "state:unknown": "不明：", "state:absent": "宣言なし", "state:unset": "値の記録なし",
 		"none": "なし", "some": "あり", "same": "記録にある値は、このまとまりのどの環境でも同じです。",
 		"writeReason":              "理由が「なし」の行は、値の行の直前にコメントを書くと（例：`# 理由: …`）、次の `atlas index` で理由（推測）として出ます。",
@@ -1246,6 +1250,14 @@ func environmentsMarkdown(environments Environments, language string, heading st
 						parts = append(parts, said+" "+strconv.Itoa(counts[status]))
 					}
 					why = words["some"] + words["open"] + strings.Join(parts, ", ") + words["close"]
+				}
+				// A reason whose value changed while it did not (ADR 0174).
+				for _, reason := range row.Reasons {
+					for _, record := range reason.Records {
+						if change, stale := environments.StaleReasons[record]; stale {
+							why += words["stale"] + cellText(change) + words["staleEnd"]
+						}
+					}
 				}
 				lines = append(lines, line+" "+why+" |")
 			}

@@ -18,7 +18,7 @@ import { hrefOf } from '../routes.ts';
 import { h, isSafeHref, type Child, type VElement } from '../vnode.ts';
 import { largestEnvironment } from './architecture.ts';
 import { apartView, unreadValueFilesView } from './compare.ts';
-import { entityRef, shownSentence, sourceHref, withCode } from './common.ts';
+import { entityRef, shownSentence, sourceHref, staleNote, withCode } from './common.ts';
 import { recordSentenceInJapanese } from '../i18n/sentences.ts';
 import { explanationOf, oneLineOf } from './explanations.ts';
 import { icon, statusGlyph } from './icons.ts';
@@ -759,6 +759,9 @@ function differencesTables(lookup: Lookup, environments: WikiEnvironmentsJson): 
                             )
                             .join(words.wiki.comma),
                         ),
+                    row.reasons.flatMap((reason) =>
+                      reason.records.map((id) => staleNote(lookup, id)),
+                    ),
                   ),
                 );
               }),

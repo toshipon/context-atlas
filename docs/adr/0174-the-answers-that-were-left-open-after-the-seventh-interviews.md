@@ -51,20 +51,20 @@ fixture (M).
    asked and that hold every one of them; what answered before about the same settings (a
    decision of the value) follows. A document that quotes the question holds its words and says
    no value. On B, "ask のタイムアウトは何秒" is answered by `defaultAskTimeout is 120 in
-   internal/cli/ask.go.`; on A, "how long are database backups kept" by the default of
+internal/cli/ask.go.`; on A, "how long are database backups kept" by the default of
    `var.backup_retention_days` (14), where it was the decision and the risk before.
 4. **The constants of a file are not what depends on it.** An impact of a file lists no constant
    of it: they are its lines.
 
 5. **A context says what answers and what disagrees in sentences.** On A, `atlas context
-   "バックアップの保持期間は何日" --max-tokens 1500` (2000, 3000) said only that reading the sources
+"バックアップの保持期間は何日" --max-tokens 1500` (2000, 3000) said only that reading the sources
    whole costs less and listed the documents; the value, the decision and the conflict were
    IDs (「1000 の方が情報が多い」, 小林), and the conflict was
    「これについての矛盾：claim:…/conflict/file:docs/runbook.md/7, rel:20/…」. The direct answer, the
    value and the reason of a question that asks why, and each conflict are now a line each, what
    the record says (an extractor's sentence by its pattern in Japanese, ADR 0106; a source's own
    words as they are) with the lines it rests on: 「直接の答え：あり」 then
-   「  - docs/runbook.md の 5 行目は 7 days としていますが、設定は 14 です。（出典 docs/runbook.md:5, …）」
+   「 - docs/runbook.md の 5 行目は 7 days としていますが、設定は 14 です。（出典 docs/runbook.md:5, …）」
    under 「これについての矛盾（1 件）：」. This is said whatever the budget, when reading the
    sources whole costs less too. An edge that disputes what a conflicting claim is about is the
    same disagreement, said once by the claim (ADR 0084); an edge said alone is "<one> and <other>
@@ -82,12 +82,27 @@ fixture (M).
    the tool `impact` have `firstTests`, and a context that asks what a change breaks names them
    first. Where none is, the tests are listed as before.
 7. **The impact of a file or a variable names its environments.** On M, `atlas impact
-   config:infra/modules/monitoring/var.log_retention_days` and `atlas impact
-   infra/envs/prod/variables.tf` said no environment (佐々木). The target, and a setting that
+config:infra/modules/monitoring/var.log_retention_days` and `atlas impact
+infra/envs/prod/variables.tf` said no environment (佐々木). The target, and a setting that
    depends on it, now reach the environment they are in, without being callers: 「影響する環境：prod」.
    A change of which nothing is in an environment reaches the environments whose calls lead into
    the modules it lies in: the variable of the module `monitoring` reaches the environments that
    call `monitoring`, as an impact of the module does. The rule of ADR 0173 is otherwise the same.
+
+8. **A reason whose value changed while it did not may be out of date.** On M, after
+   `log_retention_days` of stg went from 30 to 60, the comment "Staging keeps logs as long as dev
+   does." was still said as the reason (an inference), and no conflict was said, while dev keeps 30. `atlas index` now keeps in the state of the run the reasons that may be out of date
+   (`query.StaleReasons`): a comment next to a value that this run changed while the comment did
+   not, with the value it was written next to and the value now. One found by an earlier run is
+   carried on while its comment is the same and the value is not what it was again; a value that
+   is withheld is never said (ADR 0172). Every surface that says the reason says it beside it:
+   a context and inspect, 「理由（推測）：Staging keeps logs as long as dev does.（出典
+   infra/envs/stg/terraform.tfvars:5）（理由が古い可能性：値が 30 → 60 に変わった）」, "(may be out of
+   date: the value changed 30 → 60)"; `--json` and the tool `context` in `summary.staleReasons`
+   (`claimId`, `setting`, `from`, `to`); the explorer on the page of the setting, in the
+   comparison of environments and on page 6 of the wiki, from `audit.lastRun.staleReasons` of
+   its data document; and the Markdown of the wiki in the column of the reason. Whether a reason
+   is one is still the one rule of ADR 0171; this says only that its value moved after it.
 
 ## Consequences
 
@@ -95,5 +110,8 @@ fixture (M).
 - The vocabulary of the code domain the command line writes has the type `code:constant`: the
   data documents of the explorer and the recorded outputs where the page is written change, and
   are written again with `-update` and `-accept`.
+- The state of a run has `staleReasons` when some reason may be out of date, and the data
+  document `audit.lastRun.staleReasons` (`docs/explorer-contract.md`). The explorer page changes,
+  and the recorded outputs where it is written are written again with `-accept`.
 - The recorded outputs of `context "how long are database backups kept"` change (decision 3), and
   every recorded text of a context that has a direct answer or a conflict (decision 5).
