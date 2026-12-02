@@ -112,3 +112,79 @@ describe('the page of a file said by what its package is for', () => {
     expect(textOf(claims as VElement)).not.toContain('Shared rules.');
   });
 });
+
+describe('the page of a file that says nothing of itself', () => {
+  // The head of internal/cli/ask.go was the description of its package, with the lines of
+  // another file; the list under it said nothing was recorded; and `atlas` in the sentence broke
+  // the text into a column (the seventh interviews).
+  const COMMAND = 'capability:kura/kura-validate';
+  const role = `claim:${FILE}/role`;
+  const fields = {
+    status: 'inference' as const,
+    evidenceIds: ['ev:packages/shared/src/validate.ts'],
+    confidence: 0.6,
+    assertedBy: { kind: 'extractor' as const, id: 'features' },
+    createdAt: '2026-11-27T00:00:00Z',
+    updatedAt: '2026-11-27T00:00:00Z',
+  };
+  let page: VElement;
+  beforeAll(async () => {
+    const data = await loadData('code');
+    const withCommand: ExplorerData = {
+      ...data,
+      index: {
+        ...data.index,
+        entities: [
+          ...data.index.entities,
+          { ...fields, id: COMMAND, type: 'capability', name: 'kura validate', description: '' },
+        ],
+        relationships: [
+          ...data.index.relationships,
+          { ...fields, id: `rel:${FILE}/implements`, type: 'implements', from: FILE, to: COMMAND },
+        ],
+        claims: [
+          ...data.index.claims,
+          {
+            ...fields,
+            status: 'confirmed_fact',
+            confidence: 1,
+            assertedBy: { kind: 'extractor', id: 'code-structure' },
+            id: role,
+            subjectIds: [FILE],
+            statement:
+              'It is in packages/shared/src, whose package comment says: The `kura` rules.',
+          },
+        ],
+      },
+    };
+    page = pageView(inLanguage(createLookup(withCommand), 'ja'), { page: 'entity', id: FILE });
+  });
+
+  it('says first what the file does, as an inference, then whose description the rest is', () => {
+    const head = elementsOf(page).find((element) => element.attrs['data-section'] === 'entity');
+    const parts = elementsOf(head as VElement);
+    const own = parts.find((element) => element.attrs['data-file-role'] !== undefined);
+    expect(textOf(own as VElement)).toContain('kura validate を実装するファイル（推定）');
+    const of = parts.find(
+      (element) =>
+        element.attrs['class'] === 'sentence' &&
+        textOf(element).includes('package packages/shared/src の説明です'),
+    );
+    expect(of).toBeDefined();
+    expect(parts.indexOf(own as VElement)).toBeLessThan(parts.indexOf(of as VElement));
+  });
+
+  it('does not say that nothing is recorded of what the head says', () => {
+    const claims = elementsOf(page).find((element) => element.attrs['data-section'] === 'claims');
+    expect(textOf(claims as VElement)).not.toContain('記録されていません');
+  });
+
+  it('keeps a piece of code in the sentence it is in', () => {
+    const of = elementsOf(page).find((element) => element.attrs['data-role'] === role);
+    const code = elementsOf(of as VElement).find((element) => element.tag === 'code');
+    const sentence = elementsOf(of as VElement).find((element) =>
+      element.children.includes(code as VElement),
+    );
+    expect(sentence?.attrs['class']).toBe('sentence');
+  });
+});

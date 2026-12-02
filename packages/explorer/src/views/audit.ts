@@ -98,11 +98,12 @@ export function unreadOf(
       rest.push(item);
       continue;
     }
+    const items: AuditItemJson[] = [];
     const group = found.get(kind) ?? {
-      names: new Set(),
-      places: new Set(),
-      items: [],
-      remote: new Map(),
+      names: new Set<string>(),
+      places: new Set<string>(),
+      items,
+      remote: new Map<string, RemoteSource>(),
     };
     found.set(kind, group);
     const address = pattern.parts[0] ?? '';

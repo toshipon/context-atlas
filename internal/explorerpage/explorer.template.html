@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PzxsrXXwcF4YYYfKCe2NJ4NupkQ7oVKgqhgHAQVzn4E='; style-src 'sha256-ARtERAbj9WBnhSHsiM/vRSNfZrQ5/jJvk3zy02irf6I='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bmETujnlmNx12K542/YEA40KpWZ1AtADWPvJaHJaWcY='; style-src 'sha256-ARtERAbj9WBnhSHsiM/vRSNfZrQ5/jJvk3zy02irf6I='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Context Atlas</title>
@@ -3263,6 +3263,7 @@ footer {
 			kindsEntities: "Entities"
 		},
 		entity: {
+			implementsCommands: (names) => `The file that implements ${names.join(", ")} (inferred)`,
 			topFolder: "Top folder",
 			where: "Where this is",
 			id: "ID",
@@ -4924,6 +4925,7 @@ footer {
 			kindsEntities: "エンティティ"
 		},
 		entity: {
+			implementsCommands: (names) => `${names.join("・")} を実装するファイル（推定）`,
 			topFolder: "最上位のフォルダ",
 			where: "位置",
 			id: "ID",
@@ -10923,11 +10925,26 @@ footer {
 	const isHistory = (claim) => claim.id.includes("/named-in/");
 	function roleOf(lookup, entity) {
 		const claims = ROLE_CLAIMS.flatMap((name) => lookup.claimsAbout(entity.id).find((claim) => claim.id === `claim:${entity.id}/${name}`) ?? []);
-		if (claims.length === 0) return null;
+		const own = ownRoleOf(lookup, entity, claims);
+		if (claims.length === 0 && own === null) return null;
 		return h("div", {
 			class: "role",
 			"data-role": claims[0]?.id
-		}, claims.map((claim) => statementView(lookup, claim, withCode(shownSentence(lookup, claim, claim.statement)))));
+		}, own, claims.map((claim) => statementView(lookup, claim, h("span", { class: "sentence" }, withCode(shownSentence(lookup, claim, claim.statement))))));
+	}
+	function ownRoleOf(lookup, entity, claims) {
+		if (claims.some((claim) => claim.id.endsWith("/role") && !claim.statement.startsWith("It is in "))) return null;
+		const implemented = lookup.relationshipsOf(entity.id).filter((edge) => edge.type === "implements" && edge.from === entity.id);
+		const commands = implemented.flatMap((edge) => {
+			const command = lookup.entity(edge.to);
+			return command !== void 0 && lookup.coreTypeOf(command.type) === "capability" ? [command.name] : [];
+		});
+		const first = implemented[0];
+		if (commands.length === 0 || first === void 0) return null;
+		return statementView(lookup, first, h("span", {
+			class: "sentence",
+			"data-file-role": "implements"
+		}, lookup.words.entity.implementsCommands(commands)));
 	}
 	function identity(lookup, entity) {
 		const coreType = lookup.coreTypeOf(entity.type);
@@ -11037,7 +11054,7 @@ footer {
 		const atTheHead = new Set(ROLE_CLAIMS.map((name) => `claim:${entity.id}/${name}`));
 		const groups = claimsByStanding(about.filter((claim) => !isHistory(claim) && !atTheHead.has(claim.id)));
 		const { words } = lookup;
-		return sectionView("claims", words.entity.claims, groups.length + history.length === 0 && h("p", { class: "notice" }, words.entity.noClaim), groups.map((group) => h("div", {
+		return sectionView("claims", words.entity.claims, groups.length + history.length === 0 && !about.some((claim) => atTheHead.has(claim.id)) && h("p", { class: "notice" }, words.entity.noClaim), groups.map((group) => h("div", {
 			class: `standing standing--${group.standing.id}`,
 			"data-standing": group.standing.id
 		}, h("h3", {}, words.standing[group.standing.id]), boundedList(words, group.claims, (claim) => claimLine(lookup, claim, entity.id)))), history.length > 0 && h("div", {

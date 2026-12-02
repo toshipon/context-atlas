@@ -472,6 +472,8 @@ export const ja: Words = {
   },
 
   entity: {
+    implementsCommands: (names: readonly string[]): string =>
+      `${names.join('・')} を実装するファイル（推定）`,
     topFolder: '最上位のフォルダ',
     where: '位置',
     id: 'ID',
