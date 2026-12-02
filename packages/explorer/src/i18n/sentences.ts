@@ -682,6 +682,13 @@ export const JAPANESE_PATTERNS: readonly SentencePattern[] = [
     english: /^The text is not shown: it reads as if it gave a secret\.$/,
     japanese: () => '秘密らしい文のため出しません。',
   },
+  {
+    // The description of what is declared sensitive or NoEcho (ADR 0099, decision 7).
+    id: 'withheld-sensitive-description',
+    of: (record: SentenceOf): boolean => record.record === 'entity',
+    english: /^The description is not shown: what it describes is declared sensitive\.$/,
+    japanese: () => '説明は出しません。sensitive と宣言されているためです。',
+  },
 ];
 
 /** A Japanese letter: a quote that holds none is in English. */

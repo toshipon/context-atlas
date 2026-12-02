@@ -193,6 +193,10 @@ describe('the sentences of the command line in Japanese', () => {
         'internal/pipeline/secretscan.go',
         '"The text is not shown: it reads as if it gave a secret."',
       ],
+      'withheld-sensitive-description': [
+        'internal/pipeline/secretscan.go',
+        '"The description is not shown: what it describes is declared sensitive."',
+      ],
     };
     expect(JAPANESE_PATTERNS.map((pattern) => pattern.id).sort()).toEqual(
       Object.keys(writers).sort(),

@@ -883,11 +883,15 @@ func (r *reading) parameter(entry Entry) {
 	name := "Parameters." + entry.Key
 	id := r.id("config", name)
 	evidence := r.records.Evidence(partOf(entry).lines(), pipeline.SafeText(name, 300))
-	description, _ := entry.Value.Get("Description")
-	r.records.Entity(id, "configuration", pipeline.SafeText(name, 200),
-		pipeline.SafeText(plain(description), 500, "Parameter declared in "+pipeline.SafeText(r.path, 300)+"."), "", stated(evidence))
-	r.records.Relationship("part_of", id, r.stack, stated(evidence))
+	description, described := entry.Value.Get("Description")
 	noEcho := isNoEcho(entry.Value)
+	said := pipeline.SafeText(plain(description), 500, "Parameter declared in "+pipeline.SafeText(r.path, 300)+".")
+	if noEcho && described {
+		// What a parameter declared NoEcho is described as is not stored (ADR 0099, decision 7).
+		said = pipeline.WithheldSensitiveDescription
+	}
+	r.records.Entity(id, "configuration", pipeline.SafeText(name, 200), said, "", stated(evidence))
+	r.records.Relationship("part_of", id, r.stack, stated(evidence))
 	r.facts.parameters = append(r.facts.parameters, declaredParameter{name: entry.Key, noEcho: noEcho})
 	guarded := noEcho || secretName.MatchString(name)
 	r.remark(id, "", name, entry.Comments, guarded)

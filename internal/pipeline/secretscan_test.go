@@ -239,3 +239,65 @@ func TestFreeTextThatReadsAsASecretIsWithheldWhole(t *testing.T) {
 		t.Errorf("what is written is found again: %+v", again)
 	}
 }
+
+// Secrets known by their form alone, with no word of SecretWords near them (ADR 0099, decision 7).
+// Built at run time, as above.
+func TestASecretIsKnownByItsForm(t *testing.T) {
+	for _, c := range []struct{ rule, input, want string }{
+		{"jwt", "Bearer " + "ey" + "JhbGciOiJIUzI1NiJ9.Q2FuYXJ5Q2xhaW1z.c2ln", "Bearer [redacted]"},
+		{"github-token", "use gh" + "p_Abc123def456GHI7 here", "use [redacted] here"},
+		{"github-token", "use gh" + "o_Abc123def456GHI7", "use [redacted]"},
+		{"github-token", "use github" + "_pat_11ABCDEFG0123456789_abc", "use [redacted]"},
+		{"azure-account-key", "AccountName=a;Account" + "Key=Zm9vYmFyYmF6cXV4==;EndpointSuffix=x", "AccountName=a;AccountKey=[redacted];EndpointSuffix=x"},
+		{"azure-account-key", "Endpoint=sb://a/;SharedAccessKeyName=r;SharedAccess" + "Key=Zm9vYmFyYmF6cXV4=", "Endpoint=sb://a/;SharedAccessKeyName=r;SharedAccessKey=[redacted]"},
+		{"azure-sas", "?sv=2022-11-02&sig=" + "Zm9vYmFy%2BYmF6cXV4%3D&se=1", "?sv=2022-11-02&sig=[redacted]&se=1"},
+		{"azure-sas", "SharedAccess" + "Signature sr=a&sig=x&se=1 end", "[redacted] end"},
+		{"auth-header", "Authorization: Basic " + "QWxhZGRpbjpvcGVu", "Authorization: Basic [redacted]"},
+		{"auth-header", "with Bearer " + "abc.def-123_xyz", "with Bearer [redacted]"},
+		{"private-key-block", "-----BEGIN ENCRYPTED " + "KEY-----\nQUJD\n-----END ENCRYPTED KEY-----", "[redacted]"},
+		{"login-pair", "then login admin/" + "Op3n-sesame and go", "then login admin/[redacted] and go"},
+		{"user-pass-at", "at ops:" + "Op3nSesame@db.internal:5432", "at ops:[redacted]@db.internal:5432"},
+		{"aws-access-key-id", "user AK" + "IACANARY77310ABCDEF in", "user [redacted] in"},
+		{"high-entropy", "seed Zq7Xw2Lp9Rt" + "4Vb8Nm3Kc6Hd1Gf5Js0Ya end", "seed [redacted] end"},
+	} {
+		text, _ := RedactText(c.input)
+		if text != c.want {
+			t.Errorf("%s: %q; want %q", c.rule, text, c.want)
+		}
+		if !ReadsAsSecret(c.input) {
+			t.Errorf("%s: %q does not read as a secret", c.rule, c.input)
+		}
+		if !mayHoldSecret(c.input) || !mayHoldSecret(strings.ToUpper(c.input)) {
+			t.Errorf("%s: the cheap test rules out %q", c.rule, c.input)
+		}
+	}
+	// Prose, hashes, paths and identifiers are not of these forms.
+	for _, input := range []string{
+		"Basic configuration of the gateway",
+		"The Bearer token is sent by the client.",
+		"Log in with your account and open the queue.",
+		"sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+		"commit 3fddd6d0a1b2c3d4e5f60718293a4b5c6d7e8f90",
+		"00000000-0000-0000-0000-000000000000",
+		"internal/integration/module_instances_fixture_test.go",
+		"config:infra/var.backup_retention_days",
+		"resource:infra/azurerm_storage_account.orders_archive_storage_2026",
+		"https://example.com/path?x=1",
+		"mail ops@example.com about it",
+		"at 10:30 the job runs",
+		"AbstractSingletonProxyFactoryBean",
+	} {
+		if text, rules := RedactText(input); text != input {
+			t.Errorf("ordinary text is changed: %q -> %q (%v)", input, text, rules)
+		}
+	}
+}
+
+// A key made of a sentence is no random string, whatever its letters.
+func TestAKeyMadeOfASentenceIsNoSecret(t *testing.T) {
+	for _, sentence := range []string{"agent/decision:adr-0001/ev:docs/adr/0001-retention.md#L7/The period follows from REQ-001.", "The Period Follows From REQ-001 And ADR-0042 In 2026"} {
+		if key := RecordKey(sentence); ReadsAsSecret(key) {
+			t.Errorf("%q reads as a secret", key)
+		}
+	}
+}
