@@ -280,6 +280,11 @@ export interface ExplanationJson {
   /** Present when what it was written from changed, or can no longer be read. */
   readonly stale?: 'changed' | 'unreadable' | 'missing';
   /**
+   * When it is stale: the documents it was written from whose lines changed, can no longer be
+   * read or are gone, each once. Absent in a document written before.
+   */
+  readonly changedSources?: readonly { readonly sourceId: string; readonly path: string }[];
+  /**
    * Of a feature the rules could not decide: what the model said its documents are, kept only
    * with a reason that passed the check (ADR 0031). An inference.
    */

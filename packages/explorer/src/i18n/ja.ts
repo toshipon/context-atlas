@@ -785,6 +785,7 @@ export const ja: Words = {
     resourceLevel: 'リソース単位の図',
   },
   explained: {
+    changedSources: (paths: readonly string[]): string => `変わった出典：${paths.join('、')}。`,
     withDetail: (detail: string): string => `（${detail}）`,
     gapsSummary: (left: number, failed: number): string =>
       `${left > 0 ? `${n(left)} 件の説明は上限で見送り、次回に回しました。` : ''}${failed > 0 ? `${n(failed)} 件は書けませんでした。` : ''}atlas summarize をもう一度実行すると続きを作ります。書けた説明はそのまま使います：`,
@@ -1050,7 +1051,8 @@ export const ja: Words = {
       files: '出典のファイル',
       ofOperators: (count: number): string => `（運営 ${n(count)}）`,
     },
-    staleNote: '出典がその後変わっています。',
+    staleNote: (paths: readonly string[]): string =>
+      `出典がその後変わっています${paths.length > 0 ? `：${paths.join('、')}` : '。'}`,
     sentenceTitle:
       'モデルが書いた文で、引用した行に書かれていることを検査で確かめたものだけを残しています。推測です。番号から行を開いて確かめてください。',
     relatedTitle: '関連ページ',
