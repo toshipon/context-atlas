@@ -98,6 +98,11 @@ export function sentenceBody(lookup: Lookup, sentence: SentenceJson): Child[] {
   ];
 }
 
+/** The paths of the sources a stale explanation was written from that changed. */
+export function changedPaths(explanation: ExplanationJson): readonly string[] {
+  return [...new Set((explanation.changedSources ?? []).map((source) => source.path))];
+}
+
 export function explanationView(lookup: Lookup, found: Found): VElement {
   const { explanation, otherLanguage } = found;
   const { words } = lookup;
@@ -129,6 +134,14 @@ export function explanationView(lookup: Lookup, found: Found): VElement {
         'p',
         { class: 'notice', 'data-explanation-stale': explanation.stale },
         words.explained.stale[explanation.stale],
+        changedPaths(explanation).length > 0 && [
+          ' ',
+          h(
+            'span',
+            { 'data-changed-sources': changedPaths(explanation).length },
+            words.explained.changedSources(changedPaths(explanation)),
+          ),
+        ],
         explanation.stale === 'changed' && [' ', h('code', {}, SUMMARIZE_COMMAND)],
       ),
     otherLanguage && h('p', { class: 'notice' }, words.explained.otherLanguage),

@@ -479,3 +479,36 @@ describe('the design decisions on the page of the architecture (ADR 0055)', () =
     expect(said).not.toMatch(/\*\*|`/);
   });
 });
+
+describe('a page written from sources that changed since', () => {
+  // The wiki said its sources changed on 19 pages and the overview, and never which (the seventh
+  // interviews).
+  it('names the sources that changed, and a page whose sources did not says nothing', () => {
+    const marked: ExplorerData = {
+      ...data,
+      explanations: {
+        ...(data.explanations ?? { notice: '', items: [] }),
+        items: (data.explanations?.items ?? []).map((item) =>
+          item.kind === 'wiki-page' && item.subject === 'architecture'
+            ? {
+                ...item,
+                stale: 'changed' as const,
+                changedSources: [{ sourceId: 'src:mirai', path: 'docs/構成.md' }],
+              }
+            : item,
+        ),
+      },
+    };
+    const page = (id: string): VElement =>
+      pageView(inLanguage(createLookup(marked), 'ja'), { page: 'wiki', id });
+    const note = elementsOf(page('architecture')).find(
+      (element) => element.attrs['data-changed-sources'] !== undefined,
+    );
+    expect(textOf(note as VElement)).toContain('出典がその後変わっています：docs/構成.md');
+    expect(
+      elementsOf(page('data')).some(
+        (element) => element.attrs['data-changed-sources'] !== undefined,
+      ),
+    ).toBe(false);
+  });
+});
