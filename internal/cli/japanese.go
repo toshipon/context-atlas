@@ -223,7 +223,7 @@ var japaneseLines = []lineRule{
 	rule(`Questions are answered by (\S+); conversations are kept in memory only\.`, "質問には ${1} が答えます。会話はメモリにだけ置き、ディスクには書きません。"),
 	rule(`  ([a-z0-9][a-z0-9_-]*): (http://\S+)`, "  ${1}：${2}"),
 	rule(`  ([a-z0-9][a-z0-9_-]*): (http://\S+) \(questions off: no source may be sent to a model\)`, "  ${1}：${2}（質問は無効：モデルに送ってよいソースがありません）"),
-	rule(`  ([a-z0-9][a-z0-9_-]*): (http://\S+) \(questions off: its model is off this machine; serve again with --allow-network to ask it\)`, "  ${1}：${2}（質問は無効：モデルがこのマシンの外にあります。質問するには --allow-network を付けて起動し直してください）"),
+	rule(`  ([a-z0-9][a-z0-9_-]*): (http://\S+) \(questions off: its model is off this machine; serve again with --allow-network, or set "allowNetwork": true in its line of projects\.json\)`, "  ${1}：${2}（質問は無効：モデルがこのマシンの外にあります。質問するには --allow-network を付けて起動し直すか、projects.json のこの案件の行に \"allowNetwork\": true を書いてください）"),
 	rule(`Questions are off in every project: its line says why\.`, "どの案件でも質問は無効です。理由は各案件の行にあります。"),
 	rule(`It listens on this machine only\. Stop it with Ctrl\+C\.`, "この PC だけで待ち受けます。止めるには Ctrl+C を押してください。"),
 	rule(`It looks at the local sources every (\S+) and indexes again when a document changed\.`, "ローカルのソースを ${1} ごとに確かめ、文書が変わったらインデックスを作り直します。"),

@@ -21,6 +21,10 @@ import (
 // the name it is shown by, or "" when that is its ID (ADR 0083, decision 11).
 type registered struct {
 	name, directory, title string
+	// Whether its questions may reach a model off this machine when every project is served,
+	// as --allow-network allows them (the interviews of 2026-12-03). Off unless the person who
+	// registered it said so: the file is theirs, never a project's.
+	allowNetwork bool
 }
 
 const projectsFile = "projects.json"
@@ -38,6 +42,7 @@ var projectsSchema = schema.Object(
 		schema.Field{Key: "name", Schema: projectNameSchema},
 		schema.Field{Key: "title", Schema: schema.Optional(projectTitleSchema)},
 		schema.Field{Key: "directory", Schema: schema.String().Min(1).Max(4096).Refine(filepath.IsAbs, "must be an absolute path")},
+		schema.Field{Key: "allowNetwork", Schema: schema.Default(schema.Bool(), false)},
 	)).Max(200)},
 )
 
@@ -93,7 +98,8 @@ func loadProjects(io IO) ([]registered, string, *core.Failure) {
 		path, _ := object.Get("directory")
 		title, _ := object.Get("title")
 		shown, _ := title.(string)
-		out = append(out, registered{name.(string), filepath.Clean(path.(string)), shown})
+		network, _ := object.Get("allowNetwork")
+		out = append(out, registered{name.(string), filepath.Clean(path.(string)), shown, network == true})
 	}
 	return out, directory, nil
 }
@@ -105,7 +111,11 @@ func saveProjects(directory string, projects []registered) *core.Failure {
 		if project.title != "" {
 			entry = append(entry, jsonx.Member{Key: "title", Value: project.title})
 		}
-		listed[i] = append(entry, jsonx.Member{Key: "directory", Value: project.directory})
+		entry = append(entry, jsonx.Member{Key: "directory", Value: project.directory})
+		if project.allowNetwork {
+			entry = append(entry, jsonx.Member{Key: "allowNetwork", Value: true})
+		}
+		listed[i] = entry
 	}
 	text := jsonx.Stringify(jsonx.Object{{Key: "version", Value: 1}, {Key: "projects", Value: listed}}, 2) + "\n"
 	if err := storage.SaveProjects(directory, text); err != nil {
@@ -142,8 +152,8 @@ func projectNamed(io IO, name string) (string, *core.Failure) {
 var projectsCommand = command{
 	name:       "projects",
 	summary:    "Register projects by name, list how each stands, and forget one",
-	usage:      "atlas projects add <id> [--name <name shown>] | list | remove <id>",
-	options:    map[string]option{"name": {takesValue: true}},
+	usage:      "atlas projects add <id> [--name <name shown>] [--allow-network] | list | remove <id>",
+	options:    map[string]option{"name": {takesValue: true}, "allow-network": {}},
 	standalone: true,
 	run: func(in input) (*output, *core.Failure) {
 		if len(in.positionals) == 0 {
@@ -212,7 +222,7 @@ func addProject(in input, projects []registered, home, name string) (*output, *c
 			return nil, fail("project_exists", "This directory is registered as "+project.name+" already")
 		}
 	}
-	added := registered{name, in.directory, title}
+	added := registered{name, in.directory, title, in.arguments.flags["allow-network"]}
 	if failure := saveProjects(home, append(projects, added)); failure != nil {
 		return nil, failure
 	}
