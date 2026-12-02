@@ -258,57 +258,74 @@ var impactCommand = command{
 		}
 
 		text := impactText(impact, opened.index, opened.graph, recordWordsOf(in, opened.graph), in.arguments.flags["full"])
-		if names, callers := environmentsReached(opened, impact); len(names) > 0 {
-			text = append([]string{"Environments it reaches: " + strings.Join(names, ", ") + " (" + countOf(callers, "caller", "callers") + ")"}, text...)
-		}
-		return &output{data: impactJSON(opened, impact), text: text}, nil
+		return &output{data: impactJSON(opened, impact), text: append(environmentsReached(opened, impact).lines(), text...)}, nil
 	},
 }
 
 // impactJSON is what impact and the tool of the server return: with the environments the change
-// reaches, when it reaches one (ADR 0173).
+// reaches, when it reaches one (ADR 0173), and those it does not reach because they call the
+// module from a remote repository.
 func impactJSON(opened *openedIndex, impact *query.Impact) jsonx.Object {
 	data := impact.JSON().(jsonx.Object)
-	if names, callers := environmentsReached(opened, impact); len(names) > 0 {
-		data = append(data, jsonx.Member{Key: "environments", Value: jsonx.Object{{Key: "names", Value: names}, {Key: "callers", Value: callers}}})
+	if reached := environmentsReached(opened, impact); len(reached.names) > 0 || len(reached.notReached) > 0 {
+		environments := jsonx.Object{{Key: "names", Value: reached.names}, {Key: "callers", Value: reached.callers}}
+		if len(reached.notReached) > 0 {
+			groups := make([]any, len(reached.notReached))
+			for i, group := range reached.notReached {
+				groups[i] = group.JSON()
+			}
+			environments = append(environments, jsonx.Member{Key: "notReached", Value: groups})
+		}
+		data = append(data, jsonx.Member{Key: "environments", Value: environments})
 	}
 	return data
 }
 
+// reachedEnvironments are what an impact says first of the environments.
+type reachedEnvironments struct {
+	names      []string
+	callers    int
+	notReached []notReached
+}
+
+func (r reachedEnvironments) lines() []string {
+	var out []string
+	if len(r.names) > 0 {
+		out = append(out, "Environments it reaches: "+strings.Join(r.names, ", ")+" ("+countOf(r.callers, "caller", "callers")+")")
+	}
+	for _, group := range r.notReached {
+		out = append(out, group.line())
+	}
+	return out
+}
+
 // environmentsReached are the environments page 6 names (wiki.EnvironmentsOf) that hold what
 // depends on the target, stages in the order a change goes through them, and the callers there: what depends on it in them that is
-// not a setting, a file or a folder, such as the call of a module (ADR 0173).
-func environmentsReached(opened *openedIndex, impact *query.Impact) ([]string, int) {
+// not a setting, a file or a folder, such as the call of a module (ADR 0173). Those that call the
+// module of the target from a remote repository are said apart, with the version they call.
+func environmentsReached(opened *openedIndex, impact *query.Impact) reachedEnvironments {
 	environments := wiki.EnvironmentsOf(opened.index, opened.graph, wiki.Options{})
+	var out reachedEnvironments
 	reached := map[string]bool{}
-	callers := 0
 	for _, dependent := range impact.Dependents {
 		entity := opened.graph.Entity(dependent.ID)
-		if entity == nil || opened.graph.CoreTypeOf(entity.Type) == "configuration" || strings.HasPrefix(entity.Type, "code:") || len(entity.EvidenceIDs) == 0 {
+		if entity == nil || opened.graph.CoreTypeOf(entity.Type) == "configuration" || strings.HasPrefix(entity.Type, "code:") {
 			continue
 		}
-		cited := opened.graph.Evidence(entity.EvidenceIDs[0])
-		if cited == nil {
-			continue
-		}
-		at := cited.Record.Locator
-		for _, environment := range environments {
-			if environment.SourceID == at.SourceID && (environment.Path == "." || strings.HasPrefix(at.Path, environment.Path+"/")) {
-				reached[environment.Name] = true
-				callers++
-				break
-			}
+		if name := environmentOfEntity(opened.graph, entity, environments); name != "" {
+			out.callers++
+			reached[name] = true
 		}
 	}
-	var names []string
 	for _, environment := range environments {
-		if reached[environment.Name] && !slices.Contains(names, environment.Name) {
-			names = append(names, environment.Name)
+		if reached[environment.Name] && !slices.Contains(out.names, environment.Name) {
+			out.names = append(out.names, environment.Name)
 		}
 	}
 	// In the order a change goes through them: dev, stg, prod.
-	slices.SortStableFunc(names, func(a, b string) int { return wiki.StageRank(a) - wiki.StageRank(b) })
-	return names, callers
+	slices.SortStableFunc(out.names, func(a, b string) int { return wiki.StageRank(a) - wiki.StageRank(b) })
+	out.notReached = environmentsNotReached(opened.graph, impact.TargetID, environments, out.names)
+	return out
 }
 
 // How many gaps the text of an impact lists; the JSON holds all of them.

@@ -725,6 +725,10 @@ var inspectCommand = command{
 		for _, claim := range result.Claims {
 			text = append(text, "  "+claim.Claim.ID+" ["+claim.Claim.Status+"] "+words.claim(claim.Claim))
 		}
+		// Where a module fetched with git:: comes from, and the version it is fixed at.
+		if source, remote := remoteSourceOf(opened.graph, entity.ID); remote {
+			text = append(text, fetchedFrom(source))
+		}
 		// Whether a reason is recorded for a setting, by the rule a context and the wiki say it by
 		// (ADR 0171), and where to write one when none is.
 		data := inspectedJSON(opened.graph, result)

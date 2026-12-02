@@ -475,6 +475,8 @@ func buildExplorer(in input, target explorerTarget) (*builtExplorer, *core.Failu
 		Audit: query.Audit(index, graph, auditRules, lastRunOf(in.project)),
 		// What a source holds and does not read (ADR 0084).
 		UnreadValueFiles: unreadValueFilesOf(in.project, in.io),
+		// Where the modules fetched from another repository come from (the seventh interviews).
+		RemoteModules: remoteModulesOf(graph),
 	})
 	if target.projects != nil {
 		// The names of the projects beside it, and its own cards; nothing else of the others.

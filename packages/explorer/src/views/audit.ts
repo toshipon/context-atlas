@@ -34,6 +34,27 @@ export interface UnreadGroup {
   readonly names: readonly string[];
   readonly places: readonly string[];
   readonly items: readonly AuditItemJson[];
+  /** Where those fetched from another repository come from, once for each name and source. */
+  readonly remote: readonly RemoteSource[];
+}
+
+/**
+ * Where a module call fetches its module from when that is another repository, as the command
+ * line works it out (`remoteModules` of the data document): its name and that source.
+ */
+export interface RemoteSource {
+  readonly name: string;
+  readonly repository: string;
+  readonly path: string;
+  readonly ref: string;
+}
+
+/** Where the module a call names is fetched from, when the data document says it is remote. */
+export function remoteSourceOf(lookup: Lookup, moduleId: string): RemoteSource | undefined {
+  const found = lookup.data.remoteModules?.find((entry) => entry.id === moduleId);
+  if (found === undefined) return undefined;
+  const { repository, path, ref } = found;
+  return { name: moduleId.slice(moduleId.lastIndexOf('/') + 1), repository, path, ref };
 }
 
 const UNREAD: Readonly<Record<string, UnreadGroup['kind']>> = {
@@ -48,7 +69,12 @@ export function unreadOf(
   const places = placesOf(lookup);
   const found = new Map<
     UnreadGroup['kind'],
-    { names: Set<string>; places: Set<string>; items: AuditItemJson[] }
+    {
+      names: Set<string>;
+      places: Set<string>;
+      items: AuditItemJson[];
+      remote: Map<string, RemoteSource>;
+    }
   >();
   const rest: AuditItemJson[] = [];
   for (const item of items) {
@@ -72,19 +98,29 @@ export function unreadOf(
       rest.push(item);
       continue;
     }
-    const group = found.get(kind) ?? { names: new Set(), places: new Set(), items: [] };
+    const group = found.get(kind) ?? {
+      names: new Set(),
+      places: new Set(),
+      items: [],
+      remote: new Map(),
+    };
     found.set(kind, group);
     const address = pattern.parts[0] ?? '';
     group.names.add(address.slice(address.lastIndexOf('.') + 1));
     const place = places.of(subject.id)?.path;
     if (place !== undefined && place !== '') group.places.add(place);
     group.items.push(item);
+    const remote = remoteSourceOf(lookup, subject.id);
+    if (remote !== undefined) group.remote.set(JSON.stringify(remote), remote);
   }
   const groups = [...found.entries()].map(([kind, group]) => ({
     kind,
     names: [...group.names].sort(),
     places: [...group.places].sort(),
     items: group.items,
+    remote: [...group.remote.values()].sort((a, b) =>
+      a.name < b.name ? -1 : a.name > b.name ? 1 : 0,
+    ),
   }));
   return { groups, rest };
 }
@@ -414,6 +450,18 @@ function kindSection(
           'div',
           { class: 'audit-row audit-row--unknown', 'data-unread': group.kind },
           h('p', {}, words.audit.unread(group.kind, group.names, group.places)),
+          group.remote.length > 0 &&
+            h(
+              'ul',
+              { class: 'audit-row__list' },
+              group.remote.map((source) =>
+                h(
+                  'li',
+                  { 'data-remote-source': source.name },
+                  words.audit.fetchedFrom(source.name, source.repository, source.path, source.ref),
+                ),
+              ),
+            ),
           h(
             'details',
             { class: 'more' },

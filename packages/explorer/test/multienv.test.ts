@@ -507,3 +507,23 @@ describe('the page of a family of environments, as a reader opens it', () => {
     ).toBe(false);
   });
 });
+
+describe('the gaps of modules fetched from a repository', () => {
+  // The gaps said only that module.dns and module.keyvault are not read, never the version they
+  // are fetched at (the seventh interviews).
+  it('says the repository, the path and the version of each, in a line', () => {
+    const page = pageView(createLookup(lookup.data, 'ja'), { page: 'audit', section: 'unknowns' });
+    const lines = withAttr(page, 'data-remote-source').map((element) => textOf(element));
+    expect(lines).toEqual([
+      'module.dns：リポジトリ https://git.example.invalid/kumo/infra.git、パス infra/modules/dns、固定版 v1.4.0',
+      'module.keyvault：リポジトリ https://git.example.invalid/kumo/infra.git、パス infra/modules/keyvault、固定版 v1.4.0',
+    ]);
+    const english = withAttr(
+      pageView(lookup, { page: 'audit', section: 'unknowns' }),
+      'data-remote-source',
+    );
+    expect(textOf(english[0] ?? page)).toBe(
+      'module.dns: the repository https://git.example.invalid/kumo/infra.git, path infra/modules/dns, fixed at v1.4.0',
+    );
+  });
+});

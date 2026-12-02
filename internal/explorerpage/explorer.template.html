@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4j7E9ExlhMmAtTH2CwIV0MiZvHtCnCiXhFPhA0UeDx0='; style-src 'sha256-ARtERAbj9WBnhSHsiM/vRSNfZrQ5/jJvk3zy02irf6I='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gp1DiQZ9QYXGlgKvPLliolpdPCn9Uu4aNdmAW+h78qE='; style-src 'sha256-ARtERAbj9WBnhSHsiM/vRSNfZrQ5/jJvk3zy02irf6I='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Context Atlas</title>
@@ -3086,6 +3086,7 @@ footer {
 			unknowns: "unknowns you can fill by writing them down",
 			unknownsOf: (total, fillable) => `of ${plural(total, "unknown", "unknowns")}; ${n$1(total - fillable)} are about what the tool does not read`,
 			unread: (kind, names, places) => `The ${kind === "module" ? "modules" : "stacks"} ${names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1) ?? ""}` : names[0] ?? ""} are not read: what they declare and what their outputs are is not recorded${places.length > 0 ? ` (${places.join(", ")})` : ""}.`,
+			fetchedFrom: (name, repository, path, ref) => `${name}: the repository ${repository}${path === "" ? "" : `, path ${path}`}${ref === "" ? "" : `, fixed at ${ref}`}`,
 			unreadRecords: (count) => plural(count, "record", "records"),
 			unknownLine: "Not known",
 			decisionsNote: (bearing) => `${n$1(bearing)} of them bear on what is open`,
@@ -4740,6 +4741,7 @@ footer {
 			unknowns: "書けば埋まる不明点",
 			unknownsOf: (total, fillable) => `不明点 ${n(total)} 件のうち ${n(total - fillable)} 件はツールが読まない部分で、文書では埋まりません`,
 			unread: (kind, names, places) => `${kind === "module" ? "モジュール" : "スタック"} ${names.join("・")} は${kind === "module" ? "" : "テンプレートを"}読んでいないため、宣言と出力は記録されていません${places.length > 0 ? `（${places.join("・")}）` : ""}。`,
+			fetchedFrom: (name, repository, path, ref) => `${name}：リポジトリ ${repository}${path === "" ? "" : `、パス ${path}`}${ref === "" ? "" : `、固定版 ${ref}`}`,
 			unreadRecords: (count) => `レコード ${n(count)} 件`,
 			unknownLine: "不明",
 			decisionsNote: (bearing) => `うち未解決の論点に関わるもの ${n(bearing)} 件`,
@@ -11094,6 +11096,17 @@ footer {
 		proposals: "proposal",
 		unknowns: "unknown"
 	};
+	function remoteSourceOf(lookup, moduleId) {
+		const found = lookup.data.remoteModules?.find((entry) => entry.id === moduleId);
+		if (found === void 0) return void 0;
+		const { repository, path, ref } = found;
+		return {
+			name: moduleId.slice(moduleId.lastIndexOf("/") + 1),
+			repository,
+			path,
+			ref
+		};
+	}
 	const UNREAD = {
 		"module-not-read": "module",
 		"stack-not-read": "stack"
@@ -11119,7 +11132,8 @@ footer {
 			const group = found.get(kind) ?? {
 				names: /* @__PURE__ */ new Set(),
 				places: /* @__PURE__ */ new Set(),
-				items: []
+				items: [],
+				remote: /* @__PURE__ */ new Map()
 			};
 			found.set(kind, group);
 			const address = pattern.parts[0] ?? "";
@@ -11127,13 +11141,16 @@ footer {
 			const place = places.of(subject.id)?.path;
 			if (place !== void 0 && place !== "") group.places.add(place);
 			group.items.push(item);
+			const remote = remoteSourceOf(lookup, subject.id);
+			if (remote !== void 0) group.remote.set(JSON.stringify(remote), remote);
 		}
 		return {
 			groups: [...found.entries()].map(([kind, group]) => ({
 				kind,
 				names: [...group.names].sort(),
 				places: [...group.places].sort(),
-				items: group.items
+				items: group.items,
+				remote: [...group.remote.values()].sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)
 			})),
 			rest
 		};
@@ -11314,7 +11331,7 @@ footer {
 			return [unread.groups.map((group) => h("div", {
 				class: "audit-row audit-row--unknown",
 				"data-unread": group.kind
-			}, h("p", {}, words.audit.unread(group.kind, group.names, group.places)), h("details", { class: "more" }, h("summary", {}, words.audit.unreadRecords(group.items.length)), group.items.map(rowOf)))), boundedList(words, unread.rest, rowOf, 100)];
+			}, h("p", {}, words.audit.unread(group.kind, group.names, group.places)), group.remote.length > 0 && h("ul", { class: "audit-row__list" }, group.remote.map((source) => h("li", { "data-remote-source": source.name }, words.audit.fetchedFrom(source.name, source.repository, source.path, source.ref)))), h("details", { class: "more" }, h("summary", {}, words.audit.unreadRecords(group.items.length)), group.items.map(rowOf)))), boundedList(words, unread.rest, rowOf, 100)];
 		};
 		return sectionView(`audit-${section}`, section === "unknowns" ? words.audit.section.unknowns(fillable.length, coverage.length) : words.audit.section[section](items.length), items.length === 0 && h("p", { class: "notice" }, words.audit.none), section === "unknowns" && items.length > 0 && h("p", {
 			class: "meaning",

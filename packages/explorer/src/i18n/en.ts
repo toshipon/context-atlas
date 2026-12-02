@@ -283,6 +283,8 @@ export const en = {
       places: readonly string[],
     ): string =>
       `The ${kind === 'module' ? 'modules' : 'stacks'} ${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1) ?? ''}` : (names[0] ?? '')} are not read: what they declare and what their outputs are is not recorded${places.length > 0 ? ` (${places.join(', ')})` : ''}.`,
+    fetchedFrom: (name: string, repository: string, path: string, ref: string): string =>
+      `${name}: the repository ${repository}${path === '' ? '' : `, path ${path}`}${ref === '' ? '' : `, fixed at ${ref}`}`,
     unreadRecords: (count: number): string => plural(count, 'record', 'records'),
     unknownLine: 'Not known',
     decisionsNote: (bearing: number): string => `${n(bearing)} of them bear on what is open`,
