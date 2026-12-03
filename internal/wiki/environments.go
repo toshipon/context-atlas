@@ -854,7 +854,8 @@ func (p *placesOfIndex) reasonsOf(cells []cell) []SettingReason {
 	return core.ReasonsOf(p.graph, related, setters)
 }
 
-// settingsThatDiffer are the rows of a family's settings whose cells read differently, in the
+// settingsThatDiffer are the rows of a family's settings whose cells read differently, or that an
+// environment of the family does not declare (the ninth interviews), in the
 // order of the comparison: each entity of its environments that nothing contains and that no
 // other such entity leads to, once for all the environments that declare it.
 func (p *placesOfIndex) settingsThatDiffer(c cluster) []SettingRow {
@@ -897,6 +898,8 @@ func (p *placesOfIndex) settingsThatDiffer(c cluster) []SettingRow {
 		name    string
 		differs bool
 		partial bool
+		// Some environment of the family does not declare it (the ninth interviews).
+		absent bool
 	}
 	var all []compared
 	once := map[string]bool{}
@@ -911,11 +914,16 @@ func (p *placesOfIndex) settingsThatDiffer(c cluster) []SettingRow {
 		}
 		once[keys[0]] = true
 		row, differs := p.row(entity, family)
-		partial := false
+		partial, absent, valued := false, false, false
 		for _, c := range row.Cells {
 			partial = partial || c.State == "absent" || c.FromModule
+			absent = absent || c.State == "absent"
+			valued = valued || (c.State != "absent" && c.State != "records")
 		}
-		all = append(all, compared{row: row, name: entity.Name, differs: differs, partial: partial})
+		// A setting with a value that some environment does not declare; an output, a block of
+		// import or a move of one environment is not a value of the family.
+		absent = absent && valued
+		all = append(all, compared{row: row, name: entity.Name, differs: differs, partial: partial, absent: absent})
 	}
 	sort.SliceStable(all, func(i, j int) bool {
 		if all[i].partial != all[j].partial {
@@ -928,7 +936,7 @@ func (p *placesOfIndex) settingsThatDiffer(c cluster) []SettingRow {
 	})
 	var rows []SettingRow
 	for _, one := range all {
-		if one.differs {
+		if one.differs || one.absent {
 			rows = append(rows, one.row)
 		}
 	}

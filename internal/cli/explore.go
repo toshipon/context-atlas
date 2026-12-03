@@ -474,6 +474,8 @@ func buildExplorer(in input, target explorerTarget) (*builtExplorer, *core.Failu
 		UnreadValueFiles: unreadValueFilesOf(in.project, in.io),
 		// Where the modules fetched from another repository come from (the seventh interviews).
 		RemoteModules: remoteModulesOf(graph),
+		// The value of a variable in each environment, as impact says it (the ninth interviews).
+		EnvironmentValues: environmentValuesDocument(opened),
 	})
 	if target.projects != nil {
 		// The names of the projects beside it, and its own cards; nothing else of the others.

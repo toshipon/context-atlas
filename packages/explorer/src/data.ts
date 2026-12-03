@@ -590,6 +590,12 @@ export interface ExplorerData {
     readonly ref: string;
   }[];
   /**
+   * The value of each variable of a directory that an environment calls from a remote
+   * repository, in each environment, by the ID of the variable, as `atlas impact` says it (the
+   * ninth interviews). Absent when there is none, or in a document written before.
+   */
+  readonly environmentValues?: Readonly<Record<string, readonly EnvironmentValueJson[]>>;
+  /**
    * The categories of features in the order a reader is shown them, with who each is for
    * (ADR 0030). Absent when the index records none, or in a document written before.
    */
@@ -754,4 +760,20 @@ export interface ProjectsJson {
    * others are asked as before (ADR 0083, decisions 9 and 10).
    */
   readonly questionsOff?: 'no_source_opted_in' | 'network_not_allowed';
+}
+
+/** The value of a variable in one environment, as `atlas impact` works it out. */
+export interface EnvironmentValueJson {
+  readonly environment: string;
+  /** Set there, the default taken, or not known. */
+  readonly state: 'set' | 'default' | 'unknown';
+  /** Empty when it is withheld or not stated. */
+  readonly value: string;
+  /** What sets it, and the file it is in: the argument of a call, or a line of a file of values. */
+  readonly by?: string;
+  readonly path?: string;
+  /** The default it is set over, when the variable declares another. */
+  readonly overrides?: string;
+  /** The version of the remote repository the environment fetches the module at. */
+  readonly ref?: string;
 }

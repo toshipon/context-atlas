@@ -27275,6 +27275,56 @@
                 }
               ],
               "reasons": []
+            },
+            {
+              "entity": "config:env/prod/var.deploy_client_secret",
+              "label": "var.deploy_client_secret",
+              "cells": [
+                {
+                  "state": "absent",
+                  "claims": []
+                },
+                {
+                  "state": "set",
+                  "claims": [
+                    "claim:config:env/prod/terraform.tfvars/deploy_client_secret/value"
+                  ]
+                }
+              ],
+              "reasons": [
+                {
+                  "entity": "config:env/prod/terraform.tfvars/deploy_client_secret",
+                  "status": "inference",
+                  "records": [
+                    "claim:config:env/prod/terraform.tfvars/deploy_client_secret/comment"
+                  ]
+                }
+              ]
+            },
+            {
+              "entity": "config:env/prod/var.ops_contact",
+              "label": "var.ops_contact",
+              "cells": [
+                {
+                  "state": "absent",
+                  "claims": []
+                },
+                {
+                  "state": "set",
+                  "claims": [
+                    "claim:config:env/prod/terraform.tfvars/ops_contact/value"
+                  ]
+                }
+              ],
+              "reasons": [
+                {
+                  "entity": "config:env/prod/terraform.tfvars/ops_contact",
+                  "status": "inference",
+                  "records": [
+                    "claim:config:env/prod/terraform.tfvars/ops_contact/comment"
+                  ]
+                }
+              ]
             }
           ]
         }

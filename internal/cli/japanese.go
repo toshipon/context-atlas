@@ -355,6 +355,7 @@ var japaneseLines = []lineRule{
 	rule(`Used in (\S+): no other line names it`, "${1} には、ほかにこれを使う行はありません"),
 	rule(`(\s+)where a constant is used outside the file that declares it is not analysed`, "${1}宣言したファイルの外での定数の使用箇所は解析していません"),
 	rule(`(\s+)To resolve: declare variable "(\S+)" in the root this file of values is applied to, or remove the line`, `${1}解消するには：この値ファイルを適用するルートで変数 "${2}" を宣言するか、この行を消します`),
+	rule(`(\s+)To resolve: declare each variable in the root this file of values is applied to, or remove its line`, `${1}解消するには：この値ファイルを適用するルートでそれぞれの変数を宣言するか、その行を消します`),
 	rule(`(\s+)To resolve: the limits are at their most; go on from where the walk stopped: (.*)`, "${1}解消するには：上限はすでに最大です。打ち切った所から続けます：${2}"),
 	rule(`(\s+)To resolve: (atlas impact .*)`, "${1}解消するには：${2}"),
 	rule(`(\s+)and (\d+) more gaps; --json lists them`, "${1}ほかにギャップ ${2} 件（--json ですべて表示）"),
@@ -558,6 +559,8 @@ var japaneseLines = []lineRule{
 	rule(`Records: (\d+) added, (\d+) removed, (\d+) changed status`, "記録：追加 ${1} 件、削除 ${2} 件、状態の変化 ${3} 件"),
 	rule(`Records: (\d+) added, (\d+) removed, (\d+) changed status, (\d+) changed value`, "記録：追加 ${1} 件、削除 ${2} 件、状態の変化 ${3} 件、値の変化 ${4} 件"),
 	rule(`Values changed since the last run \((\d+)\):`, "前回の実行から値が変わった設定（${1} 件）："),
+	rule(`Gone since the last run, of what is still recorded \((\d+)\):`, "前回の実行から消えたもの（両端のレコードは残っています。${1} 件）："),
+	rule(`(\s+)and (\d+) more; atlas index --json lists them`, "${1}ほか ${2} 件（atlas index --json に一覧があります）"),
 	rule(`(  (?:~ )?)(\S+) (\S+) changed \(the value is withheld\)`, "${1}${2} ${3} の値は非公開で変わりました"),
 	rule(`Evidence: (\d+) added, (\d+) removed, (\d+) changed state`, "根拠：追加 ${1} 件、削除 ${2} 件、状態の変化 ${3} 件"),
 	rule(`Evidence that changed state:`, "状態が変わった根拠："),
@@ -781,26 +784,17 @@ var labelLines = []struct {
 	}},
 	// The value of a variable in each environment (the eighth interviews).
 	{regexp.MustCompile(`^Values by environment: (.*)$`), func(f []string) string {
-		var said []string
-		for _, item := range strings.Split(f[1], ", ") {
-			environment, value, _ := strings.Cut(item, ": ")
-			state, shown, _ := strings.Cut(value, " ")
-			if shown == "(not shown)" {
-				shown = "（値は表示しません）"
-			} else {
-				shown = " " + shown
-			}
-			switch state {
-			case "set":
-				value = "設定" + shown
-			case "default":
-				value = "既定値" + shown
-			default:
-				value = "不明"
-			}
-			said = append(said, environment+"："+value)
-		}
-		return "環境ごとの値：" + strings.Join(said, "、")
+		return "環境ごとの値：" + valuesInJapanese(f[1])
+	}},
+	{regexp.MustCompile(`^(\s+)what (.+) of (\S+) declare is not read: the values above are of the calls, the defaults of this source$`), func(f []string) string {
+		versions := strings.ReplaceAll(strings.ReplaceAll(f[2], " and ", "・"), ", ", "・")
+		return f[1] + f[3] + " の " + versions + " が宣言する内容は読んでいません。上の値は、呼び出しが渡す値と、このソースの既定値です"
+	}},
+	{regexp.MustCompile(`^(\s+)To resolve: read (\S+) at those versions, or call the module from this source$`), func(f []string) string {
+		return f[1] + "解消するには：" + f[2] + " をそれらの版で読むか、このソースのモジュールを呼び出します"
+	}},
+	{regexp.MustCompile(`^(\s+)What the configuration sets in each environment: (.*)$`), func(f []string) string {
+		return f[1] + "環境ごとの設定：" + valuesInJapanese(f[2])
 	}},
 	// A decision of an impact: its title, and its first sentence as the source says it, marked
 	// as the original when it is English (ADR 0096, the interviews of 2026-11-30).
@@ -888,6 +882,9 @@ var labelLines = []struct {
 	// A value whose variable is not found, said as an unknown (the eighth interviews).
 	{regexp.MustCompile(`^(\s+)unknown: the variable it sets is not found \(no variable (\S+) is declared\), so what reads the value is not known$`), func(f []string) string {
 		return f[1] + "不明：宣言先の変数が見つかりません（変数 " + f[2] + " の宣言がありません）。値を読むものが分かりません"
+	}},
+	{regexp.MustCompile(`^(\s+)unknown: (\S+): no variable (\S+) is declared, so what reads the value is not known$`), func(f []string) string {
+		return f[1] + "不明：" + f[2] + " は宣言された変数がありません。値を読むものが分かりません"
 	}},
 	// A gap of an impact: its kind, then what it says or is about (ADR 0107).
 	{regexp.MustCompile(`^(  )(unknown|conflict|insufficient_evidence|stale_evidence|inaccessible_evidence): (.+)$`), func(f []string) string {
@@ -1059,4 +1056,57 @@ func japaneseVia(via string) string {
 		parts[i] = name + "（" + terms.Status(status) + "）"
 	}
 	return strings.Join(parts, "、")
+}
+
+// One value of a variable in an environment, as environmentValue.said writes it.
+var valueSaid = regexp.MustCompile(`^(\S+): (?:set (.+?)(?: by (\S+))?|default (.+?)(?: of (\S+))?|not known)(?: \((.+)\))?$`)
+
+// valuesInJapanese says the values of a variable in each environment in Japanese.
+func valuesInJapanese(list string) string {
+	var said []string
+	for _, item := range strings.Split(list, ", ") {
+		found := valueSaid.FindStringSubmatch(item)
+		if found == nil {
+			said = append(said, item)
+			continue
+		}
+		shown := func(value string) string {
+			if value == "(not shown)" {
+				return "（値は表示しません）"
+			}
+			return " " + value
+		}
+		var value string
+		switch {
+		case found[2] != "" && found[3] != "":
+			value = found[3] + " で" + shown(found[2])
+		case found[2] != "":
+			value = "設定" + shown(found[2])
+		case found[4] != "" && found[5] != "":
+			value = found[5] + " の既定値" + shown(found[4])
+		case found[4] != "":
+			value = "既定値" + shown(found[4])
+		default:
+			value = "不明"
+		}
+		var notes []string
+		for _, note := range strings.Split(found[6], "; ") {
+			switch {
+			case note == "":
+			case strings.HasPrefix(note, "overrides the default "):
+				notes = append(notes, "既定値 "+strings.TrimPrefix(note, "overrides the default ")+" を上書き")
+			case note == "as declared here":
+				notes = append(notes, "ここで宣言された値")
+			case strings.HasPrefix(note, "fetches "):
+				notes = append(notes, strings.TrimPrefix(note, "fetches ")+" を取得")
+			default:
+				notes = append(notes, note)
+			}
+		}
+		if len(notes) > 0 {
+			value += "（" + strings.Join(notes, "。") + "）"
+		}
+		said = append(said, found[1]+"："+value)
+	}
+	return strings.Join(said, "、")
 }

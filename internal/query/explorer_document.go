@@ -103,6 +103,9 @@ type ExplorerDocumentOptions struct {
 	// The module calls whose module is fetched from another repository, as JSON: the ID of each
 	// call, the repository, the directory in it and the version. Nil when there is none.
 	RemoteModules any
+	// The value of each variable of a directory that an environment calls from a remote
+	// repository, in each environment, as JSON (the ninth interviews). Nil when there is none.
+	EnvironmentValues any
 }
 
 // SourceEnvironments is what the configuration of one source says its environments are.
@@ -242,6 +245,9 @@ func ExplorerDocument(index *core.Index, graph *core.Graph, options ExplorerDocu
 	}
 	if options.RemoteModules != nil {
 		document = append(document, jsonx.Member{Key: "remoteModules", Value: options.RemoteModules})
+	}
+	if options.EnvironmentValues != nil {
+		document = append(document, jsonx.Member{Key: "environmentValues", Value: options.EnvironmentValues})
 	}
 	if options.EvidenceText != nil {
 		document = append(document, jsonx.Member{Key: "evidenceText", Value: options.EvidenceText.JSON()})

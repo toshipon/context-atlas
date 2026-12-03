@@ -439,6 +439,19 @@ export const en = {
     sameSection: (family: string): string =>
       `The same declaration in the other environments of ${family}.`,
     notHere: 'not declared here',
+    valuesByEnvironment: 'Values by environment',
+    valuesMeaning:
+      'As atlas impact works them out: what each call of the module passes, followed to the file of values that sets it, or the default declared here. Of an environment that fetches the module from a remote repository, that version is not read.',
+    setValue: (value: string): string => `set ${value}`,
+    setBy: 'by',
+    defaultOf: 'of',
+    defaultValue: (value: string): string => `default ${value}`,
+    valueNotKnown: 'not known',
+    valueNotShown: '(not shown)',
+    overridesDefault: (value: string): string => `overrides the default ${value}`,
+    declaredHere: 'as declared here',
+    fetches: (ref: string): string => `fetches ${ref}`,
+    valueNotes: (notes: readonly string[]): string => ` (${notes.join('; ')})`,
     compareRows: (count: number): string =>
       `Compare ${plural(count, 'setting', 'settings')} side by side`,
   },

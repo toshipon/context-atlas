@@ -73,7 +73,14 @@ describe('the environments of the wiki and of the explorer', () => {
         })),
         rows: settingsOfFamily(lookup, family)
           .flatMap((comparison) => comparison.rows.slice(0, 1))
-          .filter((row) => row.differs)
+          // A row that differs, or a setting with a value some environment does not declare
+          // (the ninth interviews).
+          .filter(
+            (row) =>
+              row.differs ||
+              (row.cells.some((cell) => cell.state === 'absent') &&
+                row.cells.some((cell) => cell.state !== 'absent' && cell.state !== 'records')),
+          )
           .map((row) => ({
             entity: row.entityId,
             label: row.label,

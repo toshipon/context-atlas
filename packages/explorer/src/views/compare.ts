@@ -580,3 +580,50 @@ export function otherEnvironmentsSection(lookup: Lookup, entityId: string): VEle
     ),
   );
 }
+
+/**
+ * On the page of a variable: its value in each environment, as `atlas impact` says it
+ * (`environmentValues` of the data document, the ninth interviews): what sets it there, the
+ * default it is set over, and the version an environment fetches the module at.
+ */
+export function environmentValuesSection(lookup: Lookup, entityId: string): VElement | null {
+  const values = lookup.data.environmentValues?.[entityId];
+  if (!values || values.length === 0) return null;
+  const { words } = lookup;
+  return sectionView(
+    'environment-values',
+    words.compare.valuesByEnvironment,
+    h('p', { class: 'meaning' }, words.compare.valuesMeaning),
+    h(
+      'ul',
+      { class: 'environment-values' },
+      values.map((one) => {
+        const shown = one.value === '' ? words.compare.valueNotShown : one.value;
+        const notes = [
+          one.overrides !== undefined && words.compare.overridesDefault(one.overrides),
+          one.state === 'default' && one.ref !== undefined && words.compare.declaredHere,
+          one.ref !== undefined && words.compare.fetches(one.ref),
+        ].filter((note): note is string => typeof note === 'string');
+        const setter = one.by === undefined ? undefined : lookup.entity(one.by);
+        return h(
+          'li',
+          { 'data-environment': one.environment, 'data-state': one.state },
+          h('strong', {}, one.environment),
+          ' ',
+          one.state === 'set'
+            ? words.compare.setValue(shown)
+            : one.state === 'default'
+              ? words.compare.defaultValue(shown)
+              : words.compare.valueNotKnown,
+          setter !== undefined && [
+            ' ',
+            one.state === 'set' ? words.compare.setBy : words.compare.defaultOf,
+            ' ',
+            entityRef(words, setter, lookup),
+          ],
+          notes.length > 0 && words.compare.valueNotes(notes),
+        );
+      }),
+    ),
+  );
+}

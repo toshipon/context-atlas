@@ -320,6 +320,7 @@ var indexCommand = command{
 			return nil, fail("secret_detected", "The index still holds a detected secret; nothing written")
 		}
 		first, removed := recordsRemoved(previous, index)
+		lost := goneOf(previous, index, languageOfRun(in) == "ja")
 		if err := storage.SaveIndex(in.project.atlasDirectory, index); err != nil {
 			// The cause may name a local path, so it is not repeated.
 			return nil, fail("save_failed", "Could not write "+indexFile+"; the previous index is untouched")
@@ -396,6 +397,12 @@ var indexCommand = command{
 		if unread := unreadValueFiles(in.project.directory, in.project.config.sources, in.io); len(unread) > 0 {
 			data = append(data, jsonx.Member{Key: "unreadValueFiles", Value: valueFilesJSON(unread)})
 			text = append(text, valueFilesLine(unread))
+		}
+		// What the run dropped of what it still records is said at the very end (the ninth
+		// interviews): a link lost between two records that stay is not seen from a count.
+		if len(lost) > 0 {
+			data = append(data, jsonx.Member{Key: "gone", Value: goneJSON(lost)})
+			text = append(text, goneLines(lost)...)
 		}
 		return &output{data: data, text: text}, nil
 	},

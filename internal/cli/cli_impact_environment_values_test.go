@@ -43,19 +43,19 @@ func TestAnImpactOfAVariableSaysItsValueInEachEnvironment(t *testing.T) {
 	p := exampleProject(t, "synthetic-multi-environment-project")
 	id := "config:infra/modules/monitoring/var.log_retention_days"
 	_, text, _ := p.atlas("impact", id)
-	if !strings.Contains(text, "\nValues by environment: dev: default 30, stg: set 30, prod: set 365\n") {
+	if !strings.Contains(text, "\nValues by environment: dev: default 30, stg: set 30 by infra/envs/stg/terraform.tfvars, prod: set 365 by infra/envs/prod/terraform.tfvars (overrides the default 30)\n") {
 		t.Errorf("the impact:\n%s", text)
 	}
 	_, ja, _ := p.atlas("--lang", "ja", "impact", id)
-	if !strings.Contains(ja, "\n環境ごとの値：dev：既定値 30、stg：設定 30、prod：設定 365\n") {
+	if !strings.Contains(ja, "\n環境ごとの値：dev：既定値 30、stg：infra/envs/stg/terraform.tfvars で 30、prod：infra/envs/prod/terraform.tfvars で 365（既定値 30 を上書き）\n") {
 		t.Errorf("in Japanese:\n%s", ja)
 	}
 	_, data := p.json("impact", id)
-	if got := jsonx.Stringify(at(data, "values"), 0); got != `[{"environment":"dev","state":"default","value":"30"},{"environment":"stg","state":"set","value":"30"},{"environment":"prod","state":"set","value":"365"}]` {
+	if got := jsonx.Stringify(at(data, "values"), 0); got != `[{"environment":"dev","state":"default","value":"30"},{"environment":"stg","state":"set","value":"30","by":"config:infra/envs/stg/terraform.tfvars/log_retention_days","path":"infra/envs/stg/terraform.tfvars"},{"environment":"prod","state":"set","value":"365","by":"config:infra/envs/prod/terraform.tfvars/log_retention_days","path":"infra/envs/prod/terraform.tfvars","overrides":"30"}]` {
 		t.Errorf("values = %s", got)
 	}
 	// A variable of one environment says the value there.
-	if _, text, _ = p.atlas("impact", "config:infra/envs/prod/var.log_retention_days"); !strings.Contains(text, "\nValues by environment: prod: set 365\n") {
+	if _, text, _ = p.atlas("impact", "config:infra/envs/prod/var.log_retention_days"); !strings.Contains(text, "\nValues by environment: prod: set 365 by infra/envs/prod/terraform.tfvars (overrides the default 30)\n") {
 		t.Errorf("a variable of prod:\n%s", text)
 	}
 }

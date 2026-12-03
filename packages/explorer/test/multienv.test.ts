@@ -551,3 +551,20 @@ describe('a setting an environment does not pass to the module it calls', () => 
     expect(textOf(dev ?? page)).not.toContain('宣言されていません');
   });
 });
+
+describe('the value of a variable of a module fetched from a remote repository', () => {
+  it('is said in each environment on the page of the variable, as atlas impact says it', () => {
+    const route = {
+      page: 'entity',
+      id: 'config:infra/modules/dns/var.resource_group_name',
+    } as const;
+    const values = section(pageView(lookup, route), 'environment-values');
+    expect(withAttr(values, 'data-environment').map((item) => textOf(item))).toEqual([
+      'dev set azurerm_resource_group.main.name by resource_group_name infra/envs/dev (fetches v1.4.0)',
+      'stg set azurerm_resource_group.main.name by resource_group_name infra/envs/stg (fetches v1.4.0)',
+      'prod set azurerm_resource_group.main.name by resource_group_name infra/envs/prod (fetches v1.4.0)',
+    ]);
+    const ja = section(pageView(createLookup(lookup.data, 'ja'), route), 'environment-values');
+    expect(textOf(withAttr(ja, 'data-environment')[0] ?? h('li', {}))).toContain('v1.4.0 を取得');
+  });
+});

@@ -116,6 +116,31 @@ func (i *Impact) Leave(reason Reason) {
 	i.Complete = false
 }
 
+// SetBy counts a record that sets the value of the target, a variable, in an environment with what
+// depends on it, a step from it (the ninth interviews): a line of a file of values, or the
+// argument of a call of the module, by the relationship that says so when one does.
+func (i *Impact) SetBy(entity *core.Entity, relationshipID, status string) {
+	at := 0
+	for position, dependent := range i.Dependents {
+		if dependent.ID == entity.ID {
+			return
+		}
+		if dependent.Distance <= 1 {
+			at = position + 1
+		}
+	}
+	set := Dependent{ID: entity.ID, Type: entity.Type, Name: entity.Name, Distance: 1, Via: []Via{{RelationshipID: relationshipID, Type: ViaSets, Status: status, To: i.TargetID}}}
+	i.Dependents = slices.Insert(i.Dependents, at, set)
+	if i.Groups == nil {
+		i.Groups = map[string][]string{}
+	}
+	i.Groups[GroupCode] = append(i.Groups[GroupCode], entity.ID)
+}
+
+// ViaSets is the type of a Via that says the dependent sets the value of the target, a variable,
+// in an environment (SetBy).
+const ViaSets = "sets"
+
 // ImpactOf returns what depends on an entity: everything with an edge that points at it, and
 // everything that depends on those. The answer says what makes it incomplete, because "nothing
 // depends on this" must never be read from "nobody looked" (ADR 0007). The failure codes are
