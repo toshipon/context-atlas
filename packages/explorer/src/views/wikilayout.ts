@@ -193,10 +193,39 @@ const HOT = 25;
 const COLD = 0.05;
 
 /**
+ * What the last searches found, by what they arranged. A search takes about a second on a large
+ * drawing and finds the same every time, and a page drawn again (another language, a return to it)
+ * asks for the same drawing.
+ */
+const arranged = new Map<string, readonly (readonly (string | undefined)[])[]>();
+const KEEP = 16;
+
+/**
  * The columns of each row: a box ID or nothing in each. A row of more boxes than columns keeps its
  * order and goes on to further lines.
  */
 export function arrangeRows(input: RowsToArrange): (string | undefined)[][] {
+  const key = JSON.stringify([
+    input.rows,
+    input.lines.map((line) => [line.from, line.to]),
+    input.columns,
+    [...input.besideOf],
+    input.box,
+    input.gap,
+    input.left,
+    input.top,
+    input.searches,
+  ]);
+  let found = arranged.get(key);
+  if (found === undefined) {
+    found = search(input);
+    if (arranged.size >= KEEP) arranged.delete(arranged.keys().next().value as string);
+    arranged.set(key, found);
+  }
+  return found.map((row) => [...row]);
+}
+
+function search(input: RowsToArrange): (string | undefined)[][] {
   const { columns, box } = input;
   // Each row as its lines of columns, a box or nothing in each; a row of more boxes than columns
   // goes on to further lines, and its boxes may move between them (ADR 0049).
