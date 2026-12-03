@@ -149,7 +149,7 @@ var japaneseLetter = regexp.MustCompile(`[\p{Hiragana}\p{Katakana}\p{Han}]`)
 // read as a row of the levels of quiz progress (the interviews of 2026-12-03).
 func TestAUsageOfImpactIsSaidInJapanese(t *testing.T) {
 	for line, want := range map[string]string{
-		"impact needs exactly one entity ID":       "impact にはエンティティの ID をちょうど 1 つ指定してください",
+		"impact needs exactly one entity ID":   "impact にはエンティティの ID をちょうど 1 つ指定してください",
 		"impact         0         0         0": "影響           0         0         0",
 	} {
 		if got := japaneseLine(line); got != want {

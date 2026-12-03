@@ -233,3 +233,38 @@ func TestServeStreamsTheSentencesAndKeepsTheThreads(t *testing.T) {
 		t.Error("a forgotten thread was asked with its turns")
 	}
 }
+
+// `serve --projects --lang ja` served every page as <html lang="en">, opened in English (the eighth
+// interviews). The language a server is started with is the language its pages open in, unless
+// the address or the switch of the viewer says otherwise; without --lang a page says none.
+func TestThePagesOfAServerOpenInTheLanguageItWasStartedWith(t *testing.T) {
+	config := home(t)
+	orders := fixture(t, "synthetic-aws-project", "")
+	orders.catalog = BuiltInDomains
+	if code, _, stderr := orders.inHome(config, "projects", "add", "orders"); code != 0 {
+		t.Fatal(stderr)
+	}
+	for lang, want := range map[string]string{"ja": "ja", "en": "en", "": ""} {
+		argv := []string{"--projects", "--watch", "0"}
+		if lang != "" {
+			argv = append(argv, "--lang", lang)
+		}
+		address := servingWith(t, newProject(t, ""), inHomeEnv(config), agent.NewFakeExplainer(), argv...)
+		if got, _ := at(serverGet(t, address, "/p/orders"+serve.DataPath), "language").(string); got != want {
+			t.Errorf("--lang %q: the data says %q", lang, got)
+		}
+		response, err := http.Get("http://" + address + "/p/orders/")
+		if err != nil {
+			t.Fatal(err)
+		}
+		page, _ := io.ReadAll(response.Body)
+		response.Body.Close()
+		html := `<html lang="en">`
+		if want != "" {
+			html = `<html lang="` + want + `">`
+		}
+		if !strings.Contains(string(page), html) {
+			t.Errorf("--lang %q: the page is not %s", lang, html)
+		}
+	}
+}

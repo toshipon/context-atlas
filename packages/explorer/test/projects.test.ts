@@ -81,21 +81,28 @@ describe('the switch of projects', () => {
   });
 
   // A project registered without a name was shown by its ID ("alpha-multi"), though its documents
-  // name it (the interviews of 2026-12-03): the name its documents give comes before the ID.
-  it('shows a project registered without a name by the name its documents give', () => {
+  // name it (the interviews of 2026-12-03); then two projects registered without a name were both
+  // "Orders service (synthetic)", the name their READMEs give (the eighth interviews). A link says
+  // the name a project was registered under, else its ID; the name its documents give is its title.
+  it('shows a project registered without a name by its ID, the name of its documents its title', () => {
     const described: ExplorerData = {
       ...served,
       projects: {
         ...projects,
         list: [
-          { name: 'alpha', href: '../alpha/', described: 'Alpha platform' },
+          { name: 'alpha', href: '../alpha/', described: 'Orders service (synthetic)' },
+          { name: 'gamma', href: '../gamma/', described: 'Orders service (synthetic)' },
           { name: 'beta', href: '../beta/', title: '勤怠', described: 'Attendance' },
         ],
       },
     };
     const tree = pageView(createLookup(described, 'ja'), { page: 'overview' });
     const links = elementsOf(tree).filter((element) => element.attrs['class'] === 'projects__link');
-    expect(links.map((link) => textOf(link))).toEqual(['Alpha platform', '勤怠']);
+    expect(links.map((link) => [textOf(link), link.attrs['title']])).toEqual([
+      ['alpha', 'Orders service (synthetic)'],
+      ['gamma', 'Orders service (synthetic)'],
+      ['勤怠', 'Attendance'],
+    ]);
   });
 
   it('is not there in a page of one project', () => {

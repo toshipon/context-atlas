@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZPiCXflprvRWLrxeWpVQZKB90lgHciv3P/DprrtDD8s='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PfA8CkkHEtxezk0mB+BOLGbdHjNFrm6e1zaQ09W0pkE='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Context Atlas</title>
@@ -5693,7 +5693,7 @@ footer {
 		return LANGUAGES.find((language) => language === primary);
 	}
 	function chooseLanguage(request) {
-		return languageOfTag(request.requested) ?? languageOfTag(request.kept) ?? (request.preferred ?? []).map(languageOfTag).find((language) => language !== void 0) ?? "en";
+		return languageOfTag(request.requested) ?? languageOfTag(request.kept) ?? languageOfTag(request.served) ?? (request.preferred ?? []).map(languageOfTag).find((language) => language !== void 0) ?? "en";
 	}
 
 // packages/explorer/src/learning.ts
@@ -12503,13 +12503,13 @@ footer {
 
 // packages/explorer/src/views/projects.ts
 	function shownName(project) {
-		return project.title ?? project.described ?? project.name;
+		return project.title ?? project.name;
 	}
 	function projectName(lookup) {
 		const served = lookup.data.projects;
 		const current = served?.list.find((project) => project.name === served.current);
 		const described = lookup.entitiesOfCoreType("project")[0]?.name;
-		if (current !== void 0) return current.title ?? described ?? shownName(current);
+		if (current !== void 0) return current.title ?? described ?? current.name;
 		return described ?? lookup.words.page.product;
 	}
 	function projectSwitch(lookup) {
@@ -12523,7 +12523,8 @@ footer {
 		}, projects.list.map((project) => h("a", {
 			class: "projects__link",
 			href: project.href,
-			"aria-current": project.name === projects.current ? "page" : void 0
+			"aria-current": project.name === projects.current ? "page" : void 0,
+			title: project.described
 		}, shownName(project))));
 	}
 	function label(words, name) {
@@ -14868,18 +14869,19 @@ footer {
 		});
 		render();
 	}
-	function languageOfPage(project) {
+	function languageOfPage(project, served) {
 		const requested = languageOfTag(new URLSearchParams(location.search).get("lang"));
 		if (requested !== void 0) keepLanguage(requested, project);
 		return chooseLanguage({
 			requested,
 			kept: keptLanguage(project),
+			served,
 			preferred: navigator.languages
 		});
 	}
 	const app = document.getElementById("app");
 	const data = readData();
-	const language = languageOfPage(data?.projects?.current);
+	const language = languageOfPage(data?.projects?.current, data?.language);
 	document.documentElement.lang = language;
 	if (app && data) start(app, createLookup(data, language));
 	else app?.replaceChildren(mount(h("p", { class: "notice" }, wordsOf$1(language).page.noData)));

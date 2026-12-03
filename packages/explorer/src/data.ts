@@ -601,6 +601,11 @@ export interface ExplorerData {
    */
   readonly chat?: { readonly key: string };
   /**
+   * Present only in a page served by `atlas serve --lang`: the language it opens in when neither
+   * its address nor the viewer's switch names one.
+   */
+  readonly language?: string;
+  /**
    * Present only in a page `atlas serve --projects` serves (ADR 0083): which project it is, the
    * path its requests go under, the projects to switch to by name, and its own cards.
    */

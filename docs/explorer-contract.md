@@ -272,6 +272,12 @@ Present only in the page `atlas serve` serves: `{ "key": "<64 hex digits>" }`, m
 when the server starts. The explorer shows the panel of questions with a field when it is there,
 and otherwise a note that `atlas serve` answers questions (ADR 0048).
 
+### `language`: the language of a server
+
+Present only in a page `atlas serve --lang ja|en` serves (ADR 0181): the language the page opens
+in when its address (`?lang=`) and the viewer's switch name none; the server also says it in
+`<html lang>`. Without `--lang` it is absent and the page follows the browser.
+
 ### `projects`: the projects of one server
 
 Present only in a page `atlas serve --projects` serves (ADR 0083):
@@ -307,9 +313,9 @@ own project only. The bar lists `list` as links, the one named `current` marked;
 of a project, which its path holds, and `title`, present when the project was registered with
 `--name`, is what the link says (ADR 0083, decision 11); `described`, present when a project
 registered without `--name` has a record of type project, is the name its documents give it,
-which the link says instead of the ID. The bar and the card of the map of the wiki name the
-project as its link does, the name its documents give standing under the card's heading when it
-differs. `cards` are the
+the title of the link, which says the ID: two projects may share that name (ADR 0181). The bar
+and the card of the map of the wiki say `title`, else that name, else the ID, the name its
+documents give standing under the card's heading when it differs. `cards` are the
 five counts of the cards (ADR 0077) as the command line works them out (`query.CardsOf`, the same
 as `atlas projects list`): a proposal and a disagreement are counted as the page of what is open
 lists them, an item each, and `bearing` is how many of the decisions bear on one (ADR 0112);

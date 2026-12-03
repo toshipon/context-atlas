@@ -25,18 +25,22 @@ export interface LanguageRequest {
   readonly requested?: string | null | undefined;
   /** Chosen with the switch on an earlier visit, and kept in this browser. */
   readonly kept?: string | null | undefined;
+  /** The language the server of the page was started with (`atlas serve --lang`). */
+  readonly served?: string | null | undefined;
   /** The browser's languages, most preferred first (`navigator.languages`). */
   readonly preferred?: readonly string[];
 }
 
 /**
- * The language to show: the one the address asks for, else the one the viewer chose, else the
- * first of the browser's languages that the explorer speaks, else English.
+ * The language to show: the one the address asks for, else the one the viewer chose, else the one
+ * the server was started with, else the first of the browser's languages that the explorer speaks,
+ * else English.
  */
 export function chooseLanguage(request: LanguageRequest): Language {
   return (
     languageOfTag(request.requested) ??
     languageOfTag(request.kept) ??
+    languageOfTag(request.served) ??
     (request.preferred ?? []).map(languageOfTag).find((language) => language !== undefined) ??
     'en'
   );

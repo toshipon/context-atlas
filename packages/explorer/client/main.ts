@@ -250,22 +250,23 @@ function start(app: HTMLElement, arranged: Lookup): void {
 
 /**
  * The language of the page: `?lang=` in its address, else the one chosen with the switch, else
- * the browser's.
+ * the one its server was started with, else the browser's.
  */
-function languageOfPage(project: string | undefined): Language {
+function languageOfPage(project: string | undefined, served: string | undefined): Language {
   const requested = languageOfTag(new URLSearchParams(location.search).get('lang'));
   // Asked for in the address, it is kept like a choice of the switch.
   if (requested !== undefined) keepLanguage(requested, project);
   return chooseLanguage({
     requested,
     kept: keptLanguage(project),
+    served,
     preferred: navigator.languages,
   });
 }
 
 const app = document.getElementById('app');
 const data = readData();
-const language = languageOfPage(data?.projects?.current);
+const language = languageOfPage(data?.projects?.current, data?.language);
 document.documentElement.lang = language;
 if (app && data) start(app, createLookup(data, language));
 else {

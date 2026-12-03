@@ -58,14 +58,14 @@ func TestAServedPageConnectsToItsOwnOriginOnly(t *testing.T) {
 	if strings.Contains(Template, "connect-src") {
 		t.Error("the page of a file may connect")
 	}
-	served, err := Served(Template)
+	served, err := Served(Template, "")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if strings.Count(served, "connect-src 'self'") != 1 || !strings.Contains(served, `content="default-src 'none'; connect-src 'self'; script-src`) {
 		t.Errorf("the policy of the served page: %s", served[:min(len(served), 400)])
 	}
-	if _, err := Served("<!doctype html><p>no policy</p>"); err == nil {
+	if _, err := Served("<!doctype html><p>no policy</p>", ""); err == nil {
 		t.Error("a page with no policy was served")
 	}
 }

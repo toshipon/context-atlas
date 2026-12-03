@@ -51,13 +51,17 @@ func Inject(template string, data jsonx.Object) (string, error) {
 const policyStart = `content="default-src 'none'; `
 
 // Served is the page as `atlas serve` serves it (ADR 0048): its policy also allows a connection
-// to the origin it was served from, where questions are asked. The page must hold its policy
-// once.
-func Served(page string) (string, error) {
+// to the origin it was served from, where questions are asked, and it is said to be in the
+// language the server was started with, when it was. The page must hold its policy once.
+func Served(page, language string) (string, error) {
 	if strings.Count(page, policyStart) != 1 {
 		return "", errors.New("the explorer page does not hold its policy once")
 	}
-	return strings.Replace(page, policyStart, policyStart+"connect-src 'self'; ", 1), nil
+	page = strings.Replace(page, policyStart, policyStart+"connect-src 'self'; ", 1)
+	if language != "" {
+		page = strings.Replace(page, `<html lang="en">`, `<html lang="`+language+`">`, 1)
+	}
+	return page, nil
 }
 
 // dataElement is how the element that holds the data begins, in the page of every version.

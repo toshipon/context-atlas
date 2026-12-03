@@ -11,11 +11,12 @@ import type { SeenChange, SeenCount } from '../seen.ts';
 import { h, type Child, type VElement } from '../vnode.ts';
 
 /**
- * The name a project of the server is shown by: the name it was registered under, else the name
- * its documents give it, else its ID.
+ * The name a project of the server is shown by: the name it was registered under, else its ID.
+ * The name its documents give it is no name of the registration: two projects may share it (the
+ * eighth interviews), so it is only the title of a link.
  */
 export function shownName(project: ProjectsJson['list'][number]): string {
-  return project.title ?? project.described ?? project.name;
+  return project.title ?? project.name;
 }
 
 /**
@@ -27,7 +28,7 @@ export function projectName(lookup: Lookup): string {
   const served = lookup.data.projects;
   const current = served?.list.find((project) => project.name === served.current);
   const described = lookup.entitiesOfCoreType('project')[0]?.name;
-  if (current !== undefined) return current.title ?? described ?? shownName(current);
+  if (current !== undefined) return current.title ?? described ?? current.name;
   return described ?? lookup.words.page.product;
 }
 
@@ -46,6 +47,7 @@ export function projectSwitch(lookup: Lookup): Child {
           class: 'projects__link',
           href: project.href,
           'aria-current': project.name === projects.current ? 'page' : undefined,
+          title: project.described,
         },
         shownName(project),
       ),

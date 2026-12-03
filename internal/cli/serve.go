@@ -169,6 +169,11 @@ func runServe(in input) (*output, *core.Failure) {
 		return nil, fail("serve_failed", "Could not make the key of the server")
 	}
 	options := serve.Options{Port: port, Key: key, Stop: in.io.Stop}
+	// The language the pages open in, when the server was started with one (the eighth interviews).
+	language := ""
+	if _, given := in.arguments.value("lang"); given {
+		language = languageOfRun(in)
+	}
 	var started []*servedSite
 	// What each site started ends before the command returns: what a watcher writes is in the
 	// project by then.
@@ -178,7 +183,7 @@ func runServe(in input) (*output, *core.Failure) {
 		}
 	}()
 	if registeredProjects == nil {
-		site, failure := startSite(in, explorerTarget{shown: "the explorer", chatKey: key}, newKey, every, refresh)
+		site, failure := startSite(in, explorerTarget{shown: "the explorer", chatKey: key, language: language}, newKey, every, refresh)
 		if failure != nil {
 			return nil, failure
 		}
@@ -206,7 +211,7 @@ func runServe(in input) (*output, *core.Failure) {
 			if failure == nil {
 				run.project = opened
 				var site *servedSite
-				if site, failure = startSite(run, explorerTarget{shown: "the explorer", chatKey: key, projects: &projectsShown{current: project.name, names: names, titles: titles, described: described}}, newKey, every, refresh); failure == nil {
+				if site, failure = startSite(run, explorerTarget{shown: "the explorer", chatKey: key, language: language, projects: &projectsShown{current: project.name, names: names, titles: titles, described: described}}, newKey, every, refresh); failure == nil {
 					started = append(started, site)
 					options.Projects = append(options.Projects, serve.Project{Name: project.name, Site: site.site})
 					continue

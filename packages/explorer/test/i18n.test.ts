@@ -38,6 +38,14 @@ describe('the language of the page', () => {
     expect(chooseLanguage({ requested: 'xx', kept: 'jap', preferred: ['ja'] })).toBe('ja');
     expect(chooseLanguage({ requested: '', kept: null, preferred: [] })).toBe('en');
   });
+
+  // `serve --lang ja` opened its pages in English, the browser's language (the eighth interviews).
+  it('is the one the server was started with before the browser’s, after the viewer’s', () => {
+    expect(chooseLanguage({ served: 'ja', preferred: ['en-US'] })).toBe('ja');
+    expect(chooseLanguage({ served: 'ja', kept: 'en', preferred: ['en-US'] })).toBe('en');
+    expect(chooseLanguage({ requested: 'en', served: 'ja' })).toBe('en');
+    expect(chooseLanguage({ served: undefined, preferred: ['ja'] })).toBe('ja');
+  });
 });
 
 const loaded = new Map<FixtureName, { data: ExplorerData; lookup: Lookup }>();

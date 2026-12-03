@@ -282,6 +282,9 @@ type explorerTarget struct {
 	confirmedOnly bool
 	// The projects a server serves, for a page of one of them (ADR 0083); nil otherwise.
 	projects *projectsShown
+	// The language a server was started with (`serve --lang`), which its pages open in; "" for
+	// none.
+	language string
 }
 
 // builtExplorer is an explorer page and what went into it.
@@ -483,9 +486,12 @@ func buildExplorer(in input, target explorerTarget) (*builtExplorer, *core.Failu
 		cards := query.CardsOf(index, graph, auditRules, lastRunOf(in.project))
 		document = append(document, jsonx.Member{Key: "projects", Value: target.projects.JSON(cards)})
 	}
+	if target.language != "" {
+		document = append(document, jsonx.Member{Key: "language", Value: target.language})
+	}
 	page, err := explorerpage.Inject(explorerpage.Template, document)
 	if err == nil && target.chatKey != "" {
-		page, err = explorerpage.Served(page)
+		page, err = explorerpage.Served(page, target.language)
 	}
 	if err != nil {
 		return nil, fail("write_failed", "Could not build the explorer page")
