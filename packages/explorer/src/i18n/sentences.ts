@@ -276,6 +276,14 @@ function withheldBecause(why: string): string | undefined {
   return WITHHELD_BECAUSE[why];
 }
 
+/** The name a comment is on, in Japanese: where it is first (the ninth interviews). */
+function commentNameJa(name: string): string {
+  const of = / (?:of|in) /.exec(name);
+  if (of) return `${name.slice(of.index + of[0].length)} の ${name.slice(0, of.index)}`;
+  if (name.startsWith('removed ')) return `${name.slice('removed '.length)} の removed ブロック`;
+  return name;
+}
+
 export const JAPANESE_PATTERNS: readonly SentencePattern[] = [
   {
     id: 'module-call',
@@ -696,16 +704,17 @@ export const JAPANESE_PATTERNS: readonly SentencePattern[] = [
     id: 'comment-says',
     of: claimAbout('configuration', 'resource'),
     quoted: [1],
-    english: /^A comment on (\S+) says: (.+)$/s,
-    japanese: (name, text) => `${name} のコメント：${text}`,
+    // The name may say where it is (the ninth interviews).
+    english: /^A comment on (\S+(?: (?:of|in) \S+)?|removed \S+) says: (.+)$/s,
+    japanese: (name, text) => `${commentNameJa(name)} のコメント：${text}`,
   },
   {
     id: 'comment-not-repeated',
     of: claimAbout('configuration', 'resource'),
     english:
-      /^A comment on (\S+) is not repeated here: it stands on a value that is withheld, or reads as if it gave one\. Read the source\.$/,
+      /^A comment on (\S+(?: (?:of|in) \S+)?|removed \S+) is not repeated here: it stands on a value that is withheld, or reads as if it gave one\. Read the source\.$/,
     japanese: (name) =>
-      `${name} のコメントはここでは繰り返しません。伏せた値の上にあるか、値を示しているように読めるためです。ソースを読んでください。`,
+      `${commentNameJa(name)} のコメントはここでは繰り返しません。伏せた値の上にあるか、値を示しているように読めるためです。ソースを読んでください。`,
   },
   {
     // What the scan writes in place of free text that reads as if it gave a secret (ADR 0099).

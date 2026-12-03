@@ -552,9 +552,17 @@ var statusCommand = command{
 		data := append(jsonx.Object{{Key: "indexFile", Value: indexFile}}, summary...)
 		// Said only when there is some: the reasons that may be out of date and the comments at odds
 		// with their value, which #/gaps lists (the eighth interviews).
-		if stale, odds := len(staleReasonsOf(in.project)), len(query.CommentsAtOdds(index, graph)); stale+odds > 0 {
-			data = append(data, jsonx.Member{Key: "reasons", Value: jsonx.Object{{Key: "stale", Value: stale}, {Key: "atOdds", Value: odds}}})
-			text = append(text, "Reasons: "+number(stale)+" may be out of date, "+number(odds)+" comments at odds with their value, to check (the explorer lists them on #/gaps).")
+		atOdds, unread := query.CommentsOnFlags(index, graph)
+		if stale, odds := len(staleReasonsOf(in.project)), len(atOdds); stale+odds > 0 || unread > 0 {
+			reasons := jsonx.Object{{Key: "stale", Value: stale}, {Key: "atOdds", Value: odds}}
+			line := "Reasons: " + number(stale) + " may be out of date, " + number(odds) + " comments at odds with their value, to check (the explorer lists them on #/gaps)."
+			// The comments next to a flag read as neither on nor off (the ninth interviews).
+			if unread > 0 {
+				reasons = append(reasons, jsonx.Member{Key: "notRead", Value: unread})
+				line = "Reasons: " + number(stale) + " may be out of date, " + number(odds) + " comments at odds with their value, to check, and " + number(unread) + " comments next to a flag not read as on or off (the explorer lists them on #/gaps)."
+			}
+			data = append(data, jsonx.Member{Key: "reasons", Value: reasons})
+			text = append(text, line)
 		}
 		// Said only when there is some: evidence that was not checked in the run that wrote the
 		// index, because its source was not asked.

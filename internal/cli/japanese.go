@@ -189,6 +189,7 @@ var japaneseLines = []lineRule{
 	rule(`Index: (\S+)`, "インデックス：${1}"),
 	rule(`(  ~ .+)  \(the comment next to it did not change: its reason may be out of date\)`, "${1}（理由が古い可能性：横のコメントは変わっていません）"),
 	rule(`Reasons: (\d+) may be out of date, (\d+) comments at odds with their value, to check \(the explorer lists them on #/gaps\)\.`, "理由：古い可能性 ${1} 件、値と食い違うコメント（要確認）${2} 件（explorer の #/gaps に一覧があります）。"),
+	rule(`Reasons: (\d+) may be out of date, (\d+) comments at odds with their value, to check, and (\d+) comments next to a flag not read as on or off \(the explorer lists them on #/gaps\)\.`, "理由：古い可能性 ${1} 件、値と食い違うコメント（要確認）${2} 件、オンともオフとも読めなかったフラグのコメント ${3} 件（explorer の #/gaps に一覧があります）。"),
 	rule(`Decisions: (\d+) confirmed, (\d+) proposals? not decided \(the explorer lists them on #/decisions and #/gaps\)\.`, "決定：確定 ${1} 件、未決の提案 ${2} 件（explorer の #/decisions と #/gaps に一覧があります）。"),
 	rule(`A disagreement or a proposal is counted once, as an item of the list of the explorer, however many records say it\.`, "矛盾と提案は、言っている記録の数ではなく、エクスプローラーの一覧の 1 項目を 1 件と数えます。"),
 	rule(`Not analysed, apart from the gaps: the imports of (\d+) files, which no extractor read\. No record can answer them\.`, "ギャップとは別に、解析していないもの：import を読む抽出器のない ${1} 件のファイル。記録を書いても埋まりません。"),

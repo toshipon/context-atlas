@@ -506,3 +506,15 @@ func TestASentenceOfAPathIsKeptOnlyWhereOneCitationNamesItsEnds(t *testing.T) {
 		t.Error("the prompt does not say when a path may be written")
 	}
 }
+
+// The page of a wiki said 「（containers）」 and 「（database）」 in Japanese (the ninth
+// interviews): a family or a kind in the facts is a word of atlas, said in the language written in,
+// never after a name in parentheses as it is.
+func TestAFamilyInTheFactsIsSaidInTheLanguageWrittenIn(t *testing.T) {
+	task := ExplanationTask{Kind: ExplainArchitecture, Subject: "architecture", Title: "architecture"}
+	for _, language := range []string{"ja", "en"} {
+		if prompt := ExplanationPrompt(task, nil, language); !strings.Contains(prompt, "The family of a component and the kind of a part in the `facts` are words of atlas") {
+			t.Errorf("%s: the prompt does not say how to say a family:\n%s", language, prompt)
+		}
+	}
+}

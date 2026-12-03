@@ -184,11 +184,11 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"file\": \".atlas/explorer.html\",\n  \"bytes\": 721896,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 26,\n    \"entities\": 26,\n    \"relationships\": 21,\n    \"claims\": 7\n  },\n  \"gaps\": 6,\n  \"sourceLinks\": 1,\n  \"evidenceText\": null\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"file\": \".atlas/explorer.html\",\n  \"bytes\": 722714,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 26,\n    \"entities\": 26,\n    \"relationships\": 21,\n    \"claims\": 7\n  },\n  \"gaps\": 6,\n  \"sourceLinks\": 1,\n  \"evidenceText\": null\n}\n",
   "stderr": "",
   "written": {
    "path": ".atlas/explorer.html",
-   "sha256": "b9fec528f809741ff419032c525d9751e1290f858b935321ea158c6b242594ea"
+   "sha256": "cbce1f33ed9473bbfd7f0959e0b9b8c501b224e85c1dc4479a3c12ef494735c1"
   }
  },
  {
@@ -202,7 +202,7 @@
   "stderr": "",
   "written": {
    "path": ".atlas/explorer.html",
-   "sha256": "b9fec528f809741ff419032c525d9751e1290f858b935321ea158c6b242594ea"
+   "sha256": "cbce1f33ed9473bbfd7f0959e0b9b8c501b224e85c1dc4479a3c12ef494735c1"
   }
  },
  {
@@ -215,11 +215,11 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"file\": \"shared/atlas.html\",\n  \"bytes\": 721847,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 26,\n    \"entities\": 26,\n    \"relationships\": 21,\n    \"claims\": 7\n  },\n  \"gaps\": 6,\n  \"sourceLinks\": 0,\n  \"evidenceText\": null\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"file\": \"shared/atlas.html\",\n  \"bytes\": 722665,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 26,\n    \"entities\": 26,\n    \"relationships\": 21,\n    \"claims\": 7\n  },\n  \"gaps\": 6,\n  \"sourceLinks\": 0,\n  \"evidenceText\": null\n}\n",
   "stderr": "",
   "written": {
    "path": "shared/atlas.html",
-   "sha256": "4c0accc58329b692c416a4a521a3c0c90cf26b843203bcc331b5e60511348da1"
+   "sha256": "ee01291cd67fd622170d01372eb2b5d1988a78066820343a056f1e8f268d6e4b"
   }
  },
  {
@@ -235,7 +235,7 @@
   "stderr": "",
   "written": {
    "path": "shared/atlas.html",
-   "sha256": "b8a48b59e4c0044a255f814ada0ba1fcfea3e99aae69d04e1842e5021217194e"
+   "sha256": "6e1fa331e67ed479bbad375f20d1bc4b220470795538dcd36c47c44b71f49a84"
   }
  },
  {
@@ -950,7 +950,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"dir:.\",\n    \"type\": \"code:directory\",\n    \"name\": \".\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 9,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": [\n      \"dir:analysis\",\n      \"dir:data\",\n      \"dir:notes\",\n      \"file:NOTES.md\",\n      \"file:README.md\",\n      \"file:protocol.md\",\n      \"file:analysis/plan.md\",\n      \"file:data/README.md\",\n      \"file:notes/2026-05-12-lab-meeting.md\"\n    ]\n  },\n  \"conflicts\": [],\n  \"dependents\": [\n    {\n      \"id\": \"dir:analysis\",\n      \"type\": \"code:directory\",\n      \"name\": \"analysis\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:12/dir:analysis/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"dir:data\",\n      \"type\": \"code:directory\",\n      \"name\": \"data\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:8/dir:data/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"dir:notes\",\n      \"type\": \"code:directory\",\n      \"name\": \"notes\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:9/dir:notes/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:NOTES.md\",\n      \"type\": \"code:file\",\n      \"name\": \"NOTES.md\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:13/file:NOTES.md/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:README.md\",\n      \"type\": \"code:file\",\n      \"name\": \"README.md\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:14/file:README.md/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:protocol.md\",\n      \"type\": \"code:file\",\n      \"name\": \"protocol.md\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:16/file:protocol.md/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:analysis/plan.md\",\n      \"type\": \"code:file\",\n      \"name\": \"analysis/plan.md\",\n      \"distance\": 2,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:21/file:analysis/plan.md/part_of/dir:analysis\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:analysis\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:data/README.md\",\n      \"type\": \"code:file\",\n      \"name\": \"data/README.md\",\n      \"distance\": 2,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:19/file:data/README.md/part_of/dir:data\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:data\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:notes/2026-05-12-lab-meeting.md\",\n      \"type\": \"code:file\",\n      \"name\": \"notes/2026-05-12-lab-meeting.md\",\n      \"distance\": 2,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:36/file:notes/2026-05-12-lab-meeting.md/part_of/dir:notes\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:notes\"\n        }\n      ]\n    }\n  ],\n  \"gaps\": [\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:NOTES.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:README.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:protocol.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:analysis/plan.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:data/README.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\"\n    }\n  ],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": false,\n  \"incomplete\": [\n    {\n      \"reason\": \"gap\",\n      \"detail\": \"claim:file:NOTES.md/imports-not-analysed, claim:file:README.md/imports-not-analysed, claim:file:protocol.md/imports-not-analysed, claim:file:analysis/plan.md/imports-not-analysed, claim:file:data/README.md/imports-not-analysed, claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\",\n      \"resolve\": \"atlas inspect <id> on each, and record what is unknown or disputed in the sources\"\n    }\n  ],\n  \"bearing\": {\n    \"decisions\": [],\n    \"tickets\": [],\n    \"proposals\": [],\n    \"conflicts\": []\n  }\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"dir:.\",\n    \"type\": \"code:directory\",\n    \"name\": \".\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 9,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": [\n      \"dir:analysis\",\n      \"dir:data\",\n      \"dir:notes\",\n      \"file:NOTES.md\",\n      \"file:README.md\",\n      \"file:protocol.md\",\n      \"file:analysis/plan.md\",\n      \"file:data/README.md\",\n      \"file:notes/2026-05-12-lab-meeting.md\"\n    ]\n  },\n  \"conflicts\": [],\n  \"dependents\": [\n    {\n      \"id\": \"dir:analysis\",\n      \"type\": \"code:directory\",\n      \"name\": \"analysis\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:12/dir:analysis/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"dir:data\",\n      \"type\": \"code:directory\",\n      \"name\": \"data\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:8/dir:data/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"dir:notes\",\n      \"type\": \"code:directory\",\n      \"name\": \"notes\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:9/dir:notes/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:NOTES.md\",\n      \"type\": \"code:file\",\n      \"name\": \"NOTES.md\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:13/file:NOTES.md/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:README.md\",\n      \"type\": \"code:file\",\n      \"name\": \"README.md\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:14/file:README.md/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:protocol.md\",\n      \"type\": \"code:file\",\n      \"name\": \"protocol.md\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:16/file:protocol.md/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:analysis/plan.md\",\n      \"type\": \"code:file\",\n      \"name\": \"analysis/plan.md\",\n      \"distance\": 2,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:21/file:analysis/plan.md/part_of/dir:analysis\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:analysis\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:data/README.md\",\n      \"type\": \"code:file\",\n      \"name\": \"data/README.md\",\n      \"distance\": 2,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:19/file:data/README.md/part_of/dir:data\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:data\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:notes/2026-05-12-lab-meeting.md\",\n      \"type\": \"code:file\",\n      \"name\": \"notes/2026-05-12-lab-meeting.md\",\n      \"distance\": 2,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:36/file:notes/2026-05-12-lab-meeting.md/part_of/dir:notes\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:notes\"\n        }\n      ]\n    }\n  ],\n  \"gaps\": [\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:NOTES.md/imports-not-analysed\",\n      \"said\": \"The imports of NOTES.md were not analysed: no import extractor covers it.\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:README.md/imports-not-analysed\",\n      \"said\": \"The imports of README.md were not analysed: no import extractor covers it.\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:protocol.md/imports-not-analysed\",\n      \"said\": \"The imports of protocol.md were not analysed: no import extractor covers it.\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:analysis/plan.md/imports-not-analysed\",\n      \"said\": \"The imports of analysis/plan.md were not analysed: no import extractor covers it.\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:data/README.md/imports-not-analysed\",\n      \"said\": \"The imports of data/README.md were not analysed: no import extractor covers it.\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\",\n      \"said\": \"The imports of notes/2026-05-12-lab-meeting.md were not analysed: no import extractor covers it.\"\n    }\n  ],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": false,\n  \"incomplete\": [\n    {\n      \"reason\": \"gap\",\n      \"detail\": \"claim:file:NOTES.md/imports-not-analysed, claim:file:README.md/imports-not-analysed, claim:file:protocol.md/imports-not-analysed, claim:file:analysis/plan.md/imports-not-analysed, claim:file:data/README.md/imports-not-analysed, claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\",\n      \"resolve\": \"atlas inspect <id> on each, and record what is unknown or disputed in the sources\"\n    }\n  ],\n  \"bearing\": {\n    \"decisions\": [],\n    \"tickets\": [],\n    \"proposals\": [],\n    \"conflicts\": []\n  }\n}\n",
   "stderr": ""
  },
  {
@@ -996,7 +996,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"dir:analysis\",\n    \"type\": \"code:directory\",\n    \"name\": \"analysis\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 3,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": [\n      \"dir:.\",\n      \"file:analysis/plan.md\",\n      \"file:README.md\"\n    ]\n  },\n  \"conflicts\": [],\n  \"dependents\": [\n    {\n      \"id\": \"dir:.\",\n      \"type\": \"code:directory\",\n      \"name\": \".\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:12/dir:analysis/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:analysis/plan.md\",\n      \"type\": \"code:file\",\n      \"name\": \"analysis/plan.md\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:21/file:analysis/plan.md/part_of/dir:analysis\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:analysis\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:README.md\",\n      \"type\": \"code:file\",\n      \"name\": \"README.md\",\n      \"distance\": 2,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:14/file:README.md/references/file:analysis/plan.md\",\n          \"type\": \"references\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"file:analysis/plan.md\"\n        }\n      ]\n    }\n  ],\n  \"gaps\": [\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:analysis/plan.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:NOTES.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:README.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:protocol.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:data/README.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\"\n    }\n  ],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": false,\n  \"incomplete\": [\n    {\n      \"reason\": \"gap\",\n      \"detail\": \"claim:file:analysis/plan.md/imports-not-analysed, claim:file:NOTES.md/imports-not-analysed, claim:file:README.md/imports-not-analysed, claim:file:protocol.md/imports-not-analysed, claim:file:data/README.md/imports-not-analysed, claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\",\n      \"resolve\": \"atlas inspect <id> on each, and record what is unknown or disputed in the sources\"\n    }\n  ],\n  \"bearing\": {\n    \"decisions\": [],\n    \"tickets\": [],\n    \"proposals\": [],\n    \"conflicts\": []\n  }\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"dir:analysis\",\n    \"type\": \"code:directory\",\n    \"name\": \"analysis\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 3,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": [\n      \"dir:.\",\n      \"file:analysis/plan.md\",\n      \"file:README.md\"\n    ]\n  },\n  \"conflicts\": [],\n  \"dependents\": [\n    {\n      \"id\": \"dir:.\",\n      \"type\": \"code:directory\",\n      \"name\": \".\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:12/dir:analysis/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:analysis/plan.md\",\n      \"type\": \"code:file\",\n      \"name\": \"analysis/plan.md\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:21/file:analysis/plan.md/part_of/dir:analysis\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:analysis\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:README.md\",\n      \"type\": \"code:file\",\n      \"name\": \"README.md\",\n      \"distance\": 2,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:14/file:README.md/references/file:analysis/plan.md\",\n          \"type\": \"references\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"file:analysis/plan.md\"\n        }\n      ]\n    }\n  ],\n  \"gaps\": [\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:analysis/plan.md/imports-not-analysed\",\n      \"said\": \"The imports of analysis/plan.md were not analysed: no import extractor covers it.\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:NOTES.md/imports-not-analysed\",\n      \"said\": \"The imports of NOTES.md were not analysed: no import extractor covers it.\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:README.md/imports-not-analysed\",\n      \"said\": \"The imports of README.md were not analysed: no import extractor covers it.\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:protocol.md/imports-not-analysed\",\n      \"said\": \"The imports of protocol.md were not analysed: no import extractor covers it.\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:data/README.md/imports-not-analysed\",\n      \"said\": \"The imports of data/README.md were not analysed: no import extractor covers it.\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\",\n      \"said\": \"The imports of notes/2026-05-12-lab-meeting.md were not analysed: no import extractor covers it.\"\n    }\n  ],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": false,\n  \"incomplete\": [\n    {\n      \"reason\": \"gap\",\n      \"detail\": \"claim:file:analysis/plan.md/imports-not-analysed, claim:file:NOTES.md/imports-not-analysed, claim:file:README.md/imports-not-analysed, claim:file:protocol.md/imports-not-analysed, claim:file:data/README.md/imports-not-analysed, claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\",\n      \"resolve\": \"atlas inspect <id> on each, and record what is unknown or disputed in the sources\"\n    }\n  ],\n  \"bearing\": {\n    \"decisions\": [],\n    \"tickets\": [],\n    \"proposals\": [],\n    \"conflicts\": []\n  }\n}\n",
   "stderr": ""
  },
  {
@@ -1042,7 +1042,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"dir:data\",\n    \"type\": \"code:directory\",\n    \"name\": \"data\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 3,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": [\n      \"dir:.\",\n      \"file:data/README.md\",\n      \"file:README.md\"\n    ]\n  },\n  \"conflicts\": [],\n  \"dependents\": [\n    {\n      \"id\": \"dir:.\",\n      \"type\": \"code:directory\",\n      \"name\": \".\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:8/dir:data/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:data/README.md\",\n      \"type\": \"code:file\",\n      \"name\": \"data/README.md\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:19/file:data/README.md/part_of/dir:data\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:data\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:README.md\",\n      \"type\": \"code:file\",\n      \"name\": \"README.md\",\n      \"distance\": 2,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:14/file:README.md/references/file:data/README.md\",\n          \"type\": \"references\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"file:data/README.md\"\n        }\n      ]\n    }\n  ],\n  \"gaps\": [\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:data/README.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:NOTES.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:README.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:protocol.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:analysis/plan.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\"\n    }\n  ],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": false,\n  \"incomplete\": [\n    {\n      \"reason\": \"gap\",\n      \"detail\": \"claim:file:data/README.md/imports-not-analysed, claim:file:NOTES.md/imports-not-analysed, claim:file:README.md/imports-not-analysed, claim:file:protocol.md/imports-not-analysed, claim:file:analysis/plan.md/imports-not-analysed, claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\",\n      \"resolve\": \"atlas inspect <id> on each, and record what is unknown or disputed in the sources\"\n    }\n  ],\n  \"bearing\": {\n    \"decisions\": [],\n    \"tickets\": [],\n    \"proposals\": [],\n    \"conflicts\": []\n  }\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"dir:data\",\n    \"type\": \"code:directory\",\n    \"name\": \"data\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 3,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": [\n      \"dir:.\",\n      \"file:data/README.md\",\n      \"file:README.md\"\n    ]\n  },\n  \"conflicts\": [],\n  \"dependents\": [\n    {\n      \"id\": \"dir:.\",\n      \"type\": \"code:directory\",\n      \"name\": \".\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:8/dir:data/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:data/README.md\",\n      \"type\": \"code:file\",\n      \"name\": \"data/README.md\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:19/file:data/README.md/part_of/dir:data\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:data\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:README.md\",\n      \"type\": \"code:file\",\n      \"name\": \"README.md\",\n      \"distance\": 2,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:14/file:README.md/references/file:data/README.md\",\n          \"type\": \"references\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"file:data/README.md\"\n        }\n      ]\n    }\n  ],\n  \"gaps\": [\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:data/README.md/imports-not-analysed\",\n      \"said\": \"The imports of data/README.md were not analysed: no import extractor covers it.\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:NOTES.md/imports-not-analysed\",\n      \"said\": \"The imports of NOTES.md were not analysed: no import extractor covers it.\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:README.md/imports-not-analysed\",\n      \"said\": \"The imports of README.md were not analysed: no import extractor covers it.\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:protocol.md/imports-not-analysed\",\n      \"said\": \"The imports of protocol.md were not analysed: no import extractor covers it.\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:analysis/plan.md/imports-not-analysed\",\n      \"said\": \"The imports of analysis/plan.md were not analysed: no import extractor covers it.\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\",\n      \"said\": \"The imports of notes/2026-05-12-lab-meeting.md were not analysed: no import extractor covers it.\"\n    }\n  ],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": false,\n  \"incomplete\": [\n    {\n      \"reason\": \"gap\",\n      \"detail\": \"claim:file:data/README.md/imports-not-analysed, claim:file:NOTES.md/imports-not-analysed, claim:file:README.md/imports-not-analysed, claim:file:protocol.md/imports-not-analysed, claim:file:analysis/plan.md/imports-not-analysed, claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\",\n      \"resolve\": \"atlas inspect <id> on each, and record what is unknown or disputed in the sources\"\n    }\n  ],\n  \"bearing\": {\n    \"decisions\": [],\n    \"tickets\": [],\n    \"proposals\": [],\n    \"conflicts\": []\n  }\n}\n",
   "stderr": ""
  },
  {
@@ -1088,7 +1088,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"dir:notes\",\n    \"type\": \"code:directory\",\n    \"name\": \"notes\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 2,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": [\n      \"dir:.\",\n      \"file:notes/2026-05-12-lab-meeting.md\"\n    ]\n  },\n  \"conflicts\": [],\n  \"dependents\": [\n    {\n      \"id\": \"dir:.\",\n      \"type\": \"code:directory\",\n      \"name\": \".\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:9/dir:notes/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:notes/2026-05-12-lab-meeting.md\",\n      \"type\": \"code:file\",\n      \"name\": \"notes/2026-05-12-lab-meeting.md\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:36/file:notes/2026-05-12-lab-meeting.md/part_of/dir:notes\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:notes\"\n        }\n      ]\n    }\n  ],\n  \"gaps\": [\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:NOTES.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:README.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:protocol.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:analysis/plan.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:data/README.md/imports-not-analysed\"\n    }\n  ],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": false,\n  \"incomplete\": [\n    {\n      \"reason\": \"gap\",\n      \"detail\": \"claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed, claim:file:NOTES.md/imports-not-analysed, claim:file:README.md/imports-not-analysed, claim:file:protocol.md/imports-not-analysed, claim:file:analysis/plan.md/imports-not-analysed, claim:file:data/README.md/imports-not-analysed\",\n      \"resolve\": \"atlas inspect <id> on each, and record what is unknown or disputed in the sources\"\n    }\n  ],\n  \"bearing\": {\n    \"decisions\": [],\n    \"tickets\": [],\n    \"proposals\": [],\n    \"conflicts\": []\n  }\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"dir:notes\",\n    \"type\": \"code:directory\",\n    \"name\": \"notes\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 2,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": [\n      \"dir:.\",\n      \"file:notes/2026-05-12-lab-meeting.md\"\n    ]\n  },\n  \"conflicts\": [],\n  \"dependents\": [\n    {\n      \"id\": \"dir:.\",\n      \"type\": \"code:directory\",\n      \"name\": \".\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:9/dir:notes/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:notes/2026-05-12-lab-meeting.md\",\n      \"type\": \"code:file\",\n      \"name\": \"notes/2026-05-12-lab-meeting.md\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:36/file:notes/2026-05-12-lab-meeting.md/part_of/dir:notes\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:notes\"\n        }\n      ]\n    }\n  ],\n  \"gaps\": [\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\",\n      \"said\": \"The imports of notes/2026-05-12-lab-meeting.md were not analysed: no import extractor covers it.\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:NOTES.md/imports-not-analysed\",\n      \"said\": \"The imports of NOTES.md were not analysed: no import extractor covers it.\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:README.md/imports-not-analysed\",\n      \"said\": \"The imports of README.md were not analysed: no import extractor covers it.\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:protocol.md/imports-not-analysed\",\n      \"said\": \"The imports of protocol.md were not analysed: no import extractor covers it.\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:analysis/plan.md/imports-not-analysed\",\n      \"said\": \"The imports of analysis/plan.md were not analysed: no import extractor covers it.\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:data/README.md/imports-not-analysed\",\n      \"said\": \"The imports of data/README.md were not analysed: no import extractor covers it.\"\n    }\n  ],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": false,\n  \"incomplete\": [\n    {\n      \"reason\": \"gap\",\n      \"detail\": \"claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed, claim:file:NOTES.md/imports-not-analysed, claim:file:README.md/imports-not-analysed, claim:file:protocol.md/imports-not-analysed, claim:file:analysis/plan.md/imports-not-analysed, claim:file:data/README.md/imports-not-analysed\",\n      \"resolve\": \"atlas inspect <id> on each, and record what is unknown or disputed in the sources\"\n    }\n  ],\n  \"bearing\": {\n    \"decisions\": [],\n    \"tickets\": [],\n    \"proposals\": [],\n    \"conflicts\": []\n  }\n}\n",
   "stderr": ""
  },
  {
@@ -1134,7 +1134,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"file:NOTES.md\",\n    \"type\": \"code:file\",\n    \"name\": \"NOTES.md\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 1,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": [\n      \"dir:.\"\n    ]\n  },\n  \"conflicts\": [],\n  \"dependents\": [\n    {\n      \"id\": \"dir:.\",\n      \"type\": \"code:directory\",\n      \"name\": \".\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:13/file:NOTES.md/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    }\n  ],\n  \"gaps\": [\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:NOTES.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:README.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:protocol.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:analysis/plan.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:data/README.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\"\n    }\n  ],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": false,\n  \"incomplete\": [\n    {\n      \"reason\": \"gap\",\n      \"detail\": \"claim:file:NOTES.md/imports-not-analysed, claim:file:README.md/imports-not-analysed, claim:file:protocol.md/imports-not-analysed, claim:file:analysis/plan.md/imports-not-analysed, claim:file:data/README.md/imports-not-analysed, claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\",\n      \"resolve\": \"atlas inspect <id> on each, and record what is unknown or disputed in the sources\"\n    }\n  ],\n  \"bearing\": {\n    \"decisions\": [],\n    \"tickets\": [],\n    \"proposals\": [],\n    \"conflicts\": []\n  }\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"file:NOTES.md\",\n    \"type\": \"code:file\",\n    \"name\": \"NOTES.md\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 1,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": [\n      \"dir:.\"\n    ]\n  },\n  \"conflicts\": [],\n  \"dependents\": [\n    {\n      \"id\": \"dir:.\",\n      \"type\": \"code:directory\",\n      \"name\": \".\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:13/file:NOTES.md/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    }\n  ],\n  \"gaps\": [\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:NOTES.md/imports-not-analysed\",\n      \"said\": \"The imports of NOTES.md were not analysed: no import extractor covers it.\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:README.md/imports-not-analysed\",\n      \"said\": \"The imports of README.md were not analysed: no import extractor covers it.\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:protocol.md/imports-not-analysed\",\n      \"said\": \"The imports of protocol.md were not analysed: no import extractor covers it.\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:analysis/plan.md/imports-not-analysed\",\n      \"said\": \"The imports of analysis/plan.md were not analysed: no import extractor covers it.\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:data/README.md/imports-not-analysed\",\n      \"said\": \"The imports of data/README.md were not analysed: no import extractor covers it.\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\",\n      \"said\": \"The imports of notes/2026-05-12-lab-meeting.md were not analysed: no import extractor covers it.\"\n    }\n  ],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": false,\n  \"incomplete\": [\n    {\n      \"reason\": \"gap\",\n      \"detail\": \"claim:file:NOTES.md/imports-not-analysed, claim:file:README.md/imports-not-analysed, claim:file:protocol.md/imports-not-analysed, claim:file:analysis/plan.md/imports-not-analysed, claim:file:data/README.md/imports-not-analysed, claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\",\n      \"resolve\": \"atlas inspect <id> on each, and record what is unknown or disputed in the sources\"\n    }\n  ],\n  \"bearing\": {\n    \"decisions\": [],\n    \"tickets\": [],\n    \"proposals\": [],\n    \"conflicts\": []\n  }\n}\n",
   "stderr": ""
  },
  {
@@ -1180,7 +1180,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"file:README.md\",\n    \"type\": \"code:file\",\n    \"name\": \"README.md\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 1,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": [\n      \"dir:.\"\n    ]\n  },\n  \"conflicts\": [],\n  \"dependents\": [\n    {\n      \"id\": \"dir:.\",\n      \"type\": \"code:directory\",\n      \"name\": \".\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:14/file:README.md/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    }\n  ],\n  \"gaps\": [\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:README.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:NOTES.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:protocol.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:analysis/plan.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:data/README.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\"\n    }\n  ],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": false,\n  \"incomplete\": [\n    {\n      \"reason\": \"gap\",\n      \"detail\": \"claim:file:README.md/imports-not-analysed, claim:file:NOTES.md/imports-not-analysed, claim:file:protocol.md/imports-not-analysed, claim:file:analysis/plan.md/imports-not-analysed, claim:file:data/README.md/imports-not-analysed, claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\",\n      \"resolve\": \"atlas inspect <id> on each, and record what is unknown or disputed in the sources\"\n    }\n  ],\n  \"bearing\": {\n    \"decisions\": [],\n    \"tickets\": [],\n    \"proposals\": [],\n    \"conflicts\": []\n  }\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"file:README.md\",\n    \"type\": \"code:file\",\n    \"name\": \"README.md\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 1,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": [\n      \"dir:.\"\n    ]\n  },\n  \"conflicts\": [],\n  \"dependents\": [\n    {\n      \"id\": \"dir:.\",\n      \"type\": \"code:directory\",\n      \"name\": \".\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:14/file:README.md/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    }\n  ],\n  \"gaps\": [\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:README.md/imports-not-analysed\",\n      \"said\": \"The imports of README.md were not analysed: no import extractor covers it.\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:NOTES.md/imports-not-analysed\",\n      \"said\": \"The imports of NOTES.md were not analysed: no import extractor covers it.\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:protocol.md/imports-not-analysed\",\n      \"said\": \"The imports of protocol.md were not analysed: no import extractor covers it.\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:analysis/plan.md/imports-not-analysed\",\n      \"said\": \"The imports of analysis/plan.md were not analysed: no import extractor covers it.\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:data/README.md/imports-not-analysed\",\n      \"said\": \"The imports of data/README.md were not analysed: no import extractor covers it.\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\",\n      \"said\": \"The imports of notes/2026-05-12-lab-meeting.md were not analysed: no import extractor covers it.\"\n    }\n  ],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": false,\n  \"incomplete\": [\n    {\n      \"reason\": \"gap\",\n      \"detail\": \"claim:file:README.md/imports-not-analysed, claim:file:NOTES.md/imports-not-analysed, claim:file:protocol.md/imports-not-analysed, claim:file:analysis/plan.md/imports-not-analysed, claim:file:data/README.md/imports-not-analysed, claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\",\n      \"resolve\": \"atlas inspect <id> on each, and record what is unknown or disputed in the sources\"\n    }\n  ],\n  \"bearing\": {\n    \"decisions\": [],\n    \"tickets\": [],\n    \"proposals\": [],\n    \"conflicts\": []\n  }\n}\n",
   "stderr": ""
  },
  {
@@ -1226,7 +1226,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "560dc048450d214e871f03422e6ab94b790fea2c66030ec2e1d6f2ce872db3eb",
+  "stdoutSha256": "d9282e8545b3bfdfc0dfe9d5d3fab0b303fad494e6fb85a353a3629a90cef280",
   "stderr": ""
  },
  {
@@ -1250,7 +1250,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "f4f4290ff4a6fd6fccd430693241adf46d56ed9c7ca84815e90800186d6d4dd8",
+  "stdoutSha256": "59ef19520075136a3892f02cbc9448dac566a9d6c0e7d534ea58a83da206aaa6",
   "stderr": ""
  },
  {
@@ -1274,7 +1274,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "126a5fbd70b04a7b362cc4daa260f557d049db01b0a52be16e09cabea322f8fa",
+  "stdoutSha256": "1445d05c00409efaebc74d93eee30853319ad77db4d169430133fca442c615a2",
   "stderr": ""
  },
  {
@@ -1298,7 +1298,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "2fc56bfd432ce4dc7cb3f2ed2ae7af531603c44a7a6c7f30a90d3ccf1d232531",
+  "stdoutSha256": "3e706c0a3e553d339f84ce237266d82a7e183d666d0ef30f803efbc50172d308",
   "stderr": ""
  },
  {
@@ -1591,7 +1591,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "b70eb38a94f8864f5d39f0676a40c2835a9ce00bcdfc8526671884488c71c2de",
+  "stdoutSha256": "11a605669e7eb891bb017deeb15f65e6dd4f2631f7333bf9b7b67388f609d66e",
   "stderr": ""
  },
  {
@@ -1633,7 +1633,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "04a579615b43507322a24322a02eba58211a2937fc40cc0f9a70cdbc4da2e956",
+  "stdoutSha256": "b0827ab0b753165459955c23b4e8d6264f2fb9b6c6fbaa06064fe6ece01b3fd9",
   "stderr": ""
  },
  {
@@ -1675,7 +1675,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "8cb29d5360988594aabe458ff875fb070455201d26a63a306a61141e4525b18b",
+  "stdoutSha256": "2d1376093dd7d3bf26355622b9e7f30e8d5f486571cf27c04cce0fb4ed3c6677",
   "stderr": ""
  },
  {
@@ -1717,7 +1717,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "cb7bfe7ce4bccbf49355ebf1237b32025295a7d8731c2f3a956011036f14d56b",
+  "stdoutSha256": "3849831b54f5a0543c143a438b5eb187dcbd2c3a571bb19c0ac0ce5a54984955",
   "stderr": ""
  },
  {
@@ -1759,7 +1759,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "85a3a046a9cd6678b7e3327c0d723b344c69558981d31f00bc3f42de69ecb944",
+  "stdoutSha256": "61f21805e73bff061b87cce0c322ab6e1584e02b5a2d1c0b2c434b1c1ba11475",
   "stderr": ""
  },
  {
@@ -1773,7 +1773,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "4eb497dc3f4299fb8ab5e88048936c54a31c9f90c682f2e53994455f74de92ec",
+  "stdoutSha256": "2a1572f93961d27d32f906f69d3cd6ecbf89138fed28069f296b6d54cfb9bf3d",
   "stderr": ""
  },
  {
@@ -1787,7 +1787,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "3a355fea37bcd90b35d72671cc5ec9acc7b08a10d2083578a774a288aaf8b2ba",
+  "stdoutSha256": "82c7e748ad5ef17fc9211a2afd199d2049dabf6a48ecb22e981160f02e4742fb",
   "stderr": ""
  },
  {
@@ -1801,7 +1801,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "d7297a00a5dc95f4d74e12173e0b6fdd3815bf5a43a9a3a7fe7031bfb95b366a",
+  "stdoutSha256": "d2837bac95d85bb1cdc7510d1f0506107e5d3b031f8acd67994f36954166b435",
   "stderr": ""
  },
  {
@@ -1815,7 +1815,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "0596c4ae625b26bcdcc519fceb5c6ed178ba5a8f08ef5dff6747e4352b4b96f9",
+  "stdoutSha256": "437b9a0d1a48489010a939ad04986bb0ecaeaa98def251c06700a2e4c921f1e8",
   "stderr": ""
  },
  {
@@ -1829,7 +1829,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "67b38b19eee5563cb8905ee1d924e8e96724eae0f4d4b116295298698425e00f",
+  "stdoutSha256": "51dc080e68e7b02bc23cee2b415053ee69c82913b2a654465e9d759f09b55914",
   "stderr": ""
  },
  {
@@ -1843,7 +1843,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "560dc048450d214e871f03422e6ab94b790fea2c66030ec2e1d6f2ce872db3eb",
+  "stdoutSha256": "d9282e8545b3bfdfc0dfe9d5d3fab0b303fad494e6fb85a353a3629a90cef280",
   "stderr": ""
  },
  {
@@ -1857,7 +1857,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "f0184c592d28deef327e231c438dda082a000678973632250ab322f662b53dfc",
+  "stdoutSha256": "0aa07ba521bf27f22e92755b68980c5558f43e024dcb4c9ca1ea15800f75ee87",
   "stderr": ""
  },
  {
@@ -1871,7 +1871,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "6676bd64dade266ad619dfcc954bf837d7b8474519b06d51c81b886ccd35aea1",
+  "stdoutSha256": "37bb92ff34fa696da4c2440e8a0616084b5190c96ce806a3d9d6672e48cf567b",
   "stderr": ""
  },
  {
@@ -1885,7 +1885,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "f4f4290ff4a6fd6fccd430693241adf46d56ed9c7ca84815e90800186d6d4dd8",
+  "stdoutSha256": "59ef19520075136a3892f02cbc9448dac566a9d6c0e7d534ea58a83da206aaa6",
   "stderr": ""
  },
  {
@@ -1899,7 +1899,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "d1d4fe55b91d6e3005f514ede3c7a88fce667ba23291d013c8c91a06e26b3328",
+  "stdoutSha256": "6297885f39abc0ce60cf339df60a035600c3178c1ddbb040ee5f3ca1cc677cf3",
   "stderr": ""
  },
  {
@@ -1913,7 +1913,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "7ebd154ca8f7ed12d779037a3ca969737ba316d3ff729ac2e8e3f9b9e159b0a4",
+  "stdoutSha256": "a86ec19388a35a27490a55e6cb5b0347f2b8d38005abf9ee343cf7b79b82c97b",
   "stderr": ""
  },
  {
@@ -1927,7 +1927,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "126a5fbd70b04a7b362cc4daa260f557d049db01b0a52be16e09cabea322f8fa",
+  "stdoutSha256": "1445d05c00409efaebc74d93eee30853319ad77db4d169430133fca442c615a2",
   "stderr": ""
  },
  {
@@ -1941,7 +1941,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "126a5fbd70b04a7b362cc4daa260f557d049db01b0a52be16e09cabea322f8fa",
+  "stdoutSha256": "1445d05c00409efaebc74d93eee30853319ad77db4d169430133fca442c615a2",
   "stderr": ""
  },
  {
@@ -1955,7 +1955,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "126a5fbd70b04a7b362cc4daa260f557d049db01b0a52be16e09cabea322f8fa",
+  "stdoutSha256": "1445d05c00409efaebc74d93eee30853319ad77db4d169430133fca442c615a2",
   "stderr": ""
  },
  {
@@ -1969,7 +1969,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "32f1cfe2e9a443ca96ceff7a3af6be5720c2e79495e5636fb60fb52ec31810fc",
+  "stdoutSha256": "14d27a72c3363fef93ba7e1fadae7440a0e5ad1faa0204ef8de3490907e2548d",
   "stderr": ""
  },
  {
@@ -1983,7 +1983,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "62ff2b3b3d834008c3f2e2024083eeafc8918ecb6d0c7fbd30428842df0f3b2d",
+  "stdoutSha256": "e11f1cdb2f9eddc369938725a5764672a213f7444a19462ba35073c96ce956ab",
   "stderr": ""
  },
  {
@@ -1997,7 +1997,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "d8f197a286ff378defec64a02c50e85b0273eee24398a02b1290678889dca126",
+  "stdoutSha256": "13d08b8bc920f154a1b82680a204fdb1640322fa47334335e41b5c796255ffb9",
   "stderr": ""
  },
  {
@@ -2128,11 +2128,11 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"file\": \".atlas/explorer.html\",\n  \"bytes\": 727846,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 26,\n    \"entities\": 26,\n    \"relationships\": 21,\n    \"claims\": 7\n  },\n  \"gaps\": 6,\n  \"sourceLinks\": 1,\n  \"evidenceText\": {\n    \"fetched\": 24,\n    \"stale\": 0,\n    \"withheld\": 0,\n    \"inaccessible\": 2,\n    \"skipped\": 0\n  }\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"file\": \".atlas/explorer.html\",\n  \"bytes\": 728664,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 26,\n    \"entities\": 26,\n    \"relationships\": 21,\n    \"claims\": 7\n  },\n  \"gaps\": 6,\n  \"sourceLinks\": 1,\n  \"evidenceText\": {\n    \"fetched\": 24,\n    \"stale\": 0,\n    \"withheld\": 0,\n    \"inaccessible\": 2,\n    \"skipped\": 0\n  }\n}\n",
   "stderr": "",
   "written": {
    "path": ".atlas/explorer.html",
-   "sha256": "9f072018929e5d50a192da372bd80e7341a6f3f2b73b43e10859edb77427fc51"
+   "sha256": "1718ee5d7adb839301636accfee4682bdc592008c6de136f657fae5ce9e15223"
   }
  },
  {
@@ -2147,7 +2147,7 @@
   "stderr": "",
   "written": {
    "path": ".atlas/explorer.html",
-   "sha256": "9f072018929e5d50a192da372bd80e7341a6f3f2b73b43e10859edb77427fc51"
+   "sha256": "1718ee5d7adb839301636accfee4682bdc592008c6de136f657fae5ce9e15223"
   }
  },
  {
@@ -2161,11 +2161,11 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"file\": \"quoted.html\",\n  \"bytes\": 727797,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 26,\n    \"entities\": 26,\n    \"relationships\": 21,\n    \"claims\": 7\n  },\n  \"gaps\": 6,\n  \"sourceLinks\": 0,\n  \"evidenceText\": {\n    \"fetched\": 24,\n    \"stale\": 0,\n    \"withheld\": 0,\n    \"inaccessible\": 2,\n    \"skipped\": 0\n  }\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"file\": \"quoted.html\",\n  \"bytes\": 728615,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 26,\n    \"entities\": 26,\n    \"relationships\": 21,\n    \"claims\": 7\n  },\n  \"gaps\": 6,\n  \"sourceLinks\": 0,\n  \"evidenceText\": {\n    \"fetched\": 24,\n    \"stale\": 0,\n    \"withheld\": 0,\n    \"inaccessible\": 2,\n    \"skipped\": 0\n  }\n}\n",
   "stderr": "",
   "written": {
    "path": "quoted.html",
-   "sha256": "d017ee6c337b8c47dbb90de2a911fd3e00676a3a6109c63edfbf968de9b10367"
+   "sha256": "6ef8a21e968b03d05092fddf89c5a8899cb3202311af768dbddec9c475c5a313"
   }
  },
  {
@@ -2182,7 +2182,7 @@
   "stderr": "",
   "written": {
    "path": "quoted.html",
-   "sha256": "bd0c66f93e1a3b5a019382855ceda6067b369927e7dcd47f3102aa32e8cd463c"
+   "sha256": "cddc0a4fc52baed978ef4398cac7c98560f043461a863dff67a8ab67375989cb"
   }
  },
  {
@@ -2239,11 +2239,11 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"file\": \".atlas/explorer.html\",\n  \"bytes\": 727876,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 26,\n    \"entities\": 26,\n    \"relationships\": 21,\n    \"claims\": 7\n  },\n  \"gaps\": 6,\n  \"sourceLinks\": 1,\n  \"evidenceText\": {\n    \"fetched\": 23,\n    \"stale\": 1,\n    \"withheld\": 0,\n    \"inaccessible\": 2,\n    \"skipped\": 0\n  }\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"file\": \".atlas/explorer.html\",\n  \"bytes\": 728694,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 26,\n    \"entities\": 26,\n    \"relationships\": 21,\n    \"claims\": 7\n  },\n  \"gaps\": 6,\n  \"sourceLinks\": 1,\n  \"evidenceText\": {\n    \"fetched\": 23,\n    \"stale\": 1,\n    \"withheld\": 0,\n    \"inaccessible\": 2,\n    \"skipped\": 0\n  }\n}\n",
   "stderr": "",
   "written": {
    "path": ".atlas/explorer.html",
-   "sha256": "53b1d36531f7df57cc44ec071b03f743ae7f3a44b74c6e7928a16be647bccdeb"
+   "sha256": "fad964b72a74dcc75f8ba2eea5d53a53cf51cbaed91b3448df32a87595ed045d"
   }
  },
  {

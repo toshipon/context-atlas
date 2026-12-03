@@ -685,6 +685,11 @@ export interface AuditJson {
    * be checked (ADR 0183). `from` is what the comment says, `to` the value. Absent when none is.
    */
   readonly atOdds?: readonly StaleReasonJson[];
+  /**
+   * How many comments next to a flag read as neither on nor off, or as both, and were not checked
+   * against its value (the ninth interviews). Absent when none is.
+   */
+  readonly commentsNotRead?: number;
   readonly items: readonly AuditItemJson[];
 }
 

@@ -332,6 +332,8 @@ export const en = {
       'Comments next to a value that may no longer say what the value is: a value that changed while the comment did not, and a comment that reads as the other of the value now (to check). Setting the value back or writing the comment again takes it off the list.',
     staleReasonRow: (setting: string, from: string, to: string): string =>
       `${setting}: the value changed ${from} → ${to} and the comment next to it did not.`,
+    commentsNotRead: (count: number): string =>
+      `${n(count)} comments next to a flag read as neither on nor off and were not checked.`,
     atOddsRow: (setting: string, from: string, to: string): string =>
       `To check: the comment next to ${setting} reads as ${from}, and the value is ${to}.`,
     decided: 'Decided',

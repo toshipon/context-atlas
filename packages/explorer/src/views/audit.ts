@@ -603,7 +603,8 @@ function reasonsSection(lookup: Lookup, audit: AuditJson): Child {
   const { words } = lookup;
   const stale = audit.lastRun?.staleReasons ?? [];
   const odds = audit.atOdds ?? [];
-  if (stale.length + odds.length === 0) return null;
+  const unread = audit.commentsNotRead ?? 0;
+  if (stale.length + odds.length === 0 && unread === 0) return null;
   const reasonRow = (claimId: string, said: string): Child => {
     const record = recordOf(lookup, claimId);
     return h(
@@ -621,6 +622,12 @@ function reasonsSection(lookup: Lookup, audit: AuditJson): Child {
       reasonRow(reason.claimId, words.audit.staleReasonRow(reason.setting, reason.from, reason.to)),
     ),
     odds.map((odd) => reasonRow(odd.claimId, words.audit.atOddsRow(odd.setting, odd.from, odd.to))),
+    unread > 0 &&
+      h(
+        'p',
+        { class: 'notice', 'data-comments-not-read': unread },
+        words.audit.commentsNotRead(unread),
+      ),
   );
 }
 

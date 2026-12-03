@@ -90,4 +90,7 @@ topics, and wiki pages carry topic and standing facts without raising sentence c
 decision 9, takes a word that is a part of a name of code, on a line that gives no value, for no
 reason to withhold the text: the call of `key_vault_secret` in `infra/env/dev/main.tf`, whose lines
 name the module and pass `var.api_key_reference`, is sent: 79,945 tokens, 52,248 of them in the
-components, the same 38 explanations.
+components, the same 38 explanations. The ninth interviews tell every prompt that the family of a component
+and the kind of a part are words of atlas, to be said in the language written in: one rule of about
+57 tokens in each of the 38 prompts, 82,111 tokens, 53,844 of them in the components (28 prompts),
+the same 38 explanations.

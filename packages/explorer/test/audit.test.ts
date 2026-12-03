@@ -464,6 +464,21 @@ describe('the reasons that may be out of date', () => {
       (element) => element.attrs['data-reason-record'] !== undefined,
     );
     expect(rows.map((one) => one.attrs['data-reason-record'])).toEqual([stale, odd]);
+    // The comments next to a flag that were not read as on or off are counted (the ninth
+    // interviews), with no section of their own.
+    const unread = pageView(
+      createLookup(
+        {
+          ...listed,
+          audit: { ...listed.audit, items: listed.audit?.items ?? [], commentsNotRead: 3 },
+        },
+        'ja',
+      ),
+      { page: 'audit' },
+    );
+    expect(textOf(unread)).toContain(
+      'オンともオフとも読めなかったフラグのコメントが 3 件あり、確かめていません。',
+    );
     // Nothing to list, no section.
     const none = pageView(createLookup(built, 'ja'), { page: 'audit' });
     expect(

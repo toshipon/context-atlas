@@ -323,6 +323,85 @@ var impactCommand = command{
 	},
 }
 
+// impactGapsSaid is the JSON of an impact with what each of its gaps is said in a sentence, in the
+// words given, beside the ID of its record.
+func impactGapsSaid(data jsonx.Object, opened *openedIndex, words recordWords) jsonx.Object {
+	gaps, _ := data.Get("gaps")
+	list, _ := gaps.([]any)
+	if len(list) == 0 {
+		return data
+	}
+	claims := map[string]*core.Claim{}
+	for i := range opened.index.Claims {
+		claims[opened.index.Claims[i].ID] = &opened.index.Claims[i]
+	}
+	edges := map[string]*core.Relationship{}
+	for i := range opened.index.Relationships {
+		edges[opened.index.Relationships[i].ID] = &opened.index.Relationships[i]
+	}
+	said := make([]any, len(list))
+	for i, item := range list {
+		gap, _ := item.(jsonx.Object)
+		if record, ok := item.(core.Gap); ok {
+			gap, _ = record.JSON().(jsonx.Object)
+		}
+		id, _ := gap.Get("recordId")
+		text := ""
+		switch recordID, _ := id.(string); {
+		case claims[recordID] != nil:
+			text = words.claim(claims[recordID])
+		case edges[recordID] != nil:
+			edge := edges[recordID]
+			text = impactLabel(opened.graph, edge.From) + " " + relationshipWords(edge.Type) + " " + impactLabel(opened.graph, edge.To)
+			if words.japanese {
+				text = japaneseLine(text)
+			}
+		case opened.graph.Entity(recordID) != nil:
+			text = impactLabel(opened.graph, recordID)
+		}
+		out := slices.Clone(gap)
+		if text != "" {
+			if at := slices.IndexFunc(out, func(member jsonx.Member) bool { return member.Key == "said" }); at >= 0 {
+				out[at].Value = text
+			} else {
+				out = append(out, jsonx.Member{Key: "said", Value: text})
+			}
+		}
+		said[i] = out
+	}
+	out := slices.Clone(data)
+	for i := range out {
+		if out[i].Key == "gaps" {
+			out[i].Value = said
+		}
+	}
+	return out
+}
+
+// impactInJapanese is the JSON of an impact as a server started with --lang ja returns it: what
+// to run to resolve each reason, and what each gap is, in Japanese (the ninth interviews).
+func impactInJapanese(data jsonx.Object, opened *openedIndex) jsonx.Object {
+	out := impactGapsSaid(data, opened, recordWords{japanese: true, graph: opened.graph})
+	for i := range out {
+		if out[i].Key != "incomplete" {
+			continue
+		}
+		reasons, _ := out[i].Value.([]any)
+		said := make([]any, len(reasons))
+		for j, item := range reasons {
+			reason := slices.Clone(item.(jsonx.Object))
+			for k := range reason {
+				if text, ok := reason[k].Value.(string); ok && reason[k].Key == "resolve" {
+					reason[k].Value = strings.TrimPrefix(japaneseLine("    To resolve: "+text), "    解消するには：")
+				}
+			}
+			said[j] = reason
+		}
+		out[i].Value = said
+	}
+	return out
+}
+
 // atMostOf is the impact with the limits it hit at their most, and the options that ask for it;
 // nil when no limit cut it that can be raised (the ninth interviews).
 func atMostOf(opened *openedIndex, impact *query.Impact) (*query.Impact, string) {
@@ -355,6 +434,8 @@ func analysedImpact(p *project, opened *openedIndex, request query.ImpactRequest
 // module from a remote repository.
 func impactJSON(opened *openedIndex, impact *query.Impact, uses []constantUse, first []query.FirstTest) jsonx.Object {
 	data := impact.JSON().(jsonx.Object)
+	// What each gap is, in a sentence, beside its ID (the ninth interviews).
+	data = impactGapsSaid(data, opened, recordWords{graph: opened.graph})
 	// The lines of its file that name a constant (the eighth interviews).
 	if uses != nil {
 		data = append(data, jsonx.Member{Key: "usedAt", Value: usagesJSON(uses)})

@@ -294,6 +294,8 @@ export const ja: Words = {
       '値の横のコメントが、いまの値とずれているかもしれないものです。値が変わってコメントが変わっていないもの、コメントの言う値といまの値が逆のもの（要確認）を挙げます。値を戻すか、コメントを書き直すと消えます。',
     staleReasonRow: (setting: string, from: string, to: string): string =>
       `${setting}：値が ${from} → ${to} に変わり、横のコメントは変わっていません。`,
+    commentsNotRead: (count: number): string =>
+      `オンともオフとも読めなかったフラグのコメントが ${n(count)} 件あり、確かめていません。`,
     atOddsRow: (setting: string, from: string, to: string): string =>
       `要確認：${setting} の横のコメントは ${from} と読めますが、値は ${to} です。`,
     decided: '決定',

@@ -59,6 +59,38 @@ type Server struct {
 	Tools        []Tool
 	// What the server says of a tool it does not have; English when empty.
 	NoSuchTool string
+	// What the server says of a message it refuses (NotJSON, NoSuchMethod, …) in the language of
+	// the run, by what it says in English; English where it holds none.
+	Say map[string]string
+}
+
+// What the server says of a message it refuses, in English.
+const (
+	MessageTooLong = "The message is longer than the server reads"
+	NotJSON        = "The message is not valid JSON"
+	NotOneObject   = "A message must be one JSON object; batches are not supported"
+	BadID          = "The ID of a request must be a string or a number"
+	NotARequest    = `A request needs "jsonrpc": "2.0" and a method`
+	NoSuchMethod   = "This server has no such method. It serves initialize, ping, tools/list and tools/call."
+)
+
+// said is a response with the message of its error in the language of the run.
+func (s *Server) said(response jsonx.Object) jsonx.Object {
+	problem, failed := response.Get("error")
+	described, ok := problem.(jsonx.Object)
+	if !failed || !ok {
+		return response
+	}
+	message, _ := described.Get("message")
+	text, _ := message.(string)
+	if localized, known := s.Say[text]; known {
+		for i := range described {
+			if described[i].Key == "message" {
+				described[i].Value = localized
+			}
+		}
+	}
+	return response
 }
 
 // readOnly is what every tool declares: it changes nothing, repeating it changes nothing, and
@@ -108,7 +140,7 @@ func (s *Server) Serve(in io.Reader, out io.Writer) error {
 		var response jsonx.Object
 		switch {
 		case tooLong:
-			response = errorResponse(nil, failure{parseError, "The message is longer than the server reads", nil})
+			response = errorResponse(nil, failure{parseError, MessageTooLong, nil})
 		case len(line) == 0:
 			continue
 		default:
@@ -117,7 +149,7 @@ func (s *Server) Serve(in io.Reader, out io.Writer) error {
 		if response == nil {
 			continue
 		}
-		if _, err := io.WriteString(out, jsonx.Stringify(response, 0)+"\n"); err != nil {
+		if _, err := io.WriteString(out, jsonx.Stringify(s.said(response), 0)+"\n"); err != nil {
 			return err
 		}
 	}
@@ -139,11 +171,11 @@ func errorResponse(id any, problem failure) jsonx.Object {
 func (s *Server) handle(line string) jsonx.Object {
 	parsed, err := jsonx.Parse(line)
 	if err != nil {
-		return errorResponse(nil, failure{parseError, "The message is not valid JSON", nil})
+		return errorResponse(nil, failure{parseError, NotJSON, nil})
 	}
 	message, isObject := parsed.(jsonx.Object)
 	if !isObject {
-		return errorResponse(nil, failure{invalidRequest, "A message must be one JSON object; batches are not supported", nil})
+		return errorResponse(nil, failure{invalidRequest, NotOneObject, nil})
 	}
 	// An answer to a request this server never makes.
 	if message.Has("result") || message.Has("error") {
@@ -157,13 +189,13 @@ func (s *Server) handle(line string) jsonx.Object {
 	switch id.(type) {
 	case string, float64:
 	default:
-		return errorResponse(nil, failure{invalidRequest, "The ID of a request must be a string or a number", nil})
+		return errorResponse(nil, failure{invalidRequest, BadID, nil})
 	}
 	version, _ := message.Get("jsonrpc")
 	name, _ := message.Get("method")
 	method, named := name.(string)
 	if version != "2.0" || !named {
-		return errorResponse(id, failure{invalidRequest, `A request needs "jsonrpc": "2.0" and a method`, nil})
+		return errorResponse(id, failure{invalidRequest, NotARequest, nil})
 	}
 	params, _ := message.Get("params")
 	result, problem := s.answer(method, params)
@@ -207,7 +239,7 @@ func (s *Server) answer(method string, params any) (jsonx.Object, *failure) {
 	case "tools/call":
 		return s.call(given)
 	}
-	return nil, &failure{methodNotFound, "This server has no such method. It serves initialize, ping, tools/list and tools/call.", nil}
+	return nil, &failure{methodNotFound, NoSuchMethod, nil}
 }
 
 func (s *Server) call(params jsonx.Object) (result jsonx.Object, problem *failure) {

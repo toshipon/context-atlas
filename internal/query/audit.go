@@ -156,13 +156,18 @@ func Audit(index *core.Index, graph *core.Graph, rules AuditRules, last *LastRun
 		}
 		out = append(out, jsonx.Member{Key: "lastRun", Value: run})
 	}
-	// The comments that say the other of their value, to be checked (the eighth interviews).
-	if odds := CommentsAtOdds(index, graph); len(odds) > 0 {
+	// The comments that say the other of their value, to be checked (the eighth interviews), and
+	// how many comments next to a flag were not read as on or off (the ninth interviews).
+	odds, unread := CommentsOnFlags(index, graph)
+	if len(odds) > 0 {
 		listed := make([]any, len(odds))
 		for i, odd := range odds {
 			listed[i] = odd.StaleJSON()
 		}
 		out = append(out, jsonx.Member{Key: "atOdds", Value: listed})
+	}
+	if unread > 0 {
+		out = append(out, jsonx.Member{Key: "commentsNotRead", Value: unread})
 	}
 	return append(out, jsonx.Member{Key: "items", Value: items})
 }

@@ -339,6 +339,9 @@ func answer(tool agentTool, directory string, io IO, given jsonx.Object, among *
 	if failure != nil {
 		return failed(failure)
 	}
+	if lang == "ja" && tool.name == "impact" {
+		data = impactInJapanese(data, index)
+	}
 	return mcp.Result{Text: result(tool, lang, opening(tool.document), reading, named(data))}
 }
 
@@ -547,6 +550,7 @@ var mcpCommand = command{
 		if lang == "ja" {
 			server.Instructions = serverInstructionsJa
 			server.NoSuchTool = noSuchToolJa
+			server.Say = protocolWordsJa
 		}
 		if in.arguments.flags["projects"] {
 			_, byName := in.arguments.value("project")

@@ -221,9 +221,12 @@ func TestTheSummarizePlanOfTheModuleInstancesFixture(t *testing.T) {
 	// that is a part of a name of code on a line that gives no value for no reason: the call of
 	// key_vault_secret (`source = "../../modules/key_vault_secret"`, `api_key_reference =
 	// var.api_key_reference`) is sent, 128 tokens more, all in the components (79,945 and 52,248).
+	// The ninth interviews tell every prompt to say the family of a component and the kind of a
+	// part in the language written in: about 57 tokens in each of the 38 prompts, 2,166 more
+	// (82,111), 1,596 of them in the 28 components (53,844).
 	same(t, "the plan of the module-instances fixture", measured, planMeasured{
 		Tasks: map[string]int{"project": 1, "architecture": 1, "environments": 1, "pointers": 1, "component": 28, "wiki-page": 4, "wiki-section": 2},
-		Asked: 38, Tokens: 79945, ComponentTokens: 52248,
+		Asked: 38, Tokens: 82111, ComponentTokens: 53844,
 	})
 
 	// Too small a budget for everything.

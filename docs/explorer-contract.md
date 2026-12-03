@@ -553,7 +553,8 @@ value that changed while the comment did not), `setting`, `from` (the value it w
 value now), said beside that reason on the page of a setting, in the comparison of environments and on page 6 of
 the wiki, and listed with `atOdds` in the section of `#/gaps` of reasons that may be out of date), `atOdds`
 when a comment next to a flag reads as the other of its value (`claimId` of the comment, `setting`, `from` what
-the comment reads as, `to` the value; to be checked, ADR 0183) and `items`, each a conflict, proposal or unknown
+the comment reads as, `to` the value; to be checked, ADR 0183), `commentsNotRead` when some comment next to a
+flag reads as neither on nor off, or as both, and was not checked (how many; the ninth interviews), and `items`, each a conflict, proposal or unknown
 (`kind`) by `recordId`, with `decisions` (decision entities of status `confirmed_decision` among what it is about
 and what one relationship connects to it; of a decision record, only what it names), `openIssues` (issue entities among the same whose recorded state
 is not closed), `evidence` (the IDs it cites) and, of an unknown, `fillable` (false when it is

@@ -277,6 +277,7 @@ var explanationRules = []string{
 	"Say only what the cited lines say. If the excerpts do not say why, do not give a reason. Do not guess what is not there.",
 	"Say that one part reaches, calls, sends to, uses or connects to another only where the `facts` list an arrow or a relationship between the two, or one cited line names both; never describe the way a request takes through parts that nothing connects.",
 	"The `facts` come from records of the index. Use them to choose what to explain; cite an excerpt for every sentence all the same.",
+	"The family of a component and the kind of a part in the `facts` are words of atlas, not of the excerpts: say it in the language you write in (コンテナ, データベース in Japanese), and never put it after a name in parentheses as it is.",
 	"Where excerpts disagree about what the project is or does now, follow the later one: a decision record over the status a README gives, a record of a higher number or a later date over an earlier one (`facts.decisions` lists the latest decisions). Never repeat what a project said of itself at one time (work in progress, not yet, nothing is called, nothing is published) when another excerpt or a later decision says otherwise; when you cannot tell which is later, say that the excerpts disagree.",
 	"What you write is shown as a generated summary, an inference, next to the lines it cites. It is never recorded as a fact.",
 }

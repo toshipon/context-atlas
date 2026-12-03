@@ -241,11 +241,11 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"file\": \".atlas/explorer.html\",\n  \"bytes\": 815788,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 78,\n    \"entities\": 73,\n    \"relationships\": 88,\n    \"claims\": 49\n  },\n  \"gaps\": 12,\n  \"sourceLinks\": 1,\n  \"evidenceText\": null\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"file\": \".atlas/explorer.html\",\n  \"bytes\": 816606,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 78,\n    \"entities\": 73,\n    \"relationships\": 88,\n    \"claims\": 49\n  },\n  \"gaps\": 12,\n  \"sourceLinks\": 1,\n  \"evidenceText\": null\n}\n",
   "stderr": "",
   "written": {
    "path": ".atlas/explorer.html",
-   "sha256": "1149de3b07b58f67a2d059df9c0b8ec65e96eabd67509bb1bb141f271ea91e55"
+   "sha256": "b3072e99cc7860aec8081ed7f0285a8a224f5a388c67a39252a9e901ec6292d1"
   }
  },
  {
@@ -259,7 +259,7 @@
   "stderr": "",
   "written": {
    "path": ".atlas/explorer.html",
-   "sha256": "1149de3b07b58f67a2d059df9c0b8ec65e96eabd67509bb1bb141f271ea91e55"
+   "sha256": "b3072e99cc7860aec8081ed7f0285a8a224f5a388c67a39252a9e901ec6292d1"
   }
  },
  {
@@ -272,11 +272,11 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"file\": \"shared/atlas.html\",\n  \"bytes\": 815746,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 78,\n    \"entities\": 73,\n    \"relationships\": 88,\n    \"claims\": 49\n  },\n  \"gaps\": 12,\n  \"sourceLinks\": 0,\n  \"evidenceText\": null\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"file\": \"shared/atlas.html\",\n  \"bytes\": 816564,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 78,\n    \"entities\": 73,\n    \"relationships\": 88,\n    \"claims\": 49\n  },\n  \"gaps\": 12,\n  \"sourceLinks\": 0,\n  \"evidenceText\": null\n}\n",
   "stderr": "",
   "written": {
    "path": "shared/atlas.html",
-   "sha256": "f709f804b6094b474598311fefad5a05a55749e146a6c49f5faaf48b56a483fb"
+   "sha256": "b5d55bc179896ed38d50e7a82ec5352617edee674cae5c7d607e39bc68f3b2fc"
   }
  },
  {
@@ -292,7 +292,7 @@
   "stderr": "",
   "written": {
    "path": "shared/atlas.html",
-   "sha256": "b226149f70c93f44b5d490ba8cab8c3747435764beb526eb30ed09b107a940f9"
+   "sha256": "3efb0dfa98076d93fd5341a1b65fea2e9ef04fe35e5bc111f5589fa416c63add"
   }
  },
  {
@@ -1137,7 +1137,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"config:infra/aws_db_instance.orders/backup_retention_period\",\n    \"type\": \"configuration\",\n    \"name\": \"backup_retention_period\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 3,\n    \"conflict\": 1\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": [\n      \"file:docs/runbook.md\",\n      \"issue:ORD-42\",\n      \"issue:ORD-57\"\n    ]\n  },\n  \"conflicts\": [\n    \"claim:config:infra/aws_db_instance.orders/backup_retention_period/conflict/file:docs/runbook.md/7\"\n  ],\n  \"dependents\": [\n    {\n      \"id\": \"file:docs/runbook.md\",\n      \"type\": \"code:file\",\n      \"name\": \"docs/runbook.md\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:20/file:docs/runbook.md/contradicts/config:infra/aws_db_instance.orders/backup_retention_period\",\n          \"type\": \"contradicts\",\n          \"status\": \"conflict\",\n          \"to\": \"config:infra/aws_db_instance.orders/backup_retention_period\"\n        }\n      ]\n    },\n    {\n      \"id\": \"issue:ORD-42\",\n      \"type\": \"issue\",\n      \"name\": \"ORD-42\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:12/issue:ORD-42/affects/config:infra/aws_db_instance.orders/backup_retention_period\",\n          \"type\": \"affects\",\n          \"status\": \"inference\",\n          \"to\": \"config:infra/aws_db_instance.orders/backup_retention_period\"\n        }\n      ]\n    },\n    {\n      \"id\": \"issue:ORD-57\",\n      \"type\": \"issue\",\n      \"name\": \"ORD-57\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:12/issue:ORD-57/affects/config:infra/aws_db_instance.orders/backup_retention_period\",\n          \"type\": \"affects\",\n          \"status\": \"proposal\",\n          \"to\": \"config:infra/aws_db_instance.orders/backup_retention_period\"\n        }\n      ]\n    }\n  ],\n  \"gaps\": [\n    {\n      \"kind\": \"conflict\",\n      \"recordId\": \"claim:config:infra/aws_db_instance.orders/backup_retention_period/conflict/file:docs/runbook.md/7\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:docs/runbook.md/imports-not-analysed\"\n    }\n  ],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": false,\n  \"incomplete\": [\n    {\n      \"reason\": \"gap\",\n      \"detail\": \"claim:config:infra/aws_db_instance.orders/backup_retention_period/conflict/file:docs/runbook.md/7, claim:file:docs/runbook.md/imports-not-analysed\",\n      \"resolve\": \"atlas inspect <id> on each, and record what is unknown or disputed in the sources\"\n    }\n  ],\n  \"bearing\": {\n    \"decisions\": [\n      \"decision:adr-0003\"\n    ],\n    \"tickets\": [],\n    \"proposals\": [\n      \"issue:ORD-57\"\n    ],\n    \"conflicts\": [\n      \"claim:config:infra/aws_db_instance.orders/backup_retention_period/conflict/file:docs/runbook.md/7\"\n    ]\n  }\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"config:infra/aws_db_instance.orders/backup_retention_period\",\n    \"type\": \"configuration\",\n    \"name\": \"backup_retention_period\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 3,\n    \"conflict\": 1\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": [\n      \"file:docs/runbook.md\",\n      \"issue:ORD-42\",\n      \"issue:ORD-57\"\n    ]\n  },\n  \"conflicts\": [\n    \"claim:config:infra/aws_db_instance.orders/backup_retention_period/conflict/file:docs/runbook.md/7\"\n  ],\n  \"dependents\": [\n    {\n      \"id\": \"file:docs/runbook.md\",\n      \"type\": \"code:file\",\n      \"name\": \"docs/runbook.md\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:20/file:docs/runbook.md/contradicts/config:infra/aws_db_instance.orders/backup_retention_period\",\n          \"type\": \"contradicts\",\n          \"status\": \"conflict\",\n          \"to\": \"config:infra/aws_db_instance.orders/backup_retention_period\"\n        }\n      ]\n    },\n    {\n      \"id\": \"issue:ORD-42\",\n      \"type\": \"issue\",\n      \"name\": \"ORD-42\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:12/issue:ORD-42/affects/config:infra/aws_db_instance.orders/backup_retention_period\",\n          \"type\": \"affects\",\n          \"status\": \"inference\",\n          \"to\": \"config:infra/aws_db_instance.orders/backup_retention_period\"\n        }\n      ]\n    },\n    {\n      \"id\": \"issue:ORD-57\",\n      \"type\": \"issue\",\n      \"name\": \"ORD-57\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:12/issue:ORD-57/affects/config:infra/aws_db_instance.orders/backup_retention_period\",\n          \"type\": \"affects\",\n          \"status\": \"proposal\",\n          \"to\": \"config:infra/aws_db_instance.orders/backup_retention_period\"\n        }\n      ]\n    }\n  ],\n  \"gaps\": [\n    {\n      \"kind\": \"conflict\",\n      \"recordId\": \"claim:config:infra/aws_db_instance.orders/backup_retention_period/conflict/file:docs/runbook.md/7\",\n      \"said\": \"docs/runbook.md says 7 days at line 5; the configuration sets 14.\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:docs/runbook.md/imports-not-analysed\",\n      \"said\": \"The imports of docs/runbook.md were not analysed: no import extractor covers it.\"\n    }\n  ],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": false,\n  \"incomplete\": [\n    {\n      \"reason\": \"gap\",\n      \"detail\": \"claim:config:infra/aws_db_instance.orders/backup_retention_period/conflict/file:docs/runbook.md/7, claim:file:docs/runbook.md/imports-not-analysed\",\n      \"resolve\": \"atlas inspect <id> on each, and record what is unknown or disputed in the sources\"\n    }\n  ],\n  \"bearing\": {\n    \"decisions\": [\n      \"decision:adr-0003\"\n    ],\n    \"tickets\": [],\n    \"proposals\": [\n      \"issue:ORD-57\"\n    ],\n    \"conflicts\": [\n      \"claim:config:infra/aws_db_instance.orders/backup_retention_period/conflict/file:docs/runbook.md/7\"\n    ]\n  }\n}\n",
   "stderr": ""
  },
  {
@@ -1463,7 +1463,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "da67af73da07869a9f67de0272daf7bd383c353d5dde69f2859735f5e5d54e1d",
+  "stdoutSha256": "bf514e05eb9f686328ca72ed70fefe2c02a05c61865d3ff7dbcee95b7f089a10",
   "stderr": ""
  },
  {
@@ -1751,7 +1751,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "8d8a2651a06b5a9721aa930e9c422cb480c2445dd5a83a40711c4f37b527442b",
+  "stdoutSha256": "ef71fa4f9af3a2abca2fa365e32ebfb23195bdd8261fc0887b518673e79ac730",
   "stderr": ""
  },
  {
@@ -1823,7 +1823,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "2e976791ebb20b2b9a1ea431cf7dde7afa72c5d352c0ecaf66f05b58169b8206",
+  "stdoutSha256": "57ceca1b231aab9df7cc9d379b51ed45fdcff7e02850c890bb5eb172ecf5b2c6",
   "stderr": ""
  },
  {
@@ -1847,7 +1847,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "65b3b4711247ae74e8c7558bd74fd2c40156203f7f03efac5cb7f634122a19bd",
+  "stdoutSha256": "6faf99c65bdebf97ea1bba506bfc91ee6044596db926706654501a144d0b8113",
   "stderr": ""
  },
  {
@@ -1871,7 +1871,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "4d43e29da14d049faf5626030fbef54fe4fc55b1fefe4efa1d0406c31d46b0e1",
+  "stdoutSha256": "3f48da872c1dbd7607f7b814394e9bfcf11e9fd50efab3a0a229c6698f6c4a10",
   "stderr": ""
  },
  {
@@ -1895,7 +1895,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "044edb20b9205923b3aa9b70134ba9148f91731bdebeb2a738ba120b008a2c58",
+  "stdoutSha256": "81a26e8494dcfac7e80699c5692118a9d3e03c8a46ad1447e55c1adbdc64f5dc",
   "stderr": ""
  },
  {
@@ -1919,7 +1919,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "b35d16521146c6c9addd510e4cbbc6a9f334f078c740f1421291b2d194a20dbf",
+  "stdoutSha256": "ee5863bb50bbfb8790647c3126c7abf3816d2760a0729df7caf300c926b59ee4",
   "stderr": ""
  },
  {
@@ -1943,7 +1943,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "e4d851896d42c420d5e07b3f0085b2a39fae55d1a9d080dcd158d2389565c3c7",
+  "stdoutSha256": "a8472ce9dc9ba48f8bfec6001fa01531fee746cfcf269a30dcf0d82fdcc8c5a3",
   "stderr": ""
  },
  {
@@ -1967,7 +1967,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "7a08d72936c5d86225a281c7d474fef06721ce8f050f684711294279e9e0671a",
+  "stdoutSha256": "dadb2eb7a323309acec07dad54efb60cff9b923c3a42b669331a6ca2dee75511",
   "stderr": ""
  },
  {
@@ -1991,7 +1991,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "76c71d90993545d3c569eae3d2562b2d8d5a6ad5d30ced08b3185901dd526d47",
+  "stdoutSha256": "2f00d6d7bfcdb1342542f6bfbe1e41743b33045e09a6c8615ad3d114d11a6a6e",
   "stderr": ""
  },
  {
@@ -2015,7 +2015,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "31e752186c8348ea06774d2b767d0e6c1629c6f3c7997b4ea8331cdf72a1161e",
+  "stdoutSha256": "18ad12b12ca1cdc2a65d19cb3326ac5a371972c9667b26f21ec9762325926f2d",
   "stderr": ""
  },
  {
@@ -2039,7 +2039,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "87e72cfa5c0823d45dce5ac69523039ba074cf595fbad24edc2379ebbba53ff6",
+  "stdoutSha256": "b2c012b7ee4fa7428cb620c3a2bc752d0e98ff0ddd78b4a2795e57c3b50d373e",
   "stderr": ""
  },
  {
@@ -2063,7 +2063,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "d04ee6009e39374a3a40633c40b15a1839f28b0f76acf1a591d4cec7e061b6f6",
+  "stdoutSha256": "a3512fc4578d193fd0b5f5599d369427264cba573df72e19334b45b46e35ee73",
   "stderr": ""
  },
  {
@@ -2087,7 +2087,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "5c8fd06001e3bd62c74c5460b29ba0d9fab0a6e5c0e5f024a135c86435727e23",
+  "stdoutSha256": "88bedf1389b2d63f2f3d0d0abca543748906d2794f6a4a842dbc7a3b026a9501",
   "stderr": ""
  },
  {
@@ -2111,7 +2111,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "b9038dcef06cb247b6e42d2f382f26756a5c4f8f6730847a8b2c760114659d01",
+  "stdoutSha256": "e917ac267bf3d46cc3bc4e8d098ca4618ac5493504325bd1de30c8190a7f55e1",
   "stderr": ""
  },
  {
@@ -2135,7 +2135,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "fd516bfe89d4c7e6b98115189db9fd60ac68385ab6007f507ea3302d8cf277bb",
+  "stdoutSha256": "be326db63c041f51514092951aa36e2336bf08bb6818edc6f149365c34d663b8",
   "stderr": ""
  },
  {
@@ -2159,7 +2159,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "6469378ed471d9a65bd7afd99044cf447432e2eb1038ea36dbcbca39deac8a5b",
+  "stdoutSha256": "04cbddf3daeb53495f42c694058a40fb1ffd5308baffa2cced39f060526f107b",
   "stderr": ""
  },
  {
@@ -2183,7 +2183,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "b8f74101c3612b393f98a5b3aeabe17fe52c943867395819cb48627a93fc766a",
+  "stdoutSha256": "290a5119d9b913f3e03fbe134dcb7e9d356b507224b3c26ae37e80db73c46c4c",
   "stderr": ""
  },
  {
@@ -2207,7 +2207,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "528a61093e41d3bcbd21942c40414ce03750b49976cb240ba26b57434a1692ca",
+  "stdoutSha256": "e1b07dd27aff8463c8d86efba8eadba8437b77c5bf1631ef2ee2497ad2fe10d9",
   "stderr": ""
  },
  {
@@ -2231,7 +2231,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "80f8b269c5dd707adbeca5e66e9fc7ce54c2c53bebe8ea0a335f47232bed98b3",
+  "stdoutSha256": "242b4c1bf5d7b048ab8ea0d71ba99dda059ea5345f07f2cca535344cc77d54a0",
   "stderr": ""
  },
  {
@@ -2255,7 +2255,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "1afc5aa88a0e3c7b7c4a6823359a2f133042ccfe0e1a23e77d7c68a9a8910f1e",
+  "stdoutSha256": "d9c62791602c1d97ca1ddb656f01de2fe99007952cbbd7aec48c5083c3f73236",
   "stderr": ""
  },
  {
@@ -2279,7 +2279,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "c0afbda740e8fcb1ff1b63424dc2613c23342f157198bd31c9709d972f146357",
+  "stdoutSha256": "039d52add7125b48a831a0aeb89750d1551b7b615300dc71a750dd78490c2175",
   "stderr": ""
  },
  {
@@ -2303,7 +2303,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "2390e007cb40f36f8a7c45fa7d55a9c5d0e8b7c782ebaf13e9ffb7823759ea5c",
+  "stdoutSha256": "609fd6cf91ddd37618196b3fed0b4d75c410dc11d6d481f0fb4599aec76e83ec",
   "stderr": ""
  },
  {
@@ -2638,7 +2638,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "1c764c7859a8312e861188cacab5fc18377fcff70197ad0d1d75aad5fd965a9d",
+  "stdoutSha256": "831e9e7520ef41d695ac81795e2dfffa5bbd903ecedff8853bf944b724bdbd0a",
   "stderr": ""
  },
  {
@@ -2652,7 +2652,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "c8fa132c767e63bc5a3552a1e84801989046e3e43c742c4d04e4728e3ea6eb93",
+  "stdoutSha256": "11dd14ebc28da7a4af819cb7f40658b7708c9d9371087fbc759faa31b97f5bdc",
   "stderr": ""
  },
  {
@@ -3016,7 +3016,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "da67af73da07869a9f67de0272daf7bd383c353d5dde69f2859735f5e5d54e1d",
+  "stdoutSha256": "bf514e05eb9f686328ca72ed70fefe2c02a05c61865d3ff7dbcee95b7f089a10",
   "stderr": ""
  },
  {
@@ -3030,7 +3030,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "da67af73da07869a9f67de0272daf7bd383c353d5dde69f2859735f5e5d54e1d",
+  "stdoutSha256": "bf514e05eb9f686328ca72ed70fefe2c02a05c61865d3ff7dbcee95b7f089a10",
   "stderr": ""
  },
  {
@@ -3208,11 +3208,11 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"file\": \".atlas/explorer.html\",\n  \"bytes\": 833126,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 78,\n    \"entities\": 73,\n    \"relationships\": 88,\n    \"claims\": 49\n  },\n  \"gaps\": 12,\n  \"sourceLinks\": 1,\n  \"evidenceText\": {\n    \"fetched\": 78,\n    \"stale\": 0,\n    \"withheld\": 0,\n    \"inaccessible\": 0,\n    \"skipped\": 0\n  }\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"file\": \".atlas/explorer.html\",\n  \"bytes\": 833944,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 78,\n    \"entities\": 73,\n    \"relationships\": 88,\n    \"claims\": 49\n  },\n  \"gaps\": 12,\n  \"sourceLinks\": 1,\n  \"evidenceText\": {\n    \"fetched\": 78,\n    \"stale\": 0,\n    \"withheld\": 0,\n    \"inaccessible\": 0,\n    \"skipped\": 0\n  }\n}\n",
   "stderr": "",
   "written": {
    "path": ".atlas/explorer.html",
-   "sha256": "392e72069b74544fc9619922c406e4753ce42598e3676364e136bb0118081abe"
+   "sha256": "578d729984030375ab56128abe1a171b773f7b4e187f947414114a1f662dfe36"
   }
  },
  {
@@ -3227,7 +3227,7 @@
   "stderr": "",
   "written": {
    "path": ".atlas/explorer.html",
-   "sha256": "392e72069b74544fc9619922c406e4753ce42598e3676364e136bb0118081abe"
+   "sha256": "578d729984030375ab56128abe1a171b773f7b4e187f947414114a1f662dfe36"
   }
  },
  {
@@ -3241,11 +3241,11 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"file\": \"quoted.html\",\n  \"bytes\": 833084,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 78,\n    \"entities\": 73,\n    \"relationships\": 88,\n    \"claims\": 49\n  },\n  \"gaps\": 12,\n  \"sourceLinks\": 0,\n  \"evidenceText\": {\n    \"fetched\": 78,\n    \"stale\": 0,\n    \"withheld\": 0,\n    \"inaccessible\": 0,\n    \"skipped\": 0\n  }\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"file\": \"quoted.html\",\n  \"bytes\": 833902,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 78,\n    \"entities\": 73,\n    \"relationships\": 88,\n    \"claims\": 49\n  },\n  \"gaps\": 12,\n  \"sourceLinks\": 0,\n  \"evidenceText\": {\n    \"fetched\": 78,\n    \"stale\": 0,\n    \"withheld\": 0,\n    \"inaccessible\": 0,\n    \"skipped\": 0\n  }\n}\n",
   "stderr": "",
   "written": {
    "path": "quoted.html",
-   "sha256": "dd12c81dcca0961b0e77b9fff6b70b3ddc21a76e276bea55b0b58c3eae2bb427"
+   "sha256": "c4bb45b18352a350d3286f97052471d4d7f0027d677713c896457c346f392c8c"
   }
  },
  {
@@ -3262,7 +3262,7 @@
   "stderr": "",
   "written": {
    "path": "quoted.html",
-   "sha256": "7ae3b1a4ce63572ef657f8de947f20ae6af5ef26d0cb3199ffafcea7c1213743"
+   "sha256": "4a6c04482b1b28f789643ef4364bcd390f204445344b0a1cafa7a7f65dea96f1"
   }
  },
  {
@@ -3319,11 +3319,11 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"file\": \".atlas/explorer.html\",\n  \"bytes\": 833155,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 78,\n    \"entities\": 73,\n    \"relationships\": 88,\n    \"claims\": 49\n  },\n  \"gaps\": 12,\n  \"sourceLinks\": 1,\n  \"evidenceText\": {\n    \"fetched\": 77,\n    \"stale\": 1,\n    \"withheld\": 0,\n    \"inaccessible\": 0,\n    \"skipped\": 0\n  }\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"file\": \".atlas/explorer.html\",\n  \"bytes\": 833973,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 78,\n    \"entities\": 73,\n    \"relationships\": 88,\n    \"claims\": 49\n  },\n  \"gaps\": 12,\n  \"sourceLinks\": 1,\n  \"evidenceText\": {\n    \"fetched\": 77,\n    \"stale\": 1,\n    \"withheld\": 0,\n    \"inaccessible\": 0,\n    \"skipped\": 0\n  }\n}\n",
   "stderr": "",
   "written": {
    "path": ".atlas/explorer.html",
-   "sha256": "089c75081add7db4d73ca041f1228a12dec134946528bdb4275194fd291abee7"
+   "sha256": "4ed20bc1045f561a128722e6a4e7bef293fc2c747b9f576fe141c8c268703751"
   }
  },
  {

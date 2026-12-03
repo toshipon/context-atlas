@@ -248,6 +248,9 @@ func (c ValueChange) StaleJSON() any {
 var (
 	saysOn  = jstext.MustCompile(`(?:^|[^a-z])(?:on|enabled?|enables|true)(?:$|[^a-z])|オン|有効`, "i")
 	saysOff = jstext.MustCompile(`(?:^|[^a-z])(?:off|disabled?|disables|false)(?:$|[^a-z])|オフ|無効`, "i")
+	// What says a flag must be on, and what says it need not be (the ninth interviews).
+	saysNeeded    = jstext.MustCompile(`(?:^|[^a-z])(?:required|requires|must|mandatory|needed)(?:$|[^a-z])|必須|必要`, "i")
+	saysNotNeeded = jstext.MustCompile(`(?:^|[^a-z])(?:not|no longer|never) (?:required|needed|mandatory)(?:$|[^a-z])|unnecessary|不要|必要(?:ない|なし|ありません|では)`, "i")
 )
 
 // CommentsAtOdds are the comments next to a flag that say it is on where its value is false, or
@@ -256,7 +259,16 @@ var (
 // It is read from the words of the comment, so a reader is told to check it, never that it is
 // wrong.
 func CommentsAtOdds(index *core.Index, graph *core.Graph) []ValueChange {
-	out := []ValueChange{}
+	odds, _ := CommentsOnFlags(index, graph)
+	return odds
+}
+
+// CommentsOnFlags are the comments at odds with the flag they are next to (CommentsAtOdds), and
+// how many comments next to a flag read as neither on nor off, or as both, and were not read (the
+// ninth interviews). A comment that says a flag is required, or must be kept, says it is on; one
+// that says it is not required says it is off.
+func CommentsOnFlags(index *core.Index, graph *core.Graph) ([]ValueChange, int) {
+	out, unread := []ValueChange{}, 0
 	for i := range index.Claims {
 		comment := &index.Claims[i]
 		text, isComment := strings.CutPrefix(comment.Statement, core.CommentOpening)
@@ -265,25 +277,31 @@ func CommentsAtOdds(index *core.Index, graph *core.Graph) []ValueChange {
 			continue
 		}
 		text = text[at+len(" says: "):]
-		on, off := saysOn.MatchString(text), saysOff.MatchString(text)
-		if on == off {
-			continue
-		}
-		said := map[bool]string{true: "true", false: "false"}[on]
 		subject := graph.Entity(comment.SubjectIDs[0])
 		if subject == nil {
 			continue
 		}
-		for _, value := range graph.ClaimsAbout(subject.ID) {
-			found := valueStated.FindStringSubmatch(value.Statement)
-			if value.Status != core.ConfirmedFact || found == nil || (found[1] != "true" && found[1] != "false") {
-				continue
+		value := ""
+		for _, claim := range graph.ClaimsAbout(subject.ID) {
+			found := valueStated.FindStringSubmatch(claim.Statement)
+			if claim.Status == core.ConfirmedFact && found != nil && (found[1] == "true" || found[1] == "false") {
+				value = found[1]
+				break
 			}
-			if found[1] != said {
-				out = append(out, ValueChange{ClaimID: comment.ID, Setting: subject.Name, From: said, To: found[1]})
-			}
-			break
+		}
+		if value == "" {
+			continue
+		}
+		notNeeded := saysNotNeeded.MatchString(text)
+		on := saysOn.MatchString(text) || (saysNeeded.MatchString(text) && !notNeeded)
+		off := saysOff.MatchString(text) || notNeeded
+		if on == off {
+			unread++
+			continue
+		}
+		if said := map[bool]string{true: "true", false: "false"}[on]; said != value {
+			out = append(out, ValueChange{ClaimID: comment.ID, Setting: subject.Name, From: said, To: value})
 		}
 	}
-	return out
+	return out, unread
 }

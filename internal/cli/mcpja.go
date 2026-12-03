@@ -6,6 +6,7 @@ import (
 
 	"github.com/toshipon/context-atlas/internal/core"
 	"github.com/toshipon/context-atlas/internal/jsonx"
+	"github.com/toshipon/context-atlas/internal/mcp"
 	"github.com/toshipon/context-atlas/internal/query"
 	"github.com/toshipon/context-atlas/internal/schema"
 )
@@ -98,6 +99,17 @@ func mcpSentence(sentence, lang string) string {
 
 // mcpError is the error of a failed call: its code as it is, and its message in the language of
 // the run.
+// protocolWordsJa is what the server says of a message it refuses, in Japanese (the ninth
+// interviews).
+var protocolWordsJa = map[string]string{
+	mcp.MessageTooLong: "メッセージが長すぎて、サーバーが読める長さを超えています。",
+	mcp.NotJSON:        "メッセージが正しい JSON ではありません。",
+	mcp.NotOneObject:   "メッセージは JSON のオブジェクト 1 つにしてください。まとめて送る形（batch）には対応していません。",
+	mcp.BadID:          "リクエストの ID は文字列か数にしてください。",
+	mcp.NotARequest:    `リクエストには "jsonrpc": "2.0" と method が要ります。`,
+	mcp.NoSuchMethod:   "このサーバーにその method はありません。使えるのは initialize、ping、tools/list、tools/call です。",
+}
+
 // noSuchToolJa is what the server says of a tool it does not have.
 const noSuchToolJa = "このサーバーにその名前の tool はありません。tools/list で tool の名前を確かめてください。"
 
