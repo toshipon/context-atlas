@@ -36,13 +36,14 @@ func TestTheTestsThatNameTheChangeInTheirTextComeFirst(t *testing.T) {
 	if !strings.Contains(text, "\n  本文で名指ししているテスト：internal/cli/cli_parts_test.go, internal/cli/cli_window_test.go") {
 		t.Errorf("the context:\n%s", text)
 	}
-	// What no test names in its text: by the closeness of the names, said so.
+	// What no test names in its text: the nearest by what they use, each with why (the ninth
+	// interviews).
 	_, text, _ = p.atlas("context", "What breaks if render.go changes?")
-	if !strings.Contains(text, "\n  Tests chosen by the closeness of their names: internal/cli/cli_render_test.go") {
+	if !strings.Contains(text, "\n  Tests to look at first, the nearest by what they use: internal/cli/cli_render_test.go (uses Draw, which it declares), ") {
 		t.Errorf("by names:\n%s", text)
 	}
 	_, impact, _ := p.atlas("impact", "internal/cli/serve.go")
-	if !strings.Contains(impact, "  Look at first (1), chosen by the closeness of their names:") {
+	if !strings.Contains(impact, "  Look at first (7), the nearest by what they use:\n    internal/cli/cli_serve_test.go  (uses Serve, which it declares)\n") {
 		t.Errorf("the impact:\n%s", impact)
 	}
 }

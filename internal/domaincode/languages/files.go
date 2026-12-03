@@ -108,6 +108,16 @@ func (GoFile) About(content core.UntrustedText) (string, int, int, string, bool)
 // the order of the file, and then its variables and constants. A file that does not parse
 // declares nothing.
 func (GoFile) Declares(content core.UntrustedText) []domaincode.Declared {
+	return goDeclared(content, true)
+}
+
+// Names returns every name the file declares at its top level, exported or not, not methods, as
+// Declares orders them: what the code of its package may use (the ninth interviews).
+func (GoFile) Names(content core.UntrustedText) []domaincode.Declared {
+	return goDeclared(content, false)
+}
+
+func goDeclared(content core.UntrustedText, exportedOnly bool) []domaincode.Declared {
 	files := token.NewFileSet()
 	parsed, err := parser.ParseFile(files, "", string(content), parser.SkipObjectResolution)
 	if err != nil || parsed == nil {
@@ -116,7 +126,7 @@ func (GoFile) Declares(content core.UntrustedText) []domaincode.Declared {
 	// Types and functions say most of what a file is for: they come first, then the values.
 	var out, values []domaincode.Declared
 	add := func(to *[]domaincode.Declared, name *ast.Ident) {
-		if name != nil && name.IsExported() {
+		if name != nil && name.Name != "_" && (name.IsExported() || !exportedOnly) {
 			*to = append(*to, domaincode.Declared{Name: name.Name, Line: files.Position(name.Pos()).Line})
 		}
 	}

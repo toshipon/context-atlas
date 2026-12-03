@@ -1624,7 +1624,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "68d8fab98cb4e6ffdbc4209583978f3bd0650176e6ec3acdc4adbe02be451dc3",
+  "stdoutSha256": "23cbcf725e8ab8f3bce6a97d30d510f0d3dc4d4b622a0094c2f3513ee9bf6250",
   "stderr": ""
  },
  {
@@ -1638,7 +1638,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "543bbf5fcfaf4cb3e108899253b76bf2c85a5a867115543a9cdb498b03ecf96c",
+  "stdoutSha256": "51aed5dade43c468aa65fe28ccf0ed091c74646bf6ab778cc7692c11d8c3f765",
   "stderr": ""
  },
  {
@@ -1652,7 +1652,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "fd15ad44e7ab8518dfac0eaf2ce51de51e98d9bb327419c8c03753f0f2dca4f2",
+  "stdoutSha256": "646bb30d5729b9369bbc1824a4dac78da0d6c74d0dee7dcfe3fba5d9ce544ec6",
   "stderr": ""
  },
  {
@@ -1666,7 +1666,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "db2fddd064c48ca8a36b81856cb8d44b8000dca55bb4dcb39503d657f92c038a",
+  "stdoutSha256": "172539225c88d67e8cb1512fdba4cc1e7ca82a2f321f27768f2f0624be94eeba",
   "stderr": ""
  },
  {
@@ -1680,7 +1680,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "e90563ab3cf3a6bb33c84568c1f87ca7f65374d1d414d6cd645c8a5d8a873404",
+  "stdoutSha256": "e6996b41883a45257682741516b5834ee52c74b66e0ac3b99cbe5005140af316",
   "stderr": ""
  },
  {
@@ -1694,7 +1694,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "761c0345effa84774ed37405ec36b962754bb3c7e31fbcc47359830a4330e3a6",
+  "stdoutSha256": "e76ea19535fec390dbb8e968730bfad49a830ab8cdeca8008338fece98ace182",
   "stderr": ""
  },
  {
@@ -1708,7 +1708,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "8a2a43e42037816caefc363588bea465520c905ae2608a37e233f89c7261363a",
+  "stdoutSha256": "eeb6a42833298dd85920ae3863ec5651a3d70eef6b4fea121ac7da6faeee57a9",
   "stderr": ""
  },
  {
@@ -1722,7 +1722,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "bf422568008c0b698f03175003fe0d5109f1e84c45acb78c831f435a299b2544",
+  "stdoutSha256": "cc5bfb750378bae8157f0a9f4d0440f318bd564bca7236ebca1dfc38c77f539d",
   "stderr": ""
  },
  {
@@ -1736,7 +1736,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "4513e840bd16e0baa1114f2cbd88f4985b90b60311287afb6c60f75cc53c0fa9",
+  "stdoutSha256": "76fa701339b0f12c8b8729037700d3e045bb850cd835d2da14688498fcf01c6a",
   "stderr": ""
  },
  {
@@ -1750,7 +1750,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "72eca436b3fb28413740a648381a136b0a044da54f71074290b21ff444b53d92",
+  "stdoutSha256": "27beda695ce5906d57852ef452338f056adf4303d56530b53d03d890ab5eef64",
   "stderr": ""
  },
  {
@@ -1764,7 +1764,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "56451193ec6b70391be4781959e0cb4cc449972a640101994ed26e7071e5e157",
+  "stdoutSha256": "6198d7ba4a8fe4fd9879db1e0f641faed485f505b4b7b9b4749630457118f24e",
   "stderr": ""
  },
  {
@@ -1778,7 +1778,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "3982e104bcd3ea4863e9d4568f684d8a67267a42f5f1dddfc8933026dc76499f",
+  "stdoutSha256": "4b22ce700c4e8f956a5a9f9f2e7bbc4f913fa710228abd2852aab73c54f3be63",
   "stderr": ""
  },
  {
@@ -1792,7 +1792,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "7ef3e32d3f4c86665ddfe52c45fbcd7bec608fde49d399b2bbcf12d7d6d6d1e9",
+  "stdoutSha256": "f8fbb598063c25f1c5c6c494991e61927f308c798ff8a131992136dad2630f3b",
   "stderr": ""
  },
  {
@@ -1806,7 +1806,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "bab5d03595899f79642f178d811b4a9fc042cd731ba0f9f17037744bbe23667f",
+  "stdoutSha256": "7e09cf3b5d761512c6035fd39682a81cba3d1b7c31c24558b385f646c146194d",
   "stderr": ""
  },
  {
@@ -1820,7 +1820,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "9f223da17955c409015791137c04b5b0e8a2dae8797183a39acfd268e1daf51b",
+  "stdoutSha256": "cb1127d5a104d4cd7437b4c4a2de5778d43726f86dbf09a0680294c91f084d09",
   "stderr": ""
  },
  {
@@ -1848,7 +1848,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "72f7a942911ca68d9f0ba1663f1b70404bb01c4e94077d74778c9ebfd20ad305",
+  "stdoutSha256": "fc1f3f5e2e21cd83916172b44c9fc0e347e725afba907c923da5cb6966a47cd7",
   "stderr": ""
  },
  {
@@ -1862,7 +1862,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "6dc8cc881a6e07fbc22188ae7f15d8be8927f68d8e79a017aa02f7dcf5339e3b",
+  "stdoutSha256": "9414686a69286fc8eb625564b50499d9e329d06ad1b21602412fae1c0aaa7282",
   "stderr": ""
  },
  {
@@ -1890,7 +1890,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "f61d314e99b845f0dacf4d01f8cd0f8daff7bf058454d8b88f6644d66e150059",
+  "stdoutSha256": "d796076a573d7671b61a42217dd6905ffce8d3db15e0231eba9c42a631785b64",
   "stderr": ""
  },
  {
@@ -1904,7 +1904,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "6c1b878c84a53179579cbe44ea68294379cc6702fbd0443424c8d9b8b0f32543",
+  "stdoutSha256": "f930952c9938fc55d57e5c1837282613c32dc795378f82c66bd5eac1d7ee8621",
   "stderr": ""
  },
  {
@@ -1960,7 +1960,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "a96b21771e6a824bcfa77d318412f2bae8a1559017ab5e61f2c2c5802f228e4d",
+  "stdoutSha256": "1f2ad1ed0324ec866a908e3db2b7e0a5d5712503128774582b9eafe6a536bd5c",
   "stderr": ""
  },
  {
@@ -1974,7 +1974,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "55e52d4a1e0e8134a2d24456d7ee56d916877fba9f4b55640cc7757d3e4791ff",
+  "stdoutSha256": "5b675f85ce2d2340227590b1916ac38cec17dc7926c78b4196d880384ddddde6",
   "stderr": ""
  },
  {
@@ -1988,7 +1988,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "3fb8fb33ba46b66077ba295588f431a244418c44e90c9d6bb0d629672e59a560",
+  "stdoutSha256": "9cf202be1063728dcf08d341af57707b928196fc61f4b6e115ec5be57e3edc3f",
   "stderr": ""
  },
  {
@@ -2004,7 +2004,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"dir:.\",\n    \"type\": \"code:directory\",\n    \"name\": \".\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 1,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": [\n      \"dir:analysis\"\n    ]\n  },\n  \"conflicts\": [],\n  \"dependents\": [\n    {\n      \"id\": \"dir:analysis\",\n      \"type\": \"code:directory\",\n      \"name\": \"analysis\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:12/dir:analysis/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    }\n  ],\n  \"gaps\": [],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [\n      \"maxDepth\",\n      \"maxEntities\"\n    ],\n    \"frontier\": [\n      \"file:analysis/plan.md\",\n      \"file:README.md\",\n      \"file:protocol.md\",\n      \"dir:data\",\n      \"dir:notes\"\n    ]\n  },\n  \"complete\": false,\n  \"incomplete\": [\n    {\n      \"reason\": \"limit\",\n      \"detail\": \"maxDepth, maxEntities\",\n      \"resolve\": \"atlas impact dir:. --depth 8 --max-entities 500\"\n    }\n  ],\n  \"bearing\": {\n    \"decisions\": [],\n    \"tickets\": [],\n    \"proposals\": [],\n    \"conflicts\": []\n  }\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"dir:.\",\n    \"type\": \"code:directory\",\n    \"name\": \".\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 1,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": [\n      \"dir:analysis\"\n    ]\n  },\n  \"conflicts\": [],\n  \"dependents\": [\n    {\n      \"id\": \"dir:analysis\",\n      \"type\": \"code:directory\",\n      \"name\": \"analysis\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:12/dir:analysis/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    }\n  ],\n  \"gaps\": [],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [\n      \"maxDepth\",\n      \"maxEntities\"\n    ],\n    \"frontier\": [\n      \"file:analysis/plan.md\",\n      \"file:README.md\",\n      \"file:protocol.md\",\n      \"dir:data\",\n      \"dir:notes\"\n    ]\n  },\n  \"complete\": false,\n  \"incomplete\": [\n    {\n      \"reason\": \"limit\",\n      \"detail\": \"maxDepth, maxEntities\",\n      \"resolve\": \"atlas impact dir:. --depth 8 --max-entities 500\"\n    }\n  ],\n  \"atMost\": {\n    \"counts\": {\n      \"code\": 0,\n      \"test\": 0,\n      \"document\": 8\n    },\n    \"complete\": false,\n    \"options\": \"--depth 8 --max-entities 500\"\n  },\n  \"bearing\": {\n    \"decisions\": [],\n    \"tickets\": [],\n    \"proposals\": [],\n    \"conflicts\": []\n  }\n}\n",
   "stderr": ""
  },
  {
@@ -2019,7 +2019,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "Changing . affects 0 of code, 0 tests and 1 documents.\nNo test is recorded for it.\nDocuments (1):\n  1  analysis  via part of (confirmed fact)\nNot complete. The list above is a lower bound, because:\n  the walk was cut by maxDepth, maxEntities; next: analysis/plan.md, README.md, protocol.md, data, notes\n    To resolve: atlas impact dir:. --depth 8 --max-entities 500\n",
+  "stdout": "Changing . affects 0 of code, 0 tests and 1 documents.\nWith the limits at their most it affects 0 of code, 0 tests and 8 documents (atlas impact dir:. --depth 8 --max-entities 500).\nNo test is recorded for it.\nDocuments (1):\n  1  analysis  via part of (confirmed fact)\nNot complete. The list above is a lower bound, because:\n  the walk was cut by maxDepth, maxEntities; next: analysis/plan.md, README.md, protocol.md, data, notes\n    To resolve: atlas impact dir:. --depth 8 --max-entities 500\n",
   "stderr": ""
  },
  {

@@ -77,22 +77,22 @@ func TestAQuestionOfHowLongIsAnsweredByTheValue(t *testing.T) {
 	}
 }
 
-// The tests of an impact are split (ADR 0176): first those whose name or whose tests are named
-// for what is changed, then the others of the same package, then those elsewhere.
+// The tests of an impact are split (ADR 0176): first those to look at first, each with why (the
+// ninth interviews), then the others of the same package, then those elsewhere.
 func TestAnImpactSaysWhichTestsToLookAtFirst(t *testing.T) {
 	p := builtProject(t, changeStartFiles...)
 	_, data := p.json("impact", "internal/cli/ask.go")
-	if got := strings.Join(texts(at(data, "firstTests")), ","); got != "file:internal/cli/cli_ask_timeout_test.go" {
+	if got := strings.Join(firstTestIDsOf(data), ","); got != "file:internal/cli/cli_ask_timeout_test.go,file:internal/cli/cli_serve_test.go" {
 		t.Errorf("first tests %q", got)
 	}
 	_, text, _ := p.atlas("--lang", "ja", "impact", "internal/cli/ask.go")
-	for _, want := range []string{"  まず見るテスト（1 件、名前の近さで選んだもの）：\n    internal/cli/cli_ask_timeout_test.go", "  同じ package のテスト（1）：\n    internal/cli/cli_serve_test.go"} {
+	for _, want := range []string{"  まず見るテスト（2 件、使っているものが近い順）：\n    internal/cli/cli_ask_timeout_test.go（同じ package）\n    internal/cli/cli_serve_test.go（同じ package）"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("%q is not said:\n%s", want, text)
 		}
 	}
 	_, data = p.json("context", "ask のタイムアウトを変えると何が壊れるか")
-	if got := strings.Join(texts(at(data, "summary.changeImpact.firstTests")), ","); got != "internal/cli/cli_ask_timeout_test.go" {
+	if got := strings.Join(texts(at(data, "summary.changeImpact.firstTests")), ","); got != "internal/cli/cli_ask_timeout_test.go,internal/cli/cli_serve_test.go" {
 		t.Errorf("the context names %q first", got)
 	}
 }
@@ -118,4 +118,16 @@ func TestTheConstantsOfAPackageDoNotFillTheWalkOfAnImpact(t *testing.T) {
 	if !strings.Contains(documents, "file:docs/guide.md") {
 		t.Errorf("the document that names the file is not reached: %s", documents)
 	}
+}
+
+// firstTestIDsOf are the IDs of the tests an impact says to look at first.
+func firstTestIDsOf(data any) []string {
+	var out []string
+	tests, _ := at(data, "firstTests").([]any)
+	for _, test := range tests {
+		if id, ok := at(test, "id").(string); ok {
+			out = append(out, id)
+		}
+	}
+	return out
 }

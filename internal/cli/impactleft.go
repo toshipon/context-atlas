@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/toshipon/context-atlas/internal/core"
+	"github.com/toshipon/context-atlas/internal/domaincode"
 	"github.com/toshipon/context-atlas/internal/jsonx"
 	"github.com/toshipon/context-atlas/internal/query"
 )
@@ -122,6 +123,46 @@ func readableText(p *project, graph *core.Graph, readable map[string]bool) func(
 		}
 		return fileText(p, graph, id)
 	}
+}
+
+// declaredBy reads the names a file declares (domaincode.FileDescriber), by its ID, of the sources
+// readable holds when it is not nil (ADR 0102). Nothing of the text is said: a name is matched in
+// the text of a test (the ninth interviews).
+func declaredBy(p *project, graph *core.Graph, readable map[string]bool) func(string) []string {
+	text := readableText(p, graph, readable)
+	return func(id string) []string {
+		file := graph.Entity(id)
+		if file == nil || file.Type != "code:file" {
+			return nil
+		}
+		content, read := text(id)
+		if !read {
+			return nil
+		}
+		for _, describer := range fileDescribers {
+			if !describer.AppliesTo(file.Name) {
+				continue
+			}
+			// The code of its package may use what a file does not export.
+			declares := describer.Declares
+			if every, ok := describer.(interface {
+				Names(core.UntrustedText) []domaincode.Declared
+			}); ok {
+				declares = every.Names
+			}
+			var names []string
+			for _, declared := range declares(core.UntrustedText(content)) {
+				names = append(names, declared.Name)
+			}
+			return names
+		}
+		return nil
+	}
+}
+
+// testReading is what impact reads to choose the tests to look at first.
+func testReading(p *project, graph *core.Graph, readable map[string]bool) query.TestReading {
+	return query.TestReading{Declared: declaredBy(p, graph, readable), Text: readableText(p, graph, readable)}
 }
 
 func usagesJSON(uses []constantUse) []any {

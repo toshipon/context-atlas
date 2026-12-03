@@ -575,18 +575,102 @@ func (i *Impact) Incomplete() []Reason {
 	return append(out, i.Unanalysed...)
 }
 
+// AtMost is the request of an impact a limit cut, with each limit it hit that is below its most
+// raised to it, and the options that ask for that; false when no limit it hit can be raised (the
+// ninth interviews).
+func (i *Impact) AtMost() (ImpactRequest, string, bool) {
+	limits := jsonx.Object{}
+	var raise []string
+	for name, value := range i.limits {
+		most := limitMost[name]
+		if slices.Contains(i.LimitsHit, name) && limitFlags[name] != "" && value < most {
+			value = most
+		}
+		limits = append(limits, jsonx.Member{Key: name, Value: float64(value)})
+	}
+	slices.SortFunc(limits, func(a, b jsonx.Member) int { return strings.Compare(a.Key, b.Key) })
+	for _, limit := range i.LimitsHit {
+		if flag, most := limitFlags[limit], limitMost[limit]; flag != "" && i.limits[limit] < most {
+			raise = append(raise, "--"+flag+" "+strconv.Itoa(most))
+		}
+	}
+	return ImpactRequest{EntityID: i.TargetID, Limits: limits}, strings.Join(raise, " "), len(raise) > 0
+}
+
 // The most tests an impact names to look at first (ADR 0176).
 const maxFirstTests = 10
 
 // Words of a name too common to tie a test to what is changed.
 var commonNameWords = map[string]bool{"main": true, "index": true, "test": true, "tests": true, "util": true, "utils": true, "doc": true, "types": true, "default": true}
 
-// FirstTests are the tests of an impact a reader looks at first (ADR 0176): those an edge leads
-// from straight to the target, and those whose file name, or the names of the tests the file
-// declares, hold a word of the name of the target (`cli_ask_values_test.go` and `TestAsk…` for
-// `ask.go`), nearest first, at most maxFirstTests. A test that is only part of the same package is
-// not among them.
-func FirstTests(graph *core.Graph, impact *Impact) []string {
+// Why a test is among those to look at first (the ninth interviews), nearest first.
+const (
+	// Its text names a name the target declares.
+	TestUses = "uses"
+	// An edge leads from it straight to the target.
+	TestImports = "imports"
+	// It is in the directory of the target.
+	TestSamePackage = "same_package"
+	// Its file name, or the names of the tests it declares, hold a word of the name of the target.
+	TestName = "name"
+	// None of those: it is among the nearest by the path of dependencies.
+	TestNearest = "nearest"
+)
+
+// The shortest name a test is said to use: a shorter one is too common a word.
+const minUsedName = 4
+
+// How many of the nearest by the path of dependencies alone are looked at first.
+const nearestFirstTests = 3
+
+// FirstTest is a test of an impact to look at first, and why.
+type FirstTest struct {
+	ID  string
+	Why string
+	// The name the target declares that its text uses, for TestUses.
+	Uses string
+	// The edges between it and the target, and the dependent it reaches the target through.
+	Distance int
+	Through  string
+	// The name of what it reaches the target through.
+	ThroughName string
+}
+
+// TestReading is what a caller may read to choose the tests to look at first: the names a target
+// declares and the text of a test, each false or nil where it is not read.
+type TestReading struct {
+	Declared func(targetID string) []string
+	Text     func(id string) (string, bool)
+}
+
+// JSON returns a test to look at first as a JSON object.
+func (f FirstTest) JSON() any {
+	out := jsonx.Object{{Key: "id", Value: f.ID}, {Key: "why", Value: f.Why}, {Key: "distance", Value: f.Distance}}
+	if f.Uses != "" {
+		out = append(out, jsonx.Member{Key: "uses", Value: f.Uses})
+	}
+	if f.Through != "" {
+		out = append(out, jsonx.Member{Key: "through", Value: f.Through})
+	}
+	return out
+}
+
+// FirstTestIDs are the IDs of tests to look at first.
+func FirstTestIDs(tests []FirstTest) []string {
+	out := make([]string, len(tests))
+	for i, test := range tests {
+		out[i] = test.ID
+	}
+	return out
+}
+
+// FirstTests are the tests of an impact a reader looks at first (ADR 0176, the ninth
+// interviews), each with why: those whose text uses a name the target declares and those an edge
+// leads from straight to it, then those of its package, then those named for it, nearest first
+// and at most maxFirstTests; where fewer than nearestFirstTests are, the nearest by the path of
+// dependencies follow. Within a reason, the one whose name holds a word of the name of the target
+// comes first, then the nearer.
+func FirstTests(graph *core.Graph, impact *Impact, reading TestReading) []FirstTest {
 	target := graph.Entity(impact.TargetID)
 	if target == nil {
 		return nil
@@ -597,13 +681,30 @@ func FirstTests(graph *core.Graph, impact *Impact) []string {
 			wanted[word] = true
 		}
 	}
+	var declared []string
+	if reading.Declared != nil {
+		for _, name := range reading.Declared(impact.TargetID) {
+			if len(name) >= minUsedName && !slices.Contains(declared, name) {
+				declared = append(declared, name)
+			}
+		}
+	}
 	byID := map[string]Dependent{}
 	for _, dependent := range impact.Dependents {
 		byID[dependent.ID] = dependent
 	}
-	// A test named for the target in its file name comes before one whose tests are.
-	var byFile, others []string
-	for _, id := range impact.Groups[GroupTest] {
+	directory := pathpkg.Dir(target.Name)
+	if strings.HasPrefix(target.ID, "dir:") {
+		directory = target.Name
+	}
+	rank := map[string]int{TestUses: 0, TestImports: 0, TestSamePackage: 1, TestName: 2, TestNearest: 3}
+	type candidate struct {
+		test  FirstTest
+		named bool
+		at    int
+	}
+	var candidates []candidate
+	for at, id := range impact.Groups[GroupTest] {
 		entity := graph.Entity(id)
 		if entity == nil {
 			continue
@@ -611,23 +712,95 @@ func FirstTests(graph *core.Graph, impact *Impact) []string {
 		held := func(words []string) bool {
 			return slices.ContainsFunc(words, func(word string) bool { return wanted[word] })
 		}
-		if held(nameWordsOf(strings.TrimSuffix(pathpkg.Base(entity.Name), pathpkg.Ext(entity.Name)))) {
-			byFile = append(byFile, id)
-			continue
-		}
-		named := slices.ContainsFunc(byID[id].Via, func(via Via) bool { return via.To == impact.TargetID && via.Type != "part_of" })
+		named := held(nameWordsOf(strings.TrimSuffix(pathpkg.Base(entity.Name), pathpkg.Ext(entity.Name))))
 		for _, claim := range graph.ClaimsAbout(id) {
 			if names, ok := strings.CutPrefix(claim.Statement, "It declares: "); ok {
 				names, _, _ = strings.Cut(names, " (")
 				named = named || held(nameWordsOf(names))
 			}
 		}
-		if named {
-			others = append(others, id)
+		dependent := byID[id]
+		test := FirstTest{ID: id, Why: TestNearest, Distance: dependent.Distance}
+		for _, via := range dependent.Via {
+			if via.To != id && via.To != impact.TargetID && test.Through == "" {
+				test.Through = via.To
+			}
 		}
+		used := ""
+		if len(declared) > 0 && reading.Text != nil {
+			if text, read := reading.Text(id); read {
+				// The longest name it uses says most of what it uses.
+				// A name a Go file does not export is used only in its package.
+				samePackage := pathpkg.Dir(entity.Name) == directory
+				for _, name := range declared {
+					unexported := strings.HasSuffix(target.Name, ".go") && name[0] >= 'a' && name[0] <= 'z'
+					if len(name) > len(used) && (samePackage || !unexported) && namesWord(text, name) {
+						used = name
+					}
+				}
+			}
+		}
+		switch {
+		case used != "":
+			test.Why, test.Uses = TestUses, used
+		case slices.ContainsFunc(dependent.Via, func(via Via) bool { return via.To == impact.TargetID && via.Type != "part_of" }):
+			test.Why = TestImports
+		case strings.HasPrefix(id, "file:") && pathpkg.Dir(entity.Name) == directory:
+			test.Why = TestSamePackage
+		case named:
+			test.Why = TestName
+		}
+		if test.Why != TestNearest || test.Distance <= 1 {
+			test.Through = ""
+		}
+		if through := graph.Entity(test.Through); through != nil {
+			test.ThroughName = through.Name
+		}
+		candidates = append(candidates, candidate{test: test, named: named, at: at})
 	}
-	out := append(byFile, others...)
-	return out[:min(len(out), maxFirstTests)]
+	slices.SortStableFunc(candidates, func(a, b candidate) int {
+		switch {
+		case rank[a.test.Why] != rank[b.test.Why]:
+			return rank[a.test.Why] - rank[b.test.Why]
+		case a.named != b.named:
+			if a.named {
+				return -1
+			}
+			return 1
+		case a.test.Distance != b.test.Distance:
+			return a.test.Distance - b.test.Distance
+		}
+		return a.at - b.at
+	})
+	var out []FirstTest
+	for _, c := range candidates {
+		if len(out) == maxFirstTests || (c.test.Why == TestNearest && len(out) >= nearestFirstTests) {
+			break
+		}
+		out = append(out, c.test)
+	}
+	return out
+}
+
+// namesWord says whether a text uses a name as code does: the whole name, called, built or
+// selected from (followed by `(`, `{`, `[` or `.`), not a word of a sentence.
+func namesWord(text, word string) bool {
+	identifier := func(b byte) bool {
+		return b == '_' || b >= '0' && b <= '9' || b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z'
+	}
+	for from := 0; ; {
+		at := strings.Index(text[from:], word)
+		if at < 0 {
+			return false
+		}
+		at += from
+		end := at + len(word)
+		selected := end+1 < len(text) && text[end] == '.' && identifier(text[end+1])
+		if (at == 0 || !identifier(text[at-1]) && text[at-1] != '.') && end < len(text) && (strings.IndexByte("({[", text[end]) >= 0 || selected) {
+			return true
+		}
+		from = at + 1
+	}
 }
 
 var nameBoundary = regexp.MustCompile(`([a-z0-9])([A-Z])|([A-Z]+)([A-Z][a-z])`)

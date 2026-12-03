@@ -1591,7 +1591,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "ccc5e613e62e7130718e0a33e2f41b67c913bb24ce5baf6e6b8eb5004fb81c0b",
+  "stdoutSha256": "b70eb38a94f8864f5d39f0676a40c2835a9ce00bcdfc8526671884488c71c2de",
   "stderr": ""
  },
  {
@@ -1605,7 +1605,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "153a1840ceefa77b8717ea4beb8380fb6fbe9e17436b87333b702f330324e886",
+  "stdoutSha256": "28b7e15ed8b143cb544b6c8988d66ae6414a0a348703f0765a1da032d930e266",
   "stderr": ""
  },
  {
@@ -1619,7 +1619,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "50c49e9e70d33f2aae6a61cc2d7fcf1bc426a1dedf005246c05c6507cb49737d",
+  "stdoutSha256": "86208e4cd58ea98fc6aa045e1fb53081167d6b8394f501ad50da292db68bd90f",
   "stderr": ""
  },
  {
@@ -1633,7 +1633,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "424be4c3484d30cc3cfb9b4d6102b03b9797b82ead3168bdc13504b47527d20a",
+  "stdoutSha256": "04a579615b43507322a24322a02eba58211a2937fc40cc0f9a70cdbc4da2e956",
   "stderr": ""
  },
  {
@@ -1647,7 +1647,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "97962e6d203fcb71ae8a1859f19b35f110ce408815e3dbdfd92008ce7f828def",
+  "stdoutSha256": "a9194932029e986ef7158bc0a95676e467c71039e0698ec02151d2e442ba1fe3",
   "stderr": ""
  },
  {
@@ -1661,7 +1661,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "4bc2a1db1a5d2a7930864fef3890318965f857772d93799e8df3eeee55fbfbd4",
+  "stdoutSha256": "a736845daea1aa08b6587d4696947d7a6474d9a8b1a9366902d0c5b57ab1f23e",
   "stderr": ""
  },
  {
@@ -1675,7 +1675,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "ed61b2b0f370e5ab726f89b1b6d0880888fd269577c9fc41a3f7cd5cf6778064",
+  "stdoutSha256": "8cb29d5360988594aabe458ff875fb070455201d26a63a306a61141e4525b18b",
   "stderr": ""
  },
  {
@@ -1689,7 +1689,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "27158e44afefd9f6a515fbc9011df6e5c1caa09f2707f652653b73d4360db961",
+  "stdoutSha256": "759f459d274230f5ba336190155928c926b151a54603389edb746794ebb5288a",
   "stderr": ""
  },
  {
@@ -1703,7 +1703,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "b7e407d98a537796c59debbe89c7a14d3fd518fc48f70732d84bcdfe17f3311e",
+  "stdoutSha256": "eee76619bc5c609a031129bfc1e62e17e541488557d95a168edb4fd174ba41c9",
   "stderr": ""
  },
  {
@@ -1717,7 +1717,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "274ea631ff76c3d19e1c6ac10add79e3e69429fb5211c8ff463e77628f529356",
+  "stdoutSha256": "cb7bfe7ce4bccbf49355ebf1237b32025295a7d8731c2f3a956011036f14d56b",
   "stderr": ""
  },
  {
@@ -1731,7 +1731,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "3183944743a6c7e5566b3bd6d9ced3f7a666b08b919fd27393ca0d0a5f493f40",
+  "stdoutSha256": "198bad54ab18b772351c6f529a26f0bdb02bfb05e1ab5dbe06bcbcfe7c56350c",
   "stderr": ""
  },
  {
@@ -1745,7 +1745,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "05cf526f8131e7048eaca4b4c8d499527d551bf48d1beaf7b212adaed918df20",
+  "stdoutSha256": "a6589323d118888955b2329403b12632294cb1a5e394372a4b49c81e7ebd45c1",
   "stderr": ""
  },
  {
@@ -1759,7 +1759,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "e4933cc570bfd333480e1a651ea6f97a3a3f153d1fab21e5190ffa876d0dfd44",
+  "stdoutSha256": "85a3a046a9cd6678b7e3327c0d723b344c69558981d31f00bc3f42de69ecb944",
   "stderr": ""
  },
  {
@@ -1773,7 +1773,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "332e517635bcf20dcdc209644480a78204f69c2198cdc147bb312a27b6acc220",
+  "stdoutSha256": "4eb497dc3f4299fb8ab5e88048936c54a31c9f90c682f2e53994455f74de92ec",
   "stderr": ""
  },
  {
@@ -1787,7 +1787,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "4687113625e53d24742c829d51ee164f8267b7549575fac0197b679473cee643",
+  "stdoutSha256": "3a355fea37bcd90b35d72671cc5ec9acc7b08a10d2083578a774a288aaf8b2ba",
   "stderr": ""
  },
  {
@@ -1801,7 +1801,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "325f28ee2e85a292e8f8ad09e541f7e0b55438cf05bd0f82e4d2e327d3e1c689",
+  "stdoutSha256": "d7297a00a5dc95f4d74e12173e0b6fdd3815bf5a43a9a3a7fe7031bfb95b366a",
   "stderr": ""
  },
  {
@@ -1815,7 +1815,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "8ab19e7970bd4bd44911843b3ef9f0632eebf3e7f37eaa6e4a8e4f4d0204c192",
+  "stdoutSha256": "0596c4ae625b26bcdcc519fceb5c6ed178ba5a8f08ef5dff6747e4352b4b96f9",
   "stderr": ""
  },
  {
@@ -1829,7 +1829,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "d571d3f8809f666d21694d8d4fdd78d8f455d2330ad05c3b5eb2293a2f3ae9fa",
+  "stdoutSha256": "67b38b19eee5563cb8905ee1d924e8e96724eae0f4d4b116295298698425e00f",
   "stderr": ""
  },
  {
@@ -1857,7 +1857,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "1948ad0f5f786ca8ad0619c5960bf579cee2460dd7a02f7d1e703d3262e2249c",
+  "stdoutSha256": "f0184c592d28deef327e231c438dda082a000678973632250ab322f662b53dfc",
   "stderr": ""
  },
  {
@@ -1871,7 +1871,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "b1df3d54b7f0bd32b834c31a8ab66a27cd05148aa702ad0ba9d4f72b25efea51",
+  "stdoutSha256": "6676bd64dade266ad619dfcc954bf837d7b8474519b06d51c81b886ccd35aea1",
   "stderr": ""
  },
  {
@@ -1899,7 +1899,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "f0a39463145ee4d1577fd08a0a152f0e1a4005810943ab9225e7b3eab84fb931",
+  "stdoutSha256": "d1d4fe55b91d6e3005f514ede3c7a88fce667ba23291d013c8c91a06e26b3328",
   "stderr": ""
  },
  {
@@ -1913,7 +1913,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "5f0e38749668753df3e88e5f90147bc559b2fa36f88a8a75c69d9caae23f89ec",
+  "stdoutSha256": "7ebd154ca8f7ed12d779037a3ca969737ba316d3ff729ac2e8e3f9b9e159b0a4",
   "stderr": ""
  },
  {
@@ -1969,7 +1969,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "4857912fcdd378ea4439109a589308f563c482827abac05961ea435a56bdafda",
+  "stdoutSha256": "32f1cfe2e9a443ca96ceff7a3af6be5720c2e79495e5636fb60fb52ec31810fc",
   "stderr": ""
  },
  {
@@ -1983,7 +1983,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "4696b8c1f0a6d5f5878209dda2a8be19c24a50ff2c6b39942cd53e1de1bae44a",
+  "stdoutSha256": "62ff2b3b3d834008c3f2e2024083eeafc8918ecb6d0c7fbd30428842df0f3b2d",
   "stderr": ""
  },
  {
@@ -1997,7 +1997,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "3dd4c67c990947256eb7f609ec1dca9cba640ee2a7afa13c3131f23788fdb944",
+  "stdoutSha256": "d8f197a286ff378defec64a02c50e85b0273eee24398a02b1290678889dca126",
   "stderr": ""
  },
  {
@@ -2013,7 +2013,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"dir:.\",\n    \"type\": \"code:directory\",\n    \"name\": \".\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 1,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": [\n      \"dir:analysis\"\n    ]\n  },\n  \"conflicts\": [],\n  \"dependents\": [\n    {\n      \"id\": \"dir:analysis\",\n      \"type\": \"code:directory\",\n      \"name\": \"analysis\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:12/dir:analysis/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    }\n  ],\n  \"gaps\": [],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [\n      \"maxDepth\",\n      \"maxEntities\"\n    ],\n    \"frontier\": [\n      \"file:analysis/plan.md\",\n      \"file:NOTES.md\",\n      \"file:README.md\",\n      \"file:protocol.md\",\n      \"dir:data\",\n      \"dir:notes\"\n    ]\n  },\n  \"complete\": false,\n  \"incomplete\": [\n    {\n      \"reason\": \"limit\",\n      \"detail\": \"maxDepth, maxEntities\",\n      \"resolve\": \"atlas impact dir:. --depth 8 --max-entities 500\"\n    }\n  ],\n  \"bearing\": {\n    \"decisions\": [],\n    \"tickets\": [],\n    \"proposals\": [],\n    \"conflicts\": []\n  }\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"dir:.\",\n    \"type\": \"code:directory\",\n    \"name\": \".\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 1,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": [\n      \"dir:analysis\"\n    ]\n  },\n  \"conflicts\": [],\n  \"dependents\": [\n    {\n      \"id\": \"dir:analysis\",\n      \"type\": \"code:directory\",\n      \"name\": \"analysis\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:12/dir:analysis/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    }\n  ],\n  \"gaps\": [],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [\n      \"maxDepth\",\n      \"maxEntities\"\n    ],\n    \"frontier\": [\n      \"file:analysis/plan.md\",\n      \"file:NOTES.md\",\n      \"file:README.md\",\n      \"file:protocol.md\",\n      \"dir:data\",\n      \"dir:notes\"\n    ]\n  },\n  \"complete\": false,\n  \"incomplete\": [\n    {\n      \"reason\": \"limit\",\n      \"detail\": \"maxDepth, maxEntities\",\n      \"resolve\": \"atlas impact dir:. --depth 8 --max-entities 500\"\n    }\n  ],\n  \"atMost\": {\n    \"counts\": {\n      \"code\": 0,\n      \"test\": 0,\n      \"document\": 9\n    },\n    \"complete\": false,\n    \"options\": \"--depth 8 --max-entities 500\"\n  },\n  \"bearing\": {\n    \"decisions\": [],\n    \"tickets\": [],\n    \"proposals\": [],\n    \"conflicts\": []\n  }\n}\n",
   "stderr": ""
  },
  {
@@ -2028,7 +2028,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "Changing . affects 0 of code, 0 tests and 1 documents.\nNo test is recorded for it.\nDocuments (1):\n  1  analysis  via part of (confirmed fact)\nNot complete. The list above is a lower bound, because:\n  the walk was cut by maxDepth, maxEntities; next: analysis/plan.md, NOTES.md, README.md, protocol.md, data, and 1 more\n    To resolve: atlas impact dir:. --depth 8 --max-entities 500\n",
+  "stdout": "Changing . affects 0 of code, 0 tests and 1 documents.\nWith the limits at their most it affects 0 of code, 0 tests and 9 documents (atlas impact dir:. --depth 8 --max-entities 500).\nNo test is recorded for it.\nDocuments (1):\n  1  analysis  via part of (confirmed fact)\nNot complete. The list above is a lower bound, because:\n  the walk was cut by maxDepth, maxEntities; next: analysis/plan.md, NOTES.md, README.md, protocol.md, data, and 1 more\n    To resolve: atlas impact dir:. --depth 8 --max-entities 500\n",
   "stderr": ""
  },
  {

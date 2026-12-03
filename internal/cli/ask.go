@@ -247,7 +247,7 @@ func (a *asker) askTelling(question string, history []agent.Turn, written func(s
 		// where it starts (the eighth interviews): the model is handed it when the start may be
 		// named to it.
 		if failure == nil && query.AsksImpact(question) {
-			if change := query.ChangeImpactOf(a.opened.index, graph, found, readableText(a.project, graph, nil)); change != nil {
+			if change := query.ChangeImpactOf(a.opened.index, graph, found, testReading(a.project, graph, nil)); change != nil {
 				out.change, out.start = change, startLine(graph, change)
 				if fact := changeFact(change, func(id string) bool {
 					entity := graph.Entity(id)
@@ -658,6 +658,12 @@ func changeFact(change *query.ChangeImpact, named func(id string) bool) jsonx.Ob
 	inText := keep(change.FirstTests[:min(change.FirstTestsInText, len(change.FirstTests))], change.FirstTestIDs)
 	shown.FirstTests = keep(change.FirstTests, change.FirstTestIDs)
 	shown.FirstTestsInText = len(inText)
+	shown.FirstTestDetails = nil
+	for i, test := range change.FirstTestDetails {
+		if i < len(change.FirstTests) && named(test.ID) && (test.Through == "" || named(test.Through)) {
+			shown.FirstTestDetails = append(shown.FirstTestDetails, test)
+		}
+	}
 	return shown.JSON().(jsonx.Object)
 }
 

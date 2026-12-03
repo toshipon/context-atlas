@@ -49,6 +49,9 @@ type ContextRequest struct {
 	// The text of a test, by the ID of its file, when it can be read: the tests that name what a
 	// change changes are looked at first (the eighth interviews). Nil when no text is read.
 	TestText func(id string) (string, bool)
+	// The names a file declares, by its ID, when it can be read: a test that uses one is looked at
+	// first (the ninth interviews). Nil when no text is read.
+	Declared func(id string) []string
 }
 
 // Seed is an entity a context starts from.

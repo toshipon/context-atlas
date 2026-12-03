@@ -2,6 +2,7 @@ package languages
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/toshipon/context-atlas/internal/core"
@@ -80,5 +81,25 @@ func TestTheNamesAFileDeclares(t *testing.T) {
 		if got := test.describer.Declares(core.UntrustedText(test.content)); !reflect.DeepEqual(got, test.want) {
 			t.Errorf("%s: %+v, want %+v", name, got, test.want)
 		}
+	}
+}
+
+// Names are every name a Go file declares at its top level, exported or not: what the code of its
+// package may use (the ninth interviews). Methods and the blank name are not among them.
+func TestTheNamesAGoFileGivesItsPackage(t *testing.T) {
+	source := "package p\n\ntype rows struct{}\n\nfunc (rows) arrange() {}\n\nfunc ArrangeRows() {}\n\nfunc layout() {}\n\nvar _ = 1\n\nconst limit = 3\n"
+	var got []string
+	for _, name := range (GoFile{}).Names(core.UntrustedText(source)) {
+		got = append(got, name.Name)
+	}
+	if strings.Join(got, ",") != "rows,ArrangeRows,layout,limit" {
+		t.Errorf("names: %v", got)
+	}
+	var exported []string
+	for _, name := range (GoFile{}).Declares(core.UntrustedText(source)) {
+		exported = append(exported, name.Name)
+	}
+	if strings.Join(exported, ",") != "ArrangeRows" {
+		t.Errorf("declares: %v", exported)
 	}
 }

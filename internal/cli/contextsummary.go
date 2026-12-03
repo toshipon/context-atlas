@@ -278,19 +278,30 @@ func conflictsAheadLine(graph *core.Graph, ja bool, target string, conflicts []s
 // firstTestsLine names the tests to look at first, and how they were chosen (the eighth
 // interviews).
 func firstTestsLine(change *query.ChangeImpact) []string {
-	switch {
-	case len(change.FirstTests) == 0:
+	if len(change.FirstTests) == 0 {
 		return nil
-	case change.FirstTestsBy == query.TestsByText:
-		lines := []string{"  Tests that name it in their text: " + strings.Join(change.FirstTests[:change.FirstTestsInText], ", ")}
-		if rest := change.FirstTests[change.FirstTestsInText:]; len(rest) > 0 {
-			lines = append(lines, "  Tests chosen by the closeness of their names: "+strings.Join(rest, ", "))
-		}
-		return lines
-	case change.FirstTestsBy == query.TestsByNames:
-		return []string{"  Tests chosen by the closeness of their names: " + strings.Join(change.FirstTests, ", ")}
 	}
-	return []string{"  Tests, nearest first: " + strings.Join(change.FirstTests, ", ")}
+	if change.FirstTestsBy == "" {
+		return []string{"  Tests, nearest first: " + strings.Join(change.FirstTests, ", ")}
+	}
+	// Those that name the change in their text, then the nearest by what they use, each with why
+	// (the ninth interviews).
+	var inText, nearest []string
+	for i, name := range change.FirstTests {
+		if i < len(change.FirstTestDetails) && change.FirstTestDetails[i].Why != query.TestsByText {
+			nearest = append(nearest, name+" ("+firstTestWhy(change.FirstTestDetails[i])+")")
+		} else {
+			inText = append(inText, name)
+		}
+	}
+	var lines []string
+	if len(inText) > 0 {
+		lines = append(lines, "  Tests that name it in their text: "+strings.Join(inText, ", "))
+	}
+	if len(nearest) > 0 {
+		lines = append(lines, "  Tests to look at first, the nearest by what they use: "+strings.Join(nearest, ", "))
+	}
+	return lines
 }
 
 // startLine says where a change starts and how that was chosen.

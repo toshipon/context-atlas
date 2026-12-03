@@ -252,7 +252,7 @@ var contextCommand = command{
 			MaxSeeds: maxSeeds,
 			Limits:   limits,
 			Words:    opened.words,
-			TestText: readableText(in.project, opened.graph, nil),
+			TestText: readableText(in.project, opened.graph, nil), Declared: declaredBy(in.project, opened.graph, nil),
 		}
 		found, failure := query.GroundContext(opened.index, opened.graph, request)
 		if failure != nil {
@@ -310,9 +310,30 @@ var impactCommand = command{
 			return nil, failure
 		}
 
-		text := impactText(impact, uses, opened.index, opened.graph, recordWordsOf(in, opened.graph), in.arguments.flags["full"])
-		return &output{data: impactJSON(opened, impact, uses), text: append(impactEnvironmentLines(opened, impact), text...)}, nil
+		first := query.FirstTests(opened.graph, impact, testReading(in.project, opened.graph, nil))
+		text := impactText(impact, uses, first, opened.index, opened.graph, recordWordsOf(in, opened.graph), in.arguments.flags["full"])
+		// What a limit cut is counted first with the limits at their most (the ninth interviews).
+		if most, options := atMostOf(opened, impact); most != nil {
+			counts := most.Counts()
+			text = append(text[:1:1], append([]string{"With the limits at their most it affects " + number(counts[query.GroupCode]) + " of code, " +
+				number(counts[query.GroupTest]) + " tests and " + number(counts[query.GroupDocument]) + " documents (atlas impact " + impact.TargetID + " " + options + ")."}, text[1:]...)...)
+		}
+		return &output{data: impactJSON(opened, impact, uses, first), text: append(impactEnvironmentLines(opened, impact), text...)}, nil
 	},
+}
+
+// atMostOf is the impact with the limits it hit at their most, and the options that ask for it;
+// nil when no limit cut it that can be raised (the ninth interviews).
+func atMostOf(opened *openedIndex, impact *query.Impact) (*query.Impact, string) {
+	request, options, raised := impact.AtMost()
+	if !raised {
+		return nil, ""
+	}
+	most, failure := query.ImpactOf(opened.index, opened.graph, request)
+	if failure != nil {
+		return nil, ""
+	}
+	return most, options
 }
 
 // analysedImpact is what depends on an entity, with what of the entity itself is not analysed
@@ -329,15 +350,26 @@ func analysedImpact(p *project, opened *openedIndex, request query.ImpactRequest
 // impactJSON is what impact and the tool of the server return: with the environments the change
 // reaches, when it reaches one (ADR 0173), and those it does not reach because they call the
 // module from a remote repository.
-func impactJSON(opened *openedIndex, impact *query.Impact, uses []constantUse) jsonx.Object {
+func impactJSON(opened *openedIndex, impact *query.Impact, uses []constantUse, first []query.FirstTest) jsonx.Object {
 	data := impact.JSON().(jsonx.Object)
 	// The lines of its file that name a constant (the eighth interviews).
 	if uses != nil {
 		data = append(data, jsonx.Member{Key: "usedAt", Value: usagesJSON(uses)})
 	}
 	// The tests to look at first, when some are (ADR 0176).
-	if first := query.FirstTests(opened.graph, impact); len(first) > 0 {
-		data = append(data, jsonx.Member{Key: "firstTests", Value: first})
+	if len(first) > 0 {
+		tests := make([]any, len(first))
+		for i, test := range first {
+			tests[i] = test.JSON()
+		}
+		data = append(data, jsonx.Member{Key: "firstTests", Value: tests})
+	}
+	if most, options := atMostOf(opened, impact); most != nil {
+		counts := most.Counts()
+		data = append(data, jsonx.Member{Key: "atMost", Value: jsonx.Object{
+			{Key: "counts", Value: jsonx.Object{{Key: "code", Value: counts[query.GroupCode]}, {Key: "test", Value: counts[query.GroupTest]}, {Key: "document", Value: counts[query.GroupDocument]}}},
+			{Key: "complete", Value: most.Complete}, {Key: "options", Value: options},
+		}})
 	}
 	// What bears on the change: the decisions, open tickets, proposals and disagreements a path of
 	// dependencies leads to (the eighth interviews).
@@ -500,7 +532,7 @@ const (
 // documents counted and the first named, and each reason it is incomplete with what to run about
 // it. Everything is named by its path, its number and title or its name: identifiers are in
 // --json only.
-func impactText(impact *query.Impact, uses []constantUse, index *core.Index, graph *core.Graph, words recordWords, full bool) []string {
+func impactText(impact *query.Impact, uses []constantUse, first []query.FirstTest, index *core.Index, graph *core.Graph, words recordWords, full bool) []string {
 	counts := impact.Counts()
 	text := []string{"Changing " + impactLabel(graph, impact.TargetID) + " affects " + number(counts[query.GroupCode]) + " of code, " +
 		number(counts[query.GroupTest]) + " tests and " + number(counts[query.GroupDocument]) + " documents."}
@@ -534,7 +566,7 @@ func impactText(impact *query.Impact, uses []constantUse, index *core.Index, gra
 			ids = byWhatTheyName(graph, impact.TargetID, ids)
 		}
 		if kind == query.GroupTest {
-			if first := query.FirstTests(graph, impact); len(first) > 0 {
+			if len(first) > 0 {
 				text = append(text, testsSplit(graph, impact, ids, first, full)...)
 				continue
 			}
@@ -826,7 +858,7 @@ const (
 // testsSplit are the tests of an impact in three parts (ADR 0176): those to look at first, each
 // named; the others of the package of the target; those elsewhere. A part of more than
 // maxTestsListed tests is counted by directory unless full.
-func testsSplit(graph *core.Graph, impact *query.Impact, ids, first []string, full bool) []string {
+func testsSplit(graph *core.Graph, impact *query.Impact, ids []string, first []query.FirstTest, full bool) []string {
 	directory := ""
 	if target := graph.Entity(impact.TargetID); target != nil {
 		directory = pathpkg.Dir(target.Name)
@@ -836,7 +868,7 @@ func testsSplit(graph *core.Graph, impact *query.Impact, ids, first []string, fu
 	}
 	var same, elsewhere []string
 	for _, id := range ids {
-		if slices.Contains(first, id) {
+		if slices.Contains(query.FirstTestIDs(first), id) {
 			continue
 		}
 		if pathpkg.Dir(strings.TrimPrefix(strings.TrimPrefix(id, "file:"), "dir:")) == directory {
@@ -845,10 +877,10 @@ func testsSplit(graph *core.Graph, impact *query.Impact, ids, first []string, fu
 			elsewhere = append(elsewhere, id)
 		}
 	}
-	// Chosen by the closeness of their names, which the reader is told (the eighth interviews).
-	lines := []string{"  Look at first (" + number(len(first)) + "), chosen by the closeness of their names:"}
-	for _, id := range first {
-		lines = append(lines, "    "+nameOf(graph, id))
+	// The nearest by what they use, each with why (the ninth interviews).
+	lines := []string{"  Look at first (" + number(len(first)) + "), the nearest by what they use:"}
+	for _, test := range first {
+		lines = append(lines, "    "+nameOf(graph, test.ID)+"  ("+firstTestWhy(test)+")")
 	}
 	folded := false
 	for _, part := range []struct {
@@ -874,6 +906,26 @@ func testsSplit(graph *core.Graph, impact *query.Impact, ids, first []string, fu
 		lines = append(lines, "  --full lists every test")
 	}
 	return lines
+}
+
+// firstTestWhy says why a test is among those to look at first.
+func firstTestWhy(test query.FirstTest) string {
+	switch test.Why {
+	case query.TestsByText:
+		return "names it in its text"
+	case query.TestUses:
+		return "uses " + test.Uses + ", which it declares"
+	case query.TestImports:
+		return "uses it directly"
+	case query.TestSamePackage:
+		return "in the same package"
+	case query.TestName:
+		return "its name is close"
+	}
+	if test.Through == "" {
+		return countOf(test.Distance, "step", "steps") + " away"
+	}
+	return countOf(test.Distance, "step", "steps") + " away, through " + test.ThroughName
 }
 
 // testsByDirectory is the tests of an impact counted by the directory they are in, with the

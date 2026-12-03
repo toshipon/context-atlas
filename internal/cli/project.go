@@ -37,6 +37,9 @@ import (
 	"github.com/toshipon/context-atlas/internal/workitem"
 )
 
+// fileDescribers read what a file says of itself and what it declares.
+var fileDescribers = []domaincode.FileDescriber{languages.GoFile{}, languages.EcmascriptFile{}}
+
 // ---------------------------------------------------------------------------------------------
 // Domains
 // ---------------------------------------------------------------------------------------------
@@ -132,7 +135,7 @@ var BuiltInDomains = Catalog{
 			ManifestReaders:  []domaincode.ManifestReader{languages.NpmManifest{}, languages.PythonManifest{}, languages.GoModule{}},
 			ImportExtractors: []domaincode.ImportExtractor{languages.EcmascriptImports{}, languages.PythonImports{}, languages.GoImports{}},
 			Describers:       []domaincode.DirectoryDescriber{languages.Readme{}, languages.GoPackageComment{}},
-			FileDescribers:   []domaincode.FileDescriber{languages.GoFile{}, languages.EcmascriptFile{}},
+			FileDescribers:   fileDescribers,
 			ConstantReaders:  []domaincode.ConstantReader{languages.GoConstants{}},
 		})
 		return DomainUnit{Domain: domain, Linkers: []pipeline.Linker{linker}, TypesWithoutText: domaincode.TypesWithoutText}

@@ -49,7 +49,7 @@ func JudgeContext(index *core.Index, graph *core.Graph, request ContextRequest, 
 	// A question that asks what a change breaks is answered by what depends on it (ADR 0151),
 	// from a start that is certain, or asks where to start (ADR 0176).
 	if AsksImpact(found.Question) {
-		if change := ChangeImpactOf(index, graph, found, request.TestText); change != nil {
+		if change := ChangeImpactOf(index, graph, found, TestReading{Declared: request.Declared, Text: request.TestText}); change != nil {
 			summary.Change = change
 			summary.Answer, summary.Reason, summary.NearClaimIDs = "found", "", nil
 		} else {
@@ -356,19 +356,22 @@ type ChangeImpact struct {
 	FirstCode, FirstTests  []string
 	// The entities they name, in their order: what may be named to a model is decided by them.
 	FirstCodeIDs, FirstTestIDs []string
-	// How the first tests were chosen: TestsByText, TestsByNames, or "" for the nearest; and of
+	// How the first tests were chosen: TestsByText, TestsByReason, or "" for the nearest; and of
 	// them, how many name the change in their text (the first ones).
 	FirstTestsBy     string
 	FirstTestsInText int
+	// Why each of the first tests is among them, in their order: TestsByText, or what FirstTests says.
+	FirstTestDetails []FirstTest
 	Complete         bool
 	// The disagreements among what it reaches (the ninth interviews).
 	Conflicts []string
 }
 
-// How the tests to look at first were chosen (the eighth interviews).
+// How the tests to look at first were chosen (the eighth and ninth interviews): those that name
+// the change in their text first, else the nearest by what they use, each with why.
 const (
-	TestsByText  = "text"
-	TestsByNames = "names"
+	TestsByText   = "text"
+	TestsByReason = "reason"
 )
 
 // testsNaming are the tests of an impact whose text names what a question changes: the constant
@@ -418,7 +421,7 @@ func testsNaming(graph *core.Graph, impact *Impact, question, constant string, t
 // first word of the question that names an entity (a path, an ID), else what changeStart finds.
 // Nil when the question does not ask it, or when nothing it names is found: a count of what a
 // change reaches is said only of a start that is certain.
-func ChangeImpactOf(index *core.Index, graph *core.Graph, found *GroundedContext, testText func(string) (string, bool)) *ChangeImpact {
+func ChangeImpactOf(index *core.Index, graph *core.Graph, found *GroundedContext, reading TestReading) *ChangeImpact {
 	target, how, constant := changeStart(index, graph, found)
 	if target == "" {
 		return nil
@@ -444,27 +447,47 @@ func ChangeImpactOf(index *core.Index, graph *core.Graph, found *GroundedContext
 	first := func(kind string) []string { return namesOf(firstIDs(kind)) }
 	counts := impact.Counts()
 	// The tests to look at first: those whose text names what is changed (the eighth interviews),
-	// then those whose names are close to it (ADR 0176), else the nearest.
+	// then the nearest by what they use, each with why (the ninth interviews).
 	tests, by := first(GroupTest), ""
-	named := FirstTests(graph, impact)
-	if len(named) > 0 {
-		by = TestsByNames
+	nearest := FirstTests(graph, impact, reading)
+	var details []FirstTest
+	if len(nearest) > 0 {
+		by = TestsByReason
 	}
-	inText := testsNaming(graph, impact, found.Question, constant, testText)
+	inText := testsNaming(graph, impact, found.Question, constant, reading.Text)
+	for _, id := range inText {
+		details = append(details, FirstTest{ID: id, Why: TestsByText})
+	}
 	if len(inText) > 0 {
-		named, by = append(inText, slices.DeleteFunc(named, func(id string) bool { return slices.Contains(inText, id) })...), TestsByText
-		named = named[:min(len(named), maxFirstTests)]
+		by = TestsByText
 	}
+	// The nearest fill what a summary names, after every test that names the change.
+	for _, test := range nearest {
+		if !slices.Contains(inText, test.ID) && len(details) < changeFirst {
+			details = append(details, test)
+		}
+	}
+	details = details[:min(len(details), maxFirstTests)]
 	testIDs := firstIDs(GroupTest)
-	if len(named) > 0 {
-		tests, testIDs = namesOf(named), named
+	if len(details) > 0 {
+		testIDs = FirstTestIDs(details)
+		tests = namesOf(testIDs)
 	}
 	return &ChangeImpact{
 		TargetID: impact.TargetID, TargetName: impact.TargetName, Start: how, Constant: constant,
 		Code: counts[GroupCode], Tests: counts[GroupTest], Documents: counts[GroupDocument],
-		FirstCode: first(GroupCode), FirstTests: tests, FirstCodeIDs: firstIDs(GroupCode), FirstTestIDs: testIDs, FirstTestsBy: by, FirstTestsInText: min(len(inText), len(tests)), Complete: impact.Complete,
+		FirstCode: first(GroupCode), FirstTests: tests, FirstCodeIDs: firstIDs(GroupCode), FirstTestIDs: testIDs, FirstTestDetails: details, FirstTestsBy: by, FirstTestsInText: min(len(inText), len(tests)), Complete: impact.Complete,
 		Conflicts: append([]string{}, impact.Conflicts...),
 	}
+}
+
+// firstTestReasons say why each of the first tests is among them, in their order.
+func (c *ChangeImpact) firstTestReasons() []any {
+	out := []any{}
+	for _, test := range c.FirstTestDetails {
+		out = append(out, test.JSON())
+	}
+	return out
 }
 
 // JSON returns what a change reaches as a JSON object.
@@ -472,6 +495,7 @@ func (c *ChangeImpact) JSON() any {
 	return jsonx.Object{
 		{Key: "targetId", Value: c.TargetID}, {Key: "start", Value: c.Start}, {Key: "code", Value: c.Code}, {Key: "tests", Value: c.Tests},
 		{Key: "documents", Value: c.Documents}, {Key: "firstCode", Value: c.FirstCode}, {Key: "firstTests", Value: c.FirstTests}, {Key: "firstTestsBy", Value: c.FirstTestsBy}, {Key: "firstTestsInText", Value: c.FirstTestsInText},
+		{Key: "firstTestReasons", Value: c.firstTestReasons()},
 		{Key: "complete", Value: c.Complete}, {Key: "conflicts", Value: append([]string{}, c.Conflicts...)},
 	}
 }
