@@ -43,8 +43,13 @@ func environmentsProject(t *testing.T) *testProject {
 func TestASecondSettingOfOneNameDoesNotUntieATicket(t *testing.T) {
 	p := environmentsProject(t)
 	for _, argv := range [][]string{{"index"}, {"index", "--full"}} {
-		if code, _, stderr := p.atlas(argv...); code != 0 {
+		code, said, stderr := p.atlas(argv...)
+		if code != 0 {
 			t.Fatalf("%v: %s", argv, stderr)
+		}
+		// The proposal is said again of both settings: nothing it said is gone.
+		if strings.Contains(said, "Gone since") {
+			t.Errorf("%v: a proposal said again is said to be gone:\n%s", argv, said)
 		}
 		if _, status, _ := p.atlas("status"); !strings.Contains(status, "Decisions: 2 confirmed, 1 proposal not decided") {
 			t.Errorf("%v: status:\n%s", argv, status)

@@ -1,6 +1,8 @@
 package cli
 
 import (
+	"slices"
+
 	"github.com/toshipon/context-atlas/internal/core"
 	"github.com/toshipon/context-atlas/internal/terms"
 )
@@ -58,6 +60,24 @@ func goneOf(previous, index *core.Index, japanese bool) []gone {
 	for i := range index.Claims {
 		written[index.Claims[i].ID] = true
 	}
+	// A disagreement or a proposal the run said again, about the same records and more, is not
+	// gone: a ticket two settings answer to says one proposal of both.
+	restated := func(claim *core.Claim) bool {
+		for i := range index.Claims {
+			again := &index.Claims[i]
+			if again.Status != claim.Status {
+				continue
+			}
+			all := true
+			for _, subject := range claim.SubjectIDs {
+				all = all && slices.Contains(again.SubjectIDs, subject)
+			}
+			if all {
+				return true
+			}
+		}
+		return false
+	}
 	var out []gone
 	for i := range previous.Relationships {
 		edge := &previous.Relationships[i]
@@ -79,7 +99,7 @@ func goneOf(previous, index *core.Index, japanese bool) []gone {
 		for _, subject := range claim.SubjectIDs {
 			kept = kept && entities[subject] != nil
 		}
-		if !kept {
+		if !kept || restated(claim) {
 			continue
 		}
 		said := claim.Statement
