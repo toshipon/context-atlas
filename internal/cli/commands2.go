@@ -305,7 +305,7 @@ var impactCommand = command{
 		if failure != nil {
 			return nil, failure
 		}
-		impact, uses, failure := analysedImpact(in.project, opened, query.ImpactRequest{EntityID: id, Limits: limits})
+		impact, uses, failure := analysedImpact(in.project, opened, query.ImpactRequest{EntityID: id, Limits: limits}, nil)
 		if failure != nil {
 			return nil, failure
 		}
@@ -317,12 +317,13 @@ var impactCommand = command{
 
 // analysedImpact is what depends on an entity, with what of the entity itself is not analysed
 // left on it, and the lines of its file that name it when it is a constant.
-func analysedImpact(p *project, opened *openedIndex, request query.ImpactRequest) (*query.Impact, []constantUse, *core.Failure) {
+// With readable, a file is read only of the sources it holds (the server, ADR 0102).
+func analysedImpact(p *project, opened *openedIndex, request query.ImpactRequest, readable map[string]bool) (*query.Impact, []constantUse, *core.Failure) {
 	impact, failure := query.ImpactOf(opened.index, opened.graph, request)
 	if failure != nil {
 		return nil, nil, failure
 	}
-	return impact, leftOf(p, opened.graph, impact), nil
+	return impact, leftOf(p, opened.graph, impact, readable), nil
 }
 
 // impactJSON is what impact and the tool of the server return: with the environments the change

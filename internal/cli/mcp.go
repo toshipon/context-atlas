@@ -224,7 +224,7 @@ var agentTools = []agentTool{
 				EntityID:  textOf(arguments, "entityId"),
 				Limits:    objectOf(arguments, "limits"),
 				MaxListed: numberOf(arguments, "maxListed"),
-			})
+			}, p.agentAccess)
 			if failure != nil {
 				return nil, nil, failure
 			}

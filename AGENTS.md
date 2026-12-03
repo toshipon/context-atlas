@@ -102,8 +102,8 @@ CI runs the Go commands and `pnpm check`. Both must be green before a commit.
   `packages/explorer/test/design.test.ts` holds its contrast. `pnpm e2e` measures what the
   browser draws (`tests/e2e/visual.e2e.ts`).
 - A tool of `atlas mcp` returns what its command prints with `--json`; a test compares them. The
-  one exception: `search` and `context` of the server read no word of a text whose source lacks
-  `agentAccess`, which the command line reads (ADR 0102). What
+  one exception: `search`, `context` and `impact` of the server read no word of a text whose source
+  lacks `agentAccess`, which the command line reads (ADR 0102). What
   the server tells an agent about its tools is kept in `internal/cli/testdata/mcp-tools.json`:
   when you change it on purpose, write it again with
   `go test ./internal/cli -run TestTheToolsOfTheServer -update-tools` and read the diff; what the

@@ -7,7 +7,8 @@
   words of the texts are kept as hashes next to the index, never in it, and no text can be read
   back from them. It changes ADR 0074 (what search reads) and ADR 0098 (the panel of `atlas
 serve`).
-- Date: 2026-11-30
+- Date: 2026-11-30. Amended on 2026-12-03: the tool `impact` of the server reads no file of a
+  source that lacks `agentAccess` either (see the end of Consequences).
 - Changes: ADR 0074, 0098.
 
 ## Context
@@ -106,3 +107,13 @@ search is reading the index of 21 MB, not the words.
   the query's (`why.word`), as no word of the text is known.
 - The recorded outputs of the command line change where a search, a context or an answer finds
   what a text says; they are recorded again.
+- Amended on 2026-12-03. The impact of a constant names the lines of its file that name it (ADR
+  0182), which it finds by reading the file again; the tool `impact` of the server read that file
+  whatever its source, so it read the words of a source that lacks `agentAccess`. It now reads the
+  file only of a source that gives it, through the same reader the tests of a context are read by
+  (`readableText`): otherwise it names no line (`usedAt` is absent) and still says that the uses of
+  the constant are not analysed (`usage_not_analysed`). The command line reads the file as before.
+  The other tools were looked at: `search` reads the words of `agentAccess` sources only
+  (`wordsForAgents`), `context` quotes and matches tests of those sources only, and `inspect`,
+  `quiz_material` and `features` read the index alone. `TestTheImpactOfTheServerReadsNoFileWithoutAgentAccess`
+  holds it.
