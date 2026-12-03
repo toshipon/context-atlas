@@ -69,51 +69,14 @@ func TestASecretKnownByItsFormReachesNoOutput(t *testing.T) {
 		t.Fatal("a description that gives no secret is not kept: the test sees nothing")
 	}
 
-	shown := []string{index, p.read(".atlas/atlas-state.jsonl")}
-	for _, argv := range [][]string{
-		{"search", "endpoint_auth"}, {"search", "storage_primary"}, {"search", "connect"}, {"search", "Reach"}, {"search", "Canary"},
-		{"inspect", "infra/main.tf"}, {"inspect", "docs/connect.md"},
-		{"context", "endpoint_auth", "--evidence-text"}, {"context", "connect gateway", "--evidence-text"}, {"context", "alerts topic", "--evidence-text"},
-		{"context", "storage_primary", "--evidence-text"}, {"features"}, {"status"}, {"doctor"},
-	} {
-		_, output := p.json(argv...)
-		shown = append(shown, jsonx.Stringify(output, 0))
-	}
-	p.atlas("explore", "--evidence-text")
-	shown = append(shown, p.read(".atlas/explorer.html"))
-	for _, argv := range [][]string{
-		{"export", "--out", "share/page.html", "--evidence-text"},
-		{"export", "--out", "share/structure.drawio", "--format", "drawio"},
-		{"export", "--out", "share/wiki", "--format", "wiki"},
-		{"export", "--out", "share/snapshot.json", "--format", "snapshot"},
-		{"export", "--out", "share/pack", "--format", "audit-pack"},
-	} {
-		if code, _, stderr := p.atlas(argv...); code != 0 {
-			t.Errorf("%v: %s", argv, stderr)
-		}
-	}
-	shown = append(shown, filesUnder(t, filepath.Join(p.directory, "share"))...)
-
-	session := p.mcp(BuiltInDomains)
-	session.request("initialize", jsonx.Object{{Key: "protocolVersion", Value: "2025-06-18"}})
-	for _, question := range []string{"endpoint_auth", "connect gateway", "storage_primary"} {
-		shown = append(shown, session.call("search", jsonx.Object{{Key: "query", Value: question}}).text)
-		shown = append(shown, session.call("context", jsonx.Object{{Key: "question", Value: question}, {Key: "evidenceText", Value: true}}).text)
-	}
-	shown = append(shown, session.call("inspect", jsonx.Object{{Key: "entityId", Value: "config:infra/output.storage_primary"}}).text)
-	session.end()
-
-	model := &agent.Fake{ID: "fake:recording", Answer: func(agent.Request) (string, error) { return `{"sentences":[]}`, nil }}
-	for _, argv := range [][]string{{"ask", "How is the gateway reached?"}, {"summarize"}} {
-		_, data, stderr := p.with(model, argv...)
-		shown = append(shown, jsonx.Stringify(data, 0), stderr)
-	}
-	shown = append(shown, fmt.Sprintf("%+v", model.Requests))
-	for _, argv := range [][]string{{"summarize", "--provider", "azure-openai", "--dry-run", "--report", "share/sheet.md"}, {"ask", "How is the gateway reached?", "--provider", "azure-openai", "--dry-run", "--report", "share/ask.md"}} {
-		_, data := p.json(argv...)
-		shown = append(shown, jsonx.Stringify(data, 0), p.read(argv[len(argv)-1]))
-	}
-
+	shown := outputsOf(t, p, outputQueries{
+		searches: []string{"endpoint_auth", "storage_primary", "connect", "Reach", "Canary"},
+		inspects: []string{"infra/main.tf", "docs/connect.md"},
+		contexts: []string{"endpoint_auth", "connect gateway", "alerts topic", "storage_primary"},
+		entity:   "config:infra/output.storage_primary",
+		question: "How is the gateway reached?",
+	})
+	shown = append(shown, index)
 	for _, value := range shapedSecrets {
 		for i, text := range shown {
 			if strings.Contains(text, value) {
@@ -261,4 +224,71 @@ func TestTheRunAfterAnEarlierIndexDoesNotSayItsSecretAsTheValueBefore(t *testing
 	if _, output := p.json("doctor"); at(checkNamed(output, "index-secrets"), "status") != "ok" {
 		t.Errorf("index-secrets: %v", checkNamed(output, "index-secrets"))
 	}
+}
+
+// What outputsOf asks of a project.
+type outputQueries struct {
+	searches, inspects, contexts []string
+	// An entity the tool inspect of `atlas mcp` is asked for.
+	entity   string
+	question string
+}
+
+// outputsOf is every output of a built project a secret could reach: what the run remembers, what
+// search, inspect, context, features, status and doctor print, the explorer, every format of
+// export, the tools of `atlas mcp`, what a model is sent by ask and summarize, and what a dry run
+// and its sheet list.
+func outputsOf(t *testing.T, p *testProject, q outputQueries) []string {
+	t.Helper()
+	shown := []string{p.read(".atlas/atlas-state.jsonl")}
+	var argvs [][]string
+	for _, query := range q.searches {
+		argvs = append(argvs, []string{"search", query})
+	}
+	for _, path := range q.inspects {
+		argvs = append(argvs, []string{"inspect", path})
+	}
+	for _, question := range q.contexts {
+		argvs = append(argvs, []string{"context", question, "--evidence-text"})
+	}
+	argvs = append(argvs, []string{"features"}, []string{"status"}, []string{"doctor"})
+	for _, argv := range argvs {
+		_, output := p.json(argv...)
+		shown = append(shown, jsonx.Stringify(output, 0))
+	}
+	p.atlas("explore", "--evidence-text")
+	shown = append(shown, p.read(".atlas/explorer.html"))
+	for _, argv := range [][]string{
+		{"export", "--out", "share/page.html", "--evidence-text"},
+		{"export", "--out", "share/structure.drawio", "--format", "drawio"},
+		{"export", "--out", "share/wiki", "--format", "wiki"},
+		{"export", "--out", "share/snapshot.json", "--format", "snapshot"},
+		{"export", "--out", "share/pack", "--format", "audit-pack"},
+	} {
+		if code, _, stderr := p.atlas(argv...); code != 0 {
+			t.Errorf("%v: %s", argv, stderr)
+		}
+	}
+	shown = append(shown, filesUnder(t, filepath.Join(p.directory, "share"))...)
+
+	session := p.mcp(BuiltInDomains)
+	session.request("initialize", jsonx.Object{{Key: "protocolVersion", Value: "2025-06-18"}})
+	for _, question := range q.contexts {
+		shown = append(shown, session.call("search", jsonx.Object{{Key: "query", Value: question}}).text)
+		shown = append(shown, session.call("context", jsonx.Object{{Key: "question", Value: question}, {Key: "evidenceText", Value: true}}).text)
+	}
+	shown = append(shown, session.call("inspect", jsonx.Object{{Key: "entityId", Value: q.entity}}).text)
+	session.end()
+
+	model := &agent.Fake{ID: "fake:recording", Answer: func(agent.Request) (string, error) { return `{"sentences":[]}`, nil }}
+	for _, argv := range [][]string{{"ask", q.question}, {"summarize"}} {
+		_, data, stderr := p.with(model, argv...)
+		shown = append(shown, jsonx.Stringify(data, 0), stderr)
+	}
+	shown = append(shown, fmt.Sprintf("%+v", model.Requests))
+	for _, argv := range [][]string{{"summarize", "--provider", "azure-openai", "--dry-run", "--report", "share/sheet.md"}, {"ask", q.question, "--provider", "azure-openai", "--dry-run", "--report", "share/ask.md"}} {
+		_, data := p.json(argv...)
+		shown = append(shown, jsonx.Stringify(data, 0), p.read(argv[len(argv)-1]))
+	}
+	return shown
 }
