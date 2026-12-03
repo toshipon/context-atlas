@@ -166,6 +166,7 @@ var agentTools = []agentTool{
 				MaxSeeds: numberOf(arguments, "maxSeeds"),
 				Limits:   objectOf(arguments, "limits"),
 				Words:    wordsForAgents(p, opened),
+				TestText: testTextOf(p, opened.graph, p.agentAccess),
 			}
 			found, failure := query.GroundContext(opened.index, opened.graph, request)
 			if failure != nil {
@@ -178,7 +179,7 @@ var agentTools = []agentTool{
 			full, _ := arguments.Get("full")
 			quotes, _ := arguments.Get("evidenceText")
 			if full != true && quotes != true {
-				if whole, _ := readWholeInstead(p, opened.graph, false, found, summary); whole != nil {
+				if whole, _ := readWholeInstead(p, opened.graph, recordWords{graph: opened.graph}, found, summary); whole != nil {
 					return whole, []string{"Reading the indexed sources whole costs less than this context: `wholeSources.documents` lists them, each with what it costs. `summary` says what the records come to. Ask again with `full` set to true for the records."}, nil
 				}
 			}
@@ -219,8 +220,8 @@ var agentTools = []agentTool{
 		description: "What depends on an entity, directly and through others, nearest first, and what makes that list incomplete. Call it before you recommend a change. " +
 			"Arguments: `entityId`; `limits` (`maxDepth`, `maxEntities`, `maxTokens`); `maxListed` (how many unanalysed entities to list).",
 		arguments: query.ImpactRequestSchema,
-		run: func(_ *project, opened *openedIndex, arguments jsonx.Object) (jsonx.Object, []string, *core.Failure) {
-			impact, failure := query.ImpactOf(opened.index, opened.graph, query.ImpactRequest{
+		run: func(p *project, opened *openedIndex, arguments jsonx.Object) (jsonx.Object, []string, *core.Failure) {
+			impact, uses, failure := analysedImpact(p, opened, query.ImpactRequest{
 				EntityID:  textOf(arguments, "entityId"),
 				Limits:    objectOf(arguments, "limits"),
 				MaxListed: numberOf(arguments, "maxListed"),
@@ -228,7 +229,7 @@ var agentTools = []agentTool{
 			if failure != nil {
 				return nil, nil, failure
 			}
-			return impactJSON(opened, impact), []string{
+			return impactJSON(opened, impact, uses), []string{
 				"`dependents` are the entities with a path of edges to the target, nearest first; `via` is the edge that takes each one step closer, and an edge with status inference is a weaker tie. `environments`, when there is one, names the environments the change reaches and counts the `callers` in them.",
 				"Unless `complete` is true the list is a lower bound: `limitsHit` and `frontier` say where the walk was cut, `gaps` what is in doubt, and `notAnalysed` which entities of the same kind have something recorded as unknown and may depend on the target too. \"Nothing depends on this\" must not be read from an incomplete answer.",
 			}, nil

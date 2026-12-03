@@ -46,6 +46,9 @@ type ContextRequest struct {
 	Limits jsonx.Object
 	// The words of the texts behind the evidence, which search reads too (ADR 0102).
 	Words Words
+	// The text of a test, by the ID of its file, when it can be read: the tests that name what a
+	// change changes are looked at first (the eighth interviews). Nil when no text is read.
+	TestText func(id string) (string, bool)
 }
 
 // Seed is an entity a context starts from.

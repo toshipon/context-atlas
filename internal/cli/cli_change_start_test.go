@@ -86,7 +86,7 @@ func TestAnImpactSaysWhichTestsToLookAtFirst(t *testing.T) {
 		t.Errorf("first tests %q", got)
 	}
 	_, text, _ := p.atlas("--lang", "ja", "impact", "internal/cli/ask.go")
-	for _, want := range []string{"  まず見るテスト（1）：\n    internal/cli/cli_ask_timeout_test.go", "  同じ package のテスト（1）：\n    internal/cli/cli_serve_test.go"} {
+	for _, want := range []string{"  まず見るテスト（1 件、名前の近さで選んだもの）：\n    internal/cli/cli_ask_timeout_test.go", "  同じ package のテスト（1）：\n    internal/cli/cli_serve_test.go"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("%q is not said:\n%s", want, text)
 		}
