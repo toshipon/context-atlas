@@ -58,15 +58,17 @@ fixture (M).
    ス）」, `summary.changeImpact.start` (`named`, `kind`, `value`, `constant`, `found`), and no other
    seed.
 4. **Ask is handed the impact.** A question that asks what a change breaks is answered with what
-   `atlas impact` says of its start: the model is given it among the facts (when the start may be
-   named to it), and the reader is shown the start, the counts and the tests to look at first
+   `atlas impact` says of its start: the model is given it among the facts, naming only the start,
+   the code and the tests all of whose evidence is of a source that opted in (ADR 0029), nothing
+   when the start is not, and the reader is shown the start, the counts and the tests to look at first
    under the question; `changeImpact` in JSON. A context names five of the places a cut walk
    would go on from and counts the rest.
 5. **The tests that name the change in their text first.** Of the tests of an impact, those whose
    text names the constant the question names, or every word of the question the name of the
    start holds, are looked at first ("Tests that name it in their text"), then those named by the
    closeness of their names, which is said: "chosen by the closeness of their names". The text of
-   a test is read to match it and is never said.
+   a test is read to match it and is never said; the server matches it only for a source that gives
+   `agentAccess`, as it reads no other word (ADR 0102).
 6. **What each environment does.** The impact of a module called with `git::` names the other
    environments that fetch the same repository and path, with their versions, and those that do
    not use it: 「同じ取得元を使う環境：stg（v1.3.0）。dev は使っていません」, `sameSource`. The impact of a
