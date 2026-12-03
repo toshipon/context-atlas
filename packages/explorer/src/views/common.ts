@@ -12,6 +12,7 @@ import type { EvidenceRef, Lookup } from '../lookup.ts';
 import { statementOf, type Connection } from '../model.ts';
 import { placesOf } from '../places.ts';
 import { hrefOf } from '../routes.ts';
+import { isEnglishQuote } from '../i18n/sentences.ts';
 import { h, isSafeHref, type Child, type VElement } from '../vnode.ts';
 import { oneLineOf } from './explanations.ts';
 import { statusGlyph } from './icons.ts';
@@ -284,10 +285,36 @@ export function shownSentence(
  * wrote in the language of the page, as an inference, with the source folded under it (the
  * interviews of 2026-12-03); undefined when there is no such line, and the source is shown once.
  */
-function decisionLine(lookup: Lookup, decisionId: string, source: Child): Child[] | undefined {
+function decisionLine(
+  lookup: Lookup,
+  decisionId: string,
+  source: Child,
+  english: boolean,
+): Child[] | undefined {
   const line = oneLineOf(lookup, 'decision-line', decisionId);
-  if (line === undefined) return undefined;
   const { words } = lookup;
+  if (line === undefined) {
+    // Without a summary, what the heading and the recorded state give, in the language of the
+    // page, before the source in another (the eighth interviews).
+    const decision = lookup.entity(decisionId);
+    if (!english || decision === undefined) return undefined;
+    const state = lookup
+      .claimsAbout(decisionId)
+      // The first word of the line of its state: "proposed. It is implemented, …" is proposed.
+      .map((claim) => /^Recorded status: ([A-Za-z][\w-]*)/.exec(claim.statement)?.[1])
+      .find((found) => found !== undefined);
+    return [
+      h('span', { class: 'decision-headline' }, words.wiki.decisionHeadline(decision.name, state)),
+      ' ',
+      // Open on a page in the language of the source: there it is what the reader reads.
+      h(
+        'details',
+        { class: 'more', 'data-source-folded': 'true', open: lookup.language === 'en' },
+        h('summary', {}, words.wiki.sourceFolded),
+        source,
+      ),
+    ];
+  }
   return [
     h(
       'span',
@@ -308,10 +335,24 @@ function decisionLine(lookup: Lookup, decisionId: string, source: Child): Child[
   ];
 }
 
+/**
+ * What a decision record decides, as its page says it under its name: the summary or, on a page
+ * of another language than its source, its heading and state, the source folded; else the source.
+ */
+export function decisionSaid(lookup: Lookup, entity: EntityRecord): Child {
+  const source = withCode(shownSentence(lookup, entity, entity.description));
+  return decisionLine(lookup, entity.id, source, isEnglishQuote(entity.description)) ?? source;
+}
+
 export function entityLine(lookup: Lookup, entity: EntityRecord, description?: Child): VElement {
   const said =
     description === undefined && lookup.coreTypeOf(entity.type) === 'decision'
-      ? decisionLine(lookup, entity.id, withCode(shownSentence(lookup, entity, entity.description)))
+      ? decisionLine(
+          lookup,
+          entity.id,
+          withCode(shownSentence(lookup, entity, entity.description)),
+          isEnglishQuote(entity.description),
+        )
       : undefined;
   if (said !== undefined) description = h('span', { class: 'description' }, said);
   return statementView(
@@ -359,7 +400,15 @@ export function claimLine(lookup: Lookup, claim: ClaimRecord, aboutId?: string):
   const decision = lookup
     .entitiesOfCoreType('decision')
     .find((entity) => claim.statement.startsWith(`${entity.name} decided: `));
-  const line = decision === undefined ? undefined : decisionLine(lookup, decision.id, source);
+  const line =
+    decision === undefined
+      ? undefined
+      : decisionLine(
+          lookup,
+          decision.id,
+          source,
+          isEnglishQuote(claim.statement.slice(`${decision.name} decided: `.length)),
+        );
   return statementView(
     lookup,
     claim,

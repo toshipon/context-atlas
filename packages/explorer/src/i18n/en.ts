@@ -1159,6 +1159,8 @@ export const en = {
     generatedLine: '(a generated summary, an inference)',
     sourceFolded: 'As the source says it',
     decidedBy: (decision: string): string => `${decision} decided: `,
+    decisionHeadline: (title: string, state: string | undefined): string =>
+      state === undefined ? `${title} (a decision)` : `${title} (a decision, ${state})`,
     legendParts: 'Main parts',
     legendGenerated: 'Dashed band: written by a model, kept only where the lines it cites hold it',
     legendCounts: {

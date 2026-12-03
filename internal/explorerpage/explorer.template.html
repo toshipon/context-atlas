@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CJqTNMcNrV0FJ1JS2Ff30mXhCxvxqGIY8Qo7oEmr6Uk='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/LVrsMFH6b/P0zlv9B0hmkYnsH/S30rKbGte/xxRiIE='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Context Atlas</title>
@@ -3779,6 +3779,7 @@ footer {
 			generatedLine: "(a generated summary, an inference)",
 			sourceFolded: "As the source says it",
 			decidedBy: (decision) => `${decision} decided: `,
+			decisionHeadline: (title, state) => state === void 0 ? `${title} (a decision)` : `${title} (a decision, ${state})`,
 			legendParts: "Main parts",
 			legendGenerated: "Dashed band: written by a model, kept only where the lines it cites hold it",
 			legendCounts: {
@@ -4631,6 +4632,15 @@ footer {
 	const RELATIONSHIPS = TERMS.relationships;
 	const isEnglishProse = (text) => isEnglishQuote(text) && /[A-Za-z]+ [A-Za-z]+/.test(text);
 	const TYPES = TERMS.types;
+	const DECISION_STATES = {
+		accepted: "承認済み",
+		approved: "承認済み",
+		proposed: "提案中",
+		draft: "下書き",
+		rejected: "却下",
+		deprecated: "廃止",
+		superseded: "置き換え済み"
+	};
 	const ja = {
 		languageName: "日本語",
 		status: TERMS.statuses,
@@ -5476,6 +5486,10 @@ footer {
 			generatedLine: "（生成した要約・推測）",
 			sourceFolded: "原文",
 			decidedBy: (decision) => `${decision} の決定：`,
+			decisionHeadline: (title, state) => {
+				const said = state === void 0 ? void 0 : DECISION_STATES[state.toLowerCase()];
+				return `${title}（${state === void 0 ? "" : said === void 0 ? state : `${said}（${state}）`}の決定）`;
+			},
 			legendParts: "主な部品",
 			legendGenerated: "破線の帯：モデルが書いた文。引用した行で確かめられた文だけを載せています",
 			legendCounts: {
@@ -7513,10 +7527,23 @@ footer {
 		}, text);
 		return said === text ? lookup.words.sourceText(text) : said;
 	}
-	function decisionLine$1(lookup, decisionId, source) {
+	function decisionLine$1(lookup, decisionId, source, english) {
 		const line = oneLineOf(lookup, "decision-line", decisionId);
-		if (line === void 0) return void 0;
 		const { words } = lookup;
+		if (line === void 0) {
+			const decision = lookup.entity(decisionId);
+			if (!english || decision === void 0) return void 0;
+			const state = lookup.claimsAbout(decisionId).map((claim) => /^Recorded status: ([A-Za-z][\w-]*)/.exec(claim.statement)?.[1]).find((found) => found !== void 0);
+			return [
+				h("span", { class: "decision-headline" }, words.wiki.decisionHeadline(decision.name, state)),
+				" ",
+				h("details", {
+					class: "more",
+					"data-source-folded": "true",
+					open: lookup.language === "en"
+				}, h("summary", {}, words.wiki.sourceFolded), source)
+			];
+		}
 		return [
 			h("span", {
 				class: "generated-line",
@@ -7529,8 +7556,12 @@ footer {
 			}, h("summary", {}, words.wiki.sourceFolded), source)
 		];
 	}
+	function decisionSaid(lookup, entity) {
+		const source = withCode(shownSentence(lookup, entity, entity.description));
+		return decisionLine$1(lookup, entity.id, source, isEnglishQuote(entity.description)) ?? source;
+	}
 	function entityLine(lookup, entity, description) {
-		const said = description === void 0 && lookup.coreTypeOf(entity.type) === "decision" ? decisionLine$1(lookup, entity.id, withCode(shownSentence(lookup, entity, entity.description))) : void 0;
+		const said = description === void 0 && lookup.coreTypeOf(entity.type) === "decision" ? decisionLine$1(lookup, entity.id, withCode(shownSentence(lookup, entity, entity.description)), isEnglishQuote(entity.description)) : void 0;
 		if (said !== void 0) description = h("span", { class: "description" }, said);
 		return statementView(lookup, entity, entityRef(lookup.words, entity), placeView(lookup, entity), h("span", { class: "type" }, lookup.words.typeName(entity.type)), entity.configPath !== void 0 && h("code", { class: "config-path" }, entity.configPath), description === void 0 ? h("span", { class: "description" }, withCode(shownSentence(lookup, entity, entity.description))) : description);
 	}
@@ -7544,7 +7575,7 @@ footer {
 		const others = claim.subjectIds.filter((id) => id !== aboutId).flatMap((id) => lookup.entity(id) ?? []);
 		const source = withCode(shownSentence(lookup, claim, claim.statement));
 		const decision = lookup.entitiesOfCoreType("decision").find((entity) => claim.statement.startsWith(`${entity.name} decided: `));
-		const line = decision === void 0 ? void 0 : decisionLine$1(lookup, decision.id, source);
+		const line = decision === void 0 ? void 0 : decisionLine$1(lookup, decision.id, source, isEnglishQuote(claim.statement.slice(`${decision.name} decided: `.length)));
 		return statementView(lookup, claim, h("span", { class: "claim-text" }, line === void 0 || decision === void 0 ? source : [lookup.words.wiki.decidedBy(decision.name), ...line]), others.length > 0 && h("span", { class: "about" }, lookup.words.about, others.map((entity) => [entityRef(lookup.words, entity, lookup), " "])));
 	}
 	function connectionLine(lookup, connection) {
@@ -11158,11 +11189,11 @@ footer {
 		}, statementView(lookup, entity, h("p", { class: "kind" }, kindName), h("h1", {
 			class: "entity-name",
 			tabindex: -1
-		}, words.sourceText(entity.name) === entity.name ? entity.name : [
+		}, words.sourceText(entity.name) === entity.name ? entity.name : lookup.coreTypeOf(entity.type) === "decision" ? h("span", { lang: "en" }, entity.name) : [
 			`${words.englishQuote}「`,
 			h("span", { lang: "en" }, entity.name),
 			"」"
-		]), roleOf(lookup, entity), !namesItselfOnly(entity) && h("p", { class: "description" }, withCode(shownSentence(lookup, entity, entity.description))), h("dl", { class: "facts" }, h("dt", {}, words.entity.id), h("dd", {}, h("code", {}, entity.id)), h("dt", {}, words.entity.type), h("dd", {}, h("a", { href: hrefOf({
+		]), roleOf(lookup, entity), !namesItselfOnly(entity) && h("p", { class: "description" }, lookup.coreTypeOf(entity.type) === "decision" ? decisionSaid(lookup, entity) : withCode(shownSentence(lookup, entity, entity.description))), h("dl", { class: "facts" }, h("dt", {}, words.entity.id), h("dd", {}, h("code", {}, entity.id)), h("dt", {}, words.entity.type), h("dd", {}, h("a", { href: hrefOf({
 			page: "type",
 			type: entity.type
 		}) }, words.typeName(entity.type)), coreType !== void 0 && coreType !== entity.type && words.entity.isA(words.coreType[coreType]), typeInfo !== void 0 && `: ${typeInfo.description}`), entity.configPath !== void 0 && [h("dt", {}, words.entity.path), h("dd", {}, h("code", {}, entity.configPath))], place !== void 0 && place.path !== "." && [h("dt", {}, words.entity.place), h("dd", { "data-place": place.path }, directory && directory.id !== entity.id ? entityRef(words, directory) : h("code", {}, places.label(place)), environment !== void 0 && words.entity.environmentOf(environment.name, environment.family))], h("dt", {}, words.entity.assertedBy), h("dd", {}, `${words.assertedBy[entity.assertedBy.kind]} `, h("code", {}, entity.assertedBy.id)))));
@@ -11248,7 +11279,8 @@ footer {
 		const about = lookup.claimsAbout(entity.id);
 		const history = about.filter(isHistory);
 		const atTheHead = new Set(ROLE_CLAIMS.map((name) => `claim:${entity.id}/${name}`));
-		const groups = claimsByStanding(about.filter((claim) => !isHistory(claim) && !atTheHead.has(claim.id)));
+		const restates = (claim) => lookup.coreTypeOf(entity.type) === "decision" && entity.description !== "" && (claim.statement === entity.description || claim.statement === `${entity.name} decided: ${entity.description}`);
+		const groups = claimsByStanding(about.filter((claim) => !isHistory(claim) && !atTheHead.has(claim.id) && !restates(claim)));
 		const { words } = lookup;
 		return sectionView("claims", words.entity.claims, groups.length + history.length === 0 && !about.some((claim) => atTheHead.has(claim.id)) && h("p", { class: "notice" }, words.entity.noClaim), groups.map((group) => h("div", {
 			class: `standing standing--${group.standing.id}`,

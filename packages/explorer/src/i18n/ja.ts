@@ -26,6 +26,17 @@ const TYPES: Readonly<Record<string, string>> = TERMS.types;
  * as one another: 確定した事実 and 確定した決定 share their first word on purpose, as the two
  * confirmed statuses share their colour, and differ in the noun.
  */
+/** The recorded states of a decision record, in Japanese; another is said as it is. */
+const DECISION_STATES: Readonly<Record<string, string>> = {
+  accepted: '承認済み',
+  approved: '承認済み',
+  proposed: '提案中',
+  draft: '下書き',
+  rejected: '却下',
+  deprecated: '廃止',
+  superseded: '置き換え済み',
+};
+
 export const ja: Words = {
   languageName: '日本語',
 
@@ -1065,6 +1076,11 @@ export const ja: Words = {
     generatedLine: '（生成した要約・推測）',
     sourceFolded: '原文',
     decidedBy: (decision: string): string => `${decision} の決定：`,
+    decisionHeadline: (title: string, state: string | undefined): string => {
+      const said = state === undefined ? undefined : DECISION_STATES[state.toLowerCase()];
+      const of = state === undefined ? '' : said === undefined ? state : `${said}（${state}）`;
+      return `${title}（${of}の決定）`;
+    },
     legendParts: '主な部品',
     legendGenerated: '破線の帯：モデルが書いた文。引用した行で確かめられた文だけを載せています',
     legendCounts: {

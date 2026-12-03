@@ -145,10 +145,11 @@ describe('every statement shown is a record (M11)', () => {
     // 1711 statements and 3189 references before ADR 0171: the page of a setting says each
     // record of its reason that is not a decision, with its status and its line. 1718 statements
     // and 3194 references before the claim of what a proposed decision would decide became the
-    // decision's item.
+    // decision's item. 1717 before the page of a decision record said its decision once, not
+    // again as its own claim and the claim of the setting it decides.
     expect(counted).toEqual({
       pages: 88,
-      statements: 1717,
+      statements: 1715,
       withoutEvidence: 172,
       references: 3193,
     });

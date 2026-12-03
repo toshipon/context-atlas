@@ -222,7 +222,8 @@ describe('what a source wrote in English, on a Japanese page (ADR 0096)', () => 
     const lookup = createLookup(await loadBuiltAws(), 'ja');
     const page = pageView(lookup, { page: 'entity', id: 'decision:adr-0003' });
     const title = elementsOf(page).find((element) => element.tag === 'h1');
-    expect(title && textOf(title)).toBe('原文（英語）「ADR 0003: Database backup retention」');
+    // The title of a decision record is a name, said as it is (the eighth interviews).
+    expect(title && textOf(title)).toBe('ADR 0003: Database backup retention');
     expect(title && elementsOf(title).some((element) => element.attrs['lang'] === 'en')).toBe(true);
     const words = wordsOf('ja');
     expect(words.sourceText('Set the backup retention period to 14 days.')).toBe(

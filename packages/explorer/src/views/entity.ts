@@ -11,6 +11,7 @@ import {
   boundedList,
   claimLine,
   connectionLine,
+  decisionSaid,
   entityLine,
   entityRef,
   gapsView,
@@ -152,14 +153,19 @@ function identity(lookup: Lookup, entity: EntityRecord): VElement {
         { class: 'entity-name', tabindex: -1 },
         words.sourceText(entity.name) === entity.name
           ? entity.name
-          : [`${words.englishQuote}「`, h('span', { lang: 'en' }, entity.name), '」'],
+          : // The title of a decision record is a name: said as it is (the eighth interviews).
+            lookup.coreTypeOf(entity.type) === 'decision'
+            ? h('span', { lang: 'en' }, entity.name)
+            : [`${words.englishQuote}「`, h('span', { lang: 'en' }, entity.name), '」'],
       ),
       roleOf(lookup, entity),
       !namesItselfOnly(entity) &&
         h(
           'p',
           { class: 'description' },
-          withCode(shownSentence(lookup, entity, entity.description)),
+          lookup.coreTypeOf(entity.type) === 'decision'
+            ? decisionSaid(lookup, entity)
+            : withCode(shownSentence(lookup, entity, entity.description)),
         ),
       h(
         'dl',
@@ -377,8 +383,16 @@ function claimsSection(lookup: Lookup, entity: EntityRecord): VElement {
   const history = about.filter(isHistory);
   // What the head of the page says is not said again (the interviews of 2026-11-30).
   const atTheHead = new Set(ROLE_CLAIMS.map((name) => `claim:${entity.id}/${name}`));
+  // Of a decision record, what restates the decision its head says: its own claim of it and the
+  // claim of a setting that it decided it (the eighth interviews). The setting stays among the
+  // connections.
+  const restates = (claim: ClaimRecord): boolean =>
+    lookup.coreTypeOf(entity.type) === 'decision' &&
+    entity.description !== '' &&
+    (claim.statement === entity.description ||
+      claim.statement === `${entity.name} decided: ${entity.description}`);
   const groups = claimsByStanding(
-    about.filter((claim) => !isHistory(claim) && !atTheHead.has(claim.id)),
+    about.filter((claim) => !isHistory(claim) && !atTheHead.has(claim.id) && !restates(claim)),
   );
   const { words } = lookup;
   return sectionView(

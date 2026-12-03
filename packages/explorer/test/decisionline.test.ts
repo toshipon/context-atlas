@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { createLookup, elementsOf, textOf, type ExplorerData } from '../src/index.ts';
+import { createLookup, elementsOf, pageView, textOf, type ExplorerData } from '../src/index.ts';
 import { claimLine, entityLine } from '../src/views/common.ts';
 
 /**
@@ -67,12 +67,46 @@ function decision(view: ExplorerData) {
 }
 
 describe('what a decision record decides', () => {
-  it('is said once, the title not marked as the original, without a summary', () => {
-    const text = textOf(decided(data));
-    expect(text).toContain(
-      'ADR 0003: Database backup retention の決定：原文（英語）「Set the backup retention period to 14 days.」',
-    );
-    expect(text).not.toContain('原文（英語）「ADR 0003');
+  // Without a summary it was 「… の決定：原文（英語）「…」」 (the eighth interviews): what the
+  // heading and the recorded state give is said first in Japanese, the source folded under it.
+  it('is said first by its heading and its state without a summary, the source folded', () => {
+    for (const line of [decided(data), decision(data)]) {
+      const text = textOf(line);
+      expect(text).toContain('ADR 0003: Database backup retention');
+      expect(text).toContain('承認済み（accepted）の決定');
+      expect(text).not.toContain('原文（英語）「ADR 0003');
+      const folded = elementsOf(line).find((element) => element.tag === 'details');
+      expect(textOf(folded ?? line)).toContain('Set the backup retention period to 14 days.');
+      expect(text.indexOf('承認済み')).toBeLessThan(text.indexOf('Set the backup retention'));
+    }
+  });
+
+  // A state said with a reason ("proposed. It is implemented, …") is said by its first word.
+  it('says the state by the first word of its line', () => {
+    const reasoned: ExplorerData = {
+      ...data,
+      index: {
+        ...data.index,
+        claims: data.index.claims.map((claim) =>
+          claim.subjectIds[0] === DECISION && claim.statement.startsWith('Recorded status: ')
+            ? {
+                ...claim,
+                statement: 'Recorded status: proposed. It is implemented, as phase 2 needed it.',
+              }
+            : claim,
+        ),
+      },
+    };
+    expect(textOf(decision(reasoned))).toContain('提案中（proposed）の決定');
+  });
+
+  // The page of the decision said it three times: under its name, as its own claim and as the
+  // claim of the setting it decides (the eighth interviews). It is said once.
+  it('is said once on the page of the decision', () => {
+    for (const view of [data, summarized]) {
+      const page = pageView(createLookup(view, 'ja'), { page: 'entity', id: DECISION });
+      expect(textOf(page).split('Set the backup retention period to 14 days.').length - 1).toBe(1);
+    }
   });
 
   it('is said first by the summary in the language of the page, the source folded', () => {
