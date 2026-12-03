@@ -5,6 +5,8 @@ import (
 	"testing"
 
 	"github.com/toshipon/context-atlas/internal/agent"
+	"github.com/toshipon/context-atlas/internal/jsonx"
+	"github.com/toshipon/context-atlas/internal/query"
 )
 
 // Asked what a change of the timeout of ask breaks, ask explained how a decision used to behave
@@ -48,5 +50,24 @@ func TestAskHandsTheImpactOfAChangeToTheModel(t *testing.T) {
 	_, other, _ := p.with(fake, "ask", "ask のタイムアウトは何秒")
 	if other.Has("changeImpact") {
 		t.Errorf("a question of a value: %v", at(other, "changeImpact"))
+	}
+}
+
+// What a model is handed of an impact names only what may be named to it: the code and the tests
+// of a source that did not opt in are left out, and the start too (ADR 0029).
+func TestTheImpactHandedToAModelNamesOnlyWhatMayBeNamed(t *testing.T) {
+	change := &query.ChangeImpact{
+		TargetID: "file:a.go", TargetName: "a.go", Start: query.StartNamed, Code: 2, Tests: 2,
+		FirstCode: []string{"a", "secret/b"}, FirstCodeIDs: []string{"dir:a", "dir:secret/b"},
+		FirstTests: []string{"a_test.go", "secret/b_test.go"}, FirstTestIDs: []string{"file:a_test.go", "file:secret/b_test.go"},
+		FirstTestsBy: query.TestsByText, FirstTestsInText: 2,
+	}
+	named := func(id string) bool { return !strings.Contains(id, "secret/") }
+	got := jsonx.Stringify(changeFact(change, named), 0)
+	if strings.Contains(got, "secret/") || !strings.Contains(got, `"firstTests":["a_test.go"]`) || !strings.Contains(got, `"firstCode":["a"]`) {
+		t.Errorf("handed: %s", got)
+	}
+	if fact := changeFact(change, func(string) bool { return false }); fact != nil {
+		t.Errorf("a start that may not be named is handed: %v", fact)
 	}
 }

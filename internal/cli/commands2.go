@@ -251,7 +251,7 @@ var contextCommand = command{
 			MaxSeeds: maxSeeds,
 			Limits:   limits,
 			Words:    opened.words,
-			TestText: testTextOf(in.project, opened.graph),
+			TestText: testTextOf(in.project, opened.graph, nil),
 		}
 		found, failure := query.GroundContext(opened.index, opened.graph, request)
 		if failure != nil {

@@ -354,6 +354,8 @@ type ChangeImpact struct {
 	Start, Constant        string
 	Code, Tests, Documents int
 	FirstCode, FirstTests  []string
+	// The entities they name, in their order: what may be named to a model is decided by them.
+	FirstCodeIDs, FirstTestIDs []string
 	// How the first tests were chosen: TestsByText, TestsByNames, or "" for the nearest; and of
 	// them, how many name the change in their text (the first ones).
 	FirstTestsBy     string
@@ -427,13 +429,17 @@ func ChangeImpactOf(index *core.Index, graph *core.Graph, found *GroundedContext
 	for _, dependent := range impact.Dependents {
 		names[dependent.ID] = dependent.Name
 	}
-	first := func(kind string) []string {
+	firstIDs := func(kind string) []string {
+		return slices.Clone(impact.Groups[kind][:min(len(impact.Groups[kind]), changeFirst)])
+	}
+	namesOf := func(ids []string) []string {
 		out := []string{}
-		for _, id := range impact.Groups[kind][:min(len(impact.Groups[kind]), changeFirst)] {
+		for _, id := range ids {
 			out = append(out, names[id])
 		}
 		return out
 	}
+	first := func(kind string) []string { return namesOf(firstIDs(kind)) }
 	counts := impact.Counts()
 	// The tests to look at first: those whose text names what is changed (the eighth interviews),
 	// then those whose names are close to it (ADR 0176), else the nearest.
@@ -447,16 +453,14 @@ func ChangeImpactOf(index *core.Index, graph *core.Graph, found *GroundedContext
 		named, by = append(inText, slices.DeleteFunc(named, func(id string) bool { return slices.Contains(inText, id) })...), TestsByText
 		named = named[:min(len(named), maxFirstTests)]
 	}
+	testIDs := firstIDs(GroupTest)
 	if len(named) > 0 {
-		tests = []string{}
-		for _, id := range named {
-			tests = append(tests, names[id])
-		}
+		tests, testIDs = namesOf(named), named
 	}
 	return &ChangeImpact{
 		TargetID: impact.TargetID, TargetName: impact.TargetName, Start: how, Constant: constant,
 		Code: counts[GroupCode], Tests: counts[GroupTest], Documents: counts[GroupDocument],
-		FirstCode: first(GroupCode), FirstTests: tests, FirstTestsBy: by, FirstTestsInText: min(len(inText), len(tests)), Complete: impact.Complete,
+		FirstCode: first(GroupCode), FirstTests: tests, FirstCodeIDs: firstIDs(GroupCode), FirstTestIDs: testIDs, FirstTestsBy: by, FirstTestsInText: min(len(inText), len(tests)), Complete: impact.Complete,
 	}
 }
 

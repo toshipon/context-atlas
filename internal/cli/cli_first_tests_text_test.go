@@ -3,6 +3,9 @@ package cli
 import (
 	"strings"
 	"testing"
+
+	"github.com/toshipon/context-atlas/internal/jsonx"
+	"github.com/toshipon/context-atlas/internal/query"
 )
 
 // "Tests, nearest first" were in the order of their names, and of the three tests that set the
@@ -41,5 +44,28 @@ func TestTheTestsThatNameTheChangeInTheirTextComeFirst(t *testing.T) {
 	_, impact, _ := p.atlas("impact", "internal/cli/serve.go")
 	if !strings.Contains(impact, "  Look at first (1), chosen by the closeness of their names:") {
 		t.Errorf("the impact:\n%s", impact)
+	}
+}
+
+// The server reads no word of a text whose source lacks agentAccess (ADR 0102): the tests it
+// looks at first are not chosen by their text there, and are when the source gives access.
+func TestTheServerChoosesTestsByTheirTextOnlyWithAccess(t *testing.T) {
+	files := append(append([]string{}, changeStartFiles...),
+		"internal/cli/cli_parts_test.go", "package cli\n\nimport \"testing\"\n\nfunc TestParts(t *testing.T) { _ = defaultAskTimeout }\n")
+	p := builtProject(t, files...)
+	question := jsonx.Object{{Key: "question", Value: "ask のタイムアウトを変えると何が壊れるか"}, {Key: "full", Value: true}}
+	s := p.mcp(BuiltInDomains)
+	s.request("initialize", jsonx.Object{{Key: "protocolVersion", Value: "2025-06-18"}})
+	if by := at(s.call("context", question).data, "summary.changeImpact.firstTestsBy"); by == query.TestsByText {
+		t.Errorf("chosen by the text of a source without access")
+	}
+	p.write(".atlas/config.json", `{"version":1,"sources":[{"id":"src:project","adapter":"filesystem","description":"Fixture","agentAccess":true}]}`)
+	if code, _, stderr := p.atlas("index"); code != 0 {
+		t.Fatal(stderr)
+	}
+	s = p.mcp(BuiltInDomains)
+	s.request("initialize", jsonx.Object{{Key: "protocolVersion", Value: "2025-06-18"}})
+	if by := at(s.call("context", question).data, "summary.changeImpact.firstTestsBy"); by != query.TestsByText {
+		t.Errorf("with access, chosen by %v", by)
 	}
 }

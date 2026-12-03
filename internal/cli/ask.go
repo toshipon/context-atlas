@@ -250,10 +250,13 @@ func (a *asker) askTelling(question string, history []agent.Turn, written func(s
 		// where it starts (the eighth interviews): the model is handed it when the start may be
 		// named to it.
 		if failure == nil && query.AsksImpact(question) {
-			if change := query.ChangeImpactOf(a.opened.index, graph, found, testTextOf(a.project, graph)); change != nil {
+			if change := query.ChangeImpactOf(a.opened.index, graph, found, testTextOf(a.project, graph, nil)); change != nil {
 				out.change, out.start = change, startLine(graph, change)
-				if target := graph.Entity(change.TargetID); target != nil && a.nameOf(target) != "" {
-					impactFact = change.JSON()
+				if fact := changeFact(change, func(id string) bool {
+					entity := graph.Entity(id)
+					return entity != nil && a.nameOf(entity) != ""
+				}); fact != nil {
+					impactFact = fact
 				}
 			}
 		}
@@ -630,6 +633,30 @@ func (a *asked) text() []string {
 	}
 	lines = append(lines, notConnectedLines(a.notConnected, reply.Question)...)
 	return lines
+}
+
+// changeFact is what a model is handed of what a change reaches: only what may be named to it
+// (ADR 0029), the code and the tests of a source that did not opt in left out; nil when the start
+// may not be named.
+func changeFact(change *query.ChangeImpact, named func(id string) bool) jsonx.Object {
+	if !named(change.TargetID) {
+		return nil
+	}
+	shown := *change
+	keep := func(names, ids []string) []string {
+		out := []string{}
+		for i, id := range ids {
+			if i < len(names) && named(id) {
+				out = append(out, names[i])
+			}
+		}
+		return out
+	}
+	shown.FirstCode = keep(change.FirstCode, change.FirstCodeIDs)
+	inText := keep(change.FirstTests[:min(change.FirstTestsInText, len(change.FirstTests))], change.FirstTestIDs)
+	shown.FirstTests = keep(change.FirstTests, change.FirstTestIDs)
+	shown.FirstTestsInText = len(inText)
+	return shown.JSON().(jsonx.Object)
 }
 
 // changeLines say what a change the question asks about reaches, as atlas impact says it: where

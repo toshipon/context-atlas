@@ -102,9 +102,22 @@ func fileText(p *project, graph *core.Graph, fileID string) (string, bool) {
 	return string(fetched[0].Text), true
 }
 
-// testTextOf reads the text of a test for a context (query.ContextRequest.TestText).
-func testTextOf(p *project, graph *core.Graph) func(string) (string, bool) {
-	return func(id string) (string, bool) { return fileText(p, graph, id) }
+// testTextOf reads the text of a test for a context (query.ContextRequest.TestText); with
+// readable, only of the sources it holds: the server reads no word of a text whose source lacks
+// agentAccess (ADR 0102).
+func testTextOf(p *project, graph *core.Graph, readable map[string]bool) func(string) (string, bool) {
+	return func(id string) (string, bool) {
+		if readable != nil {
+			file := graph.Entity(id)
+			if file == nil {
+				return "", false
+			}
+			if at, ok := firstLocator(graph, file); !ok || !readable[at.SourceID] {
+				return "", false
+			}
+		}
+		return fileText(p, graph, id)
+	}
 }
 
 func usagesJSON(uses []constantUse) []any {
