@@ -26,7 +26,7 @@ const constantEntityType = "code:constant"
 // file of a constant that name it: where a constant is used is read from its file only, and its
 // uses elsewhere are not analysed; a line of a file of values whose variable no root declares
 // is not tied to what reads it.
-func leftOf(p *project, graph *core.Graph, impact *query.Impact) []constantUse {
+func leftOf(p *project, graph *core.Graph, impact *query.Impact, readable map[string]bool) []constantUse {
 	entity := graph.Entity(impact.TargetID)
 	if entity == nil {
 		return nil
@@ -42,7 +42,7 @@ func leftOf(p *project, graph *core.Graph, impact *query.Impact) []constantUse {
 			return nil
 		}
 		impact.Leave(query.Reason{Reason: "usage_not_analysed", Detail: file, Resolve: "atlas impact " + file})
-		return usesInFile(p, graph, entity, file)
+		return usesInFile(p, graph, entity, file, readable)
 	}
 	if at, ok := firstLocator(graph, entity); ok && graph.CoreTypeOf(entity.Type) == "configuration" && tfvarsFile.MatchString(at.Path) {
 		for _, edge := range graph.RelationshipsOf(entity.ID) {
@@ -61,13 +61,13 @@ var tfvarsFile = regexp.MustCompile(`\.tfvars(\.json)?$`)
 
 // usesInFile are the lines of a file, other than those of the declaration, that name a constant
 // as a word. Only the numbers of the lines are kept: nothing of their text is said.
-func usesInFile(p *project, graph *core.Graph, constant *core.Entity, fileID string) []constantUse {
+func usesInFile(p *project, graph *core.Graph, constant *core.Entity, fileID string, readable map[string]bool) []constantUse {
 	file := graph.Entity(fileID)
 	if file == nil || len(file.EvidenceIDs) == 0 {
 		return nil
 	}
 	declared, _ := firstLocator(graph, constant)
-	text, read := fileText(p, graph, fileID)
+	text, read := readableText(p, graph, readable)(fileID)
 	cited := graph.Evidence(file.EvidenceIDs[0])
 	if !read || cited == nil {
 		return nil
@@ -89,6 +89,7 @@ func usesInFile(p *project, graph *core.Graph, constant *core.Entity, fileID str
 // fileText is the text of a file the index holds, read again from its source, or false when it
 // cannot be read. It is read to find what it names, never to be said.
 func fileText(p *project, graph *core.Graph, fileID string) (string, bool) {
+	textRead(fileID)
 	file := graph.Entity(fileID)
 	if file == nil || len(file.EvidenceIDs) == 0 {
 		return "", false
@@ -102,10 +103,13 @@ func fileText(p *project, graph *core.Graph, fileID string) (string, bool) {
 	return string(fetched[0].Text), true
 }
 
-// testTextOf reads the text of a test for a context (query.ContextRequest.TestText); with
-// readable, only of the sources it holds: the server reads no word of a text whose source lacks
-// agentAccess (ADR 0102).
-func testTextOf(p *project, graph *core.Graph, readable map[string]bool) func(string) (string, bool) {
+// textRead is told of every file fileText reads; a test sets it.
+var textRead = func(string) {}
+
+// readableText reads the text of a file: a test for a context (query.ContextRequest.TestText), the
+// file of a constant for an impact. With readable, only of the sources it holds: the server reads no
+// word of a text whose source lacks agentAccess (ADR 0102).
+func readableText(p *project, graph *core.Graph, readable map[string]bool) func(string) (string, bool) {
 	return func(id string) (string, bool) {
 		if readable != nil {
 			file := graph.Entity(id)
