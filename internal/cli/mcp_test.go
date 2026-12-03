@@ -412,6 +412,8 @@ func TestWhatStandsOutsideTheDataIsTheSameForEveryRequest(t *testing.T) {
 
 func TestAToolSaysWhatWasWrongWithACall(t *testing.T) {
 	s := indexed(t, "").mcp(notesCatalog)
+	// An argument the tool refuses, or a record an argument names that is not there, is an error
+	// of the parameters (-32602), with the failure in error.data (the interviews of 2026-12-03).
 	for name, check := range map[string]struct {
 		tool      string
 		arguments jsonx.Object
@@ -424,23 +426,28 @@ func TestAToolSaysWhatWasWrongWithACall(t *testing.T) {
 		"an entity that is not there":        {"inspect", jsonx.Object{{Key: "entityId", Value: "component:zzz"}}, "unknown_entity"},
 		"an ID that is not an ID":            {"inspect", jsonx.Object{{Key: "entityId", Value: "../../etc/passwd"}}, "invalid_arguments"},
 		"a seed that is not there":           {"context", jsonx.Object{{Key: "question", Value: "alpha"}, {Key: "seedIds", Value: []any{"component:zzz"}}}, "unknown_seed"},
-		"a question nothing matches":         {"context", jsonx.Object{{Key: "question", Value: "zzzz"}}, "no_match"},
 		"a depth beyond the maximum":         {"context", jsonx.Object{{Key: "question", Value: "alpha"}, {Key: "limits", Value: jsonx.Object{{Key: "maxDepth", Value: 99.0}}}}, "invalid_arguments"},
 		"evidence text that is not a flag":   {"context", jsonx.Object{{Key: "question", Value: "alpha"}, {Key: "evidenceText", Value: "yes"}}, "invalid_arguments"},
 		"impact of nothing":                  {"impact", jsonx.Object{{Key: "entityId", Value: "component:zzz"}}, "unknown_entity"},
 		"material about nothing":             {"quiz_material", jsonx.Object{{Key: "entityIds", Value: []any{"component:zzz"}}}, "unknown_entity"},
 		"material without end":               {"quiz_material", jsonx.Object{{Key: "limit", Value: 100000.0}}, "invalid_arguments"},
 	} {
-		result := s.call(check.tool, check.arguments)
-		if !result.isError || at(result.data, "error.code") != check.code {
-			t.Errorf("%s: isError %v, data %s", name, result.isError, jsonx.Stringify(result.data, 0))
+		arguments := check.arguments
+		if arguments == nil {
+			arguments = jsonx.Object{}
 		}
-		if message, _ := at(result.data, "error.message").(string); message == "" {
+		answer := s.request("tools/call", jsonx.Object{{Key: "name", Value: check.tool}, {Key: "arguments", Value: arguments}})
+		if at(answer, "error.code") != -32602.0 || at(answer, "error.data.code") != check.code || at(answer, "result") != nil {
+			t.Errorf("%s: %s", name, jsonx.Stringify(answer, 0))
+		}
+		if message, _ := at(answer, "error.message").(string); message == "" {
 			t.Errorf("%s: no message", name)
 		}
-		if len(result.data) != 1 {
-			t.Errorf("%s: a failed call returned more than the error: %s", name, jsonx.Stringify(result.data, 0))
-		}
+	}
+	// A call that was understood and found nothing is a result.
+	result := s.call("context", jsonx.Object{{Key: "question", Value: "zzzz"}})
+	if !result.isError || at(result.data, "error.code") != "no_match" || len(result.data) != 1 {
+		t.Errorf("a question nothing matches: isError %v, data %s", result.isError, jsonx.Stringify(result.data, 0))
 	}
 }
 
@@ -675,7 +682,7 @@ func TestNoToolChangesAnythingInTheProject(t *testing.T) {
 			minimal(tool, "zzzz", "component:zzz"),
 			{{Key: "path", Value: "open/written-by-a-tool.notes"}, {Key: "text", Value: "entity component:x X"}},
 		} {
-			s.call(tool, arguments)
+			s.request("tools/call", jsonx.Object{{Key: "name", Value: tool}, {Key: "arguments", Value: arguments}})
 			calls++
 		}
 	}

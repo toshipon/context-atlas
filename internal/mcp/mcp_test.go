@@ -230,3 +230,23 @@ func TestServingEndsWhenNothingCanBeWritten(t *testing.T) {
 		t.Error("no error")
 	}
 }
+
+// A call with an argument missing or of the wrong kind, or naming a record that is not there, was
+// answered as a tool that failed or, with --lang ja, as -32603 "The tool stopped unexpectedly"
+// (the interviews of 2026-12-03). An argument the tool refuses is an error of the parameters,
+// -32602, said in the words the server was given, with what the tool said in its data.
+func TestAnArgumentAToolRefusesIsAnErrorOfTheParameters(t *testing.T) {
+	refusing := Tool{Name: "inspect", InputSchema: jsonx.Object{{Key: "type", Value: "object"}},
+		Call: func(jsonx.Object) Result {
+			return Result{Text: "エンティティ x はありません。", InvalidParams: true, Data: jsonx.Object{{Key: "code", Value: "unknown_entity"}}}
+		}}
+	s := &Server{Name: "t", Tools: []Tool{refusing}, NoSuchTool: "そのような tool はありません。"}
+	got := one(t, s, `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"inspect","arguments":{}}}`)
+	if at(got, "error.code") != -32602.0 || at(got, "error.message") != "エンティティ x はありません。" || at(got, "error.data.code") != "unknown_entity" || at(got, "result") != nil {
+		t.Errorf("got %v", got)
+	}
+	got = one(t, s, `{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"nothing"}}`)
+	if at(got, "error.code") != -32602.0 || at(got, "error.message") != "そのような tool はありません。" {
+		t.Errorf("an unknown tool: %v", got)
+	}
+}

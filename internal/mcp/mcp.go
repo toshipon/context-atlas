@@ -30,10 +30,13 @@ const (
 
 // Result is what a tool returns: text for the agent, and whether the tool failed. A failure of
 // a tool is a result, so that the agent reads it and can try again; it is not an error of the
-// protocol.
+// protocol. An argument the tool refuses, or a record an argument names that is not there, is
+// one: InvalidParams answers -32602 with Text as its message and Data as its data.
 type Result struct {
-	Text    string
-	IsError bool
+	Text          string
+	IsError       bool
+	InvalidParams bool
+	Data          jsonx.Object
 }
 
 // Tool is one thing an agent may call. A tool reads; it has no field that could say otherwise.
@@ -54,6 +57,8 @@ type Server struct {
 	// Told to the agent once, when the session starts.
 	Instructions string
 	Tools        []Tool
+	// What the server says of a tool it does not have; English when empty.
+	NoSuchTool string
 }
 
 // readOnly is what every tool declares: it changes nothing, repeating it changes nothing, and
@@ -68,6 +73,7 @@ var readOnly = jsonx.Object{
 type failure struct {
 	code    int
 	message string
+	data    jsonx.Object
 }
 
 // readLine returns the next line without its line break. tooLong is true for a line longer than
@@ -102,7 +108,7 @@ func (s *Server) Serve(in io.Reader, out io.Writer) error {
 		var response jsonx.Object
 		switch {
 		case tooLong:
-			response = errorResponse(nil, failure{parseError, "The message is longer than the server reads"})
+			response = errorResponse(nil, failure{parseError, "The message is longer than the server reads", nil})
 		case len(line) == 0:
 			continue
 		default:
@@ -118,10 +124,14 @@ func (s *Server) Serve(in io.Reader, out io.Writer) error {
 }
 
 func errorResponse(id any, problem failure) jsonx.Object {
+	described := jsonx.Object{{Key: "code", Value: problem.code}, {Key: "message", Value: problem.message}}
+	if problem.data != nil {
+		described = append(described, jsonx.Member{Key: "data", Value: problem.data})
+	}
 	return jsonx.Object{
 		{Key: "jsonrpc", Value: "2.0"},
 		{Key: "id", Value: id},
-		{Key: "error", Value: jsonx.Object{{Key: "code", Value: problem.code}, {Key: "message", Value: problem.message}}},
+		{Key: "error", Value: described},
 	}
 }
 
@@ -129,11 +139,11 @@ func errorResponse(id any, problem failure) jsonx.Object {
 func (s *Server) handle(line string) jsonx.Object {
 	parsed, err := jsonx.Parse(line)
 	if err != nil {
-		return errorResponse(nil, failure{parseError, "The message is not valid JSON"})
+		return errorResponse(nil, failure{parseError, "The message is not valid JSON", nil})
 	}
 	message, isObject := parsed.(jsonx.Object)
 	if !isObject {
-		return errorResponse(nil, failure{invalidRequest, "A message must be one JSON object; batches are not supported"})
+		return errorResponse(nil, failure{invalidRequest, "A message must be one JSON object; batches are not supported", nil})
 	}
 	// An answer to a request this server never makes.
 	if message.Has("result") || message.Has("error") {
@@ -147,13 +157,13 @@ func (s *Server) handle(line string) jsonx.Object {
 	switch id.(type) {
 	case string, float64:
 	default:
-		return errorResponse(nil, failure{invalidRequest, "The ID of a request must be a string or a number"})
+		return errorResponse(nil, failure{invalidRequest, "The ID of a request must be a string or a number", nil})
 	}
 	version, _ := message.Get("jsonrpc")
 	name, _ := message.Get("method")
 	method, named := name.(string)
 	if version != "2.0" || !named {
-		return errorResponse(id, failure{invalidRequest, `A request needs "jsonrpc": "2.0" and a method`})
+		return errorResponse(id, failure{invalidRequest, `A request needs "jsonrpc": "2.0" and a method`, nil})
 	}
 	params, _ := message.Get("params")
 	result, problem := s.answer(method, params)
@@ -197,7 +207,7 @@ func (s *Server) answer(method string, params any) (jsonx.Object, *failure) {
 	case "tools/call":
 		return s.call(given)
 	}
-	return nil, &failure{methodNotFound, "This server has no such method. It serves initialize, ping, tools/list and tools/call."}
+	return nil, &failure{methodNotFound, "This server has no such method. It serves initialize, ping, tools/list and tools/call.", nil}
 }
 
 func (s *Server) call(params jsonx.Object) (result jsonx.Object, problem *failure) {
@@ -206,7 +216,7 @@ func (s *Server) call(params jsonx.Object) (result jsonx.Object, problem *failur
 	if given, present := params.Get("arguments"); present {
 		object, isObject := given.(jsonx.Object)
 		if !isObject {
-			return nil, &failure{invalidParams, "The arguments of a tool must be a JSON object"}
+			return nil, &failure{invalidParams, "The arguments of a tool must be a JSON object", nil}
 		}
 		arguments = object
 	}
@@ -217,14 +227,20 @@ func (s *Server) call(params jsonx.Object) (result jsonx.Object, problem *failur
 		// What a tool panicked with may name a path of this machine, so it is not repeated.
 		defer func() {
 			if recover() != nil {
-				result, problem = nil, &failure{internalError, "The tool stopped unexpectedly"}
+				result, problem = nil, &failure{internalError, "The tool stopped unexpectedly", nil}
 			}
 		}()
 		answer := tool.Call(arguments)
+		if answer.InvalidParams {
+			return nil, &failure{invalidParams, answer.Text, answer.Data}
+		}
 		return jsonx.Object{
 			{Key: "content", Value: []any{jsonx.Object{{Key: "type", Value: "text"}, {Key: "text", Value: answer.Text}}}},
 			{Key: "isError", Value: answer.IsError},
 		}, nil
 	}
-	return nil, &failure{invalidParams, "This server has no such tool. tools/list names the tools it has."}
+	if s.NoSuchTool != "" {
+		return nil, &failure{invalidParams, s.NoSuchTool, nil}
+	}
+	return nil, &failure{invalidParams, "This server has no such tool. tools/list names the tools it has.", nil}
 }

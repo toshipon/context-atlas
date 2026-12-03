@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/toshipon/context-atlas/internal/jsonx"
+	"github.com/toshipon/context-atlas/internal/query"
 )
 
 // ---------------------------------------------------------------------------------------------
@@ -148,9 +149,18 @@ func TestOneMCPServerServesEveryRegisteredProject(t *testing.T) {
 	// Every tool names its project, in a failure too.
 	for _, tool := range toolNames {
 		for _, project := range []string{"alpha", "beta"} {
-			result := s.call(tool, withProject(project, minimal(tool, "api", "zzz")))
-			if at(result.data, "project.id") != project {
-				t.Errorf("%s of %s: %s", tool, project, result.text)
+			answer := s.request("tools/call", jsonx.Object{{Key: "name", Value: tool}, {Key: "arguments", Value: withProject(project, minimal(tool, "api", "zzz"))}})
+			if problem, refused := answer.Get("error"); refused {
+				// An entity that is not there is an error of the parameters, its project in its data.
+				if at(problem, "data.project.id") != project {
+					t.Errorf("%s of %s: %s", tool, project, jsonx.Stringify(answer, 0))
+				}
+				continue
+			}
+			text, _ := at(answer, "result.content.0.text").(string)
+			data, _ := query.DataOfBlock(text)
+			if at(data, "project.id") != project {
+				t.Errorf("%s of %s: %s", tool, project, text)
 			}
 		}
 	}
@@ -207,8 +217,8 @@ func TestTheServerOfEveryProjectTakesNoProjectOfItsOwn(t *testing.T) {
 	}
 	// The server of one project still takes no project: it is bound when it starts.
 	s := alpha.mcpWith(notesCatalog, inHomeEnv(config), "--project", "alpha")
-	if result := s.call("search", withProject("beta", jsonx.Object{{Key: "query", Value: "web"}})); at(result.data, "error.code") != "invalid_arguments" {
-		t.Errorf("a server of one project took another: %s", result.text)
+	if answer := s.request("tools/call", jsonx.Object{{Key: "name", Value: "search"}, {Key: "arguments", Value: withProject("beta", jsonx.Object{{Key: "query", Value: "web"}})}}); at(answer, "error.data.code") != "invalid_arguments" {
+		t.Errorf("a server of one project took another: %s", jsonx.Stringify(answer, 0))
 	}
 	tools, _ := at(s.request("tools/list", nil), "result.tools").([]any)
 	if len(tools) != len(toolNames) {

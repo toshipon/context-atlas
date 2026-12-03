@@ -2,10 +2,12 @@ package cli
 
 import (
 	"regexp"
+	"strings"
 
 	"github.com/toshipon/context-atlas/internal/core"
 	"github.com/toshipon/context-atlas/internal/jsonx"
 	"github.com/toshipon/context-atlas/internal/query"
+	"github.com/toshipon/context-atlas/internal/schema"
 )
 
 // What the server tells an agent about itself and its tools, in Japanese, for `atlas mcp
@@ -96,6 +98,64 @@ func mcpSentence(sentence, lang string) string {
 
 // mcpError is the error of a failed call: its code as it is, and its message in the language of
 // the run.
+// noSuchToolJa is what the server says of a tool it does not have.
+const noSuchToolJa = "このサーバーにその名前の tool はありません。tools/list で tool の名前を確かめてください。"
+
+// refusedArgumentWordsJa is refusedArgumentWords in Japanese.
+var refusedArgumentWordsJa = map[bool]string{
+	true:  "引数が tool の求める形ではありません。何が違うかは `error.data.message` にあります。tool ごとの inputSchema は tools/list で確かめられます。",
+	false: "引数の ID のエンティティはインデックスにありません。どの ID かは `error.data.message` にあります。ID は search で探せます。",
+}
+
+// argumentIssuesJa says in Japanese what each issue of the arguments of a call is, by the words
+// internal/schema writes it in.
+var argumentIssuesJa = []struct {
+	shape *regexp.Regexp
+	say   func(where string, found []string) string
+}{
+	{regexp.MustCompile(`^Invalid input: expected (\S+), received undefined$`), func(w string, f []string) string { return "`" + w + "` が必要です（" + f[1] + "）。" }},
+	{regexp.MustCompile(`^Invalid input: expected (\S+), received (\S+)$`), func(w string, f []string) string {
+		return "`" + w + "` は " + f[1] + " で渡してください（" + f[2] + " を受け取りました）。"
+	}},
+	{regexp.MustCompile(`^Unrecognized keys?: (.+)$`), func(_ string, f []string) string { return "`" + f[1] + "` という引数はありません。" }},
+	{regexp.MustCompile(`^Too big: expected \S+ to (?:be|have) <=(\S+)(?: (characters|items))?$`), func(w string, f []string) string {
+		return "`" + w + "` は " + f[1] + map[string]string{"characters": " 文字", "items": " 件"}[f[2]] + "以下にしてください。"
+	}},
+	{regexp.MustCompile(`^Too small: expected \S+ to (?:be|have) >=(\S+)(?: (characters|items))?$`), func(w string, f []string) string {
+		return "`" + w + "` は " + f[1] + map[string]string{"characters": " 文字", "items": " 件"}[f[2]] + "以上にしてください。"
+	}},
+	{regexp.MustCompile(`^Invalid option: expected one of (.+)$`), func(w string, f []string) string {
+		return "`" + w + "` は " + f[1] + " のどれかにしてください。"
+	}},
+	{regexp.MustCompile(`^must be 1-200 characters of (.+)$`), func(w string, f []string) string {
+		return "`" + w + "` は `" + f[1] + "` の 1〜200 文字の ID にしてください。"
+	}},
+}
+
+// argumentFailureJa is the message of a call whose arguments the tool refused, or that named what
+// the index does not hold, in Japanese: what was wrong and what to do.
+func argumentFailureJa(failure *core.Failure, issues []schema.Issue) string {
+	if len(issues) == 0 {
+		return japaneseLine(failure.Message)
+	}
+	said := []string{"引数が tool の求める形ではありません。"}
+	for _, issue := range issues {
+		where := issue.Where()
+		if where == "" {
+			where = "arguments"
+		}
+		line := "`" + where + "` が正しくありません。"
+		for _, r := range argumentIssuesJa {
+			if found := r.shape.FindStringSubmatch(issue.Message); found != nil {
+				line = r.say(where, found)
+				break
+			}
+		}
+		said = append(said, line)
+	}
+	return strings.Join(said, "")
+}
+
 func mcpError(failure *core.Failure, lang string) jsonx.Object {
 	message := failure.Message
 	if lang == "ja" {

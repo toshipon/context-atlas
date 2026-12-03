@@ -41,6 +41,9 @@ type Issue struct {
 	flow    int
 }
 
+// Where is the path of the value an issue is about, as Prettify writes it; empty for the root.
+func (i Issue) Where() string { return dotPath(i.Path) }
+
 // Schema is a description of valid values.
 type Schema interface {
 	// run returns the value with defaults filled in, and what is wrong with it.

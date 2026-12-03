@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"github.com/toshipon/context-atlas/internal/domainfeatures"
 	"maps"
 	"regexp"
 	"slices"
@@ -43,6 +44,9 @@ func languageOf(argv []string, locale string) string {
 }
 
 // languageOfRun is the language of the text of a command: `--lang`, else the locale.
+// mapNoticeJa is domainfeatures.MapNotice in Japanese.
+const mapNoticeJa = "文書の名前と見出しから読み取ったものです。ここにある機能・部分・入口・部品はどれも推測で、もとになった行がついています。一覧にないものは記録されていないだけで、システムにないという意味ではありません。"
+
 func languageOfRun(in input) string {
 	if lang, given := in.arguments.value("lang"); given {
 		return languageNamed(lang, "en")
@@ -445,6 +449,7 @@ var japaneseLines = []lineRule{
 	rule(`\.atlas/config\.json already exists\. It was left as it is\.`, ".atlas/config.json はすでにあります。そのままにしました。"),
 	rule(`Nothing in the index matches the question\. Search for a name, or give a seed\.`, "質問に一致するものがインデックスにありません。名前で検索するか、起点（--seed）を指定してください。"),
 	rule(`No entity "(.+)" in the index`, `インデックスにエンティティ "${1}" はありません`),
+	rule(`Unknown entity IDs: (.+)`, "インデックスにない ID です：${1}"),
 	rule(`"(.+)" names (\d+) entities: (.+)\. Give one of their IDs`, `"${1}" に当たるエンティティが ${2} 件あります：${3}。どれかの ID を指定してください`),
 	rule(`No command given`, "コマンドが指定されていません"),
 	rule(`Unknown command "(.+)"`, `"${1}" というコマンドはありません`),
@@ -639,6 +644,7 @@ var japaneseLines = []lineRule{
 	rule(`(\S+) exists and is not a directory of its own`, "${1} はありますが、専用のディレクトリではありません"),
 	rule(`The index still holds a detected secret; nothing written`, "インデックスにまだ秘密情報があります。何も書き出していません"),
 	rule(`The run was stopped`, "実行を止めました"),
+	rule(regexp.QuoteMeta(domainfeatures.MapNotice), mapNoticeJa),
 	rule(`No feature is named (.+)`, "${1} という名前の機能はありません"),
 	rule(`(\S+) could not be read to the end \((\w+)\): (.+)`, "${1} を最後まで読めませんでした（${2}）：${3}"),
 	rule(`(entity|relationship|claim|evidence) "(.+)" appears more than once`, `${1} "${2}" が 2 回以上あります`),
@@ -679,7 +685,7 @@ var (
 	checkLine   = regexp.MustCompile(`^(ok|failed|warning) +(\S+ +)(.*)$`)
 	purposeLine = regexp.MustCompile(`^(\s*)(Goal|Why it matters): (.*)$`)
 	givenLine   = regexp.MustCompile(`^(\s+)(Part|In|About|Feature|Flow|Step|Term|What it does|Relationship type|Entity that changes|Next to|Decision record|Decision|Proposal|Recorded as a proposal|Source|Recorded as a disagreement|Proposed record|Proposed|Setting): (.*)$`)
-	indentedTo  = regexp.MustCompile(`^(\s*)(.*)$`)
+	indentedTo  = regexp.MustCompile(`(?s)^(\s*)(.*)$`)
 	// A dependent of an impact and the relationships that lead to it (ADR 0084).
 	impactEdgeLine = regexp.MustCompile(`^(\s+\d+  .+?  )via (.+)$`)
 	impactVia      = regexp.MustCompile(`^(.+) \(([a-z ]+)\)$`)
@@ -853,7 +859,7 @@ var labelLines = []struct {
 	{regexp.MustCompile(`^  (\w+) +(\w+) +(\S+)  \((\d+) questions?\)$`), func(f []string) string {
 		return "  " + label(f[1]) + "  " + label(f[2]) + "  " + f[3] + "  （" + f[4] + " 問）"
 	}},
-	{regexp.MustCompile(`^(recognition|relationships|rationale|impact)( +)(.*)$`), func(f []string) string {
+	{regexp.MustCompile(`^(recognition|relationships|rationale|impact)( +)(\d.*)$`), func(f []string) string {
 		return label(f[1]) + strings.Repeat(" ", max(1, len(f[1])+len(f[2])-2*len([]rune(label(f[1]))))) + f[3]
 	}},
 }

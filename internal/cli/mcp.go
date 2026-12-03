@@ -306,9 +306,21 @@ func answer(tool agentTool, directory string, io IO, given jsonx.Object, among *
 		// What went wrong may repeat an argument or name a record: it is data too.
 		return mcp.Result{IsError: true, Text: result(tool, lang, opening("the call failed. `error.code` and `error.message` in the data say why."), nil, named(jsonx.Object{{Key: "error", Value: mcpError(failure, lang)}}))}
 	}
+	// An argument the tool refuses, or a record an argument names that is not there, is an error
+	// of the parameters (-32602), said in the language of the run, the failure in its data.
+	// The message is the server's own words, the same whatever was sent; what was sent, and what
+	// was wrong with it, is in the data (ADR 0181).
+	refusedArgument := func(failure *core.Failure, issues []schema.Issue) mcp.Result {
+		said, detail := refusedArgumentWords[failure.Code == "invalid_arguments"], failure.Message
+		if lang == "ja" {
+			said, detail = refusedArgumentWordsJa[failure.Code == "invalid_arguments"], argumentFailureJa(failure, issues)
+		}
+		return mcp.Result{InvalidParams: true, Text: said,
+			Data: named(jsonx.Object{{Key: "code", Value: failure.Code}, {Key: "message", Value: detail}})}
+	}
 	parsed, issues := schema.Parse(tool.arguments, given)
 	if len(issues) > 0 {
-		return failed(fail("invalid_arguments", schema.Prettify(issues)))
+		return refusedArgument(fail("invalid_arguments", schema.Prettify(issues)), issues)
 	}
 	opened, failure := openProject(directory, io)
 	if failure != nil {
@@ -324,10 +336,23 @@ func answer(tool agentTool, directory string, io IO, given jsonx.Object, among *
 		return failed(fail("secret_detected", `The index holds a detected secret. Run "atlas index" again.`))
 	}
 	data, reading, failure := tool.run(opened, index, parsed.(jsonx.Object))
+	if failure != nil && namesNothing[failure.Code] {
+		return refusedArgument(failure, nil)
+	}
 	if failure != nil {
 		return failed(failure)
 	}
 	return mcp.Result{Text: result(tool, lang, opening(tool.document), reading, named(data))}
+}
+
+// namesNothing are the failures of an argument that names a record the index does not hold.
+var namesNothing = map[string]bool{"unknown_entity": true, "unknown_seed": true}
+
+// refusedArgumentWords is the message of a call refused for its arguments (true) or for an ID the
+// index does not hold (false).
+var refusedArgumentWords = map[bool]string{
+	true:  "The arguments do not fit the tool: `error.data.message` says what is wrong, and tools/list gives the inputSchema of each tool.",
+	false: "An argument names an entity the index does not hold: `error.data.message` says which. search finds the IDs.",
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -524,6 +549,7 @@ var mcpCommand = command{
 		server := &mcp.Server{Name: serverName, Version: revisionOfThisProgram(), Instructions: serverInstructions}
 		if lang == "ja" {
 			server.Instructions = serverInstructionsJa
+			server.NoSuchTool = noSuchToolJa
 		}
 		if in.arguments.flags["projects"] {
 			_, byName := in.arguments.value("project")
