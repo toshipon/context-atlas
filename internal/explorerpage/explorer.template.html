@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2f+DK84WtmD551jW6BAZ6mwL+YjTt0/Hqc/b/O3zK/g='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rASU13xXHCtlJvOFPXYCohpBj/RLzJ8bcHAfGxnGf+A='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Context Atlas</title>
@@ -8945,7 +8945,29 @@ footer {
 	const SEARCHES = 6;
 	const HOT = 25;
 	const COLD = .05;
+	const arranged = /* @__PURE__ */ new Map();
+	const KEEP = 16;
 	function arrangeRows(input) {
+		const key = JSON.stringify([
+			input.rows,
+			input.lines.map((line) => [line.from, line.to]),
+			input.columns,
+			[...input.besideOf],
+			input.box,
+			input.gap,
+			input.left,
+			input.top,
+			input.searches
+		]);
+		let found = arranged.get(key);
+		if (found === void 0) {
+			found = search(input);
+			if (arranged.size >= KEEP) arranged.delete(arranged.keys().next().value);
+			arranged.set(key, found);
+		}
+		return found.map((row) => [...row]);
+	}
+	function search(input) {
 		const { columns, box } = input;
 		const slotsOf = (ids) => {
 			const lines = Math.max(1, Math.ceil(ids.length / columns));

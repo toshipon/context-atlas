@@ -105,6 +105,7 @@ var mayImport = map[string][]string{
 	"internal/sourceconfluence":     {"core", "sourcehttp", "workitem"},
 	"internal/sourcegdrive":         {"core", "sourcehttp", "workitem"},
 	"internal/fakeapi":              {},
+	"internal/testhome":             {},
 	"internal/workitem":             {"core"},
 	"internal/pipeline":             {"jstext", "jsonx", "schema", "core"},
 	"internal/query":                {"jstext", "jsonx", "jsmath", "schema", "core"},
