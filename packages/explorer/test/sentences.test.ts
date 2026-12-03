@@ -70,6 +70,20 @@ describe('a sentence an extractor wrote, in Japanese', () => {
     expect(sentencePatternOf(decision, 'ADR 0003: バックアップ decided: 14 日にする。')?.said).toBe(
       'ADR 0003: バックアップ の決定：14 日にする。',
     );
+    // A comment next to a value was shown whole as 原文（英語）「A comment on … says: …」 (the
+    // interviews of 2026-12-03): what the comment says is the source's, the rest is said.
+    const comment = { record: 'claim', id: 'claim:c', type: 'configuration' } as const;
+    expect(
+      sentencePatternOf(comment, 'A comment on var.enable_overseer says: Keep Overseer on.')?.said,
+    ).toBe(`var.enable_overseer のコメント：${inEnglishQuote('Keep Overseer on.')}`);
+    expect(
+      sentencePatternOf(
+        comment,
+        'A comment on var.token is not repeated here: it stands on a value that is withheld, or reads as if it gave one. Read the source.',
+      )?.said,
+    ).toBe(
+      'var.token のコメントはここでは繰り返しません。伏せた値の上にあるか、値を示しているように読めるためです。ソースを読んでください。',
+    );
     const module = { record: 'claim', id: 'c', type: 'component' } as const;
     expect(
       sentencePatternOf(

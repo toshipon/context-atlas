@@ -193,6 +193,11 @@ describe('the sentences of the command line in Japanese', () => {
         '" and is not closed; the configuration sets "',
       ],
       decided: ['internal/domaindocs/settings.go', 'decision.Name+" decided: "+section.Statement'],
+      'comment-says': ['internal/terraform/terraform.go', '"A comment on " + name + " says: "'],
+      'comment-not-repeated': [
+        'internal/terraform/terraform.go',
+        '" is not repeated here: it stands on a value that is withheld, or reads as if it gave one. Read the source."',
+      ],
       'withheld-description': [
         'internal/pipeline/secretscan.go',
         '"The description is not shown: it reads as if it gave a secret."',

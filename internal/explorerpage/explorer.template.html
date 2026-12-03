@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UHjZ3kt4A02sDSfmuB2WQ1jxyZ/9VXh7yFB36kOW0OU='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZPiCXflprvRWLrxeWpVQZKB90lgHciv3P/DprrtDD8s='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Context Atlas</title>
@@ -4458,6 +4458,19 @@ footer {
 			quoted: [1],
 			english: /^(.+?) decided: (.+)$/s,
 			japanese: (decision, decided) => `${decision} の決定：${decided}`
+		},
+		{
+			id: "comment-says",
+			of: claimAbout("configuration", "resource"),
+			quoted: [1],
+			english: /^A comment on (\S+) says: (.+)$/s,
+			japanese: (name, text) => `${name} のコメント：${text}`
+		},
+		{
+			id: "comment-not-repeated",
+			of: claimAbout("configuration", "resource"),
+			english: /^A comment on (\S+) is not repeated here: it stands on a value that is withheld, or reads as if it gave one\. Read the source\.$/,
+			japanese: (name) => `${name} のコメントはここでは繰り返しません。伏せた値の上にあるか、値を示しているように読めるためです。ソースを読んでください。`
 		},
 		{
 			id: "withheld-description",

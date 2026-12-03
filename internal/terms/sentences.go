@@ -313,6 +313,13 @@ var sentencePatterns = []sentencePattern{
 		})},
 	{id: "decided", of: claimAbout("configuration"), quoted: []int{1}, english: regexp.MustCompile(`(?s)^(.+?) decided: (.+)$`),
 		japanese: said(func(p []string) string { return p[0] + " の決定：" + p[1] })},
+	// A comment next to a value (ADR 0024): the name said, what the comment says as the source's.
+	{id: "comment-says", of: claimAbout("configuration", "resource"), quoted: []int{1}, english: regexp.MustCompile(`(?s)^A comment on (\S+) says: (.+)$`),
+		japanese: said(func(p []string) string { return p[0] + " のコメント：" + p[1] })},
+	{id: "comment-not-repeated", of: claimAbout("configuration", "resource"), english: regexp.MustCompile(`^A comment on (\S+) is not repeated here: it stands on a value that is withheld, or reads as if it gave one\. Read the source\.$`),
+		japanese: said(func(p []string) string {
+			return p[0] + " のコメントはここでは繰り返しません。伏せた値の上にあるか、値を示しているように読めるためです。ソースを読んでください。"
+		})},
 	// What the scan writes in place of free text that reads as if it gave a secret (ADR 0099).
 	{id: "withheld-description", of: func(s SentenceOf) bool { return s.Record == "entity" }, english: regexp.MustCompile(`^The description is not shown: it reads as if it gave a secret\.$`),
 		japanese: said(func([]string) string { return "説明は秘密らしいため出しません。" })},

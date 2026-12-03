@@ -683,6 +683,22 @@ export const JAPANESE_PATTERNS: readonly SentencePattern[] = [
     japanese: (decision, decided) => `${decision} の決定：${decided}`,
   },
   {
+    // A comment next to a value (ADR 0024): the name said, what the comment says as the source's.
+    id: 'comment-says',
+    of: claimAbout('configuration', 'resource'),
+    quoted: [1],
+    english: /^A comment on (\S+) says: (.+)$/s,
+    japanese: (name, text) => `${name} のコメント：${text}`,
+  },
+  {
+    id: 'comment-not-repeated',
+    of: claimAbout('configuration', 'resource'),
+    english:
+      /^A comment on (\S+) is not repeated here: it stands on a value that is withheld, or reads as if it gave one\. Read the source\.$/,
+    japanese: (name) =>
+      `${name} のコメントはここでは繰り返しません。伏せた値の上にあるか、値を示しているように読めるためです。ソースを読んでください。`,
+  },
+  {
     // What the scan writes in place of free text that reads as if it gave a secret (ADR 0099).
     id: 'withheld-description',
     of: (record: SentenceOf): boolean => record.record === 'entity',
