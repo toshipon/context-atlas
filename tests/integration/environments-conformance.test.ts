@@ -27,7 +27,7 @@ interface PlannedEnvironments {
     readonly rows: readonly {
       readonly entity: string;
       readonly label: string;
-      readonly cells: readonly { state: string; claims: readonly string[] }[];
+      readonly cells: readonly { state: string; claims: readonly string[]; fromModule?: true }[];
       readonly reasons: readonly { entity: string; status: string; records: readonly string[] }[];
     }[];
   }[];
@@ -36,7 +36,7 @@ interface PlannedEnvironments {
 
 /** The claims a cell is read and shown by, as the plan lists them. */
 const shown = (cell: Cell): string[] =>
-  cell.entity === undefined
+  cell.entity === undefined && cell.fromModule !== true
     ? []
     : cell.state === 'records'
       ? cell.settings.flatMap((setting) =>
@@ -77,7 +77,11 @@ describe('the environments of the wiki and of the explorer', () => {
           .map((row) => ({
             entity: row.entityId,
             label: row.label,
-            cells: row.cells.map((cell) => ({ state: cell.state, claims: shown(cell) })),
+            cells: row.cells.map((cell) => ({
+              state: cell.state,
+              claims: shown(cell),
+              ...(cell.fromModule === true ? { fromModule: true } : {}),
+            })),
             reasons: row.reasons.map((reason) => ({
               entity: reason.entity.id,
               status: reason.status,

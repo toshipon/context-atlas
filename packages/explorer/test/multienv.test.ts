@@ -527,3 +527,27 @@ describe('the gaps of modules fetched from a repository', () => {
     );
   });
 });
+
+/**
+ * Page 6 of the wiki said dev "既定値：false" for enable_overseer and the page of the setting in
+ * prod said dev "この環境では宣言されていません"; for log_retention_days the wiki said "宣言なし" where
+ * the default 30 of the module applies (the eighth interviews). An environment that calls the
+ * module and passes it nothing has the module's default, on both, by one rule
+ * (`tests/integration/environments-conformance.test.ts` holds the two to each other).
+ */
+describe('a setting an environment does not pass to the module it calls', () => {
+  it('is the default of the module, on the page of the setting', async () => {
+    const data = await loadMultiEnvironment();
+    const lookup = createLookup(data, 'ja');
+    const page = pageView(lookup, {
+      page: 'entity',
+      id: 'config:infra/envs/prod/module.monitoring/enable_overseer',
+    });
+    const dev = elementsOf(page).find(
+      (element) => element.attrs['data-environment'] === 'infra/envs/dev',
+    );
+    expect(textOf(dev ?? page)).toContain('モジュールの既定値：');
+    expect(textOf(dev ?? page)).toContain('false');
+    expect(textOf(dev ?? page)).not.toContain('宣言されていません');
+  });
+});

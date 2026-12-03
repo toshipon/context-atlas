@@ -73,6 +73,9 @@ type SettingRow struct {
 type SettingCell struct {
 	State  string
 	Claims []string
+	// Of a cell of an environment that calls the module and passes it nothing: the default of the
+	// module's declaration is what applies (the eighth interviews).
+	FromModule bool
 	// What the claims say, in their order; not in the data document, which holds the claims.
 	Statements []string
 	// Where the line of each claim is, `path:line`, in their order; "" when it has none. Not in
@@ -547,6 +550,7 @@ type cell struct {
 	state       string
 	setBy       []setting
 	declaration *setting
+	fromModule  bool
 }
 
 func followed(kind string) bool { return kind == "references" || kind == "depends_on" }
@@ -728,6 +732,12 @@ func (p *placesOfIndex) row(entity *core.Entity, family []environmentAt) (Settin
 		}
 		walked = append(walked, walk{environment, here, settings})
 	}
+	var present []*core.Entity
+	for _, w := range walked {
+		if w.here != nil {
+			present = append(present, w.here)
+		}
+	}
 	var cells []cell
 	readings := map[string]bool{}
 	for _, w := range walked {
@@ -738,6 +748,8 @@ func (p *placesOfIndex) row(entity *core.Entity, family []environmentAt) (Settin
 				c.state, c.setBy, c.declaration = p.stateOf(w.settings, w.environment)
 			}
 			readings[readingOf(c)] = true
+		} else if declared := p.moduleDefault(present, w.environment); supplied && declared != nil {
+			c.state, c.declaration, c.fromModule = "default", declared, true
 		}
 		cells = append(cells, c)
 	}
@@ -751,9 +763,56 @@ func (p *placesOfIndex) row(entity *core.Entity, family []environmentAt) (Settin
 				where = append(where, p.lineOf(claim))
 			}
 		}
-		row.Cells = append(row.Cells, SettingCell{State: c.state, Claims: claims, Statements: statements, Where: where})
+		if c.fromModule {
+			for _, claim := range decisive(c) {
+				claims = append(claims, claim.ID)
+				statements = append(statements, claim.Statement)
+				where = append(where, p.lineOf(claim))
+			}
+		}
+		row.Cells = append(row.Cells, SettingCell{State: c.state, Claims: claims, Statements: statements, Where: where, FromModule: c.fromModule})
 	}
 	return row, len(readings) > 1
+}
+
+// moduleDefault is the declaration of a module whose default applies in an environment that does
+// not declare a setting: the setting is an argument of a call of the module in another
+// environment, or what one refers to, the module's declaration takes its value from that argument,
+// and the environment calls the same module without it (the eighth interviews). Nil otherwise.
+func (p *placesOfIndex) moduleDefault(present []*core.Entity, environment environmentAt) *setting {
+	for _, entity := range present {
+		arguments := []string{entity.ID}
+		for _, edge := range p.graph.RelationshipsOf(entity.ID) {
+			if edge.Type == "references" && edge.To == entity.ID {
+				arguments = append(arguments, edge.From)
+			}
+		}
+		for _, argument := range arguments {
+			var call *core.Entity
+			for _, edge := range p.graph.RelationshipsOf(argument) {
+				if edge.Type == "part_of" && edge.From == argument {
+					call = p.graph.Entity(edge.To)
+				}
+			}
+			if call == nil || p.inEnvironment(call, environment) == nil {
+				continue
+			}
+			for _, edge := range p.graph.RelationshipsOf(argument) {
+				declaration := p.graph.Entity(edge.From)
+				if edge.Type != "depends_on" || edge.To != argument || declaration == nil {
+					continue
+				}
+				if at, known := p.of[declaration.ID]; !known || !p.shared[at] {
+					continue
+				}
+				found := setting{entity: declaration, claims: p.graph.ClaimsAbout(declaration.ID), last: true}
+				if len(confirmedOf(ownClaims(found))) > 0 {
+					return &found
+				}
+			}
+		}
+	}
+	return nil
 }
 
 // lineOf is where the first line a claim cites is, `path:line`; "" when it cites none.
@@ -854,7 +913,7 @@ func (p *placesOfIndex) settingsThatDiffer(c cluster) []SettingRow {
 		row, differs := p.row(entity, family)
 		partial := false
 		for _, c := range row.Cells {
-			partial = partial || c.State == "absent"
+			partial = partial || c.State == "absent" || c.FromModule
 		}
 		all = append(all, compared{row: row, name: entity.Name, differs: differs, partial: partial})
 	}
@@ -1018,6 +1077,9 @@ func (e Environments) JSON() jsonx.Object {
 			cells := make([]any, len(row.Cells))
 			for k, c := range row.Cells {
 				cells[k] = jsonx.Object{{Key: "state", Value: c.State}, {Key: "claims", Value: strings_(c.Claims)}}
+				if c.FromModule {
+					cells[k] = append(cells[k].(jsonx.Object), jsonx.Member{Key: "fromModule", Value: true})
+				}
 			}
 			reasons := make([]any, len(row.Reasons))
 			for k, reason := range row.Reasons {
@@ -1044,7 +1106,7 @@ var environmentWords = map[string]map[string]string{
 		"drawing": "Environments and the modules they call", "envRow": "Environments", "moduleRow": "Modules they call",
 		"drawingNote": "A line is the record of a module call of an environment.", "module": "Module",
 		"differ": "How the values differ between the environments", "setting": "Setting", "why": "A record of why", "stale": " (may be out of date: the value changed ", "staleEnd": ")",
-		"state:default": "default: ", "state:unknown": "not known: ", "state:absent": "not declared", "state:unset": "no value recorded",
+		"state:default": "default: ", "state:unknown": "not known: ", "state:absent": "not declared", "fromModule": " (the module's default)", "state:unset": "no value recorded",
 		"none": "none", "some": "yes", "same": "The values the records give are the same in every environment of the family.",
 		"writeReason":              "A row whose reason is none gets one when a comment is written on the line before its value (for example `# Reason: …`): the next `atlas index` shows it as a reason, an inference.",
 		"compare":                  "The whole comparison is on the page \"Compare environments\" of the explorer (`atlas explore`, `#/environments`).",
@@ -1064,7 +1126,7 @@ var environmentWords = map[string]map[string]string{
 		"drawing": "環境と呼び出すモジュール", "envRow": "環境", "moduleRow": "呼び出すモジュール",
 		"drawingNote": "線は、各環境のモジュール呼び出しの記録です。", "module": "モジュール",
 		"differ": "環境ごとの値の違い", "setting": "設定", "why": "理由の記録", "stale": "（理由が古い可能性：値が ", "staleEnd": " に変わった）",
-		"state:default": "既定値：", "state:unknown": "不明：", "state:absent": "宣言なし", "state:unset": "値の記録なし",
+		"state:default": "既定値：", "state:unknown": "不明：", "state:absent": "宣言なし", "fromModule": "（モジュールの既定値）", "state:unset": "値の記録なし",
 		"none": "なし", "some": "あり", "same": "記録にある値は、このまとまりのどの環境でも同じです。",
 		"writeReason":              "理由が「なし」の行は、値の行の直前にコメントを書くと（例：`# 理由: …`）、次の `atlas index` で理由（推測）として出ます。",
 		"compare":                  "比較の全体は explorer の「環境の比較」（`atlas explore`、`#/environments`）で見られます。",
@@ -1226,6 +1288,9 @@ func environmentsMarkdown(environments Environments, language string, heading st
 					switch c.State {
 					case "default", "unknown":
 						text = words["state:"+c.State] + text
+						if c.FromModule {
+							text += words["fromModule"]
+						}
 					case "absent", "unset":
 						text = words["state:"+c.State]
 					}

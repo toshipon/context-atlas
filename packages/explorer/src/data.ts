@@ -485,6 +485,11 @@ export interface WikiEnvironmentsJson {
       readonly cells: readonly {
         readonly state: WikiCellState;
         readonly claims: readonly string[];
+        /**
+         * Of an environment that calls the module and passes it nothing: the default of the
+         * module's declaration applies, which `claims` say (ADR 0184).
+         */
+        readonly fromModule?: true;
       }[];
       readonly reasons: readonly {
         readonly entity: string;

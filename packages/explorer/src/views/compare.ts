@@ -62,6 +62,21 @@ const SETTINGS_LISTED = 200;
  */
 function cellView(lookup: Lookup, cell: Cell, brief: boolean): Child {
   const { words } = lookup;
+  if (cell.fromModule === true && cell.declaration !== undefined) {
+    const declaration = cell.declaration;
+    return [
+      h(
+        'p',
+        { class: 'state', 'data-cell-state': cell.state, 'data-from-module': true },
+        words.compare.moduleDefault,
+        ' ',
+        entityRef(words, declaration.entity, lookup),
+      ),
+      decisiveClaims(cell).map(({ claim }) =>
+        h('div', { class: 'setting' }, valueLine(lookup, claim, declaration.entity.id)),
+      ),
+    ];
+  }
   if (!cell.entity) return h('p', { class: 'notice', 'data-absent': true }, words.compare.absent);
   const line = (
     setting: Cell['settings'][number],
@@ -538,7 +553,19 @@ export function otherEnvironmentsSection(lookup: Lookup, entityId: string): VEle
           ' ',
           cell.entity
             ? entityRef(words, cell.entity)
-            : h('span', { class: 'notice' }, words.compare.notHere),
+            : cell.fromModule === true && cell.declaration !== undefined
+              ? [
+                  h(
+                    'span',
+                    { class: 'notice', 'data-from-module': true },
+                    words.compare.moduleDefaultHere,
+                  ),
+                  ' ',
+                  decisiveClaims(cell).map(({ claim }) =>
+                    valueLine(lookup, claim, cell.declaration?.entity.id ?? ''),
+                  ),
+                ]
+              : h('span', { class: 'notice' }, words.compare.notHere),
         ),
       ),
     h(

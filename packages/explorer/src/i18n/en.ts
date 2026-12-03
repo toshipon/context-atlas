@@ -377,6 +377,9 @@ export const en = {
     differs: 'differs',
     onlyIn: (names: readonly string[]): string => `only in ${names.join(', ')}`,
     absent: 'Not declared in this environment.',
+    moduleDefault:
+      'This environment calls the module and passes it nothing: the default of the module’s declaration applies:',
+    moduleDefaultHere: 'the module’s default:',
     setHere: 'Set in this environment:',
     notSetDefault: 'Not set in this environment. Its declaration says:',
     notSetNothing: 'Not set in this environment, and its declaration states no value:',

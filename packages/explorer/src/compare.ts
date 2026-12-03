@@ -50,6 +50,11 @@ export interface Cell {
   readonly declaration: Setting | undefined;
   /** True when the entity is a declaration of this environment that nothing of it refers to. */
   readonly unused: boolean;
+  /**
+   * Of a cell of an environment that calls the module and passes it nothing: the default of the
+   * module's declaration applies, which `declaration` is (the eighth interviews).
+   */
+  readonly fromModule?: boolean;
 }
 
 /**
@@ -225,6 +230,54 @@ function familyOf(
   };
 }
 
+/**
+ * The declaration of a module whose default applies in an environment that does not declare a
+ * setting: the setting is an argument of a call of the module in another environment, or what one
+ * refers to, the module's declaration takes its value from that argument, and the environment
+ * calls the same module without it (the eighth interviews). As `internal/wiki` works it out.
+ */
+function moduleDefault(
+  lookup: Lookup,
+  present: readonly EntityRecord[],
+  environment: Environment,
+  sharedPlaces: ReadonlySet<string>,
+): Setting | undefined {
+  const places = placesOf(lookup);
+  for (const entity of present) {
+    const argumentIds = [
+      entity.id,
+      ...lookup
+        .relationshipsOf(entity.id)
+        .filter((edge) => edge.type === 'references' && edge.to === entity.id)
+        .map((edge) => edge.from),
+    ];
+    for (const argument of argumentIds) {
+      const edges = lookup.relationshipsOf(argument);
+      const callId = edges
+        .filter((edge) => edge.type === 'part_of' && edge.from === argument)
+        .at(-1)?.to;
+      const call = callId === undefined ? undefined : lookup.entity(callId);
+      if (call === undefined || inEnvironment(lookup, call, environment) === undefined) continue;
+      for (const edge of edges) {
+        const declaration = lookup.entity(edge.from);
+        if (edge.type !== 'depends_on' || edge.to !== argument || declaration === undefined)
+          continue;
+        const place = places.of(declaration.id);
+        if (place === undefined || !sharedPlaces.has(place.id)) continue;
+        const found: Setting = {
+          entity: declaration,
+          claims: lookup.claimsAbout(declaration.id),
+          depth: 0,
+          reachedBy: undefined,
+          last: true,
+        };
+        if (confirmed(ownClaims(found)).length > 0) return found;
+      }
+    }
+  }
+  return undefined;
+}
+
 /** The entity in another environment of the family: itself, its counterpart, or nothing. */
 function inEnvironment(
   lookup: Lookup,
@@ -292,7 +345,22 @@ export function compareOf(lookup: Lookup, entityId: string): Comparison | undefi
     const supplied = walked.some(({ settings }) =>
       settings.some((setting) => setting.reachedBy === 'depends_on'),
     );
+    const present = walked.flatMap(({ here }) => (here === undefined ? [] : [here]));
     const cells = walked.map(({ environment, here, settings }): Cell => {
+      const declared =
+        here || !supplied ? undefined : moduleDefault(lookup, present, environment, sharedPlaces);
+      if (declared !== undefined) {
+        return {
+          environment,
+          entity: undefined,
+          settings,
+          state: 'default',
+          setBy: [],
+          declaration: declared,
+          unused: false,
+          fromModule: true,
+        };
+      }
       if (!here) {
         return {
           environment,
@@ -315,14 +383,14 @@ export function compareOf(lookup: Lookup, entityId: string): Comparison | undefi
         unused: supplied && !shared && isUnused(lookup, here, environment, sharedPlaces),
       };
     });
-    const present = cells.filter((cell) => cell.entity !== undefined);
-    const readings = new Set(present.map(readingOf));
+    const readings = new Set(cells.filter((cell) => cell.entity !== undefined).map(readingOf));
     return {
       label: subject === entity ? entity.name : (subject.configPath ?? subject.name),
       entityId: subject.id,
       reasons: reasonsOf(lookup, cells),
       cells,
       differs: readings.size > 1,
+      // Not declared there, whether the module's default applies or nothing does.
       absentIn: cells.filter((cell) => cell.entity === undefined).map((cell) => cell.environment),
     };
   });

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PU3u4Lo9EJn5m0rQ9JRGZtJBSb608EJOAoJS5atMxwk='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CJqTNMcNrV0FJ1JS2Ff30mXhCxvxqGIY8Qo7oEmr6Uk='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Context Atlas</title>
@@ -3158,6 +3158,8 @@ footer {
 			differs: "differs",
 			onlyIn: (names) => `only in ${names.join(", ")}`,
 			absent: "Not declared in this environment.",
+			moduleDefault: "This environment calls the module and passes it nothing: the default of the module’s declaration applies:",
+			moduleDefaultHere: "the module’s default:",
 			setHere: "Set in this environment:",
 			notSetDefault: "Not set in this environment. Its declaration says:",
 			notSetNothing: "Not set in this environment, and its declaration states no value:",
@@ -4867,6 +4869,8 @@ footer {
 			differs: "違いあり",
 			onlyIn: (names) => `${names.join("、")} のみ`,
 			absent: "この環境では宣言されていません。",
+			moduleDefault: "この環境はモジュールを呼んでいて、値を渡していません。モジュールの宣言の既定値が効きます：",
+			moduleDefaultHere: "モジュールの既定値：",
 			setHere: "この環境で設定されています：",
 			notSetDefault: "この環境では設定されていません。宣言にはこうあります：",
 			notSetNothing: "この環境では設定されておらず、宣言も値を示していません：",
@@ -10473,6 +10477,32 @@ footer {
 			shared: true
 		};
 	}
+	function moduleDefault(lookup, present, environment, sharedPlaces) {
+		const places = placesOf(lookup);
+		for (const entity of present) {
+			const argumentIds = [entity.id, ...lookup.relationshipsOf(entity.id).filter((edge) => edge.type === "references" && edge.to === entity.id).map((edge) => edge.from)];
+			for (const argument of argumentIds) {
+				const edges = lookup.relationshipsOf(argument);
+				const callId = edges.filter((edge) => edge.type === "part_of" && edge.from === argument).at(-1)?.to;
+				const call = callId === void 0 ? void 0 : lookup.entity(callId);
+				if (call === void 0 || inEnvironment(lookup, call, environment) === void 0) continue;
+				for (const edge of edges) {
+					const declaration = lookup.entity(edge.from);
+					if (edge.type !== "depends_on" || edge.to !== argument || declaration === void 0) continue;
+					const place = places.of(declaration.id);
+					if (place === void 0 || !sharedPlaces.has(place.id)) continue;
+					const found = {
+						entity: declaration,
+						claims: lookup.claimsAbout(declaration.id),
+						depth: 0,
+						reachedBy: void 0,
+						last: true
+					};
+					if (confirmed(ownClaims(found)).length > 0) return found;
+				}
+			}
+		}
+	}
 	function inEnvironment(lookup, entity, environment) {
 		const places = placesOf(lookup);
 		if (places.of(entity.id)?.id === environment.place.id) return entity;
@@ -10511,7 +10541,19 @@ footer {
 					};
 				});
 				const supplied = walked.some(({ settings }) => settings.some((setting) => setting.reachedBy === "depends_on"));
+				const present = walked.flatMap(({ here }) => here === void 0 ? [] : [here]);
 				const cells = walked.map(({ environment, here, settings }) => {
+					const declared = here || !supplied ? void 0 : moduleDefault(lookup, present, environment, sharedPlaces);
+					if (declared !== void 0) return {
+						environment,
+						entity: void 0,
+						settings,
+						state: "default",
+						setBy: [],
+						declaration: declared,
+						unused: false,
+						fromModule: true
+					};
 					if (!here) return {
 						environment,
 						entity: void 0,
@@ -10533,8 +10575,7 @@ footer {
 						unused: supplied && !shared && isUnused(lookup, here, environment, sharedPlaces)
 					};
 				});
-				const present = cells.filter((cell) => cell.entity !== void 0);
-				const readings = new Set(present.map(readingOf));
+				const readings = new Set(cells.filter((cell) => cell.entity !== void 0).map(readingOf));
 				return {
 					label: subject === entity ? entity.name : subject.configPath ?? subject.name,
 					entityId: subject.id,
@@ -10832,6 +10873,14 @@ footer {
 	const SETTINGS_LISTED = 200;
 	function cellView(lookup, cell, brief) {
 		const { words } = lookup;
+		if (cell.fromModule === true && cell.declaration !== void 0) {
+			const declaration = cell.declaration;
+			return [h("p", {
+				class: "state",
+				"data-cell-state": cell.state,
+				"data-from-module": true
+			}, words.compare.moduleDefault, " ", entityRef(words, declaration.entity, lookup)), decisiveClaims(cell).map(({ claim }) => h("div", { class: "setting" }, valueLine(lookup, claim, declaration.entity.id)))];
+		}
 		if (!cell.entity) return h("p", {
 			class: "notice",
 			"data-absent": true
@@ -11033,7 +11082,14 @@ footer {
 		return sectionView("environments", words.compare.otherEnvironments, h("p", { class: "meaning" }, comparison.shared ? words.compare.sharedSection(comparison.family.environments.length, comparison.family.path) : words.compare.sameSection(comparison.family.path)), row && boundedList(words, row.cells, (cell) => h("div", {
 			class: "counterpart",
 			"data-environment": cell.environment.place.path
-		}, h("strong", {}, cell.environment.name), " ", cell.entity ? entityRef(words, cell.entity) : h("span", { class: "notice" }, words.compare.notHere))), h("p", { class: "more-link" }, h("a", { href: hrefOf({
+		}, h("strong", {}, cell.environment.name), " ", cell.entity ? entityRef(words, cell.entity) : cell.fromModule === true && cell.declaration !== void 0 ? [
+			h("span", {
+				class: "notice",
+				"data-from-module": true
+			}, words.compare.moduleDefaultHere),
+			" ",
+			decisiveClaims(cell).map(({ claim }) => valueLine(lookup, claim, cell.declaration?.entity.id ?? ""))
+		] : h("span", { class: "notice" }, words.compare.notHere))), h("p", { class: "more-link" }, h("a", { href: hrefOf({
 			page: "compare",
 			id: entityId
 		}) }, words.compare.compareRows(comparison.rows.length)), row?.differs === true && [" ", h("span", { class: "chip" }, words.compare.differs)]));

@@ -43,7 +43,7 @@
     {
       "entity": "config:infra/envs/prod/var.log_retention_days",
       "cells": {
-        "infra/envs/dev": { "state": "absent" },
+        "infra/envs/dev": { "state": "default", "declaration": "config:infra/modules/monitoring/var.log_retention_days" },
         "infra/envs/stg": { "state": "set", "by": "config:infra/envs/stg/terraform.tfvars/log_retention_days" },
         "infra/envs/prod": { "state": "set", "by": "config:infra/envs/prod/terraform.tfvars/log_retention_days" }
       }

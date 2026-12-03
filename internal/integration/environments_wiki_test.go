@@ -73,7 +73,9 @@ func TestTheWikiOfTheMultiEnvironmentFixtureSaysItsEnvironments(t *testing.T) {
 		"| `var.enable_overseer` | 既定値：`false` <sub>infra/envs/dev/variables.tf:17</sub> | `true` <sub>infra/envs/prod/terraform.tfvars:6</sub> | 既定値：`false` <sub>infra/envs/stg/variables.tf:17</sub> | あり（推測 1） |",
 		// Where a reason can be written, when none is recorded.
 		"理由が「なし」の行は、値の行の直前にコメントを書くと（例：`# 理由: …`）、次の `atlas index` で理由（推測）として出ます。",
-		"| `var.log_retention_days` | 宣言なし |",
+		// dev declares no such variable and calls the module without it: the module's default
+		// applies (the eighth interviews).
+		"| `var.log_retention_days` | 既定値：`30` <sub>infra/modules/monitoring/variables.tf:23</sub>（モジュールの既定値） |",
 		"比較の全体は explorer の「環境の比較」（`atlas explore`、`#/environments`）で見られます。",
 		"## 環境として扱わなかったもの",
 		"- `bootstrap`：環境のしるし（モジュールの呼び出し、値ファイル、段階の名前、環境のディレクトリ）がないルートです。",

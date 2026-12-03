@@ -23519,8 +23519,11 @@
               "label": "var.log_retention_days",
               "cells": [
                 {
-                  "state": "absent",
-                  "claims": []
+                  "state": "default",
+                  "claims": [
+                    "claim:config:infra/modules/monitoring/var.log_retention_days/default"
+                  ],
+                  "fromModule": true
                 },
                 {
                   "state": "set",

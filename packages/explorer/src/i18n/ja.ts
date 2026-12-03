@@ -326,6 +326,9 @@ export const ja: Words = {
     differs: '違いあり',
     onlyIn: (names: readonly string[]): string => `${names.join('、')} のみ`,
     absent: 'この環境では宣言されていません。',
+    moduleDefault:
+      'この環境はモジュールを呼んでいて、値を渡していません。モジュールの宣言の既定値が効きます：',
+    moduleDefaultHere: 'モジュールの既定値：',
     setHere: 'この環境で設定されています：',
     notSetDefault: 'この環境では設定されていません。宣言にはこうあります：',
     notSetNothing: 'この環境では設定されておらず、宣言も値を示していません：',
