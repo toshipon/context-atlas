@@ -134,6 +134,8 @@ type setting struct {
 	described map[string]bool
 	// The hash of its unit's word, and how a sentence writes it; empty when it has none.
 	unit, unitWord string
+	// The file it is set in.
+	path string
 	// What it is set to, and the evidence of that.
 	value         string
 	valueEvidence []core.Evidence
@@ -331,6 +333,24 @@ func (l *settingsLinker) Link(input pipeline.LinkInput) (core.ExtractionResult, 
 		}
 		return found
 	}
+	// What an issue names: the one setting named, or else every setting a phrase of its words
+	// is the name of, when two or more answer to it (the ninth interviews): a second setting of
+	// the same name, such as the argument of a module call, must not untie a ticket silently.
+	namedByIssue := func(words []string) []*setting {
+		if found := named(words); found != nil {
+			return found
+		}
+		var found []*setting
+		for _, one := range settings {
+			for _, phrase := range one.phrases {
+				if containsRun(words, phrase) {
+					found = append(found, one)
+					break
+				}
+			}
+		}
+		return found
+	}
 	inUnit := func(one *setting, quantities []quantity) []string {
 		var out []string
 		for _, found := range quantities {
@@ -481,16 +501,31 @@ func (l *settingsLinker) Link(input pipeline.LinkInput) (core.ExtractionResult, 
 		if recorded := claims["claim:"+issue.ID+"/state"]; recorded != nil {
 			open = IssueOpen([]*core.Claim{recorded})
 		}
-		for _, one := range named(words) {
+		candidates := namedByIssue(words)
+		// Of two or more settings its words name, what it proposes is one proposal, which says
+		// the value of each where it is set; no one of them is chosen.
+		several := len(candidates) > 1
+		var asks string
+		var set []string
+		proposed := append([]core.Evidence{}, evidence...)
+		for _, one := range candidates {
 			values := inUnit(one, quantities)
 			status := core.Inference
 			for _, value := range values {
 				if open && one.value != "" && value != one.value {
+					if several {
+						asks = value + " " + one.unitWord
+						continue
+					}
 					status = core.Proposal
 					out.claim("claim:"+one.id+"/proposal/"+pipeline.RecordKey(issue.ID), []string{one.id, issue.ID},
 						pipeline.SafeText(issue.Name+" asks for "+value+" "+one.unitWord+" and is not closed; the configuration sets "+one.value+".", 1000),
 						pipeline.Asserted{Evidence: append(append([]core.Evidence{}, evidence...), one.valueEvidence...), Status: core.Proposal})
 				}
+			}
+			if several && one.value != "" {
+				set = append(set, one.value+" ("+one.path+")")
+				proposed = append(proposed, one.valueEvidence...)
 			}
 			out.edge("affects", issue.ID, one.id, pipeline.Asserted{Evidence: evidence, Status: status, Confidence: confidenceAffects})
 			for _, decision := range decisionsOf[one.id] {
@@ -504,6 +539,15 @@ func (l *settingsLinker) Link(input pipeline.LinkInput) (core.ExtractionResult, 
 					}
 				}
 			}
+		}
+		if asks != "" {
+			subjects := make([]string, 0, len(candidates)+1)
+			for _, one := range candidates {
+				subjects = append(subjects, one.id)
+			}
+			out.claim("claim:"+candidates[0].id+"/proposal/"+pipeline.RecordKey(issue.ID), append(subjects, issue.ID),
+				pipeline.SafeText(issue.Name+" asks for "+asks+" and is not closed; "+strconv.Itoa(len(candidates))+" settings answer to its words: "+strings.Join(set, ", ")+".", 1000),
+				pipeline.Asserted{Evidence: proposed, Status: core.Proposal})
 		}
 	}
 
@@ -600,6 +644,9 @@ func (l *settingsLinker) settingsOf(records core.ExtractionResult, entities map[
 			continue
 		}
 		one := &setting{id: entity.ID, owner: owner, described: map[string]bool{}}
+		if cited := evidenceOf(entity.Assertion); len(cited) > 0 {
+			one.path = cited[0].Locator.Path
+		}
 		names := []string{entity.Name}
 		for _, variable := range reads[entity.ID] {
 			names = append(names, strings.TrimPrefix(entities[variable].Name, "var."))

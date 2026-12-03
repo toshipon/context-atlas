@@ -307,6 +307,11 @@ var sentencePatterns = []sentencePattern{
 		japanese: said(func(p []string) string {
 			return p[0] + " は " + p[1] + " " + p[2] + " と決めていますが、設定は " + p[3] + " です。"
 		})},
+	// An open ticket whose words two or more settings answer to (the ninth interviews).
+	{id: "asks-of-several", of: claimAbout("configuration"), english: regexp.MustCompile(`^(\S+) asks for (\S+) (\S+) and is not closed; (\d+) settings answer to its words: (.+)\.$`),
+		japanese: said(func(p []string) string {
+			return p[0] + " は " + p[1] + " " + p[2] + " を求めていて、閉じていません。その言葉に当たる設定が " + p[3] + " 件あります：" + strings.ReplaceAll(p[4], ", ", "、") + "。"
+		})},
 	{id: "asks-another-value", of: claimAbout("configuration"), english: regexp.MustCompile(`^(\S+) asks for (\S+) (\S+) and is not closed; the configuration sets (.+)\.$`),
 		japanese: said(func(p []string) string {
 			return p[0] + " は " + p[1] + " " + p[2] + " を求めていて、閉じていません。設定は " + p[3] + " です。"

@@ -667,6 +667,15 @@ export const JAPANESE_PATTERNS: readonly SentencePattern[] = [
       `${decision} は ${number} ${unit} と決めていますが、設定は ${value} です。`,
   },
   {
+    // An open ticket whose words two or more settings answer to (the ninth interviews).
+    id: 'asks-of-several',
+    of: claimAbout('configuration'),
+    english:
+      /^(\S+) asks for (\S+) (\S+) and is not closed; (\d+) settings answer to its words: (.+)\.$/,
+    japanese: (issue, number, unit, count, values) =>
+      `${issue} は ${number} ${unit} を求めていて、閉じていません。その言葉に当たる設定が ${count} 件あります：${values.replaceAll(', ', '、')}。`,
+  },
+  {
     id: 'asks-another-value',
     of: claimAbout('configuration'),
     english: /^(\S+) asks for (\S+) (\S+) and is not closed; the configuration sets (.+)\.$/,

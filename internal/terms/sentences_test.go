@@ -125,6 +125,9 @@ func sentenceCases(t *testing.T) []sentenceCase {
 	} {
 		add(SentenceOf{Record: "claim", ID: extra.id, Type: "code:file"}, extra.english)
 	}
+	// An open ticket two settings of one name answer to (the ninth interviews).
+	add(SentenceOf{Record: "claim", ID: "claim:config:a/proposal/issue:ORD-57", Type: "configuration"},
+		"ORD-57 asks for 35 days and is not closed; 2 settings answer to its words: 21 (infra/main.tf), 30 (envs/prod/main.tf).")
 	sort.SliceStable(out, func(i, j int) bool {
 		if out[i].Type != out[j].Type {
 			return out[i].Type < out[j].Type
