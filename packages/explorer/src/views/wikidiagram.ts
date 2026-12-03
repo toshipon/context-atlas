@@ -244,21 +244,16 @@ function wordsOfARule(said: string, rule: string, width: number): string[] {
 }
 
 /**
- * Whether the sources contradict the record a box stands for, or one of its settings: a claim or
- * a relationship of status conflict about it or a part of it (the seventh interviews).
+ * What a box says under its name: of a box named for the family of resources its component is
+ * of, the family in the words of the page, as the Markdown of the wiki says it (the eighth
+ * interviews).
  */
-function contradicted(lookup: Lookup, boxId: string): boolean {
-  if (!boxId.startsWith('box:')) return false;
-  const id = boxId.slice('box:'.length);
-  const parts = lookup
-    .relationshipsOf(id)
-    .filter((edge) => edge.type === 'part_of' && edge.to === id)
-    .map((edge) => edge.from);
-  return [id, ...parts].some(
-    (one) =>
-      lookup.claimsAbout(one).some((claim) => claim.status === 'conflict') ||
-      lookup.relationshipsOf(one).some((edge) => edge.status === 'conflict'),
-  );
+export function shownDetail(
+  lookup: Lookup,
+  box: { readonly detail?: string; readonly component?: string },
+): string | undefined {
+  if (box.detail === undefined || box.detail !== box.component) return box.detail;
+  return lookup.words.architecture.family[box.detail] ?? box.detail;
 }
 
 /** A rule that lets in what it names, of any vocabulary: a type ending in `allows` (ADR 0119). */
@@ -555,14 +550,13 @@ export function architectureDiagram(
     const layer = architecture.layers.find((candidate) => candidate.id === box.layer);
     const href =
       box.component === undefined ? undefined : componentHrefOfKey(lookup, box.component);
-    const disputed = contradicted(lookup, box.id);
+    const disputed = box.contradicted === true;
+    const detail = shownDetail(lookup, box);
     const body: Child[] = [
       h(
         'title',
         {},
-        (box.detail === undefined
-          ? boxName(lookup, box)
-          : `${boxName(lookup, box)} (${box.detail})`) +
+        (detail === undefined ? boxName(lookup, box) : `${boxName(lookup, box)} (${detail})`) +
           (disputed ? lookup.words.wiki.contradictedBox : ''),
       ),
       h('rect', {
@@ -600,7 +594,7 @@ export function architectureDiagram(
             'text-anchor': 'middle',
             'font-size': DETAIL_SIZE,
           },
-          fitDetail(box.detail, DETAIL_SIZE, CBOX_W - 12),
+          fitDetail(detail ?? '', DETAIL_SIZE, CBOX_W - 12),
         ),
     ];
     return [
@@ -918,6 +912,7 @@ export function contextDiagram(
   const boxOf = (box: WikiArchitectureJson['boxes'][number]): VElement => {
     const place = at.get(box.id) ?? { x: 0, y: 0 };
     const name = boxName(lookup, box);
+    const detail = shownDetail(lookup, box);
     return h(
       'g',
       {
@@ -926,7 +921,7 @@ export function contextDiagram(
         'data-role': roleOf(box),
         'data-label': box.kind === undefined ? box.label : `kind:${box.kind}`,
       },
-      h('title', {}, box.detail === undefined ? name : `${name} (${box.detail})`),
+      h('title', {}, detail === undefined ? name : `${name} (${detail})`),
       h('rect', {
         class: 'wiki-diagram__box',
         x: round(place.x),
@@ -961,7 +956,7 @@ export function contextDiagram(
             'text-anchor': 'middle',
             'font-size': DETAIL_SIZE,
           },
-          fitDetail(box.detail, DETAIL_SIZE, BOX_W - 12),
+          fitDetail(detail ?? '', DETAIL_SIZE, BOX_W - 12),
         ),
     );
   };

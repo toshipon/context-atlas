@@ -6581,7 +6581,8 @@
           "evidence": [
             "ev:infra/main.tf#L16-26"
           ],
-          "component": "database"
+          "component": "database",
+          "contradicted": true
         }
       ],
       "arrows": [

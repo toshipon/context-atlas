@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PfA8CkkHEtxezk0mB+BOLGbdHjNFrm6e1zaQ09W0pkE='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7YRnaLo++0fkcRjQrqxKBU7CtvjfOiSwiGw7tlW2vpg='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Context Atlas</title>
@@ -9094,10 +9094,9 @@ footer {
 		if (at <= 0) return [fit(said, ARROW_SIZE, width)];
 		return [said.slice(0, at), said.slice(at)].map((text) => fit(text, ARROW_SIZE, width));
 	}
-	function contradicted(lookup, boxId) {
-		if (!boxId.startsWith("box:")) return false;
-		const id = boxId.slice(4);
-		return [id, ...lookup.relationshipsOf(id).filter((edge) => edge.type === "part_of" && edge.to === id).map((edge) => edge.from)].some((one) => lookup.claimsAbout(one).some((claim) => claim.status === "conflict") || lookup.relationshipsOf(one).some((edge) => edge.status === "conflict"));
+	function shownDetail(lookup, box) {
+		if (box.detail === void 0 || box.detail !== box.component) return box.detail;
+		return lookup.words.architecture.family[box.detail] ?? box.detail;
 	}
 	const letsIn = (relation) => relation.slice(relation.lastIndexOf(":") + 1) === "allows";
 	function letThrough(arrow) {
@@ -9299,9 +9298,10 @@ footer {
 			if (at === void 0) return [];
 			const layer = architecture.layers.find((candidate) => candidate.id === box.layer);
 			const href = box.component === void 0 ? void 0 : componentHrefOfKey(lookup, box.component);
-			const disputed = contradicted(lookup, box.id);
+			const disputed = box.contradicted === true;
+			const detail = shownDetail(lookup, box);
 			const body = [
-				h("title", {}, (box.detail === void 0 ? boxName(lookup, box) : `${boxName(lookup, box)} (${box.detail})`) + (disputed ? lookup.words.wiki.contradictedBox : "")),
+				h("title", {}, (detail === void 0 ? boxName(lookup, box) : `${boxName(lookup, box)} (${detail})`) + (disputed ? lookup.words.wiki.contradictedBox : "")),
 				h("rect", {
 					class: "wiki-diagram__box",
 					x: round(at.x),
@@ -9327,7 +9327,7 @@ footer {
 					y: round(at.y + (drawnLines(lookup, box, CBOX_W).length === 2 ? 45 : 38)),
 					"text-anchor": "middle",
 					"font-size": DETAIL_SIZE
-				}, fitDetail(box.detail, DETAIL_SIZE, 96))
+				}, fitDetail(detail ?? "", DETAIL_SIZE, 96))
 			];
 			return [h("g", {
 				class: "wiki-diagram__part",
@@ -9533,12 +9533,13 @@ footer {
 				y: 0
 			};
 			const name = boxName(lookup, box);
+			const detail = shownDetail(lookup, box);
 			return h("g", {
 				class: "wiki-diagram__part",
 				"data-box": box.id,
 				"data-role": roleOf(box),
 				"data-label": box.kind === void 0 ? box.label : `kind:${box.kind}`
-			}, h("title", {}, box.detail === void 0 ? name : `${name} (${box.detail})`), h("rect", {
+			}, h("title", {}, detail === void 0 ? name : `${name} (${detail})`), h("rect", {
 				class: "wiki-diagram__box",
 				x: round(place.x),
 				y: round(place.y),
@@ -9557,7 +9558,7 @@ footer {
 				y: round(place.y + (nameLines(name).length === 2 ? 45 : 38)),
 				"text-anchor": "middle",
 				"font-size": DETAIL_SIZE
-			}, fitDetail(box.detail, DETAIL_SIZE, 138)));
+			}, fitDetail(detail ?? "", DETAIL_SIZE, 138)));
 		};
 		const outside = context.boxes.filter((box) => roleOf(box) === "external").length;
 		const label = words.wiki.contextLabel(people.length, outside);
@@ -12747,7 +12748,7 @@ footer {
 		const outside = (wiki.context ?? wiki.architecture).boxes.filter((box) => (wiki.context ?? wiki.architecture).layers.some((layer) => layer.id === box.layer && layer.role === "external"));
 		const parts = wiki.architecture.boxes.filter((box) => wiki.architecture.layers.some((layer) => layer.id === box.layer && layer.role !== "external" && layer.role !== "users"));
 		const files = new Set(lookup.data.index.evidence.map((evidence) => evidence.locator.path));
-		const named = (box) => box.detail !== void 0 && box.detail !== "" ? `${boxName(lookup, box)}${words.wiki.inParentheses(box.detail)}` : boxName(lookup, box);
+		const named = (box) => box.detail !== void 0 && box.detail !== "" ? `${boxName(lookup, box)}${words.wiki.inParentheses(shownDetail(lookup, box) ?? "")}` : boxName(lookup, box);
 		const short = (box) => {
 			const products = [...new Set((box.detail ?? "").split(/[,、]/).map((part) => part.trim()))].filter((part) => part !== "");
 			return box.kind !== void 0 && products.length === 1 && products[0] !== void 0 ? products[0] : boxName(lookup, {
@@ -13082,7 +13083,7 @@ footer {
 		const inBrief = summaries.length > 0 && recordSection("features-in-brief", words.wiki.featuresInBriefTitle, summaries);
 		const who = users.length > 0 && recordSection("users", words.wiki.usersTitle, paragraph(words.wiki.usersLead, " ", joined(lookup, users.map((box) => [
 			h("strong", {}, boxName(lookup, box)),
-			box.detail !== void 0 && words.wiki.inParentheses(box.detail),
+			box.detail !== void 0 && words.wiki.inParentheses(shownDetail(lookup, box) ?? ""),
 			evidenceMarks(lookup, cites, box.evidence)
 		])), words.wiki.period));
 		const architecturePage = wiki.pages.find((candidate) => candidate.kind === "architecture");

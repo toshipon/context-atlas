@@ -268,3 +268,24 @@ func TestNoPageOfOperationsThatWouldHoldOneLink(t *testing.T) {
 		t.Errorf("pages numbered %v", numbers)
 	}
 }
+
+// A box whose settings the sources contradict was marked in the explorer and not in the Mermaid of
+// the wiki (the eighth interviews): the drawing says it too, in words and in a class.
+func TestAContradictedBoxIsMarkedInMermaid(t *testing.T) {
+	architecture := Architecture{
+		Layers: []Layer{{ID: "data", Role: RoleData}},
+		Boxes: []Box{
+			{ID: "box:resource:db", Label: "aws_db_instance.orders", Layer: "data", Contradicted: true},
+			{ID: "box:resource:bucket", Label: "aws_s3_bucket.assets", Layer: "data"},
+		},
+	}
+	for language, word := range map[string]string{"ja": "矛盾する記述あり", "en": "sources contradict"} {
+		got := ArchitectureMermaid(architecture, markdownWords[language])
+		if strings.Count(got, word) != 1 || !strings.Contains(got, "classDef conflict ") || !strings.Contains(got, "class b1 conflict") || strings.Contains(got, "class b2") {
+			t.Errorf("%s:\n%s", language, got)
+		}
+	}
+	if got := ArchitectureMermaid(Architecture{Layers: architecture.Layers, Boxes: architecture.Boxes[1:]}, markdownWords["ja"]); strings.Contains(got, "conflict") {
+		t.Errorf("a drawing with nothing contradicted:\n%s", got)
+	}
+}

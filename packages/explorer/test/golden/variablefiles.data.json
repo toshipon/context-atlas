@@ -4471,7 +4471,8 @@
           "evidence": [
             "ev:infra/main.tf#L3-11"
           ],
-          "component": "database"
+          "component": "database",
+          "contradicted": true
         }
       ],
       "arrows": []

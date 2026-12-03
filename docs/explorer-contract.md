@@ -480,7 +480,10 @@ worked out from the records has no `label` and has `carries` (`request`, `messag
 `cache`, `file`): what it carries, by what it reaches, an inference. A flow is `sequence` when its
 steps are messages between `participants` (`from` and `to` are their places), else `steps`.
 `procedures` are the flows of operations. Every box, arrow and step names the records and evidence
-it rests on.
+it rests on. A box has `contradicted: true` when the sources contradict the record it stands for or
+a part of it (a claim or a relationship of status `conflict`, `core.Graph.Contradicted`); the page,
+the Mermaid of the wiki and draw.io mark it by that (ADR 0181). A `detail` equal to `component` is
+the family of the component, which a page says in its own words.
 
 Since ADR 0040, `architecture` is what a reader is shown: 15 boxes at most outside the supporting
 parts. A box that stands for several of the drawing has `members` (how many) and, as its `detail`,

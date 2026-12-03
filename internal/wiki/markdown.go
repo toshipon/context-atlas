@@ -40,7 +40,7 @@ var markdownWords = map[string]map[string]string{
 		"role:" + RoleExternal: "Outside systems", "role:" + RoleOther: "Other", "role:" + RoleSupport: "Supporting",
 		"carries:" + CarriesRequest: "requests", "carries:" + CarriesMessage: "messages", "carries:" + CarriesData: "reads and writes", "carries:" + CarriesCache: "cache", "carries:" + CarriesFile: "files", "carries:" + CarriesHTTPS: "HTTPS", "carries:" + CarriesWebhook: "webhook", "operators": "Features of operators", "layers": "Layer by layer",
 		"kind:payment": "Payment and card services", "kind:store": "App stores", "kind:notification": "Push notifications", "kind:analytics": "Analytics", "kind:storage": "Storage",
-		"kind:database": "Databases", "kind:cache": "Caches", "kind:queue": "Queues",
+		"kind:database": "Databases", "kind:cache": "Caches", "kind:queue": "Queues", "contradicted": "⚠ sources contradict",
 		"contents": "Contents", "sources": "Relevant source files", "related": "Related pages", "generated": "Generated explanation, with its sources: written by a model from the lines each footnote names and kept only where a check found what it quotes in them. An inference, never a record.",
 		"stale": "Stale: what it was written from changed since; run atlas summarize again.", "notice": Notice,
 		"drawing": "The drawing of the system", "byDocument": "As the documents draw it.", "fromRecords": "Worked out from the records; the words on an arrow without a source say what it carries by what it reaches (an inference).",
@@ -57,7 +57,7 @@ var markdownWords = map[string]map[string]string{
 		"role:" + RoleExternal: "外部システム", "role:" + RoleOther: "その他", "role:" + RoleSupport: "支える部分",
 		"carries:" + CarriesRequest: "リクエスト", "carries:" + CarriesMessage: "メッセージ", "carries:" + CarriesData: "データの読み書き", "carries:" + CarriesCache: "キャッシュ", "carries:" + CarriesFile: "ファイル", "carries:" + CarriesHTTPS: "HTTPS", "carries:" + CarriesWebhook: "Webhook", "operators": "運用者向けの機能", "layers": "層ごとの流れ",
 		"kind:payment": "決済・カードの外部サービス", "kind:store": "アプリストア", "kind:notification": "プッシュ通知", "kind:analytics": "分析基盤", "kind:storage": "ストレージ",
-		"kind:database": "データベース", "kind:cache": "キャッシュ", "kind:queue": "キュー",
+		"kind:database": "データベース", "kind:cache": "キャッシュ", "kind:queue": "キュー", "contradicted": "⚠ 矛盾する記述あり",
 		"contents": "目次", "sources": "関連ソース", "related": "関連ページ", "generated": "生成された説明・出典つき：各文の脚注の行をもとにモデルが書き、引用した行に書かれていることを検査で確かめた文だけを残しています。推測であって、記録ではありません。",
 		"stale": "出典がその後変わっています。atlas summarize をもう一度実行してください。", "notice": NoticeJa,
 		"drawing": "システムの構成図", "byDocument": "文書が描いた構成図のとおりに描いています。", "fromRecords": "記録から組み立てた図です。出典の言葉がない矢印の言葉は、つながる先の種類から付けた推定です。",
@@ -204,7 +204,23 @@ func ArchitectureMermaid(architecture Architecture, words map[string]string) str
 	if inside {
 		lines = append(lines, "  end")
 	}
-	return strings.Join(append(lines, arrowLines(architecture.Arrows, ids, words)...), "\n")
+	lines = append(lines, arrowLines(architecture.Arrows, ids, words)...)
+	return strings.Join(append(lines, conflictLines(architecture.Boxes, ids)...), "\n")
+}
+
+// conflictLines mark the boxes whose settings the sources contradict, as the explorer does: a
+// class with the colour of a disagreement, after the words the box says it with.
+func conflictLines(boxes []Box, ids map[string]string) []string {
+	var marked []string
+	for _, box := range boxes {
+		if box.Contradicted {
+			marked = append(marked, ids[box.ID])
+		}
+	}
+	if len(marked) == 0 {
+		return nil
+	}
+	return []string{"  classDef conflict stroke:#b42318,stroke-width:2px", "  class " + strings.Join(marked, ",") + " conflict"}
 }
 
 // ContextMermaid is the system in its context as a Mermaid flowchart (ADR 0045).
@@ -225,7 +241,8 @@ func ContextMermaid(context Architecture, words map[string]string) string {
 			}
 		}
 	}
-	return strings.Join(append(lines, arrowLines(context.Arrows, ids, words)...), "\n")
+	lines = append(lines, arrowLines(context.Arrows, ids, words)...)
+	return strings.Join(append(lines, conflictLines(context.Boxes, ids)...), "\n")
 }
 
 // boxText is what a box of a Mermaid drawing says: its name and what it says under it.
@@ -233,6 +250,9 @@ func boxText(box Box, words map[string]string) string {
 	label := mermaidText(boxLabel(box, words))
 	if detail := boxDetail(box, words); detail != "" {
 		label += "<br/>" + mermaidText(detail)
+	}
+	if box.Contradicted {
+		label += "<br/>" + mermaidText(words["contradicted"])
 	}
 	return label
 }

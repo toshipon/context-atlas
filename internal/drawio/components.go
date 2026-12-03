@@ -1,6 +1,7 @@
 package drawio
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 
@@ -40,8 +41,9 @@ type componentVertex struct {
 	x, y                                  int
 }
 
-// Components writes the architecture as a draw.io file.
-func Components(architecture components.Architecture, language string) (string, ComponentReport) {
+// Components writes the architecture as a draw.io file. contradicted says whether the sources
+// contradict a resource (core.Graph.Contradicted); a component of one is marked. Nil marks none.
+func Components(architecture components.Architecture, language string, contradicted func(string) bool) (string, ComponentReport) {
 	said := wordsOf(language)
 	var out strings.Builder
 	report := ComponentReport{Environments: len(architecture.Environments)}
@@ -134,7 +136,16 @@ func Components(architecture components.Architecture, language string) (string, 
 			if found, ok := shapeOf(vertex.resourceType); ok && found.style != "" {
 				style = found.style
 			}
-			attrs := attributes{{"id", vertex.cell}, {"label", vertex.label}, {"atlasComponent", vertex.id}, {"family", vertex.family}, {"resources", strconv.Itoa(len(vertex.resources))}}
+			disputed := contradicted != nil && slices.ContainsFunc(vertex.resources, contradicted)
+			label := vertex.label
+			if disputed {
+				label += "\n" + said.contradicted
+				style += conflictStroke
+			}
+			attrs := attributes{{"id", vertex.cell}, {"label", label}, {"atlasComponent", vertex.id}, {"family", vertex.family}, {"resources", strconv.Itoa(len(vertex.resources))}}
+			if disputed {
+				attrs = append(attrs, [2]string{"conflict", "true"})
+			}
 			if vertex.resourceType != "" {
 				attrs = append(attrs, [2]string{"resourceType", vertex.resourceType})
 			}

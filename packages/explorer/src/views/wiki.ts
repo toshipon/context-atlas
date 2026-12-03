@@ -33,6 +33,7 @@ import {
   boxName,
   layerName,
   letsIn,
+  shownDetail,
   sequenceDiagram,
   stepsDiagram,
 } from './wikidiagram.ts';
@@ -397,7 +398,7 @@ function legendBand(lookup: Lookup, wiki: WikiJson): VElement {
   const files = new Set(lookup.data.index.evidence.map((evidence) => evidence.locator.path));
   const named = (box: WikiArchitectureJson['boxes'][number]): string =>
     box.detail !== undefined && box.detail !== ''
-      ? `${boxName(lookup, box)}${words.wiki.inParentheses(box.detail)}`
+      ? `${boxName(lookup, box)}${words.wiki.inParentheses(shownDetail(lookup, box) ?? '')}`
       : boxName(lookup, box);
   // A part is named by its name alone: what it is made of is on the page of the architecture.
   // A box named by its kind whose parts are all one product is named by that product (Redis).
@@ -1288,7 +1289,7 @@ function overviewBody(lookup: Lookup, cites: Cites, wiki: WikiJson, page: WikiPa
           lookup,
           users.map((box) => [
             h('strong', {}, boxName(lookup, box)),
-            box.detail !== undefined && words.wiki.inParentheses(box.detail),
+            box.detail !== undefined && words.wiki.inParentheses(shownDetail(lookup, box) ?? ''),
             evidenceMarks(lookup, cites, box.evidence),
           ]),
         ),

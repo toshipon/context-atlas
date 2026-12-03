@@ -50,6 +50,31 @@ func (g *Graph) RelationshipsOf(entityID string) []*Relationship {
 // ClaimsAbout returns the claims that name the entity as a subject, ordered by ID.
 func (g *Graph) ClaimsAbout(entityID string) []*Claim { return g.claimsByEntity[entityID] }
 
+// Contradicted is whether the sources contradict an entity or a part of it: a claim or a
+// relationship of status conflict about it. Every drawing marks a box by it (the seventh and the
+// eighth interviews).
+func (g *Graph) Contradicted(entityID string) bool {
+	records := []string{entityID}
+	for _, edge := range g.RelationshipsOf(entityID) {
+		if edge.Type == "part_of" && edge.To == entityID {
+			records = append(records, edge.From)
+		}
+	}
+	for _, record := range records {
+		for _, claim := range g.ClaimsAbout(record) {
+			if claim.Status == Conflict {
+				return true
+			}
+		}
+		for _, edge := range g.RelationshipsOf(record) {
+			if edge.Status == Conflict {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // Entities returns every entity, ordered by ID.
 func (g *Graph) Entities() []*Entity { return g.entityOrder }
 

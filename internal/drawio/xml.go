@@ -35,6 +35,7 @@ type words struct {
 	top, structure, parts string
 	revision, note        string
 	inferred              string
+	contradicted          string
 	cut, omitted, next    func(string) string
 	more                  func(int) string
 	group                 func(components, resources int) string
@@ -56,7 +57,7 @@ func wordsOf(language string) words {
 			},
 			relationship: terms.Relationship, family: terms.Family, status: terms.Status,
 			top: "（いちばん上のディレクトリ）", structure: "構成", parts: "構成要素",
-			revision: "（リビジョン %s）", inferred: "（推測）",
+			revision: "（リビジョン %s）", inferred: "（推測）", contradicted: "⚠ 矛盾する記述あり",
 			note: "構成要素は、レコードから規則でまとめたものです。1 つのモジュール呼び出しかスタックのリソース、または環境が自分で宣言する 1 つのファミリーのリソースです。それぞれにリソースの ID を持たせています（データを編集）。線は、ある構成要素から別の構成要素への関係の種類ごとに 1 本で、2 件以上のときは ×件数 を添えます。依存は、行き先の種類から読んだ言葉（呼び出し、データの読み書き、配置先、ログの送信先など）で示し、関係の種類はデータの types にあります。線の種類はそのうち最も多い状態のものです。",
 			cut:  func(limits string) string { return limits + " で打ち切りました。" },
 			omitted: func(count string) string {
@@ -87,7 +88,7 @@ func wordsOf(language string) words {
 		},
 		relationship: terms.RelationshipInEnglish, family: same, status: same,
 		top: "(top directory)", structure: "Structure", parts: "Components",
-		revision: "  (revision %s)", inferred: " (inference)",
+		revision: "  (revision %s)", inferred: " (inference)", contradicted: "⚠ sources contradict",
 		note:    "Components are grouped from the records by a rule: the resources of one module call or stack, or of one family an environment declares itself. Each holds the IDs of its resources (Edit Data). A line stands for the relationships of one type from one component to another, with ×their count when there are two or more. A dependency is said by what the kind of part it reaches makes of it (calls, reads and writes data, placed in, sends logs to...); the type is in the data (types). Its line is that of the status most of them have.",
 		cut:     func(limits string) string { return "Cut by " + limits + "." },
 		omitted: func(count string) string { return " " + count + " resources and components are not drawn." },
@@ -169,6 +170,17 @@ func (n *node) style() string {
 	if n.entity == nil {
 		return directoryBox
 	}
+	if n.contradicted {
+		return n.plainStyle() + conflictStroke
+	}
+	return n.plainStyle()
+}
+
+// conflictStroke is the line of a box whose settings the sources contradict: the colour of a
+// disagreement, as the explorer marks it.
+const conflictStroke = "strokeColor=#b42318;strokeWidth=2;"
+
+func (n *node) plainStyle() string {
 	status := n.entity.Status
 	seed := ""
 	if n.seed {
@@ -194,10 +206,14 @@ func (n *node) text(said words) string {
 		}
 		return n.label
 	}
-	if confirmed(n.entity.Status) {
-		return n.label
+	label := n.label
+	if !confirmed(n.entity.Status) {
+		label += "\n(" + said.status(n.entity.Status) + ")"
 	}
-	return n.label + "\n(" + said.status(n.entity.Status) + ")"
+	if n.contradicted {
+		label += "\n" + said.contradicted
+	}
+	return label
 }
 
 // XML is the diagram as a draw.io file: uncompressed, one page.
@@ -237,6 +253,9 @@ func (d *Diagram) XML() string {
 					attrs = append(attrs, [2]string{"resourceType", n.resourceType})
 				}
 				attrs = append(attrs, [2]string{"tooltip", tooltip})
+				if n.contradicted {
+					attrs = append(attrs, [2]string{"conflict", "true"})
+				}
 			} else {
 				attrs = append(attrs, [2]string{"directory", n.label})
 			}

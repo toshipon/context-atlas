@@ -74,6 +74,10 @@ type Box struct {
 	Records, Evidence []string
 	// The key of the component it is, or is part of, when one is known.
 	Component string
+	// Whether the sources contradict the record it stands for or a part of it: a claim or a
+	// relationship of status conflict (the seventh interviews). The explorer, the Mermaid of the
+	// wiki and draw.io mark it by this one flag.
+	Contradicted bool
 	// The group inside its layer a document draws it in (a subgraph in a subgraph), if any.
 	Group string
 	// Of a box that stands for several of the drawing: how many (ADR 0040), and, when no name of
@@ -217,6 +221,22 @@ func folded(text string) string {
 }
 
 func (b *builder) architecture(architecture components.Architecture) Architecture {
+	drawn := b.unmarkedArchitecture(architecture)
+	for i, box := range drawn.Boxes {
+		drawn.Boxes[i].Contradicted = b.contradicted(box.ID)
+	}
+	return drawn
+}
+
+// contradicted is whether the sources contradict the record a box of one record stands for, or a
+// part of it.
+func (b *builder) contradicted(boxID string) bool {
+	id, ofRecord := strings.CutPrefix(boxID, "box:")
+	return ofRecord && b.graph.Entity(id) != nil && b.graph.Contradicted(id)
+}
+
+// unmarkedArchitecture is the drawing of the system, before what is contradicted is marked.
+func (b *builder) unmarkedArchitecture(architecture components.Architecture) Architecture {
 	if drawn, found := b.drawnArchitecture(architecture); found {
 		return drawn
 	}
@@ -1223,6 +1243,9 @@ func (a Architecture) JSON() jsonx.Object {
 		}
 		if box.Role != "" {
 			object = append(object, jsonx.Member{Key: "role", Value: box.Role})
+		}
+		if box.Contradicted {
+			object = append(object, jsonx.Member{Key: "contradicted", Value: true})
 		}
 		boxes[i] = object
 	}

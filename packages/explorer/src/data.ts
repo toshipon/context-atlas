@@ -390,6 +390,11 @@ export interface WikiArchitectureJson {
     readonly kinds?: readonly string[];
     /** Of a part of a drawing of the code: the claim of what it is for (ADR 0081). */
     readonly role?: string;
+    /**
+     * Whether the sources contradict the record the box stands for or a part of it (a claim or a
+     * relationship of status conflict); the Mermaid of the wiki and draw.io mark the same.
+     */
+    readonly contradicted?: boolean;
   }[];
   readonly arrows: readonly {
     readonly from: string;

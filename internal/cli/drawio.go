@@ -58,7 +58,7 @@ func writeComponents(in input, target explorerTarget) (*output, *core.Failure) {
 	if len(pipeline.ScanForSecrets(opened.index)) > 0 {
 		return nil, fail("secret_detected", `The index holds a detected secret. Run "atlas index" again.`)
 	}
-	text, report := drawio.Components(components.Of(opened.index, opened.graph, ComponentOptions()), languageOfRun(in))
+	text, report := drawio.Components(components.Of(opened.index, opened.graph, ComponentOptions()), languageOfRun(in), opened.graph.Contradicted)
 	if err := writeWhole(target.file, text); err != nil {
 		return nil, fail("write_failed", "Could not write "+target.shown+": the target must be a file")
 	}

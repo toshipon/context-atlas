@@ -219,3 +219,21 @@ describe('a box of a resource whose settings are contradicted', () => {
     expect(textOf(title ?? tree)).toContain('矛盾する記述があります');
   });
 });
+
+/**
+ * A box named under it by the family of its component said "containers" and "database" in the
+ * explorer where the wiki said コンテナ and データベース (the eighth interviews): the family is said in
+ * the words of the page, as the Markdown of the wiki says it.
+ */
+describe('the family under the name of a box', () => {
+  it('is said in Japanese on a Japanese page', () => {
+    const tree = pageView(createLookup(built, 'ja'), { page: 'wiki', id: 'architecture' });
+    const titles = elementsOf(tree)
+      .filter((element) => typeof element.attrs['data-box'] === 'string')
+      .map((box) => textOf(elementsOf(box).find((element) => element.tag === 'title') ?? box));
+    expect(
+      titles.some((title) => title.includes('（コンテナ）') || title.includes('(コンテナ)')),
+    ).toBe(true);
+    expect(titles.filter((title) => /\((?:containers|database)\)/.test(title))).toEqual([]);
+  });
+});

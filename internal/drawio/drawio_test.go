@@ -455,7 +455,7 @@ func TestADiagramInJapanese(t *testing.T) {
 	architecture := components.Architecture{Environments: []components.Environment{
 		{ID: "env:a", Path: "infra/envs/dev", Revision: "unversioned", Components: parts, Flows: []components.Flow{flow}},
 		{ID: "env:b", Path: "infra/envs/prod", Revision: "abc1234", Components: parts, Flows: []components.Flow{flow}}}}
-	text, _ = Components(architecture, "ja")
+	text, _ = Components(architecture, "ja", nil)
 	for _, want := range []string{"app&#10;コンテナ · 1", `label="データの読み書き"`, `value="データの読み書き"`, `label="infra/envs/dev"`, "infra/envs/prod（リビジョン abc1234）", "構成要素は", `name="構成要素"`} {
 		if !strings.Contains(text, want) {
 			t.Errorf("the components in Japanese do not say %q:\n%s", want, text)
@@ -466,7 +466,38 @@ func TestADiagramInJapanese(t *testing.T) {
 			t.Errorf("the components in Japanese say %q", unwanted)
 		}
 	}
-	if english, _ := Components(architecture, "en"); !strings.Contains(english, "Components are grouped") || !strings.Contains(english, `value="reads and writes data"`) || strings.Contains(english, `value="depends_on"`) {
+	if english, _ := Components(architecture, "en", nil); !strings.Contains(english, "Components are grouped") || !strings.Contains(english, `value="reads and writes data"`) || strings.Contains(english, `value="depends_on"`) {
 		t.Errorf("the components in English changed:\n%s", english)
+	}
+}
+
+// A resource whose settings the sources contradict was marked in the explorer and not in draw.io
+// (the eighth interviews): its box says so and is drawn in the colour of a disagreement.
+func TestAContradictedResourceIsMarked(t *testing.T) {
+	index := networkIndex()
+	index.Evidence = append(index.Evidence, evidenceAt("docs/runbook.md"))
+	index.Claims = append(index.Claims, core.Claim{ID: "claim:cidr/conflict", SubjectIDs: []string{"config:modules/network/aws_vpc.main/cidr_block"},
+		Statement: "docs/runbook.md says another range.", Assertion: asserted(core.Conflict, "ev:modules/network/main.tf", "ev:docs/runbook.md")})
+	for language, word := range map[string]string{"en": "sources contradict", "ja": "矛盾する記述あり"} {
+		_, cells := build(t, index, Options{Language: language})
+		cells = byAtlasID(cells)
+		vpc := cells["resource:modules/network/aws_vpc.main"]
+		if label := vpc.object["label"]; !strings.Contains(label, word) || vpc.object["conflict"] != "true" || !strings.Contains(vpc.style, "strokeColor=#b42318") {
+			t.Errorf("%s: the contradicted resource is %v", language, vpc)
+		}
+		if label := cells["resource:modules/network/aws_subnet.private"].object["label"]; strings.Contains(label, word) {
+			t.Errorf("%s: a resource nothing contradicts is marked: %q", language, label)
+		}
+	}
+}
+
+// A component holding a resource whose settings the sources contradict is marked as the resource is
+// at the level of resources (the eighth interviews).
+func TestAComponentOfAContradictedResourceIsMarked(t *testing.T) {
+	parts := []components.Component{{ID: "c:app", Key: "app", Family: "containers", Resources: []string{"resource:a"}}, {ID: "c:db", Key: "db", Family: "database", Resources: []string{"resource:b"}}}
+	architecture := components.Architecture{Environments: []components.Environment{{ID: "env:a", Path: "infra/envs/dev", Components: parts}}}
+	text, _ := Components(architecture, "ja", func(id string) bool { return id == "resource:b" })
+	if strings.Count(text, "矛盾する記述あり") != 1 || !strings.Contains(text, `atlasComponent="c:db"`) || strings.Count(text, `conflict="true"`) != 1 {
+		t.Errorf("the component of the contradicted resource is not marked once:\n%s", text)
 	}
 }

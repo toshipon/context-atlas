@@ -57,6 +57,8 @@ type node struct {
 	shape        shape
 	seed         bool
 	component    bool
+	// Whether the sources contradict it or a part of it (core.Graph.Contradicted).
+	contradicted bool
 	// The box an entity is placed in before boundaries are looked at: what it is part of, or
 	// its directory.
 	base *node
@@ -229,7 +231,7 @@ func (d *Diagram) place(graph *core.Graph, chosen []*core.Entity, seeds map[stri
 	d.root = &node{}
 	byID := map[string]*node{}
 	for _, entity := range chosen {
-		n := &node{entity: entity, label: entity.Name, seed: seeds[entity.ID], component: coreTypes[entity.ID] == "component"}
+		n := &node{entity: entity, label: entity.Name, seed: seeds[entity.ID], component: coreTypes[entity.ID] == "component", contradicted: graph.Contradicted(entity.ID)}
 		if resourceTypeOf != nil {
 			n.resourceType = resourceTypeOf(entity)
 		}
