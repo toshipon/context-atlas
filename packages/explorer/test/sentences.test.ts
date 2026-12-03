@@ -2,7 +2,12 @@ import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { createLookup, type ExplorerData } from '../src/index.ts';
-import { JAPANESE_PATTERNS, sentencePatternOf, inEnglishQuote } from '../src/i18n/sentences.ts';
+import {
+  JAPANESE_PATTERNS,
+  sentencePatternOf,
+  inEnglishQuote,
+  recordSentenceInJapanese,
+} from '../src/i18n/sentences.ts';
 import { shownSentence } from '../src/views/common.ts';
 
 const GOLDEN = fileURLToPath(new URL('./golden/', import.meta.url));
@@ -98,5 +103,16 @@ describe('what a declaration withholds, in Japanese (ADR 0099)', () => {
     for (const [english, japanese] of Object.entries(said)) {
       expect(sentencePatternOf(claim, english)?.said).toBe(japanese);
     }
+  });
+});
+
+describe('the marker of a secret redacted', () => {
+  it('is said in Japanese in a sentence of a record (ADR 0099, decision 8)', () => {
+    const said = recordSentenceInJapanese(
+      { record: 'claim', id: 'claim:x', type: 'claim' },
+      'Header Bearer [redacted] is sent.',
+    );
+    expect(said).toContain('[伏せ字]');
+    expect(said).not.toContain('[redacted]');
   });
 });

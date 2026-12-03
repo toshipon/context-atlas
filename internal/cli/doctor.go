@@ -33,6 +33,7 @@ var checkScopes = map[string][2]string{
 	"fixtures":       {"how many entities come from directories that look like fixtures.", "whether those directories are fixtures."},
 	"index-private":  {"the index file can be read by its owner only.", "who can read the sources, or the files atlas export writes."},
 	"index-secrets":  {"no text of the index, of what the run remembers, of .atlas/explorer.html or of the explanations kept reads as a secret: a form the message names, or a word such as password and a value after it.", "that they hold no secret of another form, or what a file atlas export wrote holds; --scan reads such a file."},
+	"secret-rules":   {"whether the index was written by the rules for secrets of this version of atlas.", "that the rules find every secret: index-secrets names what they do not look for."},
 	"export-secrets": {"no text of the file or the directory --scan names reads as a secret, by the rules of index-secrets.", "that they hold no secret of another form, or that no other copy of them was written."},
 }
 
@@ -74,6 +75,8 @@ var checkScopesJa = map[string]string{
 	"who can read the sources, or the files atlas export writes.":                                                                    "ソースや atlas export が書いたファイルを誰が読めるか。",
 	"no text of the index, of what the run remembers, of .atlas/explorer.html or of the explanations kept reads as a secret: a form the message names, or a word such as password and a value after it.": "インデックス、実行の記憶、.atlas/explorer.html、保存した説明の文に、秘密らしいもの（メッセージに挙げた形か、password などの語と値）がないこと。",
 	"that they hold no secret of another form, or what a file atlas export wrote holds; --scan reads such a file.":                                                                                       "ほかの形の秘密情報がないことや、atlas export が書き出したファイルの中身（--scan で読めます）。",
+	"whether the index was written by the rules for secrets of this version of atlas.":                                                                                                                   "インデックスを、この版の atlas の秘密の規則で書いたかどうか。",
+	"that the rules find every secret: index-secrets names what they do not look for.":                                                                                                                   "規則がすべての秘密を見つけること（規則の対象外の形は index-secrets が挙げます）。",
 	"no text of the file or the directory --scan names reads as a secret, by the rules of index-secrets.":                                                                                                "--scan で指定したファイルかディレクトリの文に、index-secrets と同じ規則で秘密らしいものがないこと。",
 	"that they hold no secret of another form, or that no other copy of them was written.":                                                                                                               "ほかの形の秘密情報がないことや、ほかに写しが書き出されていないこと。",
 }

@@ -1,11 +1,15 @@
 package pipeline
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
 	"math"
 	"regexp"
 	"slices"
 	"sort"
 	"strings"
+	"unicode"
 
 	"github.com/toshipon/context-atlas/internal/core"
 	"github.com/toshipon/context-atlas/internal/jsonx"
@@ -24,6 +28,11 @@ type secretRule struct {
 	accept func(string) bool
 	// A broad rule: a match of it that meets one of a narrower rule is that match, not another.
 	broad bool
+	// A rule of prose: it goes by a word near a value, and does not judge an identifier, a
+	// reference or a path, which only a form does (ADR 0099, decision 8).
+	prose bool
+	// When set, it finds in place of expression: each match is start, end, from and to.
+	find func(string) [][4]int
 }
 
 // Values that stand for a secret without being one: a reference, an interpolation, a
@@ -60,6 +69,20 @@ var secretRules = []secretRule{
 	// A long string of letters and digits that looks random. Some that are not secrets are taken
 	// for one: the owner chose a line withheld wrongly over a secret kept (ADR 0099, decision 7).
 	{id: "high-entropy", expression: jstext.MustCompile(`[A-Za-z0-9+_-]{`+highEntropyLength+`,}={0,2}`, "g"), accept: looksRandom, broad: true},
+	// A value near a word such as login, user, pass or key, across `:`, `/`, `,`, `、`, `=` or a
+	// space (ADR 0099, decision 8): `login: svc / …`, `ID svc, PW …`, `ユーザー svc、パスワード …`.
+	{id: "worded-value", find: wordedValues, prose: true, broad: true},
+	{id: "worded-value", expression: jstext.MustCompile(`(?:パスワード|暗証番号|暗証|合言葉)[はがを：: \t　]*([!-~]{6,})`, "g"), group: 1, prose: true, broad: true},
+	// A value said to be the password: `… is the root passphrase`.
+	{id: "value-before-word", expression: jstext.MustCompile(`([^\s"'<>]{6,})[ \t]+(?:is|was)[ \t]+(?:(?:the|our|a|an|my)[ \t]+)?(?:[A-Za-z-]+[ \t]+)?(?:passphrase|password|passwd|passcode|pw)\b`, "gi"), group: 1, prose: true},
+	// What an ssh command is given with: `ssh svc@host with …`.
+	{id: "ssh-with", expression: jstext.MustCompile(`\bssh[ \t]+[^\s@]+@\S+[ \t]+(?:with|using)[ \t]+(?:(?:the[ \t]+)?(?:password|pass|pw)[ \t]+)?([^\s"'<>]{6,})`, "gi"), group: 1, prose: true},
+	// A user and a password joined by a colon, standing alone: `svc:Pw…`. The password mixes
+	// capitals, small letters and digits, which an identifier of this project does not.
+	{id: "colon-pair", expression: jstext.MustCompile(`(?:^|[\s"'(（「])[A-Za-z][A-Za-z0-9._-]{1,31}:([^\s:/@"'<>,;)#.]{6,})`, "g"), group: 1, accept: mixedCase, prose: true},
+	// A string of about 40 characters of base64 with `/` or `+` in it, as a secret access key of
+	// AWS is written, with no word near it.
+	{id: "base64-40", expression: jstext.MustCompile(`(?:^|[^A-Za-z0-9/+=])([A-Za-z0-9/+]{36,44}={0,2})(?:[^A-Za-z0-9/+=]|$)`, "g"), group: 1, accept: looksLikeBase64Key, broad: true},
 	{
 		// A name and a value given as a pair, as in a list of environment variables.
 		id:         "named-secret-pair",
@@ -122,6 +145,180 @@ func looksRandom(value string) bool {
 	return entropy >= 4
 }
 
+// mixedCase says whether a value holds a capital, a small letter and a digit.
+func mixedCase(value string) bool {
+	return strings.ContainsAny(value, "ABCDEFGHIJKLMNOPQRSTUVWXYZ") && strings.ContainsAny(value, "abcdefghijklmnopqrstuvwxyz") && strings.ContainsAny(value, "0123456789")
+}
+
+// looksLikeBase64Key says whether a string of about 40 characters of base64 looks random: it holds
+// `/` or `+`, at most three `/` (a path has more of them, or a dot), two capitals, two small letters
+// and a digit, and four bits of entropy a character.
+func looksLikeBase64Key(value string) bool {
+	value = strings.TrimRight(value, "=")
+	if !strings.ContainsAny(value, "/+") || strings.Count(value, "/") > 3 || !mixedCase(value) {
+		return false
+	}
+	var upper, lower int
+	counts := map[rune]int{}
+	for _, r := range value {
+		if r >= 'A' && r <= 'Z' {
+			upper++
+		} else if r >= 'a' && r <= 'z' {
+			lower++
+		}
+		counts[r]++
+	}
+	entropy, length := 0.0, float64(len(value))
+	for _, count := range counts {
+		p := float64(count) / length
+		entropy -= p * math.Log2(p)
+	}
+	return upper >= 2 && lower >= 2 && entropy >= 4
+}
+
+// The words near which a value is a secret (ADR 0099, decision 8). After a strong word any word of
+// six characters or more is taken; after a weak one, which prose and names say often, only a word
+// that holds a digit or a sign.
+var (
+	credentialStrong = []string{"password", "passwd", "pwd", "pw", "pass", "passphrase", "passcode", "パスワード", "暗証番号", "暗証", "合言葉"}
+	credentialWeak   = []string{"login", "logon", "user", "username", "userid", "id", "secret", "key", "apikey", "token", "credential", "credentials", "ユーザー名", "ユーザー", "ユーザ", "ログイン"}
+)
+
+// How far after a word a value is looked for, in words: `login: svc / …` puts the user between.
+const wordedWindow = 2
+
+// credentialSeparator says whether a character separates the words of wordedValues.
+func credentialSeparator(r rune) bool {
+	return unicode.IsSpace(r) || strings.ContainsRune(":,、=：，", r)
+}
+
+// credentialStrength is 2 for a token that is a strong word or ends with one in its parts (`db_password`),
+// 1 for a weak one (`x-functions-key`, `ID`), 0 otherwise.
+func credentialStrength(token string) int {
+	trimmed := strings.ToLower(strings.Trim(token, "\"'`()[]<>{}.;!?「」『』（）"))
+	strength := 0
+	consider := func(part string) {
+		if slices.Contains(credentialStrong, part) {
+			strength = 2
+		} else if strength == 0 && slices.Contains(credentialWeak, part) {
+			strength = 1
+		}
+	}
+	consider(trimmed)
+	for _, part := range strings.FieldsFunc(trimmed, func(r rune) bool { return r == '-' || r == '_' || r == '.' }) {
+		consider(part)
+	}
+	for _, word := range credentialStrong {
+		if word[0] >= 0x80 && strings.Contains(trimmed, word) {
+			strength = 2
+		}
+	}
+	for _, word := range credentialWeak {
+		if strength == 0 && word[0] >= 0x80 && strings.Contains(trimmed, word) {
+			strength = 1
+		}
+	}
+	return strength
+}
+
+// wordedValues finds a value of six characters or more within wordedWindow words after a word of
+// credentialStrong or credentialWeak, in the same sentence and on the same line. A word that holds `/` is a path or the
+// ID of a record, neither a word nor a value; a `/` alone, as in `login: svc / …`, separates.
+func wordedValues(text string) [][4]int {
+	type token struct{ start, end int }
+	var tokens []token
+	start := -1
+	for i, r := range text {
+		if credentialSeparator(r) {
+			if start >= 0 {
+				tokens = append(tokens, token{start, i})
+				start = -1
+			}
+		} else if start < 0 {
+			start = i
+		}
+	}
+	if start >= 0 {
+		tokens = append(tokens, token{start, len(text)})
+	}
+	// What is neither a word nor a value: a sign alone, such as the `/` between a user and a password.
+	tokens = slices.DeleteFunc(tokens, func(t token) bool {
+		return !strings.ContainsFunc(text[t.start:t.end], func(r rune) bool { return unicode.IsLetter(r) || unicode.IsDigit(r) })
+	})
+	var found [][4]int
+	for i, word := range tokens {
+		raw := text[word.start:word.end]
+		if strings.Contains(raw, "/") || credentialStrength(raw) == 0 || strings.HasSuffix(raw, ".") || strings.HasSuffix(raw, "。") {
+			continue
+		}
+		strength := credentialStrength(raw)
+		// A member of JSON named "key" or "id" (`"key": "doc-0001"`) names a record, as what a run
+		// remembers writes them; `"x-functions-key": …` is still looked after.
+		if raw == `"key"` || raw == `"id"` {
+			continue
+		}
+		for j := i + 1; j < len(tokens) && j <= i+wordedWindow; j++ {
+			raw := text[tokens[j].start:tokens[j].end]
+			// A value is looked for on the line of its word only.
+			if strings.Contains(raw, "/") || strings.ContainsAny(text[tokens[j-1].end:tokens[j].start], "\n\r") {
+				break
+			}
+			if credentialStrength(raw) > 0 {
+				break
+			}
+			value := strings.TrimLeft(raw, "\"'`(「（[{")
+			valueStart := tokens[j].start + len(raw) - len(value)
+			value = strings.TrimRight(value, "\"'`).,;!?」）。]}")
+			quoted := strings.Trim(raw, "\"'`.,;!?()")
+			if !placeholder.MatchString(raw) && !placeholder.MatchString(quoted) && !placeholder.MatchString(value) && jstext.Len16(value) >= 6 && !inARN(text, tokens[j].start) &&
+				!notAValue.MatchString(value) && (strength == 2 || valueLike(value)) {
+				found = append(found, [4]int{valueStart, valueStart + len(value), word.start, valueStart + len(value)})
+			}
+			if strings.HasSuffix(raw, ".") || strings.HasSuffix(raw, ";") || strings.HasSuffix(raw, "。") {
+				break
+			}
+		}
+	}
+	return found
+}
+
+// The words of credentialWeak that name a person, not what lets one in: a line that holds one is
+// not taken for one to look at (NearSecretWord).
+var personWords = []string{"user", "username", "userid", "id", "ユーザー名", "ユーザー", "ユーザ"}
+
+// NearSecretWord says whether a line holds a word near which the scan looks for a secret
+// (credentialStrong, credentialWeak but the words of a person, SecretWords): a line that no rule
+// takes for a secret, but that is to be looked at before it is sent (ADR 0099, decision 8).
+func NearSecretWord(line string) bool {
+	if SecretWord.MatchString(line) {
+		return true
+	}
+	for _, token := range strings.FieldsFunc(line, credentialSeparator) {
+		if credentialStrength(token) == 2 {
+			return true
+		}
+		trimmed := strings.ToLower(strings.Trim(token, "\"'`()[]<>{}.;!?「」『』（）"))
+		if credentialStrength(token) == 1 && !slices.Contains(personWords, trimmed) {
+			for _, part := range strings.FieldsFunc(trimmed, func(r rune) bool { return r == '-' || r == '_' || r == '.' }) {
+				if slices.Contains(credentialWeak, part) && !slices.Contains(personWords, part) {
+					return true
+				}
+			}
+			for _, word := range credentialWeak {
+				if word[0] >= 0x80 && !slices.Contains(personWords, word) && strings.Contains(trimmed, word) {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
+// What follows a word and is no value: the name of a record or of code (`aws_db_instance.orders`), a
+// UUID and the key of an issue (`ORD-60`), which identify, and a tag of a CloudFormation function
+// (`!ImportValue`).
+var notAValue = regexp.MustCompile(`^(?:[a-z][a-z0-9]*(?:[._][a-z0-9]+)+|[A-Z][A-Z0-9]*-[0-9]+|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|![A-Z][A-Za-z]+)$`)
+
 // digitOrSign says whether a value holds a digit or a sign: a word of prose holds neither.
 func digitOrSign(value string) bool {
 	return strings.ContainsFunc(value, func(r rune) bool {
@@ -151,6 +348,9 @@ var secretMarks = []string{
 	"authorization", "basic", "bearer", // auth-header
 	"login", "log in", // login-pair
 	"@", // user-pass-at
+	// worded-value, value-before-word, ssh-with (by "pass", "key", "token", "secret", "login" above)
+	// colon-pair: looked for apart
+	"pw", "id", "user", "logon", "ssh", "パスワード", "暗証", "合言葉", "ユーザ", "ログイン",
 	// high-entropy: a run of highEntropyLength letters and digits, looked for apart
 }
 
@@ -169,12 +369,15 @@ func mayHoldSecret(text string) bool {
 	run := 0
 	for i := 0; i < len(text); i++ {
 		c := text[i]
-		if c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '+' || c == '_' || c == '-' {
+		if c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '+' || c == '_' || c == '-' || c == '/' {
 			if run++; run >= highEntropyMinimum {
 				return true
 			}
 		} else {
 			run = 0
+		}
+		if c == ':' && colonPairAt(text[i+1:]) {
+			return true
 		}
 		if c >= 'A' && c <= 'Z' {
 			c |= 0x20
@@ -202,6 +405,19 @@ func mayHoldSecret(text string) bool {
 	return false
 }
 
+// colonPairAt says whether what follows a colon may be the password of colon-pair: six characters
+// or more up to a separator, with a capital, a small letter and a digit among them.
+func colonPairAt(rest string) bool {
+	end := strings.IndexFunc(rest, func(r rune) bool { return unicode.IsSpace(r) || strings.ContainsRune(colonPairStops, r) })
+	if end < 0 {
+		end = len(rest)
+	}
+	return end >= 6 && mixedCase(rest[:end])
+}
+
+// What ends the password of colon-pair.
+const colonPairStops = `:/@"'<>,;)#.`
+
 // ruleMatch is where a rule found a secret (start, end) and the text around it that makes it
 // recognizable (from, to).
 type ruleMatch struct {
@@ -212,21 +428,37 @@ type ruleMatch struct {
 // ruleMatches lists what every rule finds in a text. A match of a broad rule that meets one of a
 // narrower rule is left out: the narrower rule says what it is.
 func ruleMatches(text string) []ruleMatch {
+	return ruleMatchesOf(text, true)
+}
+
+// ruleMatchesOf is ruleMatches, with the rules of prose or without them (an identifier).
+func ruleMatchesOf(text string, prose bool) []ruleMatch {
 	if !mayHoldSecret(text) {
 		return nil
 	}
 	var narrow, broad []ruleMatch
 	for i := range secretRules {
 		rule := &secretRules[i]
-		for _, found := range rule.expression.FindAllStringSubmatchIndex(text, -1) {
-			start, end := found[2*rule.group], found[2*rule.group+1]
-			if start < 0 {
-				continue
+		if rule.prose && !prose {
+			continue
+		}
+		var matches [][4]int
+		if rule.find != nil {
+			matches = rule.find(text)
+		} else {
+			for _, found := range rule.expression.FindAllStringSubmatchIndex(text, -1) {
+				start, end := found[2*rule.group], found[2*rule.group+1]
+				if start < 0 {
+					continue
+				}
+				if rule.group != 0 && placeholder.MatchString(text[start:end]) || rule.accept != nil && !rule.accept(text[start:end]) {
+					continue
+				}
+				matches = append(matches, [4]int{start, end, found[0], found[1]})
 			}
-			if rule.group != 0 && placeholder.MatchString(text[start:end]) || rule.accept != nil && !rule.accept(text[start:end]) {
-				continue
-			}
-			match := ruleMatch{rule, start, end, found[0], found[1]}
+		}
+		for _, found := range matches {
+			match := ruleMatch{rule, found[0], found[1], found[2], found[3]}
 			if rule.broad {
 				broad = append(broad, match)
 			} else {
@@ -243,8 +475,13 @@ func ruleMatches(text string) []ruleMatch {
 }
 
 func findSecrets(text string) []secretMatch {
+	return findSecretsOf(text, true)
+}
+
+// findSecretsOf is findSecrets, with the rules of prose or without them (an identifier).
+func findSecretsOf(text string, prose bool) []secretMatch {
 	var matches []secretMatch
-	for _, found := range ruleMatches(text) {
+	for _, found := range ruleMatchesOf(text, prose) {
 		matches = append(matches, secretMatch{found.rule.id, found.start, found.end})
 	}
 	sort.SliceStable(matches, func(i, j int) bool {
@@ -279,10 +516,41 @@ func SecretRuleNames() []string {
 	return append(names, secretLikeRule)
 }
 
+// secretRulesRevision is raised when what a rule finds changes in code, not in its pattern: the
+// version of the rules is made of both.
+const secretRulesRevision = 8
+
+// SecretRulesVersion names the rules the scan has: it changes whenever a rule, a word or the
+// revision does. An index written by other rules is written again by the next full run, and doctor
+// asks for one (ADR 0099, decision 8).
+var SecretRulesVersion = func() string {
+	digest := sha256.New()
+	fmt.Fprintf(digest, "revision %d\n", secretRulesRevision)
+	for _, rule := range secretRules {
+		pattern := ""
+		if rule.expression != nil {
+			pattern = rule.expression.String()
+		}
+		fmt.Fprintf(digest, "%s %s %d %v %v\n", rule.id, pattern, rule.group, rule.broad, rule.prose)
+	}
+	fmt.Fprintf(digest, "%q %q %q %d\n", SecretWords, credentialStrong, credentialWeak, wordedWindow)
+	return "rules-" + hex.EncodeToString(digest.Sum(nil))[:12]
+}()
+
 // RedactText replaces every detected secret. The rules returned name what was found, in order
 // of first appearance.
 func RedactText(text string) (string, []string) {
-	matches := findSecrets(text)
+	return redactText(text, true)
+}
+
+// RedactIdentifier is RedactText for an identifier, a reference or a path: only a form is
+// looked for, not a word near a value (ADR 0099, decision 8).
+func RedactIdentifier(text string) (string, []string) {
+	return redactText(text, false)
+}
+
+func redactText(text string, prose bool) (string, []string) {
+	matches := findSecretsOf(text, prose)
 	if len(matches) == 0 {
 		return text, nil
 	}
@@ -373,6 +641,17 @@ const (
 	WithheldSensitiveDescription = "The description is not shown: what it describes is declared sensitive."
 )
 
+// byProse says whether one of the rules named goes by a word near a value: what it found is written
+// whole, as text that reads as a secret is (ADR 0099, decisions 6 and 8).
+func byProse(rules []string) bool {
+	for _, rule := range secretRules {
+		if rule.prose && slices.Contains(rules, rule.id) {
+			return true
+		}
+	}
+	return false
+}
+
 // secretLikeRule is the rule a finding names when a text reads as a secret by a word and a value.
 const secretLikeRule = "secret-like-text"
 
@@ -381,22 +660,25 @@ const secretLikeRule = "secret-like-text"
 // with Redacted false.
 func scanRecord(kind, id string, record any, findings *[]SecretFinding, rewrite func(field, text string)) {
 	// An ID can itself hold the secret, so findings name the record by its redacted ID.
-	recordID, _ := RedactText(id)
+	recordID, _ := RedactIdentifier(id)
 	seen := map[string]bool{}
 	var visit func(value any, field string)
 	visit = func(value any, field string) {
 		switch v := value.(type) {
 		case string:
-			text, rules := RedactText(v)
-			if replacement, whole := withheldWhole[kind][field]; whole && text != replacement && ReadsAsSecret(text) {
+			redacted := false
+			for _, name := range rewritable[kind] {
+				redacted = redacted || name == field
+			}
+			text, rules := RedactIdentifier(v)
+			if redacted {
+				text, rules = RedactText(v)
+			}
+			if replacement, whole := withheldWhole[kind][field]; whole && text != replacement && (ReadsAsSecret(text) || byProse(rules)) {
 				text = replacement
 				if len(rules) == 0 {
 					rules = []string{secretLikeRule}
 				}
-			}
-			redacted := false
-			for _, name := range rewritable[kind] {
-				redacted = redacted || name == field
 			}
 			for _, rule := range rules {
 				if seen[field+"\n"+rule] {
@@ -611,6 +893,16 @@ func valueLike(value string) bool {
 // whose name ends in `Id` or `Ids`) is a name, not words, and only a secret of a form the scan
 // knows counts in it. The text itself is never said.
 func SecretsInDocument(document any) []string {
+	return secretsInDocument(document, false)
+}
+
+// FormsInDocument is SecretsInDocument for a document of atlas's own words and identifiers, such as
+// what doctor says: every string of it is judged as an identifier is, by a known form only.
+func FormsInDocument(document any) []string {
+	return secretsInDocument(document, true)
+}
+
+func secretsInDocument(document any, formsOnly bool) []string {
 	var places []string
 	var visit func(value any, near, field string, depth int)
 	visit = func(value any, near, field string, depth int) {
@@ -620,8 +912,8 @@ func SecretsInDocument(document any) []string {
 		switch v := value.(type) {
 		case string:
 			name := field[strings.LastIndex(field, ".")+1:]
-			identifier := name == "id" || strings.HasSuffix(name, "Id") || strings.HasSuffix(name, "Ids")
-			if identifier && len(findSecrets(v)) == 0 || !identifier && !ReadsAsSecret(v) {
+			identifier := formsOnly || name == "id" || strings.HasSuffix(name, "Id") || strings.HasSuffix(name, "Ids")
+			if identifier && len(findSecretsOf(v, false)) == 0 || !identifier && !ReadsAsSecret(v) {
 				return
 			}
 			place := field

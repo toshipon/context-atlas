@@ -277,9 +277,6 @@ func runSummarize(in input) (*output, *core.Failure) {
 		return nil, failure
 	}
 	index, graph := opened.index, opened.graph
-	if len(pipeline.ScanForSecrets(index)) > 0 {
-		return nil, fail("secret_detected", `The index holds a detected secret. Run "atlas index" again.`)
-	}
 	allowed := map[string]bool{}
 	for _, id := range in.project.agentExtraction {
 		allowed[id] = true
@@ -678,7 +675,7 @@ func runSummarize(in input) (*output, *core.Failure) {
 		for _, kind := range kinds {
 			command += " --kind " + kind
 		}
-		sheet := approvalSheet(language, command, in.io.Now(), provider, "", in.project.agentExtraction, excerpts, notOptedIn, mergedLeftOut(leftOut), tokens)
+		sheet := approvalSheet(language, command, in.io.Now(), provider, "", in.project.agentExtraction, excerpts, notOptedIn, mergedLeftOut(leftOut), tokens, nil)
 		if reportShown, failure = writeReport(in, sheet); failure != nil {
 			return nil, failure
 		}

@@ -851,8 +851,9 @@ resource "aws_secretsmanager_secret" "db" {}
 		"claim:config:infra/local.api_token/comment":                              "A comment on local.api_token" + located,
 		"claim:config:infra/local.other/comment":                                  "A comment on local.other" + located,
 		"claim:config:infra/output.session_secret/comment":                        "A comment on output.session_secret" + located,
+		// A value after "login:" reads as a secret (ADR 0099, decision 8).
+		"claim:config:infra/aws_db_instance.orders/username/comment": "A comment on username of aws_db_instance.orders" + located,
 		// What stands on a value that is stated, and names no secret as if to give it, is repeated.
-		"claim:config:infra/aws_db_instance.orders/username/comment":           "A comment on username of aws_db_instance.orders says: the old login: rootroot1 WI #7",
 		"claim:config:infra/aws_db_instance.orders/environment.region/comment": "A comment on environment.region of aws_db_instance.orders says: where it runs",
 		"claim:config:infra/local.name/comment":                                "A comment on local.name says: The key vault secret is read by data.azurerm_key_vault_secret.db (WI #9).",
 		"claim:resource:infra/aws_secretsmanager_secret.db/comment":            "A comment on aws_secretsmanager_secret.db says: About the secrets manager entry.",

@@ -9,7 +9,6 @@ import (
 	"github.com/toshipon/context-atlas/internal/drawio"
 	"github.com/toshipon/context-atlas/internal/jsonx"
 	"github.com/toshipon/context-atlas/internal/jstext"
-	"github.com/toshipon/context-atlas/internal/pipeline"
 	"github.com/toshipon/context-atlas/internal/schema"
 	"github.com/toshipon/context-atlas/internal/terraform"
 	"github.com/toshipon/context-atlas/internal/wiki"
@@ -54,9 +53,6 @@ func writeComponents(in input, target explorerTarget) (*output, *core.Failure) {
 	opened, failure := openFor(in.project, target.confirmedOnly)
 	if failure != nil {
 		return nil, failure
-	}
-	if len(pipeline.ScanForSecrets(opened.index)) > 0 {
-		return nil, fail("secret_detected", `The index holds a detected secret. Run "atlas index" again.`)
 	}
 	text, report := drawio.Components(components.Of(opened.index, opened.graph, ComponentOptions()), languageOfRun(in))
 	if err := writeWhole(target.file, text); err != nil {
@@ -129,11 +125,6 @@ func writeDrawio(in input, target explorerTarget) (*output, *core.Failure) {
 	opened, failure := openFor(in.project, target.confirmedOnly)
 	if failure != nil {
 		return nil, failure
-	}
-	// What is drawn are names and types, which are short pieces of sources: scanned as the
-	// explorer's page is.
-	if len(pipeline.ScanForSecrets(opened.index)) > 0 {
-		return nil, fail("secret_detected", `The index holds a detected secret. Run "atlas index" again.`)
 	}
 	diagram, failure := drawio.Build(opened.graph, drawio.Options{
 		SeedIDs:        in.arguments.lists["seed"],

@@ -535,6 +535,16 @@ type project struct {
 	lastReport *pipeline.Report
 }
 
+// isLocal says whether a source is read from this machine, not over the network.
+func (p *project) isLocal(source string) bool {
+	for _, remote := range p.remotes {
+		if remote.config.id == source {
+			return false
+		}
+	}
+	return true
+}
+
 // anyFeatures says whether a source asks for features (ADR 0029).
 func (p *project) anyFeatures() bool {
 	for _, source := range p.config.sources {
@@ -840,9 +850,28 @@ func (p *project) registry() (*core.TypeRegistry, *core.Failure) {
 	return core.NewTypeRegistry(definitions)
 }
 
-// openIndex loads the index and builds its graph with the project's domains. The failure codes
-// are no_index and invalid_index.
+// openIndex loads the index and builds its graph with the project's domains, and refuses an index
+// that holds a detected secret, which an earlier version or a hand may have written: every command
+// that reads an index reads it here, so each refuses it alike (ADR 0099, decision 8). The failure
+// codes are no_index, invalid_index and secret_detected.
 func openIndex(p *project) (*openedIndex, *core.Failure) {
+	opened, failure := loadIndex(p)
+	if failure != nil {
+		return nil, failure
+	}
+	if len(pipeline.ScanForSecrets(opened.index)) > 0 {
+		return nil, secretDetected()
+	}
+	return opened, nil
+}
+
+// secretDetected is how a command refuses an index that holds a detected secret.
+func secretDetected() *core.Failure {
+	return fail("secret_detected", `The index holds a detected secret. Run "atlas index" again.`)
+}
+
+// loadIndex is openIndex without the scan: for doctor, which says where the secrets are.
+func loadIndex(p *project) (*openedIndex, *core.Failure) {
 	index, failure, err := storage.LoadIndex(p.atlasDirectory)
 	if err != nil {
 		// The cause may name a local path, so it is not repeated.

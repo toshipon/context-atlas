@@ -11,7 +11,6 @@ import (
 	"github.com/toshipon/context-atlas/internal/core"
 	"github.com/toshipon/context-atlas/internal/jsonx"
 	"github.com/toshipon/context-atlas/internal/jstext"
-	"github.com/toshipon/context-atlas/internal/pipeline"
 	"github.com/toshipon/context-atlas/internal/query"
 )
 
@@ -23,9 +22,6 @@ func writeSnapshot(in input, file, shown string, confirmedOnly bool) (*output, *
 	opened, failure := openIndex(in.project)
 	if failure != nil {
 		return nil, failure
-	}
-	if len(pipeline.ScanForSecrets(opened.index)) > 0 {
-		return nil, fail("secret_detected", `The index holds a detected secret. Run "atlas index" again.`)
 	}
 	hash, present := hashOfIndexFile(in.project)
 	if !present {

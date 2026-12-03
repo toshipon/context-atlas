@@ -9,7 +9,6 @@ import (
 	"github.com/toshipon/context-atlas/internal/core"
 	"github.com/toshipon/context-atlas/internal/jsonx"
 	"github.com/toshipon/context-atlas/internal/mcp"
-	"github.com/toshipon/context-atlas/internal/pipeline"
 	"github.com/toshipon/context-atlas/internal/query"
 	"github.com/toshipon/context-atlas/internal/schema"
 )
@@ -317,11 +316,6 @@ func answer(tool agentTool, directory string, io IO, given jsonx.Object, among *
 	index, failure := openIndex(opened)
 	if failure != nil {
 		return failed(failure)
-	}
-	// The index was scanned when it was written. It is a file, and what a tool returns goes to
-	// an agent, which may be a hosted model: scan what was loaded.
-	if len(pipeline.ScanForSecrets(index.index)) > 0 {
-		return failed(fail("secret_detected", `The index holds a detected secret. Run "atlas index" again.`))
 	}
 	data, reading, failure := tool.run(opened, index, parsed.(jsonx.Object))
 	if failure != nil {

@@ -51,6 +51,8 @@ type stateHeader struct {
 	// The reasons that may be out of date: a comment next to a value that changed while the
 	// comment did not, carried from run to run (ADR 0176).
 	stale []query.ValueChange
+	// The version of the rules secrets were looked for by (ADR 0099, decision 8).
+	secretRules string
 }
 
 func documentsJSON(listed, read, extracted, reused int) jsonx.Object {
@@ -69,6 +71,7 @@ func (h stateHeader) text() string {
 		{Key: "first", Value: h.first},
 		{Key: "removed", Value: h.removed},
 		{Key: "values", Value: valueChangesJSON(h.values)},
+		{Key: "secretRules", Value: h.secretRules},
 	}
 	if len(h.stale) > 0 {
 		header = append(header, jsonx.Member{Key: "staleReasons", Value: valueChangesJSON(h.stale)})
@@ -121,7 +124,7 @@ func readState(text string) (stateHeader, string, bool) {
 		out, _ := found.(string)
 		return out
 	}
-	header := stateHeader{build: texts("build"), index: texts("index"), indexedAt: texts("indexedAt"), mode: texts("mode")}
+	header := stateHeader{build: texts("build"), index: texts("index"), indexedAt: texts("indexedAt"), mode: texts("mode"), secretRules: texts("secretRules")}
 	documents, _ := object.Get("documents")
 	counts, _ := documents.(jsonx.Object)
 	count := func(of jsonx.Object, key string) int {
@@ -168,6 +171,7 @@ const (
 	fullOtherBuild    = "it was remembered by another build of atlas"
 	fullOtherIndex    = "the index is not the one that was remembered"
 	fullConfiguration = "the configuration changed"
+	fullOtherRules    = "the rules secrets are looked for by changed"
 	fullStale         = "a document changed without its source saying so"
 	fullFailed        = "the update failed"
 )
@@ -188,6 +192,9 @@ func remembered(p *project, build string) (stateHeader, string, string) {
 	}
 	if header.build != build {
 		return stateHeader{}, "", fullOtherBuild
+	}
+	if header.secretRules != pipeline.SecretRulesVersion {
+		return stateHeader{}, "", fullOtherRules
 	}
 	if hash, present := hashOfIndexFile(p); !present || hash != header.index {
 		return stateHeader{}, "", fullOtherIndex
@@ -330,7 +337,7 @@ var indexCommand = command{
 				earlier = last.stale
 			}
 		}
-		header := stateHeader{build: build, indexedAt: now, mode: mode, remembered: memory.Documents(), values: changes, first: first, removed: removed,
+		header := stateHeader{build: build, indexedAt: now, mode: mode, secretRules: pipeline.SecretRulesVersion, remembered: memory.Documents(), values: changes, first: first, removed: removed,
 			stale: query.StaleReasons(earlier, changes, previous, index)}
 		header.documents.listed, header.documents.read, header.documents.extracted, header.documents.reused = documents.Listed, documents.Read, documents.Extracted, documents.Reused
 		hash, hashed := hashOfIndexFile(in.project)

@@ -98,7 +98,7 @@ func TestDoctorNamesTheRulesAndFindsWhatAnEarlierVersionWrote(t *testing.T) {
 	_, output := p.json("doctor")
 	secrets := checkNamed(output, "index-secrets")
 	message, _ := at(secrets, "message").(string)
-	for _, want := range []string{"github-token", "jwt", "azure-account-key", "azure-sas", "auth-header", "login-pair", "high-entropy", "secret-like-text", ".atlas/atlas-state.jsonl", "Not looked for:"} {
+	for _, want := range []string{"github-token", "jwt", "azure-account-key", "azure-sas", "auth-header", "login-pair", "high-entropy", "secret-like-text", ".atlas/atlas-state.jsonl", "Outside them, for example:"} {
 		if !strings.Contains(message, want) {
 			t.Errorf("index-secrets of a clean index lacks %q: %v", want, secrets)
 		}
@@ -107,7 +107,7 @@ func TestDoctorNamesTheRulesAndFindsWhatAnEarlierVersionWrote(t *testing.T) {
 		t.Errorf("index-secrets of a clean index: %v", secrets)
 	}
 	_, output = p.json("doctor", "--lang", "ja")
-	if said, _ := at(checkNamed(output, "index-secrets"), "message").(string); !strings.Contains(said, "に秘密らしい文はありません。調べた規則：private-key-block") || strings.Contains(said, "Looked for") {
+	if said, _ := at(checkNamed(output, "index-secrets"), "message").(string); !strings.Contains(said, "件の範囲で検出なし（private-key-block") || strings.Contains(said, "Outside them") {
 		t.Errorf("in Japanese: %s", said)
 	}
 

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UHjZ3kt4A02sDSfmuB2WQ1jxyZ/9VXh7yFB36kOW0OU='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FauQFTAHGfjuK2366KRyS8RMBDwmHMIh/m8L87nhoIo='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Context Atlas</title>
@@ -4509,8 +4509,10 @@ footer {
 		};
 	}
 	function recordSentenceInJapanese(record, sentence) {
-		return sentencePatternOf(record, sentence)?.said ?? sentence;
+		return (sentencePatternOf(record, sentence)?.said ?? sentence).replaceAll(REDACTED, REDACTED_JA);
 	}
+	const REDACTED = "[redacted]";
+	const REDACTED_JA = "[伏せ字]";
 
 // packages/explorer/src/i18n/terms.ts
 	const TERMS = {
@@ -4785,7 +4787,7 @@ footer {
 			conflicts: "矛盾",
 			changes: "前回の index から新しく・変わった記録",
 			valueChanged: (from, to) => `${from} → ${to}`,
-			valueWithheld: "は変わりました（値は非公開）",
+			valueWithheld: "の値は非公開で変わりました",
 			unknowns: "書けば埋まる不明点",
 			unknownsOf: (total, fillable) => `不明点 ${n(total)} 件のうち ${n(total - fillable)} 件はツールが読まない部分で、文書では埋まりません`,
 			unread: (kind, names, places) => `${kind === "module" ? "モジュール" : "スタック"} ${names.join("・")} は${kind === "module" ? "" : "テンプレートを"}読んでいないため、宣言と出力は記録されていません${places.length > 0 ? `（${places.join("・")}）` : ""}。`,

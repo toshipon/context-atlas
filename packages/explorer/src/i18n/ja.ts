@@ -229,7 +229,7 @@ export const ja: Words = {
     conflicts: '矛盾',
     changes: '前回の index から新しく・変わった記録',
     valueChanged: (from: string, to: string): string => `${from} → ${to}`,
-    valueWithheld: 'は変わりました（値は非公開）',
+    valueWithheld: 'の値は非公開で変わりました',
     unknowns: '書けば埋まる不明点',
     unknownsOf: (total: number, fillable: number): string =>
       `不明点 ${n(total)} 件のうち ${n(total - fillable)} 件はツールが読まない部分で、文書では埋まりません`,

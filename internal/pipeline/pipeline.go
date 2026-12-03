@@ -521,11 +521,11 @@ func Run(input Input) (*core.Index, *Report, *core.Failure, error) {
 		// The report is read by people and agents. An ID or a path can hold a secret, and a
 		// record is often reported exactly because it was not accepted, so both are redacted.
 		if diagnostic.RecordID != nil {
-			redacted, _ := RedactText(*diagnostic.RecordID)
+			redacted, _ := RedactIdentifier(*diagnostic.RecordID)
 			diagnostic.RecordID = &redacted
 		}
 		if diagnostic.Locator != nil {
-			redacted, _ := RedactText(diagnostic.Locator.Path)
+			redacted, _ := RedactIdentifier(diagnostic.Locator.Path)
 			diagnostic.Locator = &DiagnosticLocator{SourceID: diagnostic.Locator.SourceID, Path: redacted}
 		}
 		report.Diagnostics = append(report.Diagnostics, diagnostic)
@@ -1261,7 +1261,7 @@ func Run(input Input) (*core.Index, *Report, *core.Failure, error) {
 	// The record's ID may be where the secret is, so the diagnostic does not repeat it.
 	dropUnredactable := func(ids []string, recordID string, remove func(id string)) {
 		for _, id := range ids {
-			if text, _ := RedactText(id); text == recordID {
+			if text, _ := RedactIdentifier(id); text == recordID {
 				remove(id)
 				emit(Diagnostic{Code: "secret_unredactable"})
 			}

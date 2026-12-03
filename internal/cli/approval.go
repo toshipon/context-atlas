@@ -59,6 +59,8 @@ var sheetWords = map[string]map[string]string{
 		"destination": "Sent to", "question": "Question", "sources": "Sources whose text may be sent", "totals": "What would be sent",
 		"files": "files", "ranges": "ranges of lines", "tokens": "tokens, about", "source": "Source", "file": "File", "lines": "Lines",
 		"notSent":  "Not sent, because the source did not opt in",
+		"body":     "## The text that would be sent\n\nAs it would be sent, after the judgment of secrets: a line it left out is empty. Of a source of this machine only.",
+		"remote":   "Its text is not repeated here: the source is not of this machine.",
 		"excerpts": "excerpts", "none": "Nothing would be sent.",
 		"after": "Nothing was sent to make this sheet. Only the lines listed here, of the sources listed here, would be sent, and only by the same command given --allow-network. " +
 			"What a run sends and what comes back is written to .atlas/summarize-log/.",
@@ -69,6 +71,8 @@ var sheetWords = map[string]map[string]string{
 		"destination": "送信先", "question": "質問", "sources": "本文を送ってよいソース", "totals": "送る量",
 		"files": "ファイル", "ranges": "行の範囲", "tokens": "トークン（概算）", "source": "ソース", "file": "ファイル", "lines": "行",
 		"notSent":  "送らないもの（ソースが許可していない）",
+		"body":     "## 送る本文\n\n秘密の判定を通したあとの、送るとおりの本文です。除いた行は空にしています。このマシンのソースだけを載せます。",
+		"remote":   "本文はここに載せません。このマシンのソースではありません。",
 		"excerpts": "件の抜粋", "none": "送るものはありません。",
 		"after": "この資料を作るために何も送っていません。送るのは、ここに挙げたソースの、ここに挙げた行だけです。送るのは同じコマンドに --allow-network を付けたときだけです。" +
 			"送った内容と返ってきた内容は .atlas/summarize-log/ に記録します。",
@@ -78,7 +82,11 @@ var sheetWords = map[string]map[string]string{
 
 // approvalSheet is the Markdown of what a dry run would send: when it was planned, by which
 // provider and to where, and every file with the lines of it, merged.
-func approvalSheet(language, command, plannedAt string, provider agent.Provider, question string, sources []string, excerpts []agent.Excerpt, notOptedIn map[string]int, leftOut []leftOutLines, tokens int) string {
+//
+// With local set, the sheet also holds the text of every excerpt of a source local says of, as it
+// would be sent: the lines the judgment of secrets left out are empty (ADR 0099, decision 8). The
+// text of any other source is not repeated in a file.
+func approvalSheet(language, command, plannedAt string, provider agent.Provider, question string, sources []string, excerpts []agent.Excerpt, notOptedIn map[string]int, leftOut []leftOutLines, tokens int, local func(source string) bool) string {
 	words := sheetWords[language]
 	if words == nil {
 		words = sheetWords["en"]
@@ -126,6 +134,19 @@ func approvalSheet(language, command, plannedAt string, provider agent.Provider,
 	} else {
 		lines = append(lines, "| "+words["source"]+" | "+words["file"]+" | "+words["lines"]+" |", "| --- | --- | --- |")
 		lines = append(lines, rows...)
+	}
+	if local != nil && len(excerpts) > 0 {
+		lines = append(lines, "", words["body"], "")
+		for _, excerpt := range excerpts {
+			lines = append(lines, "### "+excerpt.SourceID+" "+excerpt.Path+" "+words["lines"]+" "+number(excerpt.Start)+"-"+number(excerpt.End), "")
+			if !local(excerpt.SourceID) {
+				lines = append(lines, words["remote"], "")
+				continue
+			}
+			lines = append(lines, "````text")
+			lines = append(lines, excerpt.Lines...)
+			lines = append(lines, "````", "")
+		}
 	}
 	if len(notOptedIn) > 0 {
 		lines = append(lines, "", words["notSent"]+":", "")
@@ -196,6 +217,9 @@ const (
 	// reads as an instruction to a model (ADR 0109, decision 6).
 	leftOutSecretWord  = "secret_like_word"
 	leftOutInstruction = "instruction_like"
+	// A line that no rule takes for a secret but that is near a word of one, or next to a line left
+	// out for one: to be looked at, and not sent (ADR 0099, decision 8).
+	leftOutReview = "needs_review"
 )
 
 // leftOutLines are lines of a document left out of what would be sent, and why. Never their text.
@@ -312,12 +336,14 @@ var leftOutWords = map[string]map[string]string{
 		leftOutWithheld: "value withheld (sensitive)", "withheldAt": "value withheld on lines {lines} (sensitive)",
 		leftOutNotOptedIn: "source without agentExtraction",
 		leftOutSecretWord: "holds a word or a form that suggests a secret", leftOutInstruction: "reads as an instruction to a model",
+		leftOutReview: "near a word of a secret; needs a look, not sent",
 	},
 	"ja": {
 		"title": "除いた行（理由つき。本文は表示しません）：", "why": "理由", "whole": "ファイル全体",
 		leftOutWithheld: "値を伏せている（sensitive）", "withheldAt": "{lines} 行で値を伏せている（sensitive）",
 		leftOutNotOptedIn: "agentExtraction のないソース",
 		leftOutSecretWord: "secret らしい語か形を含む", leftOutInstruction: "モデルへの指示らしい文を含む",
+		leftOutReview: "秘密の語に近いため要確認（送りません）",
 	},
 }
 

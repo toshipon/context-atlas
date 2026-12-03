@@ -409,12 +409,6 @@ func buildExplorer(in input, target explorerTarget) (*builtExplorer, *core.Failu
 		}
 	}
 	index, graph := opened.index, opened.graph
-	// The index was scanned when it was written. It is a file, and files change: scan what was
-	// loaded before it goes into a page that may be shared. Quoted text is redacted as it is
-	// read.
-	if len(pipeline.ScanForSecrets(index)) > 0 {
-		return nil, fail("secret_detected", `The index holds a detected secret. Run "atlas index" again.`)
-	}
 	// The questions the page asks are the ones `atlas quiz` asks, with the same fingerprints:
 	// both are written with the key of this project's learner. The learner's answers stay in
 	// their own file; nothing of them goes into a page.

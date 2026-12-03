@@ -163,13 +163,19 @@ func TestTheCheapTestNeverRulesOutASecret(t *testing.T) {
 	held := 0
 	for _, input := range vectors.Inputs() {
 		for _, rule := range secretRules {
-			if rule.expression.MatchString(input) {
+			matches := func(text string) bool {
+				if rule.find != nil {
+					return len(rule.find(text)) > 0
+				}
+				return rule.expression.MatchString(text)
+			}
+			if matches(input) {
 				held++
 				if !mayHoldSecret(input) {
 					t.Errorf("%s matches a text the cheap test rules out: %q", rule.id, input)
 				}
 				// And in any case of its letters.
-				if !mayHoldSecret(strings.ToUpper(input)) && rule.expression.MatchString(strings.ToUpper(input)) {
+				if !mayHoldSecret(strings.ToUpper(input)) && matches(strings.ToUpper(input)) {
 					t.Errorf("%s, in capitals: %q", rule.id, input)
 				}
 			}
@@ -232,7 +238,7 @@ func TestFreeTextThatReadsAsASecretIsWithheldWhole(t *testing.T) {
 		clean.Claims[1].Statement != "Password of the database" || clean.Entities[0].ID != "config:a/password-x" {
 		t.Errorf("redacted: %+v", clean)
 	}
-	if len(findings) != 4 || findings[0].Rule != secretLikeRule || !findings[0].Redacted {
+	if len(findings) != 4 || findings[0].Rule != "worded-value" || !findings[0].Redacted {
 		t.Errorf("findings: %+v", findings)
 	}
 	if again := ScanForSecrets(clean); len(again) != 0 {
@@ -299,5 +305,79 @@ func TestAKeyMadeOfASentenceIsNoSecret(t *testing.T) {
 		if key := RecordKey(sentence); ReadsAsSecret(key) {
 			t.Errorf("%q reads as a secret", key)
 		}
+	}
+}
+
+// The eighth round of canaries (ADR 0099, decision 8): a value near a word such as login, user,
+// pass or key, across `:`, `/`, `,`, `、`, `=` or a space, and a string of about 40 characters
+// of base64 with no word near it. All invented and built at run time.
+func TestAValueNearACredentialWordIsASecret(t *testing.T) {
+	aws := "wJalrXUtnFEMI/K7MDENG/" + "bPxRfiCYCNRY881201"
+	if len(aws) != 40 {
+		t.Fatalf("the canary is %d characters", len(aws))
+	}
+	for _, c := range []struct{ input, value string }{
+		{"login: svcadm / " + "Cnry8801-LoginA", "Cnry8801-LoginA"},
+		{"login svcadm / " + "Cnry8802-LoginB", "Cnry8802-LoginB"},
+		{"user svcadm pass " + "canarypassuser", "canarypassuser"},
+		{"ID svcadm, PW " + "CanaryIdPwOnly", "CanaryIdPwOnly"},
+		{"reach it as svcadm:" + "Cnry8805Colon", "Cnry8805Colon"},
+		{"ユーザー svcadm、パスワード " + "kanarijapan", "kanarijapan"},
+		{"パスワードは" + "Cnry8816Ja" + "です", "Cnry8816Ja"},
+		{"pass=" + "canarypasseq", "canarypasseq"},
+		{"Cnry8808-Phrase" + " is the root passphrase", "Cnry8808-Phrase"},
+		{"ssh svcadm@bastion.internal with " + "Cnry8809-Ssh", "Cnry8809-Ssh"},
+		{"send x-functions-key " + "Cnry8810FuncKeyAbcd", "Cnry8810FuncKeyAbcd"},
+		{`{"x-functions-key": "` + "Cnry8810FuncKeyAbcd" + `"}`, "Cnry8810FuncKeyAbcd"},
+		{"key " + "Cnry8811KeyAbcde", "Cnry8811KeyAbcde"},
+		{"the deploy secret is stored as " + aws + " here", aws},
+		{"暗証 " + "canaryanshou", "canaryanshou"},
+		{"合言葉：" + "canaryaikotoba", "canaryaikotoba"},
+	} {
+		text, rules := RedactText(c.input)
+		if strings.Contains(text, c.value) || len(rules) == 0 {
+			t.Errorf("%q is redacted as %q (%v)", c.input, text, rules)
+		}
+		if !ReadsAsSecret(c.input) || !SuggestsSecret(c.input) {
+			t.Errorf("%q does not read as a secret", c.input)
+		}
+	}
+	// A word near ordinary words, an identifier and a hash are not of these forms.
+	for _, input := range []string{
+		"The token budget is spent first.",
+		"Key Vault Secrets User",
+		"the user interface of the console",
+		"Each id is unique within its kind.",
+		"the key\nBlue-9 is a colour",
+		"decision:adr-0001",
+		"password of aws_db_instance.orders is var.db_password.",
+		`statement_id = "AllowFromReceiptsBucket"`,
+		`tenant_id = "00000000-0000-0000-0000-000000000000"`,
+		"SIGNING_KEY: !Ref ReceiptSigningKey",
+		`{"kind":"issue","key":"ORD-60","on":""}`,
+		`{"kind":"document","key":"doc-root-0001","in":"fld-root-0001"}`,
+		"commit 3fddd6d0a1b2c3d4e5f60718293a4b5c6d7e8f90",
+	} {
+		if text, rules := RedactText(input); text != input {
+			t.Errorf("ordinary text is changed: %q -> %q (%v)", input, text, rules)
+		}
+	}
+}
+
+// A word and a value in an identifier do not drop a record: only a known form does.
+func TestAnIdentifierIsNotJudgedByAWordNearIt(t *testing.T) {
+	index := &core.Index{Claims: []core.Claim{{ID: "claim:login/Cnry8801-LoginA", Statement: "A plain statement."}}}
+	if findings := ScanForSecrets(index); len(findings) != 0 {
+		t.Errorf("findings: %+v", findings)
+	}
+}
+
+// The rules have a version that changes with them, and say how many there are.
+func TestTheRulesHaveAVersion(t *testing.T) {
+	if !strings.HasPrefix(SecretRulesVersion, "rules-") || len(SecretRulesVersion) != len("rules-")+12 {
+		t.Errorf("version: %q", SecretRulesVersion)
+	}
+	if len(SecretRuleNames()) < 20 {
+		t.Errorf("rules: %v", SecretRuleNames())
 	}
 }

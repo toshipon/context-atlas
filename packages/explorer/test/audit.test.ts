@@ -297,7 +297,7 @@ describe('the page of what is open', () => {
       .filter((element) => element.attrs['data-value-change'] !== undefined)
       .map(textOf);
     expect([...said].sort()).toEqual([
-      'infra/main.tf:19 instance_class は変わりました（値は非公開）',
+      'infra/main.tf:19 instance_class の値は非公開で変わりました',
       'infra/main.tf:32 desired_count 2 → 5',
     ]);
   });
