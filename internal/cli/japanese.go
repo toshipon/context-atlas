@@ -210,6 +210,7 @@ var japaneseLines = []lineRule{
 	rule(`To write it down: a decision record \(([^)]+)\)\.`, "書き足すなら、決定の記録（${1}）に書きます。"),
 	rule(`No sentence of the answer could be checked: (\d+) sentences were dropped, as none was found in the lines it cites\. The excerpts sent are in --json\.`, "確かめられた文がありません。引用した行に書かれていることを確かめられず、${1} 件の文を落としました。送った抜粋は --json で表示できます。"),
 	rule(`No answer: the model failed \((\S+)\)\.`, "回答なし：モデルが失敗しました（${1}）。"),
+	rule(`Besides, inferred by (\S+) from the lines it cites; not a record:`, "ほかに、${1} が引用した行から推定したこと（記録ではありません）："),
 	rule(`Answer, inferred by (\S+) from the lines it cites; not a record:`, "回答（${1} が引用した行から推定したもの。記録ではありません）："),
 	rule(`Citations:`, "出典："),
 	rule(`You could ask:`, "こう聞くこともできます："),
@@ -272,6 +273,7 @@ var japaneseLines = []lineRule{
 	rule(`Start: (.+) \(a resource of the kind the question names\)`, "起点：${1}（質問が名指しした種類のリソース）"),
 	rule(`Start: (.+) \(a value whose name holds every word of the question\)`, "起点：${1}（名前が質問の語をすべて含む値）"),
 	rule(`Start: (.+) \(the file that declares the constant (\S+), whose name holds every word of the question\)`, "起点：${1}（名前が質問の語をすべて含む定数 ${2} を宣言したファイル）"),
+	rule(`Start: (.+) \(the file that holds (\S+), a word of the question that names no record, most often\)`, "起点：${1}（質問の語 ${2} をいちばん多く書いているファイル）"),
 	rule(`Start: (.+) \(the first record search found whose name holds every word of the question\)`, "起点：${1}（検索で最初に見つかった、名前が質問の語をすべて含むもの）"),
 	rule(`Seeds: (.*)`, "起点：${1}"),
 	rule(`Direct answer: yes \((.*)\)`, "直接の答え：あり（${1}）"),
@@ -906,7 +908,7 @@ var labelLines = []struct {
 			lines = strings.TrimPrefix(f[3], "lines ") + " 行"
 		}
 		why := f[4]
-		for _, key := range []string{leftOutWithheld, leftOutNotOptedIn, leftOutSecretWord, leftOutInstruction, leftOutReview} {
+		for _, key := range []string{leftOutWithheld, leftOutNotOptedIn, leftOutSecretWord, leftOutInstruction, leftOutReview, leftOutRemark} {
 			if why == en[key] {
 				why = ja[key]
 			}
@@ -938,6 +940,41 @@ const redactedJa = "[伏せ字]"
 // line (the ninth interviews).
 var throughLine = regexp.MustCompile(`^(\s+)Through (.+?): ((?:Decided in|Proposed in|Open ticket|Open proposal|Disagreement:) .*)$`)
 
+// The first sentence of the answer to what a change breaks (the ninth interviews).
+var impactAnswerLine = regexp.MustCompile(`^Answer: changing (.+) affects (\d+) of code, (\d+) tests and (\d+) documents, as atlas impact counts them\.(?: Look first at (.+?)\.)? The counts are (?:(complete)|a lower bound: (.+) \((atlas impact \S+)\))\.$`)
+
+// incompleteWordsJa say why the counts of an impact are a lower bound, in Japanese.
+var incompleteWordsJa = map[string]string{
+	"the walk stopped at its limits":                                   "上限で打ち切った",
+	"some of what it reaches is unknown, disputed or not analysed":     "届く先に不明・食い違い・未解析のものがある",
+	"entities of its kind with something unknown may depend on it too": "不明なことのある同じ種類の実体も依存しているかもしれない",
+	"where the constant is used outside its file is not analysed":      "宣言したファイルの外での定数の使用箇所は解析していない",
+	"the variable it sets is not found":                                "設定する変数が見つからない",
+	"something of it is not analysed":                                  "解析していないところがある",
+}
+
+// impactAnswerJa says the first sentence of the answer to what a change breaks in Japanese.
+func impactAnswerJa(f []string) string {
+	said := "回答：" + f[1] + " を変えると、コード " + f[2] + " 件・テスト " + f[3] + " 件・文書 " + f[4] + " 件に影響します（atlas impact が数えたもの）。"
+	if f[5] != "" {
+		tests := firstTestWhyIn.ReplaceAllStringFunc(f[5], func(why string) string {
+			return "（" + firstTestWhyJa(firstTestWhyIn.FindStringSubmatch(why)[1]) + "）"
+		})
+		said += "まず見るテスト：" + strings.ReplaceAll(tests, "）, ", "）、") + "。"
+	}
+	if f[6] != "" {
+		return said + "件数は網羅しています。"
+	}
+	var why []string
+	for _, reason := range strings.Split(f[7], "; ") {
+		if ja, known := incompleteWordsJa[reason]; known {
+			reason = ja
+		}
+		why = append(why, reason)
+	}
+	return said + "件数は下限です：" + strings.Join(why, "、") + "（" + f[8] + "）。"
+}
+
 // Why a test is among those to look at first (the ninth interviews), after its name.
 var (
 	firstTestLine  = regexp.MustCompile(`^(    \S.*?)  \(((?:uses \S+, which it declares|uses it directly|in the same package|its name is close|names it in its text|\d+ steps? away)(?:, through .+)?)\)$`)
@@ -965,6 +1002,9 @@ func firstTestWhyJa(why string) string {
 }
 
 func japaneseLineOf(line string) string {
+	if f := impactAnswerLine.FindStringSubmatch(line); f != nil {
+		return impactAnswerJa(f)
+	}
 	if f := firstTestLine.FindStringSubmatch(line); f != nil {
 		return f[1] + "（" + firstTestWhyJa(f[2]) + "）"
 	}

@@ -39,8 +39,8 @@ func TestAskHandsTheImpactOfAChangeToTheModel(t *testing.T) {
 	_, text := p.withText(fake, "ask", question, "--lang", "ja")
 	for _, want := range []string{
 		"\n起点：internal/cli/ask.go（名前が質問の語をすべて含む定数 defaultAskTimeout を宣言したファイル）\n",
-		"\n影響（atlas impact file:internal/cli/ask.go）：コード 1 件・テスト 3 件・文書 0 件\n",
-		"\n  本文で名指ししているテスト：internal/cli/cli_parts_test.go",
+		"\n回答：internal/cli/ask.go を変えると、コード 1 件・テスト 3 件・文書 0 件に影響します（atlas impact が数えたもの）。",
+		"まず見るテスト：internal/cli/cli_parts_test.go（本文で名指し）",
 	} {
 		if !strings.Contains(text, want) {
 			t.Errorf("the answer does not say %q:\n%s", want, text)

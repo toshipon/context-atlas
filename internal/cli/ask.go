@@ -3,6 +3,7 @@ package cli
 import (
 	"bufio"
 	"context"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -403,6 +404,14 @@ func (a *asker) askTelling(question string, history []agent.Turn, written func(s
 				left.start, left.end = first+n-1, first+n-1
 				out.leftOut = append(out.leftOut, left)
 			}
+			// What a person said, quoted in a record, is not evidence of the system (the ninth
+			// interviews).
+			text, remarks := withoutRemarks(text)
+			for _, n := range remarks {
+				left := leftOutOf(resolved.Record.Locator, leftOutRemark)
+				left.start, left.end = first+n-1, first+n-1
+				out.leftOut = append(out.leftOut, left)
+			}
 			texts[outcome.EvidenceID] = text
 		}
 	}
@@ -536,9 +545,16 @@ func (a *asked) text() []string {
 	reply := a.reply
 	lines := []string{"Question: " + reply.Question}
 	if a.change != nil {
-		lines = append(lines, a.changeLines()...)
+		// What a change breaks is answered first by what atlas impact counts, whatever a model
+		// answers (the ninth interviews).
+		lines = append(lines, impactAnswer(a.change), a.start)
 	}
 	switch {
+	case a.change != nil && a.failed == "" && (!reply.Found || reply.Unverified || len(reply.OffSubject) > 0):
+		// The impact answers; nothing a model wrote is added to it.
+	case a.change != nil && a.failed == "":
+		lines = append(lines, "Besides, inferred by "+reply.Provider+" from the lines it cites; not a record:")
+		lines = append(lines, a.paragraph()...)
 	case a.failed != "":
 		lines = append(lines, "No answer: the model failed ("+a.failed+").")
 	case reply.Unverified:
@@ -549,47 +565,7 @@ func (a *asked) text() []string {
 		lines = append(lines, "No record answers this question.")
 	default:
 		lines = append(lines, "Answer, inferred by "+reply.Provider+" from the lines it cites; not a record:")
-		var cited []agent.Citation
-		// One paragraph, as a person reads it: each sentence as it is shown (ADR 0051).
-		texts := make([]string, len(reply.Sentences))
-		for i, sentence := range reply.Sentences {
-			texts[i] = sentence.Text
-		}
-		shown := agent.ShownSentences(texts)
-		paragraph := ""
-		for i, sentence := range reply.Sentences {
-			marks := ""
-			for _, citation := range sentence.Citations {
-				at := slices.IndexFunc(cited, func(known agent.Citation) bool {
-					return known.EvidenceID == citation.EvidenceID && known.Start == citation.Start && known.End == citation.End
-				})
-				if at < 0 {
-					cited = append(cited, citation)
-					at = len(cited) - 1
-				}
-				marks += "[" + number(at+1) + "]"
-			}
-			// The marks of a sentence end it: the next one, in either language, begins after a
-			// space (ADR 0085).
-			if i > 0 {
-				paragraph += " "
-			}
-			// A terminal draws no backquote: a name in them is shown as it is (the interviews
-			// of 2026-11-30). --json keeps the sentence as it was written.
-			paragraph += strings.ReplaceAll(shown[i], "`", "") + " " + marks
-		}
-		lines = append(lines, "  "+paragraph)
-		lines = append(lines, "Citations:")
-		for i, citation := range cited {
-			line := "  [" + number(i+1) + "] " + citation.SourceID + " " + citation.Path + ":" + number(citation.Start) + "-" + number(citation.End)
-			if kind := reply.Kinds[citation.EvidenceID]; kind != "" {
-				line += " [" + kind + "]"
-			}
-			if citation.Quote != "" {
-				line += ` "` + citation.Quote + `"`
-			}
-			lines = append(lines, line)
-		}
+		lines = append(lines, a.paragraph()...)
 	}
 	dropped := 0
 	for _, count := range reply.Dropped {
@@ -667,17 +643,97 @@ func changeFact(change *query.ChangeImpact, named func(id string) bool) jsonx.Ob
 	return shown.JSON().(jsonx.Object)
 }
 
-// changeLines say what a change the question asks about reaches, as atlas impact says it: where
-// it starts and why, the counts, and the tests to look at first (the eighth interviews).
-func (a *asked) changeLines() []string {
-	change := a.change
-	lines := []string{a.start,
-		"Impact (atlas impact " + change.TargetID + "): " + number(change.Code) + " of code, " + number(change.Tests) + " tests and " + number(change.Documents) + " documents"}
-	lines = append(lines, firstTestsLine(change)...)
-	if !change.Complete {
-		lines = append(lines, "  Not complete: the counts are a lower bound (atlas impact says why)")
+// paragraph is the answer of a model as one paragraph, each sentence with the numbers of its
+// citations, then the citations.
+func (a *asked) paragraph() []string {
+	reply := a.reply
+	var lines []string
+	var cited []agent.Citation
+	// One paragraph, as a person reads it: each sentence as it is shown (ADR 0051).
+	texts := make([]string, len(reply.Sentences))
+	for i, sentence := range reply.Sentences {
+		texts[i] = sentence.Text
+	}
+	shown := agent.ShownSentences(texts)
+	paragraph := ""
+	for i, sentence := range reply.Sentences {
+		marks := ""
+		for _, citation := range sentence.Citations {
+			at := slices.IndexFunc(cited, func(known agent.Citation) bool {
+				return known.EvidenceID == citation.EvidenceID && known.Start == citation.Start && known.End == citation.End
+			})
+			if at < 0 {
+				cited = append(cited, citation)
+				at = len(cited) - 1
+			}
+			marks += "[" + number(at+1) + "]"
+		}
+		// The marks of a sentence end it: the next one, in either language, begins after a
+		// space (ADR 0085).
+		if i > 0 {
+			paragraph += " "
+		}
+		// A terminal draws no backquote: a name in them is shown as it is (the interviews
+		// of 2026-11-30). --json keeps the sentence as it was written.
+		paragraph += strings.ReplaceAll(shown[i], "`", "") + " " + marks
+	}
+	lines = append(lines, "  "+paragraph)
+	lines = append(lines, "Citations:")
+	for i, citation := range cited {
+		line := "  [" + number(i+1) + "] " + citation.SourceID + " " + citation.Path + ":" + number(citation.Start) + "-" + number(citation.End)
+		if kind := reply.Kinds[citation.EvidenceID]; kind != "" {
+			line += " [" + kind + "]"
+		}
+		if citation.Quote != "" {
+			line += ` "` + citation.Quote + `"`
+		}
+		lines = append(lines, line)
 	}
 	return lines
+}
+
+// impactAnswer is the first sentence of the answer to what a change breaks (the ninth
+// interviews): what atlas impact counts, the tests to look at first with why, and why the counts
+// are a lower bound. It is atlas's count, not what a model inferred.
+func impactAnswer(change *query.ChangeImpact) string {
+	line := "Answer: changing " + change.TargetName + " affects " + number(change.Code) + " of code, " + number(change.Tests) + " tests and " + number(change.Documents) + " documents, as atlas impact counts them."
+	if len(change.FirstTests) > 0 {
+		var tests []string
+		for i, name := range change.FirstTests[:min(len(change.FirstTests), maxTestsNamed)] {
+			if i < len(change.FirstTestDetails) {
+				name += " (" + firstTestWhy(change.FirstTestDetails[i]) + ")"
+			}
+			tests = append(tests, name)
+		}
+		line += " Look first at " + strings.Join(tests, ", ") + "."
+	}
+	if change.Complete {
+		return line + " The counts are complete."
+	}
+	var why []string
+	for _, reason := range change.Incomplete {
+		said, known := incompleteWords[reason.Reason]
+		if !known {
+			said = incompleteWords[""]
+		}
+		if !slices.Contains(why, said) {
+			why = append(why, said)
+		}
+	}
+	if len(why) == 0 {
+		why = append(why, incompleteWords[""])
+	}
+	return line + " The counts are a lower bound: " + strings.Join(why, "; ") + " (atlas impact " + change.TargetID + ")."
+}
+
+// incompleteWords say why the counts of an impact are a lower bound, by the reason it gives.
+var incompleteWords = map[string]string{
+	"limit":              "the walk stopped at its limits",
+	"gap":                "some of what it reaches is unknown, disputed or not analysed",
+	"not_analysed":       "entities of its kind with something unknown may depend on it too",
+	"usage_not_analysed": "where the constant is used outside its file is not analysed",
+	"variable_not_found": "the variable it sets is not found",
+	"":                   "something of it is not analysed",
 }
 
 // refusedMessage says why a provider was not asked, and what to do.
@@ -902,6 +958,26 @@ func (a *asker) pointed(question string, subjects []subject, wanted []agent.Want
 // numbers of those lines, from 1 (ADR 0161, ADR 0099): the line, not the whole text, is left out.
 // So is a line to look at first (ADR 0099, decision 8): one that holds a word near which the scan
 // looks for a secret, or that is next to a line left out for one; their numbers are the third.
+// remark is a line that quotes what a person said and names them after it: 「…」 (中村), "…" (Tanaka).
+var remark = regexp.MustCompile(`[」”"][^「」“”"]*[（(][^()（）\s\d][^()（）\s]{0,19}[)）]`)
+
+// withoutRemarks leaves out the lines of a text that quote what a person said (remark), each line
+// in its place, and says which lines they are.
+func withoutRemarks(text string) (string, []int) {
+	lines := strings.Split(text, "\n")
+	var left []int
+	for i, line := range lines {
+		if remark.MatchString(line) {
+			lines[i] = ""
+			left = append(left, i+1)
+		}
+	}
+	if left == nil {
+		return text, nil
+	}
+	return strings.Join(lines, "\n"), left
+}
+
 func withoutSecretLines(text string) (string, []int, []int) {
 	secret := pipeline.SecretLines(text)
 	lines := strings.Split(text, "\n")

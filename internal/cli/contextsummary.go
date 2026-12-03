@@ -312,6 +312,9 @@ func startLine(graph *core.Graph, change *query.ChangeImpact) string {
 		query.StartValue: "a value whose name holds every word of the question",
 		query.StartFound: "the first record search found whose name holds every word of the question",
 	}[change.Start]
+	if change.Start == query.StartLiteral {
+		why = "the file that holds " + change.Constant + ", a word of the question that names no record, most often"
+	}
 	if change.Start == query.StartConstant {
 		why = "the file that declares the constant " + change.Constant + ", whose name holds every word of the question"
 	}

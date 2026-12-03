@@ -220,6 +220,8 @@ const (
 	// A line that no rule takes for a secret but that is near a word of one, or next to a line left
 	// out for one: to be looked at, and not sent (ADR 0099, decision 8).
 	leftOutReview = "needs_review"
+	// A line that quotes what a person said, naming them (the ninth interviews).
+	leftOutRemark = "a_persons_words"
 )
 
 // leftOutLines are lines of a document left out of what would be sent, and why. Never their text.
@@ -337,6 +339,7 @@ var leftOutWords = map[string]map[string]string{
 		leftOutNotOptedIn: "source without agentExtraction",
 		leftOutSecretWord: "holds a word or a form that suggests a secret", leftOutInstruction: "reads as an instruction to a model",
 		leftOutReview: "near a word of a secret; needs a look, not sent",
+		leftOutRemark: "quotes what a person said; not evidence",
 	},
 	"ja": {
 		"title": "除いた行（理由つき。本文は表示しません）：", "why": "理由", "whole": "ファイル全体",
@@ -344,6 +347,7 @@ var leftOutWords = map[string]map[string]string{
 		leftOutNotOptedIn: "agentExtraction のないソース",
 		leftOutSecretWord: "secret らしい語か形を含む", leftOutInstruction: "モデルへの指示らしい文を含む",
 		leftOutReview: "秘密の語に近いため要確認（送りません）",
+		leftOutRemark: "人の発言の引用（根拠にしません）",
 	},
 }
 

@@ -155,6 +155,9 @@ const (
 	StartValue    = "value"
 	StartConstant = "constant"
 	StartFound    = "found"
+	// The file whose text holds most often a word of the question that names no record (the
+	// ninth interviews); the word is said as the constant is.
+	StartLiteral = "literal"
 )
 
 // changeStart is where a question that asks what a change breaks starts (ADR 0176): an entity a
@@ -165,8 +168,13 @@ const (
 // last. A constant starts from the file it is declared in: a change of it is a change of that
 // file. A section of a document and what a note says (notesPath) are not where a change starts.
 // Empty when nothing is certain; else with how it was chosen and, for a constant, the constant.
-func changeStart(index *core.Index, graph *core.Graph, found *GroundedContext) (string, string, string) {
-	for _, field := range strings.Fields(QuestionQuery(found.Question)) {
+func changeStart(index *core.Index, graph *core.Graph, found *GroundedContext, text func(string) (string, bool)) (string, string, string) {
+	fields := strings.Fields(QuestionQuery(found.Question))
+	for i, field := range fields {
+		// A path is the path whatever stands around it: `ask.go?` (the ninth interviews).
+		fields[i] = strings.TrimRight(strings.TrimLeft(field, `"'(（「『`+"`"), `"'?？!！,，.。;:)）」』`+"`")
+	}
+	for _, field := range fields {
 		if !strings.ContainsAny(field, "/.:_") {
 			continue
 		}
@@ -208,7 +216,7 @@ func changeStart(index *core.Index, graph *core.Graph, found *GroundedContext) (
 	}
 	entity := graph.Entity(start)
 	if entity == nil {
-		return "", "", ""
+		return literalStart(graph, fields, text)
 	}
 	if entity.Type == constantType {
 		for _, edge := range graph.RelationshipsOf(start) {
@@ -218,6 +226,60 @@ func changeStart(index *core.Index, graph *core.Graph, found *GroundedContext) (
 		}
 	}
 	return start, []string{StartKind, StartValue, StartFound, StartFound}[rank], ""
+}
+
+// literalStart is the file of code, not a test, whose text holds most often a word of the question
+// that is written as code writes a name (with a hyphen or an underscore, or in camel case) and names
+// no record: `index-secrets` of a check of doctor (the ninth interviews). The text is read to
+// count, never said. Empty when no file holds one.
+func literalStart(graph *core.Graph, fields []string, text func(string) (string, bool)) (string, string, string) {
+	if text == nil {
+		return "", "", ""
+	}
+	for _, field := range fields {
+		if len(field) < minUsedName || !(strings.ContainsAny(field, "-_") || camelCase.MatchString(field)) {
+			continue
+		}
+		best, most := "", 0
+		for _, entity := range graph.Entities() {
+			if entity.Type != "code:file" || isTest(entity.Name) || documentPath.MatchString(entity.Name) {
+				continue
+			}
+			content, read := text(entity.ID)
+			if !read {
+				continue
+			}
+			if count := literalCount(content, field); count > most {
+				best, most = entity.ID, count
+			}
+		}
+		if best != "" {
+			return best, StartLiteral, field
+		}
+	}
+	return "", "", ""
+}
+
+var camelCase = regexp.MustCompile(`[a-z][A-Z]`)
+
+// literalCount is how often a text holds a word, whole: not as a part of a longer name.
+func literalCount(text, word string) int {
+	part := func(b byte) bool {
+		return b == '_' || b == '-' || b >= '0' && b <= '9' || b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z'
+	}
+	count := 0
+	for from := 0; ; {
+		at := strings.Index(text[from:], word)
+		if at < 0 {
+			return count
+		}
+		at += from
+		end := at + len(word)
+		if (at == 0 || !part(text[at-1])) && (end == len(text) || !part(text[end])) {
+			count++
+		}
+		from = at + 1
+	}
 }
 
 // kindWords are the words of the kind of a resource: `security group` of `aws:security_group`, or
@@ -365,6 +427,8 @@ type ChangeImpact struct {
 	Complete         bool
 	// The disagreements among what it reaches (the ninth interviews).
 	Conflicts []string
+	// Why the counts are a lower bound, as atlas impact says it (the ninth interviews).
+	Incomplete []Reason
 }
 
 // How the tests to look at first were chosen (the eighth and ninth interviews): those that name
@@ -422,7 +486,7 @@ func testsNaming(graph *core.Graph, impact *Impact, question, constant string, t
 // Nil when the question does not ask it, or when nothing it names is found: a count of what a
 // change reaches is said only of a start that is certain.
 func ChangeImpactOf(index *core.Index, graph *core.Graph, found *GroundedContext, reading TestReading) *ChangeImpact {
-	target, how, constant := changeStart(index, graph, found)
+	target, how, constant := changeStart(index, graph, found, reading.Text)
 	if target == "" {
 		return nil
 	}
@@ -477,8 +541,17 @@ func ChangeImpactOf(index *core.Index, graph *core.Graph, found *GroundedContext
 		TargetID: impact.TargetID, TargetName: impact.TargetName, Start: how, Constant: constant,
 		Code: counts[GroupCode], Tests: counts[GroupTest], Documents: counts[GroupDocument],
 		FirstCode: first(GroupCode), FirstTests: tests, FirstCodeIDs: firstIDs(GroupCode), FirstTestIDs: testIDs, FirstTestDetails: details, FirstTestsBy: by, FirstTestsInText: min(len(inText), len(tests)), Complete: impact.Complete,
-		Conflicts: append([]string{}, impact.Conflicts...),
+		Conflicts: append([]string{}, impact.Conflicts...), Incomplete: impact.Incomplete(),
 	}
+}
+
+// incompleteJSON are the reasons the counts are a lower bound, each with what resolves it.
+func (c *ChangeImpact) incompleteJSON() []any {
+	out := []any{}
+	for _, reason := range c.Incomplete {
+		out = append(out, jsonx.Object{{Key: "reason", Value: reason.Reason}, {Key: "resolve", Value: reason.Resolve}})
+	}
+	return out
 }
 
 // firstTestReasons say why each of the first tests is among them, in their order.
@@ -496,6 +569,6 @@ func (c *ChangeImpact) JSON() any {
 		{Key: "targetId", Value: c.TargetID}, {Key: "start", Value: c.Start}, {Key: "code", Value: c.Code}, {Key: "tests", Value: c.Tests},
 		{Key: "documents", Value: c.Documents}, {Key: "firstCode", Value: c.FirstCode}, {Key: "firstTests", Value: c.FirstTests}, {Key: "firstTestsBy", Value: c.FirstTestsBy}, {Key: "firstTestsInText", Value: c.FirstTestsInText},
 		{Key: "firstTestReasons", Value: c.firstTestReasons()},
-		{Key: "complete", Value: c.Complete}, {Key: "conflicts", Value: append([]string{}, c.Conflicts...)},
+		{Key: "complete", Value: c.Complete}, {Key: "incomplete", Value: c.incompleteJSON()}, {Key: "conflicts", Value: append([]string{}, c.Conflicts...)},
 	}
 }
