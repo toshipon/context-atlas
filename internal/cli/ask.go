@@ -79,6 +79,11 @@ type asked struct {
 	through []string
 	// How many records the index holds of each kind the question asks for every one of.
 	whole []wholeCount
+	// What a change the question asks about reaches, as atlas impact says it (the eighth
+	// interviews), or nil.
+	change *query.ChangeImpact
+	// Where that change starts and why, in a line.
+	start string
 }
 
 // newAsker reads what every question of a run needs: the provider, the index and the sources
@@ -200,10 +205,19 @@ func (a *asker) askTelling(question string, history []agent.Turn, written func(s
 	graph := a.opened.graph
 	progress(stepSearching)
 	out := &asked{notOptedIn: map[string]int{}}
-	out.whole = wholeOf(question, query.CardsOf(a.opened.index, graph, auditRules, nil))
+	out.whole = wholeOf(question, query.CardsOf(a.opened.index, graph, auditRules, nil), func() int {
+		document, failure := featuresDocument(a.opened, "")
+		if failure != nil {
+			return 0
+		}
+		count, _ := document.Get("count")
+		number, _ := count.(int)
+		return number
+	})
 	var wanted []agent.Wanted
 	valueCount := 0
 	facts := []any{}
+	var impactFact any
 	// What the question names comes first, then what its words find (ADR 0098).
 	subjects := a.subjectsOf(question)
 	found, through := a.seeds(question, history)
@@ -232,6 +246,17 @@ func (a *asker) askTelling(question string, history []agent.Turn, written func(s
 	}
 	if len(seeds) > 0 {
 		found, failure := query.GroundContext(a.opened.index, graph, query.ContextRequest{Question: question, SeedIDs: seeds, Words: a.opened.words})
+		// A question that asks what a change breaks is answered with what atlas impact says of
+		// where it starts (the eighth interviews): the model is handed it when the start may be
+		// named to it.
+		if failure == nil && query.AsksImpact(question) {
+			if change := query.ChangeImpactOf(a.opened.index, graph, found, testTextOf(a.project, graph)); change != nil {
+				out.change, out.start = change, startLine(graph, change)
+				if target := graph.Entity(change.TargetID); target != nil && a.nameOf(target) != "" {
+					impactFact = change.JSON()
+				}
+			}
+		}
 		if failure == nil {
 			// The seeds first, in the order search ranked them, then the rest of the walk.
 			entities := slices.Clone(found.Entities)
@@ -396,7 +421,11 @@ func (a *asker) askTelling(question string, history []agent.Turn, written func(s
 	if len(out.excerpts) > 0 {
 		progress(stepAsking)
 	}
-	reply, outcome := agent.Answer(context.Background(), a.provider, agent.Asked{Text: question, History: history, Facts: jsonx.Object{{Key: "records", Value: facts}}, Subjects: subjectTexts(subjects)}, out.excerpts, options)
+	given := jsonx.Object{{Key: "records", Value: facts}}
+	if impactFact != nil {
+		given = append(given, jsonx.Member{Key: "impact", Value: impactFact})
+	}
+	reply, outcome := agent.Answer(context.Background(), a.provider, agent.Asked{Text: question, History: history, Facts: given, Subjects: subjectTexts(subjects)}, out.excerpts, options)
 	if reply == nil {
 		// The provider failed, or what it answered could not be read: nothing is shown.
 		reply = &agent.Reply{Question: question, Language: a.language, Provider: a.provider.ProviderID(), Sentences: []agent.Sentence{}, Dropped: map[string]int{}}
@@ -490,6 +519,9 @@ func (a *asked) JSON() jsonx.Object {
 	if len(a.whole) > 0 {
 		out = append(out, jsonx.Member{Key: "whole", Value: wholeJSON(a.whole)})
 	}
+	if a.change != nil {
+		out = append(out, jsonx.Member{Key: "changeImpact", Value: a.change.JSON()})
+	}
 	return append(out, jsonx.Member{Key: "notConnected", Value: notConnectedJSON(a.notConnected, a.reply.Language)})
 }
 
@@ -498,6 +530,9 @@ func (a *asked) JSON() jsonx.Object {
 func (a *asked) text() []string {
 	reply := a.reply
 	lines := []string{"Question: " + reply.Question}
+	if a.change != nil {
+		lines = append(lines, a.changeLines()...)
+	}
 	switch {
 	case a.failed != "":
 		lines = append(lines, "No answer: the model failed ("+a.failed+").")
@@ -562,7 +597,7 @@ func (a *asked) text() []string {
 		lines = append(lines, "Only part of the answer could be checked: what is shown may leave out what the dropped sentences said.")
 	}
 	if len(a.whole) > 0 {
-		lines = append(lines, wholeSentence(a.whole, reply.Language))
+		lines = append(lines, wholeSentence(a.whole, reply.Language, reply.Found && !reply.Unverified && a.failed == ""))
 	}
 	for _, source := range sortedKeys(a.notOptedIn) {
 		lines = append(lines, "Not sent, its source did not opt in: "+number(a.notOptedIn[source])+" excerpts of "+source)
@@ -574,7 +609,9 @@ func (a *asked) text() []string {
 		lines = append(lines, a.suggested.writeIn.sentence())
 	}
 	if a.suggested != nil {
-		if !a.suggested.near && a.suggested.writeIn == nil {
+		// A question that lists is pointed to where every one is listed, above, not to write a
+		// reason (the eighth interviews).
+		if !a.suggested.near && a.suggested.writeIn == nil && len(a.whole) == 0 {
 			// Where to write what would answer it (ADR 0085).
 			lines = append(lines, "Nothing recorded is near the question. Writing the reason into a decision record (ADR) or a comment next to the setting would let it be answered.")
 		}
@@ -592,6 +629,19 @@ func (a *asked) text() []string {
 		}
 	}
 	lines = append(lines, notConnectedLines(a.notConnected, reply.Question)...)
+	return lines
+}
+
+// changeLines say what a change the question asks about reaches, as atlas impact says it: where
+// it starts and why, the counts, and the tests to look at first (the eighth interviews).
+func (a *asked) changeLines() []string {
+	change := a.change
+	lines := []string{a.start,
+		"Impact (atlas impact " + change.TargetID + "): " + number(change.Code) + " of code, " + number(change.Tests) + " tests and " + number(change.Documents) + " documents"}
+	lines = append(lines, firstTestsLine(change)...)
+	if !change.Complete {
+		lines = append(lines, "  Not complete: the counts are a lower bound (atlas impact says why)")
+	}
 	return lines
 }
 

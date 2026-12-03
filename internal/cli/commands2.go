@@ -39,10 +39,12 @@ func summarizeContext(p *project, graph *core.Graph, words recordWords, found *q
 	}
 	entities, referenceEntities, gaps, referenceGaps := splitByReference(found, summary)
 	lines := append([]string{"Question: " + found.Question}, summaryLines(p, graph, ja, found, summary)...)
-	lines = append(lines,
-		"Seeds: "+strings.Join(seeds, ", "),
-		"Entities ("+number(len(entities))+"):",
-	)
+	// A question that asks what a change breaks has said its start; its other seeds are not the
+	// ground of the answer (the eighth interviews).
+	if summary.Change == nil {
+		lines = append(lines, "Seeds: "+strings.Join(seeds, ", "))
+	}
+	lines = append(lines, "Entities ("+number(len(entities))+"):")
 	for _, entity := range entities {
 		lines = append(lines, "  "+entity.ID+"  "+entity.Name+"  ["+entity.Status+"]")
 	}
@@ -54,10 +56,9 @@ func summarizeContext(p *project, graph *core.Graph, words recordWords, found *q
 	for _, claim := range found.Claims {
 		lines = append(lines, "  "+claim.ID+" ["+claim.Status+"] "+words.claim(claim))
 	}
-	lines = append(lines, "Gaps ("+number(len(gaps))+"):")
-	for _, gap := range gaps {
-		lines = append(lines, "  "+gap.Kind+" "+gap.RecordID)
-	}
+	said := gapsSaid(graph, words, found, gaps)
+	lines = append(lines, "Gaps ("+number(len(said))+"):")
+	lines = append(lines, said...)
 	if len(referenceEntities)+len(referenceGaps) > 0 {
 		lines = append(lines, "For reference, further than one step from the question ("+number(len(referenceEntities))+" entities, "+number(len(referenceGaps))+" gaps):")
 		for _, entity := range referenceEntities {
@@ -70,12 +71,61 @@ func summarizeContext(p *project, graph *core.Graph, words recordWords, found *q
 	if len(found.Truncation.LimitsHit) == 0 {
 		lines = append(lines, "Complete for the reachable neighbourhood.")
 	} else {
-		lines = append(lines, "Partial: cut by "+strings.Join(found.Truncation.LimitsHit, ", ")+". Next: "+strings.Join(found.Truncation.Frontier, ", "))
+		// The first few of where the walk would go on; --json lists them all (the eighth interviews).
+		next := found.Truncation.Frontier
+		said := strings.Join(next[:min(len(next), maxNextNamed)], ", ")
+		if len(next) > maxNextNamed {
+			said += " and " + number(len(next)-maxNextNamed) + " more (--json lists them under truncation.frontier)"
+		}
+		lines = append(lines, "Partial: cut by "+strings.Join(found.Truncation.LimitsHit, ", ")+". Next: "+said)
 	}
 	if least := found.Truncation.MinimumTokens; least > 0 {
 		lines = append(lines, "A budget of "+number(found.Limits.MaxTokens)+" tokens holds nothing: the first seed with its evidence needs at least "+number(least)+" (--max-tokens "+strconv.Itoa(least)+").")
 	}
 	return append(lines, "About "+number(found.Usage.EstimatedTokens)+" tokens. Use --json for evidence locators and the answering rules.")
+}
+
+// How many of the places a cut walk would go on from the text of a context names.
+const maxNextNamed = 5
+
+// gapsSaid are the gaps of a context, a line each: a disagreement by what its claim says, or by
+// the relationship that draws it, with its lines (the eighth interviews); any other by its kind and
+// its record. The IDs of the disagreements are in --json.
+func gapsSaid(graph *core.Graph, words recordWords, found *query.GroundedContext, gaps []core.Gap) []string {
+	claims := map[string]*core.Claim{}
+	for _, claim := range found.Claims {
+		claims[claim.ID] = claim
+	}
+	edges := map[string]*core.Relationship{}
+	for _, edge := range found.Relationships {
+		edges[edge.ID] = edge
+	}
+	// An edge that disputes what a conflicting claim is about is the same disagreement, said once
+	// by the claim (ADR 0084).
+	disputed := map[string]bool{}
+	for _, gap := range gaps {
+		if claim := claims[gap.RecordID]; gap.Kind == core.Conflict && claim != nil {
+			for _, subject := range claim.SubjectIDs {
+				disputed[subject] = true
+			}
+		}
+	}
+	var lines []string
+	for _, gap := range gaps {
+		claim, edge := claims[gap.RecordID], edges[gap.RecordID]
+		if gap.Kind == core.Conflict && edge != nil && (disputed[edge.To] || disputed[edge.From]) {
+			continue
+		}
+		switch {
+		case gap.Kind == core.Conflict && claim != nil:
+			lines = append(lines, "  conflict: "+words.claim(claim)+linesOf(graph, claim.EvidenceIDs))
+		case gap.Kind == core.Conflict && edge != nil:
+			lines = append(lines, "  conflict: "+impactLabel(graph, edge.From)+" "+relationshipWords(edge.Type)+" "+impactLabel(graph, edge.To)+linesOf(graph, edge.EvidenceIDs))
+		default:
+			lines = append(lines, "  "+gap.Kind+" "+gap.RecordID)
+		}
+	}
+	return lines
 }
 
 // summarizeParts is the text of a context of a question about the structure (ADR 0115): every
@@ -201,6 +251,7 @@ var contextCommand = command{
 			MaxSeeds: maxSeeds,
 			Limits:   limits,
 			Words:    opened.words,
+			TestText: testTextOf(in.project, opened.graph),
 		}
 		found, failure := query.GroundContext(opened.index, opened.graph, request)
 		if failure != nil {
@@ -212,7 +263,7 @@ var contextCommand = command{
 		// When the sources cost less than the context, where to read them instead (ADR 0085). A
 		// reader who asks for the quotes of the records asks for the records.
 		if !in.arguments.flags["full"] && !in.arguments.flags["evidence-text"] {
-			if data, lines := readWholeInstead(in.project, opened.graph, languageOfRun(in) == "ja", found, summary); data != nil {
+			if data, lines := readWholeInstead(in.project, opened.graph, recordWordsOf(in, opened.graph), found, summary); data != nil {
 				return &output{data: data, text: lines}, nil
 			}
 		}
@@ -253,25 +304,42 @@ var impactCommand = command{
 		if failure != nil {
 			return nil, failure
 		}
-		impact, failure := query.ImpactOf(opened.index, opened.graph, query.ImpactRequest{EntityID: id, Limits: limits})
+		impact, uses, failure := analysedImpact(in.project, opened, query.ImpactRequest{EntityID: id, Limits: limits})
 		if failure != nil {
 			return nil, failure
 		}
 
-		text := impactText(impact, opened.index, opened.graph, recordWordsOf(in, opened.graph), in.arguments.flags["full"])
-		return &output{data: impactJSON(opened, impact), text: append(environmentsReached(opened, impact).lines(), text...)}, nil
+		text := impactText(impact, uses, opened.index, opened.graph, recordWordsOf(in, opened.graph), in.arguments.flags["full"])
+		return &output{data: impactJSON(opened, impact, uses), text: append(impactEnvironmentLines(opened, impact), text...)}, nil
 	},
+}
+
+// analysedImpact is what depends on an entity, with what of the entity itself is not analysed
+// left on it, and the lines of its file that name it when it is a constant.
+func analysedImpact(p *project, opened *openedIndex, request query.ImpactRequest) (*query.Impact, []constantUse, *core.Failure) {
+	impact, failure := query.ImpactOf(opened.index, opened.graph, request)
+	if failure != nil {
+		return nil, nil, failure
+	}
+	return impact, leftOf(p, opened.graph, impact), nil
 }
 
 // impactJSON is what impact and the tool of the server return: with the environments the change
 // reaches, when it reaches one (ADR 0173), and those it does not reach because they call the
 // module from a remote repository.
-func impactJSON(opened *openedIndex, impact *query.Impact) jsonx.Object {
+func impactJSON(opened *openedIndex, impact *query.Impact, uses []constantUse) jsonx.Object {
 	data := impact.JSON().(jsonx.Object)
+	// The lines of its file that name a constant (the eighth interviews).
+	if uses != nil {
+		data = append(data, jsonx.Member{Key: "usedAt", Value: usagesJSON(uses)})
+	}
 	// The tests to look at first, when some are (ADR 0176).
 	if first := query.FirstTests(opened.graph, impact); len(first) > 0 {
 		data = append(data, jsonx.Member{Key: "firstTests", Value: first})
 	}
+	// What bears on the change: the decisions, open tickets, proposals and disagreements a path of
+	// dependencies leads to (the eighth interviews).
+	data = append(data, jsonx.Member{Key: "bearing", Value: bearingOf(impact, opened.index, opened.graph, false).JSON()})
 	if reached := environmentsReached(opened, impact); len(reached.names) > 0 || len(reached.notReached) > 0 {
 		environments := jsonx.Object{{Key: "names", Value: reached.names}, {Key: "callers", Value: reached.callers}}
 		if len(reached.notReached) > 0 {
@@ -283,7 +351,28 @@ func impactJSON(opened *openedIndex, impact *query.Impact) jsonx.Object {
 		}
 		data = append(data, jsonx.Member{Key: "environments", Value: environments})
 	}
+	// The other environments of the source of a module called with git::, and the value of a
+	// variable in each environment (the eighth interviews).
+	if same, found := sameSourceOf(opened, impact.TargetID); found {
+		data = append(data, jsonx.Member{Key: "sameSource", Value: same.JSON()})
+	}
+	if values := valuesByEnvironment(opened, impact.TargetID, environmentsReached(opened, impact).names); len(values) > 0 {
+		data = append(data, jsonx.Member{Key: "values", Value: valuesJSON(values)})
+	}
 	return data
+}
+
+// impactEnvironmentLines are what the text of an impact says first of the environments.
+func impactEnvironmentLines(opened *openedIndex, impact *query.Impact) []string {
+	reached := environmentsReached(opened, impact)
+	lines := reached.lines()
+	if same, found := sameSourceOf(opened, impact.TargetID); found {
+		lines = append(lines, same.line())
+	}
+	if values := valuesByEnvironment(opened, impact.TargetID, reached.names); len(values) > 0 {
+		lines = append(lines, valuesLine(values))
+	}
+	return lines
 }
 
 // reachedEnvironments are what an impact says first of the environments.
@@ -409,18 +498,23 @@ const (
 // documents counted and the first named, and each reason it is incomplete with what to run about
 // it. Everything is named by its path, its number and title or its name: identifiers are in
 // --json only.
-func impactText(impact *query.Impact, index *core.Index, graph *core.Graph, words recordWords, full bool) []string {
+func impactText(impact *query.Impact, uses []constantUse, index *core.Index, graph *core.Graph, words recordWords, full bool) []string {
 	counts := impact.Counts()
 	text := []string{"Changing " + impactLabel(graph, impact.TargetID) + " affects " + number(counts[query.GroupCode]) + " of code, " +
 		number(counts[query.GroupTest]) + " tests and " + number(counts[query.GroupDocument]) + " documents."}
-	if counts[query.GroupTest] == 0 {
+	constant := slices.ContainsFunc(impact.Unanalysed, func(reason query.Reason) bool { return reason.Reason == "usage_not_analysed" })
+	switch {
+	case constant:
+		// What uses a constant is not what depends on it in the index (the eighth interviews).
+		text = []string{"Changing " + impactLabel(graph, impact.TargetID) + " changes the lines that use it.", usageLine(uses, strings.TrimPrefix(impact.Unanalysed[0].Detail, "file:"))}
+	case counts[query.GroupTest] == 0:
 		text = append(text, "No test is recorded for it.")
 	}
 	if len(impact.Conflicts) > 0 {
 		text = append(text, number(len(impact.Conflicts))+" conflicts are recorded among them.")
 	}
 	text = append(text, bearingOnTheChange(impact, index, graph, words, full)...)
-	if len(impact.Dependents) == 0 {
+	if len(impact.Dependents) == 0 && !constant {
 		text = append(text, "  nothing recorded")
 	}
 	byID := map[string]query.Dependent{}
@@ -470,6 +564,8 @@ func impactText(impact *query.Impact, index *core.Index, graph *core.Graph, word
 			text = append(text, "  the walk was cut by "+strings.Join(impact.LimitsHit, ", ")+"; next: "+labelsOf(graph, impact.Frontier, maxFrontierNamed))
 		case "gap":
 			text = append(text, gapLines(impact, claims, index, graph)...)
+		case "usage_not_analysed", "variable_not_found":
+			text = append(text, leftLines(reason)...)
 		case "not_analysed":
 			text = append(text, "  "+number(impact.NotAnalysedTotal)+" entities of this kind have something recorded as unknown and may depend on it too:")
 			coverage := 0
@@ -747,7 +843,8 @@ func testsSplit(graph *core.Graph, impact *query.Impact, ids, first []string, fu
 			elsewhere = append(elsewhere, id)
 		}
 	}
-	lines := []string{"  Look at first (" + number(len(first)) + "):"}
+	// Chosen by the closeness of their names, which the reader is told (the eighth interviews).
+	lines := []string{"  Look at first (" + number(len(first)) + "), chosen by the closeness of their names:"}
 	for _, id := range first {
 		lines = append(lines, "    "+nameOf(graph, id))
 	}
@@ -843,12 +940,53 @@ func relationshipWords(relationshipType string) string {
 	return strings.ReplaceAll(relationshipType, "_", " ")
 }
 
-// bearingOnTheChange is what bears on the change, in sentences with their lines: each confirmed
-// decision recorded among the target and what depends on it, then each proposal that names it,
-// the first three of each without --full, then each ticket still open (ADR 0077), and each
-// disagreement by what its claim says (ADR 0084).
-func bearingOnTheChange(impact *query.Impact, index *core.Index, graph *core.Graph, words recordWords, full bool) []string {
-	var lines []string
+// groundOf is what a path of dependencies of the code leads to from the target (the eighth
+// interviews): the target, the settings that are part of it, and each dependent of the code that
+// an edge takes to one of them. A setting of another resource is not reached through the resource
+// it is part of: the backups of a database do not depend on the security group the database
+// depends on. A document, a decision, a ticket or a risk is never part of it.
+func groundOf(graph *core.Graph, impact *query.Impact) map[string]bool {
+	ground := map[string]bool{impact.TargetID: true}
+	// The target, what it implements or is part of, and what a file declares: their settings are
+	// theirs.
+	own := map[string]bool{impact.TargetID: true}
+	for _, dependent := range impact.Dependents {
+		entity := graph.Entity(dependent.ID)
+		if entity == nil || slices.Contains(impact.Groups[query.GroupDocument], dependent.ID) {
+			continue
+		}
+		for _, via := range dependent.Via {
+			switch {
+			case via.To == dependent.ID, via.Type == query.ViaDeclared:
+				ground[dependent.ID], own[dependent.ID] = true, true
+			case !ground[via.To]:
+			case via.Type == "part_of" && !own[via.To] && settingParent(graph, dependent.ID) == via.To:
+			default:
+				ground[dependent.ID] = true
+			}
+		}
+	}
+	return ground
+}
+
+// bearing is what bears on a change: the decisions, the open tickets and proposals, and the
+// disagreements a path of dependencies leads to.
+type bearing struct {
+	decided, proposedDecisions []string
+	// Of the decisions, how many there are in all, which --full lists.
+	decisions int
+	tickets   []string
+	proposals []string
+	conflicts []string
+}
+
+// bearingOf is what bears on the change (the eighth interviews): each confirmed decision, then
+// each proposed one, that names the target or a part of it or that an edge ties to what a path of
+// dependencies leads to (groundOf), the first three of each without --full; then each ticket
+// still open that is tied to it, those that propose a value said as proposals; then each
+// disagreement about it (ADR 0084).
+func bearingOf(impact *query.Impact, index *core.Index, graph *core.Graph, full bool) bearing {
+	var out bearing
 	consider := append([]string{impact.TargetID}, func() []string {
 		ids := make([]string, len(impact.Dependents))
 		for i, dependent := range impact.Dependents {
@@ -856,21 +994,32 @@ func bearingOnTheChange(impact *query.Impact, index *core.Index, graph *core.Gra
 		}
 		return ids
 	}()...)
-	// Confirmed decisions first, then proposals, then open tickets (the interviews of
-	// 2026-12-03). Without --full a record is named when it names the target or a part of it, and
-	// a confirmed decision also when a relationship other than a mention leads from it to the
-	// target (ADR 0003 mitigates a risk of the file); one that only mentions what holds the target
-	// (ADR 0010, of every package) is counted.
-	related := map[string]bool{}
-	for _, dependent := range impact.Dependents {
-		for _, edge := range dependent.Via {
-			if edge.Type != "references" {
-				related[dependent.ID] = true
+	ground := groundOf(graph, impact)
+	tied := func(id string) bool {
+		for _, edge := range graph.RelationshipsOf(id) {
+			if edge.Type == "references" {
+				continue
+			}
+			if (edge.From == id && ground[edge.To]) || (edge.To == id && ground[edge.From]) {
+				return true
+			}
+		}
+		return false
+	}
+	// A decision a setting of the target is decided by is not what depends on it, and bears on it.
+	for _, id := range sortedKeys(ground) {
+		for _, edge := range graph.RelationshipsOf(id) {
+			other := edge.To
+			if other == id {
+				other = edge.From
+			}
+			if entity := graph.Entity(other); entity != nil && edge.Type != "references" && !slices.Contains(consider, other) {
+				if coreType := graph.CoreTypeOf(entity.Type); coreType == "decision" || coreType == "issue" {
+					consider = append(consider, other)
+				}
 			}
 		}
 	}
-	var decided, proposed, tickets []string
-	decisions, shownDecided, shownProposed := 0, 0, 0
 	share := namingShare(graph, impact.TargetID)
 	for _, id := range byWhatTheyName(graph, impact.TargetID, consider) {
 		entity := graph.Entity(id)
@@ -879,33 +1028,95 @@ func bearingOnTheChange(impact *query.Impact, index *core.Index, graph *core.Gra
 		}
 		switch graph.CoreTypeOf(entity.Type) {
 		case "decision":
-			line := func(lead string) string {
-				return "  " + lead + " “" + impactLabel(graph, entity.ID) + "”: " + oneLine(entity.Description) + linesOf(graph, entity.EvidenceIDs)
-			}
+			bears := share(id) > 0 || tied(id)
 			switch entity.Status {
 			case core.ConfirmedDecision:
-				decisions++
-				if full || (shownDecided < maxDecisionsShown && (share(id) > 0 || related[id])) {
-					shownDecided++
-					decided = append(decided, line("Decided in"))
+				out.decisions++
+				if full || (len(out.decided) < maxDecisionsShown && bears) {
+					out.decided = append(out.decided, id)
 				}
 			case core.Proposal:
-				decisions++
-				if full || (shownProposed < maxDecisionsShown && share(id) > 0) {
-					shownProposed++
-					proposed = append(proposed, line("Proposed in"))
+				out.decisions++
+				if full || (len(out.proposedDecisions) < maxDecisionsShown && bears) {
+					out.proposedDecisions = append(out.proposedDecisions, id)
 				}
 			}
 		case "issue":
-			if auditRules.IssueOpen(graph, entity.ID) {
-				tickets = append(tickets, "  Open ticket “"+entity.Name+"”: "+entity.Description+linesOf(graph, entity.EvidenceIDs))
+			if !auditRules.IssueOpen(graph, entity.ID) || !(share(id) > 0 || tied(id)) {
+				continue
+			}
+			if proposalOf(graph, id) != nil {
+				out.proposals = append(out.proposals, id)
+			} else {
+				out.tickets = append(out.tickets, id)
 			}
 		}
 	}
-	lines = append(append(append(lines, decided...), proposed...), tickets...)
-	shown := shownDecided + shownProposed
-	if !full && decisions > shown {
-		lines = append(lines, "  and "+number(decisions-shown)+" more decision records; --full lists them")
+	claims := map[string]*core.Claim{}
+	for i := range index.Claims {
+		claims[index.Claims[i].ID] = &index.Claims[i]
+	}
+	edges := map[string]*core.Relationship{}
+	for i := range index.Relationships {
+		edges[index.Relationships[i].ID] = &index.Relationships[i]
+	}
+	for _, id := range impact.Conflicts {
+		switch {
+		case claims[id] != nil && slices.ContainsFunc(claims[id].SubjectIDs, func(subject string) bool { return ground[subject] }):
+		case edges[id] != nil && (ground[edges[id].From] || ground[edges[id].To]):
+		default:
+			continue
+		}
+		out.conflicts = append(out.conflicts, id)
+	}
+	return out
+}
+
+// proposalOf is the claim of an open ticket that proposes a value, or nil: what the ticket asks
+// for against what the configuration sets.
+func proposalOf(graph *core.Graph, issueID string) *core.Claim {
+	for _, claim := range graph.ClaimsAbout(issueID) {
+		if claim.Status == core.Proposal && strings.HasSuffix(claim.ID, "/proposal/"+issueID) {
+			return claim
+		}
+	}
+	return nil
+}
+
+func (b bearing) JSON() jsonx.Object {
+	return jsonx.Object{
+		{Key: "decisions", Value: append(append([]string{}, b.decided...), b.proposedDecisions...)},
+		{Key: "tickets", Value: append([]string{}, b.tickets...)},
+		{Key: "proposals", Value: append([]string{}, b.proposals...)},
+		{Key: "conflicts", Value: append([]string{}, b.conflicts...)},
+	}
+}
+
+// bearingOnTheChange is what bears on the change, in sentences with their lines (bearingOf).
+func bearingOnTheChange(impact *query.Impact, index *core.Index, graph *core.Graph, words recordWords, full bool) []string {
+	found := bearingOf(impact, index, graph, full)
+	var lines []string
+	decision := func(lead, id string) string {
+		entity := graph.Entity(id)
+		return "  " + lead + " “" + impactLabel(graph, entity.ID) + "”: " + oneLine(entity.Description) + linesOf(graph, entity.EvidenceIDs)
+	}
+	for _, id := range found.decided {
+		lines = append(lines, decision("Decided in", id))
+	}
+	for _, id := range found.proposedDecisions {
+		lines = append(lines, decision("Proposed in", id))
+	}
+	for _, id := range found.tickets {
+		entity := graph.Entity(id)
+		lines = append(lines, "  Open ticket “"+entity.Name+"”: "+entity.Description+linesOf(graph, entity.EvidenceIDs))
+	}
+	for _, id := range found.proposals {
+		entity, claim := graph.Entity(id), proposalOf(graph, id)
+		lines = append(lines, "  Open proposal “"+entity.Name+"”: "+words.claim(claim)+linesOf(graph, entity.EvidenceIDs))
+	}
+	shown := len(found.decided) + len(found.proposedDecisions)
+	if !full && found.decisions > shown {
+		lines = append(lines, "  and "+number(found.decisions-shown)+" more decision records; --full lists them")
 	}
 	disagreements := map[string]string{}
 	for i := range index.Claims {
@@ -916,8 +1127,8 @@ func bearingOnTheChange(impact *query.Impact, index *core.Index, graph *core.Gra
 		edge := &index.Relationships[i]
 		disagreements[edge.ID] = impactLabel(graph, edge.From) + " " + relationshipWords(edge.Type) + " " + impactLabel(graph, edge.To) + linesOf(graph, edge.EvidenceIDs)
 	}
-	for _, id := range impact.Conflicts {
-		if said, found := disagreements[id]; found {
+	for _, id := range found.conflicts {
+		if said, known := disagreements[id]; known {
 			lines = append(lines, "  Disagreement: "+said)
 		}
 	}

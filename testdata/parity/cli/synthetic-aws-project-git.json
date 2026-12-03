@@ -285,7 +285,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "Question: backup retention\nDirect answer: yes\n  - ADR 0003: Database backup retention decided: Set the backup retention period to 14 days. (source docs/adr/0003-rds-backup-retention.md:10-12)\n  - backup_retention_period is var.backup_retention_days. (source infra/main.tf:22)\n  - Context: REQ-001 requires at least 14 days of automated backups. Until now the database kept 7 days. (source docs/adr/0003-rds-backup-retention.md:6-8)\n  - Set the backup retention period to 14 days. (source docs/adr/0003-rds-backup-retention.md:10-12)\n  - Recorded status: accepted. (source docs/adr/0003-rds-backup-retention.md:3)\n  - var.backup_retention_days defaults to 14. (source infra/variables.tf:1-5)\n  - Named in commit ec46470: \"Add the orders service\". (source .git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51)\n  - Automated database backups must be retained for at least 14 days, so that data can be restored after an error that goes unnoticed for up to two weeks. This requirement comes from the internal disaster recovery policy (wiki page `policies/di… (source docs/requirements.md:3-7)\nConflicts about it (1):\n  - docs/runbook.md says 7 days at line 5; the configuration sets 14. (source docs/runbook.md:5, infra/main.tf:22, infra/variables.tf:1-5)\nWhat refers to it: issue:ORD-42, issue:ORD-57, file:docs/runbook.md, risk:accidental-deletion-of-the-orders-database, file:docs/risks.md, file:docs/requirements.md\nReading the indexed sources whole costs about 1151 tokens, less than this context (7857): read them instead.\nDocuments to read instead (13):\n  src:project .git/commit/70600f37ce2c8d2e277602edb91bd03316a8c999  (about 0 tokens)\n  src:project .git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 119 tokens)\n  src:project docs/adr/0003-rds-backup-retention.md  (about 122 tokens)\n  src:project docs/adr/0005-multi-az.md  (about 77 tokens)\n  src:project docs/requirements.md  (about 107 tokens)\n  src:project docs/risks.md  (about 160 tokens)\n  src:project docs/runbook.md  (about 112 tokens)\n  src:project infra/main.tf  (about 235 tokens)\n  src:project infra/variables.tf  (about 84 tokens)\n  src:project issues/ORD-42.json  (about 71 tokens)\n  src:project issues/ORD-57.json  (about 62 tokens)\nThe records are left out (about 7857 tokens). Run again with --full for them.\n",
+  "stdout": "Question: backup retention\nDirect answer: yes\n  - ADR 0003: Database backup retention decided: Set the backup retention period to 14 days. (source docs/adr/0003-rds-backup-retention.md:10-12)\n  - backup_retention_period is var.backup_retention_days. (source infra/main.tf:22)\n  - Context: REQ-001 requires at least 14 days of automated backups. Until now the database kept 7 days. (source docs/adr/0003-rds-backup-retention.md:6-8)\n  - Set the backup retention period to 14 days. (source docs/adr/0003-rds-backup-retention.md:10-12)\n  - Recorded status: accepted. (source docs/adr/0003-rds-backup-retention.md:3)\n  - var.backup_retention_days defaults to 14. (source infra/variables.tf:1-5)\n  - Named in commit ec46470: \"Add the orders service\". (source .git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51)\n  - Automated database backups must be retained for at least 14 days, so that data can be restored after an error that goes unnoticed for up to two weeks. This requirement comes from the internal disaster recovery policy (wiki page `policies/di… (source docs/requirements.md:3-7)\nConflicts about it (1):\n  - docs/runbook.md says 7 days at line 5; the configuration sets 14. (source docs/runbook.md:5, infra/main.tf:22, infra/variables.tf:1-5)\nWhat refers to it: issue:ORD-42, issue:ORD-57, file:docs/runbook.md, risk:accidental-deletion-of-the-orders-database, file:docs/risks.md, file:docs/requirements.md\nReading the indexed sources whole costs about 1151 tokens, less than this context (7857): read them instead.\nSeeds: config:infra/aws_db_instance.orders/backup_retention_period (search), config:infra/var.backup_retention_days (search), decision:adr-0003 (search), file:docs/adr/0003-rds-backup-retention.md (search), requirement:REQ-001 (search)\nEntities (13):\n  config:infra/aws_db_instance.orders/backup_retention_period  backup_retention_period  [confirmed_fact]\n  decision:adr-0003  ADR 0003: Database backup retention  [confirmed_decision]\n  config:infra/var.backup_retention_days  var.backup_retention_days  [confirmed_fact]\n  requirement:REQ-001  REQ-001 Backup retention  [confirmed_fact]\n  file:docs/adr/0003-rds-backup-retention.md  docs/adr/0003-rds-backup-retention.md  [confirmed_fact]\n  issue:ORD-42  ORD-42  [confirmed_fact]\n  issue:ORD-57  ORD-57  [confirmed_fact]\n  file:docs/runbook.md  docs/runbook.md  [confirmed_fact]\n  resource:infra/aws_db_instance.orders  aws_db_instance.orders  [confirmed_fact]\n  risk:accidental-deletion-of-the-orders-database  Accidental deletion of the orders database  [confirmed_fact]\n  file:docs/risks.md  docs/risks.md  [confirmed_fact]\n  constraint:policies/disaster-recovery  internal disaster recovery policy  [inference]\n  file:docs/requirements.md  docs/requirements.md  [confirmed_fact]\nRelationships (20):\n  config:infra/aws_db_instance.orders/backup_retention_period -decided_by-> decision:adr-0003  [inference]\n  config:infra/aws_db_instance.orders/backup_retention_period -references-> config:infra/var.backup_retention_days  [confirmed_fact]\n  decision:adr-0003 -justified_by-> requirement:REQ-001  [inference]\n  decision:adr-0003 -references-> requirement:REQ-001  [confirmed_fact]\n  config:infra/aws_db_instance.orders/backup_retention_period -satisfies-> requirement:REQ-001  [inference]\n  file:docs/adr/0003-rds-backup-retention.md -references-> decision:adr-0003  [confirmed_fact]\n  file:docs/adr/0003-rds-backup-retention.md -references-> requirement:REQ-001  [confirmed_fact]\n  issue:ORD-42 -affects-> config:infra/aws_db_instance.orders/backup_retention_period  [inference]\n  issue:ORD-42 -references-> decision:adr-0003  [inference]\n  issue:ORD-57 -affects-> config:infra/aws_db_instance.orders/backup_retention_period  [proposal]\n  file:docs/runbook.md -contradicts-> config:infra/aws_db_instance.orders/backup_retention_period  [conflict]\n  config:infra/aws_db_instance.orders/backup_retention_period -part_of-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  decision:adr-0003 -mitigates-> risk:accidental-deletion-of-the-orders-database  [confirmed_fact]\n  risk:accidental-deletion-of-the-orders-database -affects-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  risk:accidental-deletion-of-the-orders-database -references-> decision:adr-0003  [confirmed_fact]\n  risk:accidental-deletion-of-the-orders-database -references-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  file:docs/risks.md -references-> decision:adr-0003  [confirmed_fact]\n  file:docs/risks.md -references-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  requirement:REQ-001 -constrained_by-> constraint:policies/disaster-recovery  [inference]\n  file:docs/requirements.md -references-> requirement:REQ-001  [confirmed_fact]\nClaims (18):\n  claim:config:infra/aws_db_instance.orders/backup_retention_period/conflict/file:docs/runbook.md/7 [conflict] docs/runbook.md says 7 days at line 5; the configuration sets 14.\n  claim:config:infra/aws_db_instance.orders/backup_retention_period/decided/decision:adr-0003 [confirmed_decision] ADR 0003: Database backup retention decided: Set the backup retention period to 14 days.\n  claim:config:infra/aws_db_instance.orders/backup_retention_period/proposal/issue:ORD-57 [proposal] ORD-57 asks for 35 days and is not closed; the configuration sets 14.\n  claim:config:infra/aws_db_instance.orders/backup_retention_period/value [confirmed_fact] backup_retention_period is var.backup_retention_days.\n  claim:decision:adr-0003/context [confirmed_fact] Context: REQ-001 requires at least 14 days of automated backups. Until now the database kept 7 days.\n  claim:decision:adr-0003/decision [confirmed_decision] Set the backup retention period to 14 days.\n  claim:decision:adr-0003/status [confirmed_fact] Recorded status: accepted.\n  claim:config:infra/var.backup_retention_days/default [confirmed_fact] var.backup_retention_days defaults to 14.\n  claim:requirement:REQ-001/named-in/.git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51 [confirmed_fact] Named in commit ec46470: \"Add the orders service\".\n  claim:requirement:REQ-001/text [confirmed_fact] Automated database backups must be retained for at least 14 days, so that data can be restored after an error that goes unnoticed for up to two weeks. This requirement comes from the internal disaster recovery policy (wiki page `policies/disaster-recovery`).\n  claim:issue:ORD-42/state [confirmed_fact] Recorded state: Done.\n  claim:issue:ORD-42/type [confirmed_fact] Recorded type: Task.\n  claim:issue:ORD-57/state [confirmed_fact] Recorded state: Open.\n  claim:issue:ORD-57/type [confirmed_fact] Recorded type: Proposal.\n  claim:resource:infra/aws_db_instance.orders/named-in/.git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51 [confirmed_fact] Named in commit ec46470: \"Add the orders service\".\n  claim:risk:accidental-deletion-of-the-orders-database/affects [confirmed_fact] Affects: `aws_db_instance.orders`\n  claim:risk:accidental-deletion-of-the-orders-database/impact [confirmed_fact] Impact: Orders are lost until a backup is restored to a new instance\n  claim:risk:accidental-deletion-of-the-orders-database/mitigation [confirmed_fact] Mitigation: Automated backups kept as ADR 0003 decides\nGaps (1):\n  conflict: docs/runbook.md says 7 days at line 5; the configuration sets 14. [docs/runbook.md:5, infra/main.tf:22, infra/variables.tf:1]\nPartial: cut by maxTokens. Next: dir:docs/adr, dir:docs, config:infra/aws_ecs_service.api/desired_count, file:infra/main.tf, resource:infra/aws_security_group.db and 10 more (--json lists them under truncation.frontier)\nAbout 7857 tokens. Use --json for evidence locators and the answering rules.\nDocuments to read instead (13):\n  src:project .git/commit/70600f37ce2c8d2e277602edb91bd03316a8c999  (about 0 tokens)\n  src:project .git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 119 tokens)\n  src:project docs/adr/0003-rds-backup-retention.md  (about 122 tokens)\n  src:project docs/adr/0005-multi-az.md  (about 77 tokens)\n  src:project docs/requirements.md  (about 107 tokens)\n  src:project docs/risks.md  (about 160 tokens)\n  src:project docs/runbook.md  (about 112 tokens)\n  src:project infra/main.tf  (about 235 tokens)\n  src:project infra/variables.tf  (about 84 tokens)\n  src:project issues/ORD-42.json  (about 71 tokens)\n  src:project issues/ORD-57.json  (about 62 tokens)\n",
   "stderr": ""
  },
  {
@@ -331,7 +331,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "Question: how long are database backups kept\nDirect answer: yes\n  - var.backup_retention_days defaults to 14. (source infra/variables.tf:1-5)\nConflicts about it (1):\n  - docs/runbook.md says 7 days at line 5; the configuration sets 14. (source docs/runbook.md:5, infra/main.tf:22, infra/variables.tf:1-5)\nWhat refers to it: config:infra/aws_db_instance.orders/backup_retention_period, issue:ORD-42, file:docs/risks.md, file:docs/adr/0003-rds-backup-retention.md\nReading the indexed sources whole costs about 1151 tokens, less than this context (7857): read them instead.\nDocuments to read instead (13):\n  src:project .git/commit/70600f37ce2c8d2e277602edb91bd03316a8c999  (about 0 tokens)\n  src:project .git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 119 tokens)\n  src:project docs/adr/0003-rds-backup-retention.md  (about 122 tokens)\n  src:project docs/adr/0005-multi-az.md  (about 77 tokens)\n  src:project docs/requirements.md  (about 107 tokens)\n  src:project docs/risks.md  (about 160 tokens)\n  src:project docs/runbook.md  (about 112 tokens)\n  src:project infra/main.tf  (about 235 tokens)\n  src:project infra/variables.tf  (about 84 tokens)\n  src:project issues/ORD-42.json  (about 71 tokens)\n  src:project issues/ORD-57.json  (about 62 tokens)\nThe records are left out (about 7857 tokens). Run again with --full for them.\n",
+  "stdout": "Question: how long are database backups kept\nDirect answer: yes\n  - var.backup_retention_days defaults to 14. (source infra/variables.tf:1-5)\nConflicts about it (1):\n  - docs/runbook.md says 7 days at line 5; the configuration sets 14. (source docs/runbook.md:5, infra/main.tf:22, infra/variables.tf:1-5)\nWhat refers to it: config:infra/aws_db_instance.orders/backup_retention_period, issue:ORD-42, file:docs/risks.md, file:docs/adr/0003-rds-backup-retention.md\nReading the indexed sources whole costs about 1151 tokens, less than this context (7857): read them instead.\nSeeds: decision:adr-0003 (search), risk:accidental-deletion-of-the-orders-database (search), config:infra/var.backup_retention_days (search), requirement:REQ-001 (search), config:infra/aws_db_instance.orders/backup_retention_period (search)\nEntities (13):\n  decision:adr-0003  ADR 0003: Database backup retention  [confirmed_decision]\n  config:infra/aws_db_instance.orders/backup_retention_period  backup_retention_period  [confirmed_fact]\n  risk:accidental-deletion-of-the-orders-database  Accidental deletion of the orders database  [confirmed_fact]\n  config:infra/var.backup_retention_days  var.backup_retention_days  [confirmed_fact]\n  requirement:REQ-001  REQ-001 Backup retention  [confirmed_fact]\n  issue:ORD-42  ORD-42  [confirmed_fact]\n  file:docs/risks.md  docs/risks.md  [confirmed_fact]\n  file:docs/adr/0003-rds-backup-retention.md  docs/adr/0003-rds-backup-retention.md  [confirmed_fact]\n  issue:ORD-57  ORD-57  [confirmed_fact]\n  file:docs/runbook.md  docs/runbook.md  [confirmed_fact]\n  resource:infra/aws_db_instance.orders  aws_db_instance.orders  [confirmed_fact]\n  constraint:policies/disaster-recovery  internal disaster recovery policy  [inference]\n  file:docs/requirements.md  docs/requirements.md  [confirmed_fact]\nRelationships (20):\n  config:infra/aws_db_instance.orders/backup_retention_period -decided_by-> decision:adr-0003  [inference]\n  decision:adr-0003 -mitigates-> risk:accidental-deletion-of-the-orders-database  [confirmed_fact]\n  risk:accidental-deletion-of-the-orders-database -references-> decision:adr-0003  [confirmed_fact]\n  config:infra/aws_db_instance.orders/backup_retention_period -references-> config:infra/var.backup_retention_days  [confirmed_fact]\n  decision:adr-0003 -justified_by-> requirement:REQ-001  [inference]\n  decision:adr-0003 -references-> requirement:REQ-001  [confirmed_fact]\n  config:infra/aws_db_instance.orders/backup_retention_period -satisfies-> requirement:REQ-001  [inference]\n  issue:ORD-42 -affects-> config:infra/aws_db_instance.orders/backup_retention_period  [inference]\n  issue:ORD-42 -references-> decision:adr-0003  [inference]\n  file:docs/risks.md -references-> decision:adr-0003  [confirmed_fact]\n  file:docs/adr/0003-rds-backup-retention.md -references-> decision:adr-0003  [confirmed_fact]\n  file:docs/adr/0003-rds-backup-retention.md -references-> requirement:REQ-001  [confirmed_fact]\n  issue:ORD-57 -affects-> config:infra/aws_db_instance.orders/backup_retention_period  [proposal]\n  file:docs/runbook.md -contradicts-> config:infra/aws_db_instance.orders/backup_retention_period  [conflict]\n  file:docs/risks.md -references-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  risk:accidental-deletion-of-the-orders-database -affects-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  risk:accidental-deletion-of-the-orders-database -references-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  config:infra/aws_db_instance.orders/backup_retention_period -part_of-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  requirement:REQ-001 -constrained_by-> constraint:policies/disaster-recovery  [inference]\n  file:docs/requirements.md -references-> requirement:REQ-001  [confirmed_fact]\nClaims (18):\n  claim:config:infra/aws_db_instance.orders/backup_retention_period/decided/decision:adr-0003 [confirmed_decision] ADR 0003: Database backup retention decided: Set the backup retention period to 14 days.\n  claim:decision:adr-0003/context [confirmed_fact] Context: REQ-001 requires at least 14 days of automated backups. Until now the database kept 7 days.\n  claim:decision:adr-0003/decision [confirmed_decision] Set the backup retention period to 14 days.\n  claim:decision:adr-0003/status [confirmed_fact] Recorded status: accepted.\n  claim:config:infra/aws_db_instance.orders/backup_retention_period/conflict/file:docs/runbook.md/7 [conflict] docs/runbook.md says 7 days at line 5; the configuration sets 14.\n  claim:config:infra/aws_db_instance.orders/backup_retention_period/proposal/issue:ORD-57 [proposal] ORD-57 asks for 35 days and is not closed; the configuration sets 14.\n  claim:config:infra/aws_db_instance.orders/backup_retention_period/value [confirmed_fact] backup_retention_period is var.backup_retention_days.\n  claim:risk:accidental-deletion-of-the-orders-database/affects [confirmed_fact] Affects: `aws_db_instance.orders`\n  claim:risk:accidental-deletion-of-the-orders-database/impact [confirmed_fact] Impact: Orders are lost until a backup is restored to a new instance\n  claim:risk:accidental-deletion-of-the-orders-database/mitigation [confirmed_fact] Mitigation: Automated backups kept as ADR 0003 decides\n  claim:config:infra/var.backup_retention_days/default [confirmed_fact] var.backup_retention_days defaults to 14.\n  claim:requirement:REQ-001/named-in/.git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51 [confirmed_fact] Named in commit ec46470: \"Add the orders service\".\n  claim:requirement:REQ-001/text [confirmed_fact] Automated database backups must be retained for at least 14 days, so that data can be restored after an error that goes unnoticed for up to two weeks. This requirement comes from the internal disaster recovery policy (wiki page `policies/disaster-recovery`).\n  claim:issue:ORD-42/state [confirmed_fact] Recorded state: Done.\n  claim:issue:ORD-42/type [confirmed_fact] Recorded type: Task.\n  claim:issue:ORD-57/state [confirmed_fact] Recorded state: Open.\n  claim:issue:ORD-57/type [confirmed_fact] Recorded type: Proposal.\n  claim:resource:infra/aws_db_instance.orders/named-in/.git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51 [confirmed_fact] Named in commit ec46470: \"Add the orders service\".\nGaps (1):\n  conflict: docs/runbook.md says 7 days at line 5; the configuration sets 14. [docs/runbook.md:5, infra/main.tf:22, infra/variables.tf:1]\nPartial: cut by maxTokens. Next: dir:docs, dir:docs/adr, config:infra/aws_ecs_service.api/desired_count, file:infra/main.tf, resource:infra/aws_security_group.db and 10 more (--json lists them under truncation.frontier)\nAbout 7857 tokens. Use --json for evidence locators and the answering rules.\nDocuments to read instead (13):\n  src:project .git/commit/70600f37ce2c8d2e277602edb91bd03316a8c999  (about 0 tokens)\n  src:project .git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 119 tokens)\n  src:project docs/adr/0003-rds-backup-retention.md  (about 122 tokens)\n  src:project docs/adr/0005-multi-az.md  (about 77 tokens)\n  src:project docs/requirements.md  (about 107 tokens)\n  src:project docs/risks.md  (about 160 tokens)\n  src:project docs/runbook.md  (about 112 tokens)\n  src:project infra/main.tf  (about 235 tokens)\n  src:project infra/variables.tf  (about 84 tokens)\n  src:project issues/ORD-42.json  (about 71 tokens)\n  src:project issues/ORD-57.json  (about 62 tokens)\n",
   "stderr": ""
  },
  {
@@ -377,7 +377,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "Question: REQ-001\nDirect answer: yes\n  - Named in commit ec46470: \"Add the orders service\". (source .git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51)\n  - Automated database backups must be retained for at least 14 days, so that data can be restored after an error that goes unnoticed for up to two weeks. This requirement comes from the internal disaster recovery policy (wiki page `policies/di… (source docs/requirements.md:3-7)\nConflicts about it (1):\n  - docs/runbook.md says 7 days at line 5; the configuration sets 14. (source docs/runbook.md:5, infra/main.tf:22, infra/variables.tf:1-5)\nWhat refers to it: decision:adr-0003, file:docs/adr/0003-rds-backup-retention.md, config:infra/aws_db_instance.orders/backup_retention_period, file:docs/requirements.md\nReading the indexed sources whole costs about 1151 tokens, less than this context (7816): read them instead.\nDocuments to read instead (13):\n  src:project .git/commit/70600f37ce2c8d2e277602edb91bd03316a8c999  (about 0 tokens)\n  src:project .git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 119 tokens)\n  src:project docs/adr/0003-rds-backup-retention.md  (about 122 tokens)\n  src:project docs/adr/0005-multi-az.md  (about 77 tokens)\n  src:project docs/requirements.md  (about 107 tokens)\n  src:project docs/risks.md  (about 160 tokens)\n  src:project docs/runbook.md  (about 112 tokens)\n  src:project infra/main.tf  (about 235 tokens)\n  src:project infra/variables.tf  (about 84 tokens)\n  src:project issues/ORD-42.json  (about 71 tokens)\n  src:project issues/ORD-57.json  (about 62 tokens)\nThe records are left out (about 7816 tokens). Run again with --full for them.\n",
+  "stdout": "Question: REQ-001\nDirect answer: yes\n  - Named in commit ec46470: \"Add the orders service\". (source .git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51)\n  - Automated database backups must be retained for at least 14 days, so that data can be restored after an error that goes unnoticed for up to two weeks. This requirement comes from the internal disaster recovery policy (wiki page `policies/di… (source docs/requirements.md:3-7)\nConflicts about it (1):\n  - docs/runbook.md says 7 days at line 5; the configuration sets 14. (source docs/runbook.md:5, infra/main.tf:22, infra/variables.tf:1-5)\nWhat refers to it: decision:adr-0003, file:docs/adr/0003-rds-backup-retention.md, config:infra/aws_db_instance.orders/backup_retention_period, file:docs/requirements.md\nReading the indexed sources whole costs about 1151 tokens, less than this context (7816): read them instead.\nSeeds: requirement:REQ-001 (search), decision:adr-0003 (search)\nEntities (9):\n  decision:adr-0003  ADR 0003: Database backup retention  [confirmed_decision]\n  requirement:REQ-001  REQ-001 Backup retention  [confirmed_fact]\n  issue:ORD-42  ORD-42  [confirmed_fact]\n  risk:accidental-deletion-of-the-orders-database  Accidental deletion of the orders database  [confirmed_fact]\n  file:docs/risks.md  docs/risks.md  [confirmed_fact]\n  file:docs/adr/0003-rds-backup-retention.md  docs/adr/0003-rds-backup-retention.md  [confirmed_fact]\n  config:infra/aws_db_instance.orders/backup_retention_period  backup_retention_period  [confirmed_fact]\n  constraint:policies/disaster-recovery  internal disaster recovery policy  [inference]\n  file:docs/requirements.md  docs/requirements.md  [confirmed_fact]\nRelationships (23):\n  decision:adr-0003 -justified_by-> requirement:REQ-001  [inference]\n  decision:adr-0003 -references-> requirement:REQ-001  [confirmed_fact]\n  issue:ORD-42 -references-> decision:adr-0003  [inference]\n  decision:adr-0003 -mitigates-> risk:accidental-deletion-of-the-orders-database  [confirmed_fact]\n  risk:accidental-deletion-of-the-orders-database -references-> decision:adr-0003  [confirmed_fact]\n  file:docs/risks.md -references-> decision:adr-0003  [confirmed_fact]\n  file:docs/adr/0003-rds-backup-retention.md -references-> decision:adr-0003  [confirmed_fact]\n  file:docs/adr/0003-rds-backup-retention.md -references-> requirement:REQ-001  [confirmed_fact]\n  issue:ORD-42 -affects-> config:infra/aws_db_instance.orders/backup_retention_period  [inference]\n  config:infra/aws_db_instance.orders/backup_retention_period -decided_by-> decision:adr-0003  [inference]\n  config:infra/aws_db_instance.orders/backup_retention_period -satisfies-> requirement:REQ-001  [inference]\n  requirement:REQ-001 -constrained_by-> constraint:policies/disaster-recovery  [inference]\n  file:docs/requirements.md -references-> requirement:REQ-001  [confirmed_fact]\n  file:docs/risks.md -references-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  risk:accidental-deletion-of-the-orders-database -affects-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  risk:accidental-deletion-of-the-orders-database -references-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  config:infra/aws_db_instance.orders/backup_retention_period -part_of-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  file:docs/risks.md -part_of-> dir:docs  [confirmed_fact]\n  file:docs/requirements.md -part_of-> dir:docs  [confirmed_fact]\n  dir:docs/adr -part_of-> dir:docs  [confirmed_fact]\n  file:docs/adr/0003-rds-backup-retention.md -part_of-> dir:docs/adr  [confirmed_fact]\n  issue:ORD-57 -affects-> config:infra/aws_db_instance.orders/backup_retention_period  [proposal]\n  file:docs/runbook.md -contradicts-> config:infra/aws_db_instance.orders/backup_retention_period  [conflict]\nClaims (17):\n  claim:config:infra/aws_db_instance.orders/backup_retention_period/decided/decision:adr-0003 [confirmed_decision] ADR 0003: Database backup retention decided: Set the backup retention period to 14 days.\n  claim:decision:adr-0003/context [confirmed_fact] Context: REQ-001 requires at least 14 days of automated backups. Until now the database kept 7 days.\n  claim:decision:adr-0003/decision [confirmed_decision] Set the backup retention period to 14 days.\n  claim:decision:adr-0003/status [confirmed_fact] Recorded status: accepted.\n  claim:requirement:REQ-001/named-in/.git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51 [confirmed_fact] Named in commit ec46470: \"Add the orders service\".\n  claim:requirement:REQ-001/text [confirmed_fact] Automated database backups must be retained for at least 14 days, so that data can be restored after an error that goes unnoticed for up to two weeks. This requirement comes from the internal disaster recovery policy (wiki page `policies/disaster-recovery`).\n  claim:issue:ORD-42/state [confirmed_fact] Recorded state: Done.\n  claim:issue:ORD-42/type [confirmed_fact] Recorded type: Task.\n  claim:risk:accidental-deletion-of-the-orders-database/affects [confirmed_fact] Affects: `aws_db_instance.orders`\n  claim:risk:accidental-deletion-of-the-orders-database/impact [confirmed_fact] Impact: Orders are lost until a backup is restored to a new instance\n  claim:risk:accidental-deletion-of-the-orders-database/mitigation [confirmed_fact] Mitigation: Automated backups kept as ADR 0003 decides\n  claim:config:infra/aws_db_instance.orders/backup_retention_period/conflict/file:docs/runbook.md/7 [conflict] docs/runbook.md says 7 days at line 5; the configuration sets 14.\n  claim:config:infra/aws_db_instance.orders/backup_retention_period/proposal/issue:ORD-57 [proposal] ORD-57 asks for 35 days and is not closed; the configuration sets 14.\n  claim:config:infra/aws_db_instance.orders/backup_retention_period/value [confirmed_fact] backup_retention_period is var.backup_retention_days.\n  claim:resource:infra/aws_db_instance.orders/named-in/.git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51 [confirmed_fact] Named in commit ec46470: \"Add the orders service\".\n  claim:issue:ORD-57/state [confirmed_fact] Recorded state: Open.\n  claim:issue:ORD-57/type [confirmed_fact] Recorded type: Proposal.\nGaps (1):\n  conflict: docs/runbook.md says 7 days at line 5; the configuration sets 14. [docs/runbook.md:5, infra/main.tf:22, infra/variables.tf:1]\nFor reference, further than one step from the question (4 entities, 0 gaps):\n  resource:infra/aws_db_instance.orders  aws_db_instance.orders  [confirmed_fact]\n  dir:docs  docs  [confirmed_fact]\n  dir:docs/adr  docs/adr  [confirmed_fact]\n  issue:ORD-57  ORD-57  [confirmed_fact]\nPartial: cut by maxDepth, maxTokens. Next: resource:infra/aws_security_group.db, component:orders-service-synthetic/orders-db, config:infra/aws_db_instance.orders/engine, config:infra/aws_db_instance.orders/multi_az, config:infra/aws_db_instance.orders/identifier and 10 more (--json lists them under truncation.frontier)\nAbout 7816 tokens. Use --json for evidence locators and the answering rules.\nDocuments to read instead (13):\n  src:project .git/commit/70600f37ce2c8d2e277602edb91bd03316a8c999  (about 0 tokens)\n  src:project .git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 119 tokens)\n  src:project docs/adr/0003-rds-backup-retention.md  (about 122 tokens)\n  src:project docs/adr/0005-multi-az.md  (about 77 tokens)\n  src:project docs/requirements.md  (about 107 tokens)\n  src:project docs/risks.md  (about 160 tokens)\n  src:project docs/runbook.md  (about 112 tokens)\n  src:project infra/main.tf  (about 235 tokens)\n  src:project infra/variables.tf  (about 84 tokens)\n  src:project issues/ORD-42.json  (about 71 tokens)\n  src:project issues/ORD-57.json  (about 62 tokens)\n",
   "stderr": ""
  },
  {
@@ -423,7 +423,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "Question: ADR 0003\nDirect answer: yes\n  - ADR 0003: Database backup retention decided: Set the backup retention period to 14 days. (source docs/adr/0003-rds-backup-retention.md:10-12)\n  - Context: REQ-001 requires at least 14 days of automated backups. Until now the database kept 7 days. (source docs/adr/0003-rds-backup-retention.md:6-8)\n  - Set the backup retention period to 14 days. (source docs/adr/0003-rds-backup-retention.md:10-12)\n  - Recorded status: accepted. (source docs/adr/0003-rds-backup-retention.md:3)\nConflicts about it (1):\n  - docs/runbook.md says 7 days at line 5; the configuration sets 14. (source docs/runbook.md:5, infra/main.tf:22, infra/variables.tf:1-5)\nWhat refers to it: config:infra/aws_db_instance.orders/backup_retention_period, risk:accidental-deletion-of-the-orders-database, issue:ORD-42, file:docs/risks.md\nReading the indexed sources whole costs about 1151 tokens, less than this context (7948): read them instead.\nDocuments to read instead (13):\n  src:project .git/commit/70600f37ce2c8d2e277602edb91bd03316a8c999  (about 0 tokens)\n  src:project .git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 119 tokens)\n  src:project docs/adr/0003-rds-backup-retention.md  (about 122 tokens)\n  src:project docs/adr/0005-multi-az.md  (about 77 tokens)\n  src:project docs/requirements.md  (about 107 tokens)\n  src:project docs/risks.md  (about 160 tokens)\n  src:project docs/runbook.md  (about 112 tokens)\n  src:project infra/main.tf  (about 235 tokens)\n  src:project infra/variables.tf  (about 84 tokens)\n  src:project issues/ORD-42.json  (about 71 tokens)\n  src:project issues/ORD-57.json  (about 62 tokens)\nThe records are left out (about 7948 tokens). Run again with --full for them.\n",
+  "stdout": "Question: ADR 0003\nDirect answer: yes\n  - ADR 0003: Database backup retention decided: Set the backup retention period to 14 days. (source docs/adr/0003-rds-backup-retention.md:10-12)\n  - Context: REQ-001 requires at least 14 days of automated backups. Until now the database kept 7 days. (source docs/adr/0003-rds-backup-retention.md:6-8)\n  - Set the backup retention period to 14 days. (source docs/adr/0003-rds-backup-retention.md:10-12)\n  - Recorded status: accepted. (source docs/adr/0003-rds-backup-retention.md:3)\nConflicts about it (1):\n  - docs/runbook.md says 7 days at line 5; the configuration sets 14. (source docs/runbook.md:5, infra/main.tf:22, infra/variables.tf:1-5)\nWhat refers to it: config:infra/aws_db_instance.orders/backup_retention_period, risk:accidental-deletion-of-the-orders-database, issue:ORD-42, file:docs/risks.md\nReading the indexed sources whole costs about 1151 tokens, less than this context (7948): read them instead.\nSeeds: decision:adr-0003 (search), file:docs/adr/0003-rds-backup-retention.md (search), config:infra/aws_db_instance.orders/backup_retention_period (search), risk:accidental-deletion-of-the-orders-database (search), decision:adr-0005 (search)\nEntities (12):\n  decision:adr-0003  ADR 0003: Database backup retention  [confirmed_decision]\n  config:infra/aws_db_instance.orders/backup_retention_period  backup_retention_period  [confirmed_fact]\n  decision:adr-0005  ADR 0005: Multi-AZ database  [confirmed_decision]\n  risk:accidental-deletion-of-the-orders-database  Accidental deletion of the orders database  [confirmed_fact]\n  file:docs/adr/0003-rds-backup-retention.md  docs/adr/0003-rds-backup-retention.md  [confirmed_fact]\n  issue:ORD-42  ORD-42  [confirmed_fact]\n  requirement:REQ-001  REQ-001 Backup retention  [confirmed_fact]\n  file:docs/risks.md  docs/risks.md  [confirmed_fact]\n  issue:ORD-57  ORD-57  [confirmed_fact]\n  file:docs/runbook.md  docs/runbook.md  [confirmed_fact]\n  resource:infra/aws_db_instance.orders  aws_db_instance.orders  [confirmed_fact]\n  config:infra/var.backup_retention_days  var.backup_retention_days  [confirmed_fact]\nRelationships (18):\n  config:infra/aws_db_instance.orders/backup_retention_period -decided_by-> decision:adr-0003  [inference]\n  decision:adr-0003 -mitigates-> risk:accidental-deletion-of-the-orders-database  [confirmed_fact]\n  risk:accidental-deletion-of-the-orders-database -references-> decision:adr-0003  [confirmed_fact]\n  file:docs/adr/0003-rds-backup-retention.md -references-> decision:adr-0003  [confirmed_fact]\n  issue:ORD-42 -affects-> config:infra/aws_db_instance.orders/backup_retention_period  [inference]\n  issue:ORD-42 -references-> decision:adr-0003  [inference]\n  decision:adr-0003 -justified_by-> requirement:REQ-001  [inference]\n  decision:adr-0003 -references-> requirement:REQ-001  [confirmed_fact]\n  file:docs/adr/0003-rds-backup-retention.md -references-> requirement:REQ-001  [confirmed_fact]\n  config:infra/aws_db_instance.orders/backup_retention_period -satisfies-> requirement:REQ-001  [inference]\n  file:docs/risks.md -references-> decision:adr-0003  [confirmed_fact]\n  issue:ORD-57 -affects-> config:infra/aws_db_instance.orders/backup_retention_period  [proposal]\n  file:docs/runbook.md -contradicts-> config:infra/aws_db_instance.orders/backup_retention_period  [conflict]\n  file:docs/risks.md -references-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  risk:accidental-deletion-of-the-orders-database -affects-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  risk:accidental-deletion-of-the-orders-database -references-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  config:infra/aws_db_instance.orders/backup_retention_period -part_of-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  config:infra/aws_db_instance.orders/backup_retention_period -references-> config:infra/var.backup_retention_days  [confirmed_fact]\nClaims (21):\n  claim:config:infra/aws_db_instance.orders/backup_retention_period/decided/decision:adr-0003 [confirmed_decision] ADR 0003: Database backup retention decided: Set the backup retention period to 14 days.\n  claim:decision:adr-0003/context [confirmed_fact] Context: REQ-001 requires at least 14 days of automated backups. Until now the database kept 7 days.\n  claim:decision:adr-0003/decision [confirmed_decision] Set the backup retention period to 14 days.\n  claim:decision:adr-0003/status [confirmed_fact] Recorded status: accepted.\n  claim:config:infra/aws_db_instance.orders/backup_retention_period/conflict/file:docs/runbook.md/7 [conflict] docs/runbook.md says 7 days at line 5; the configuration sets 14.\n  claim:config:infra/aws_db_instance.orders/backup_retention_period/proposal/issue:ORD-57 [proposal] ORD-57 asks for 35 days and is not closed; the configuration sets 14.\n  claim:config:infra/aws_db_instance.orders/backup_retention_period/value [confirmed_fact] backup_retention_period is var.backup_retention_days.\n  claim:decision:adr-0005/context [confirmed_fact] Context: REQ-002 requires the orders database to survive the loss of one availability zone.\n  claim:decision:adr-0005/decision [confirmed_decision] Run the orders database as a Multi-AZ deployment.\n  claim:decision:adr-0005/status [confirmed_fact] Recorded status: accepted.\n  claim:risk:accidental-deletion-of-the-orders-database/affects [confirmed_fact] Affects: `aws_db_instance.orders`\n  claim:risk:accidental-deletion-of-the-orders-database/impact [confirmed_fact] Impact: Orders are lost until a backup is restored to a new instance\n  claim:risk:accidental-deletion-of-the-orders-database/mitigation [confirmed_fact] Mitigation: Automated backups kept as ADR 0003 decides\n  claim:issue:ORD-42/state [confirmed_fact] Recorded state: Done.\n  claim:issue:ORD-42/type [confirmed_fact] Recorded type: Task.\n  claim:requirement:REQ-001/named-in/.git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51 [confirmed_fact] Named in commit ec46470: \"Add the orders service\".\n  claim:requirement:REQ-001/text [confirmed_fact] Automated database backups must be retained for at least 14 days, so that data can be restored after an error that goes unnoticed for up to two weeks. This requirement comes from the internal disaster recovery policy (wiki page `policies/disaster-recovery`).\n  claim:issue:ORD-57/state [confirmed_fact] Recorded state: Open.\n  claim:issue:ORD-57/type [confirmed_fact] Recorded type: Proposal.\n  claim:resource:infra/aws_db_instance.orders/named-in/.git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51 [confirmed_fact] Named in commit ec46470: \"Add the orders service\".\n  claim:config:infra/var.backup_retention_days/default [confirmed_fact] var.backup_retention_days defaults to 14.\nGaps (1):\n  conflict: docs/runbook.md says 7 days at line 5; the configuration sets 14. [docs/runbook.md:5, infra/main.tf:22, infra/variables.tf:1]\nPartial: cut by maxTokens. Next: requirement:REQ-002, file:docs/adr/0005-multi-az.md, config:infra/aws_db_instance.orders/multi_az, dir:docs/adr, constraint:policies/disaster-recovery and 13 more (--json lists them under truncation.frontier)\nAbout 7948 tokens. Use --json for evidence locators and the answering rules.\nDocuments to read instead (13):\n  src:project .git/commit/70600f37ce2c8d2e277602edb91bd03316a8c999  (about 0 tokens)\n  src:project .git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 119 tokens)\n  src:project docs/adr/0003-rds-backup-retention.md  (about 122 tokens)\n  src:project docs/adr/0005-multi-az.md  (about 77 tokens)\n  src:project docs/requirements.md  (about 107 tokens)\n  src:project docs/risks.md  (about 160 tokens)\n  src:project docs/runbook.md  (about 112 tokens)\n  src:project infra/main.tf  (about 235 tokens)\n  src:project infra/variables.tf  (about 84 tokens)\n  src:project issues/ORD-42.json  (about 71 tokens)\n  src:project issues/ORD-57.json  (about 62 tokens)\n",
   "stderr": ""
  },
  {
@@ -1010,7 +1010,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "Question: zzzz-nothing-matches-this\nDirect answer: no (nothing confirmed about it)\nConflicts about it: none\nWhat refers to it: nothing recorded\nReading the indexed sources whole costs about 1151 tokens, less than this context (2008): read them instead.\nDocuments to read instead (13):\n  src:project .git/commit/70600f37ce2c8d2e277602edb91bd03316a8c999  (about 0 tokens)\n  src:project .git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 119 tokens)\n  src:project docs/adr/0003-rds-backup-retention.md  (about 122 tokens)\n  src:project docs/adr/0005-multi-az.md  (about 77 tokens)\n  src:project docs/requirements.md  (about 107 tokens)\n  src:project docs/risks.md  (about 160 tokens)\n  src:project docs/runbook.md  (about 112 tokens)\n  src:project infra/main.tf  (about 235 tokens)\n  src:project infra/variables.tf  (about 84 tokens)\n  src:project issues/ORD-42.json  (about 71 tokens)\n  src:project issues/ORD-57.json  (about 62 tokens)\nThe records are left out (about 2008 tokens). Run again with --full for them.\n",
+  "stdout": "Question: zzzz-nothing-matches-this\nDirect answer: no (nothing confirmed about it)\nConflicts about it: none\nWhat refers to it: nothing recorded\nReading the indexed sources whole costs about 1151 tokens, less than this context (2008): read them instead.\nSeeds: project:orders-service-synthetic (search)\nEntities (3):\n  project:orders-service-synthetic  Orders service (synthetic)  [confirmed_fact]\n  component:orders-service-synthetic/orders-db  orders-db  [confirmed_fact]\n  component:orders-service-synthetic/orders-api  orders-api  [confirmed_fact]\nRelationships (6):\n  component:orders-service-synthetic/orders-db -part_of-> project:orders-service-synthetic  [confirmed_fact]\n  component:orders-service-synthetic/orders-api -part_of-> project:orders-service-synthetic  [confirmed_fact]\n  file:README.md -references-> component:orders-service-synthetic/orders-api  [confirmed_fact]\n  file:README.md -references-> component:orders-service-synthetic/orders-db  [confirmed_fact]\n  resource:infra/aws_db_instance.orders -implements-> component:orders-service-synthetic/orders-db  [inference]\n  resource:infra/aws_ecs_service.api -implements-> component:orders-service-synthetic/orders-api  [inference]\nClaims (1):\n  claim:resource:infra/aws_db_instance.orders/named-in/.git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51 [confirmed_fact] Named in commit ec46470: \"Add the orders service\".\nGaps (0):\nFor reference, further than one step from the question (3 entities, 0 gaps):\n  file:README.md  README.md  [confirmed_fact]\n  resource:infra/aws_db_instance.orders  aws_db_instance.orders  [confirmed_fact]\n  resource:infra/aws_ecs_service.api  aws_ecs_service.api  [confirmed_fact]\nPartial: cut by maxDepth. Next: dir:., file:docs/risks.md, resource:infra/aws_security_group.db, config:infra/aws_db_instance.orders/engine, config:infra/aws_db_instance.orders/multi_az and 12 more (--json lists them under truncation.frontier)\nAbout 2008 tokens. Use --json for evidence locators and the answering rules.\nDocuments to read instead (13):\n  src:project .git/commit/70600f37ce2c8d2e277602edb91bd03316a8c999  (about 0 tokens)\n  src:project .git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 119 tokens)\n  src:project docs/adr/0003-rds-backup-retention.md  (about 122 tokens)\n  src:project docs/adr/0005-multi-az.md  (about 77 tokens)\n  src:project docs/requirements.md  (about 107 tokens)\n  src:project docs/risks.md  (about 160 tokens)\n  src:project docs/runbook.md  (about 112 tokens)\n  src:project infra/main.tf  (about 235 tokens)\n  src:project infra/variables.tf  (about 84 tokens)\n  src:project issues/ORD-42.json  (about 71 tokens)\n  src:project issues/ORD-57.json  (about 62 tokens)\n",
   "stderr": ""
  },
  {
@@ -1034,7 +1034,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"config:infra/aws_db_instance.orders/allocated_storage\",\n    \"type\": \"configuration\",\n    \"name\": \"allocated_storage\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 0,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": []\n  },\n  \"conflicts\": [],\n  \"dependents\": [],\n  \"gaps\": [],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": true,\n  \"incomplete\": []\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"config:infra/aws_db_instance.orders/allocated_storage\",\n    \"type\": \"configuration\",\n    \"name\": \"allocated_storage\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 0,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": []\n  },\n  \"conflicts\": [],\n  \"dependents\": [],\n  \"gaps\": [],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": true,\n  \"incomplete\": [],\n  \"bearing\": {\n    \"decisions\": [],\n    \"tickets\": [],\n    \"proposals\": [],\n    \"conflicts\": []\n  }\n}\n",
   "stderr": ""
  },
  {
@@ -1080,7 +1080,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"config:infra/aws_db_instance.orders/backup_retention_period\",\n    \"type\": \"configuration\",\n    \"name\": \"backup_retention_period\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 3,\n    \"conflict\": 1\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": [\n      \"file:docs/runbook.md\",\n      \"issue:ORD-42\",\n      \"issue:ORD-57\"\n    ]\n  },\n  \"conflicts\": [\n    \"claim:config:infra/aws_db_instance.orders/backup_retention_period/conflict/file:docs/runbook.md/7\"\n  ],\n  \"dependents\": [\n    {\n      \"id\": \"file:docs/runbook.md\",\n      \"type\": \"code:file\",\n      \"name\": \"docs/runbook.md\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:20/file:docs/runbook.md/contradicts/config:infra/aws_db_instance.orders/backup_retention_period\",\n          \"type\": \"contradicts\",\n          \"status\": \"conflict\",\n          \"to\": \"config:infra/aws_db_instance.orders/backup_retention_period\"\n        }\n      ]\n    },\n    {\n      \"id\": \"issue:ORD-42\",\n      \"type\": \"issue\",\n      \"name\": \"ORD-42\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:12/issue:ORD-42/affects/config:infra/aws_db_instance.orders/backup_retention_period\",\n          \"type\": \"affects\",\n          \"status\": \"inference\",\n          \"to\": \"config:infra/aws_db_instance.orders/backup_retention_period\"\n        }\n      ]\n    },\n    {\n      \"id\": \"issue:ORD-57\",\n      \"type\": \"issue\",\n      \"name\": \"ORD-57\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:12/issue:ORD-57/affects/config:infra/aws_db_instance.orders/backup_retention_period\",\n          \"type\": \"affects\",\n          \"status\": \"proposal\",\n          \"to\": \"config:infra/aws_db_instance.orders/backup_retention_period\"\n        }\n      ]\n    }\n  ],\n  \"gaps\": [\n    {\n      \"kind\": \"conflict\",\n      \"recordId\": \"claim:config:infra/aws_db_instance.orders/backup_retention_period/conflict/file:docs/runbook.md/7\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:docs/runbook.md/imports-not-analysed\"\n    }\n  ],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": false,\n  \"incomplete\": [\n    {\n      \"reason\": \"gap\",\n      \"detail\": \"claim:config:infra/aws_db_instance.orders/backup_retention_period/conflict/file:docs/runbook.md/7, claim:file:docs/runbook.md/imports-not-analysed\",\n      \"resolve\": \"atlas inspect <id> on each, and record what is unknown or disputed in the sources\"\n    }\n  ]\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"config:infra/aws_db_instance.orders/backup_retention_period\",\n    \"type\": \"configuration\",\n    \"name\": \"backup_retention_period\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 3,\n    \"conflict\": 1\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": [\n      \"file:docs/runbook.md\",\n      \"issue:ORD-42\",\n      \"issue:ORD-57\"\n    ]\n  },\n  \"conflicts\": [\n    \"claim:config:infra/aws_db_instance.orders/backup_retention_period/conflict/file:docs/runbook.md/7\"\n  ],\n  \"dependents\": [\n    {\n      \"id\": \"file:docs/runbook.md\",\n      \"type\": \"code:file\",\n      \"name\": \"docs/runbook.md\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:20/file:docs/runbook.md/contradicts/config:infra/aws_db_instance.orders/backup_retention_period\",\n          \"type\": \"contradicts\",\n          \"status\": \"conflict\",\n          \"to\": \"config:infra/aws_db_instance.orders/backup_retention_period\"\n        }\n      ]\n    },\n    {\n      \"id\": \"issue:ORD-42\",\n      \"type\": \"issue\",\n      \"name\": \"ORD-42\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:12/issue:ORD-42/affects/config:infra/aws_db_instance.orders/backup_retention_period\",\n          \"type\": \"affects\",\n          \"status\": \"inference\",\n          \"to\": \"config:infra/aws_db_instance.orders/backup_retention_period\"\n        }\n      ]\n    },\n    {\n      \"id\": \"issue:ORD-57\",\n      \"type\": \"issue\",\n      \"name\": \"ORD-57\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:12/issue:ORD-57/affects/config:infra/aws_db_instance.orders/backup_retention_period\",\n          \"type\": \"affects\",\n          \"status\": \"proposal\",\n          \"to\": \"config:infra/aws_db_instance.orders/backup_retention_period\"\n        }\n      ]\n    }\n  ],\n  \"gaps\": [\n    {\n      \"kind\": \"conflict\",\n      \"recordId\": \"claim:config:infra/aws_db_instance.orders/backup_retention_period/conflict/file:docs/runbook.md/7\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:docs/runbook.md/imports-not-analysed\"\n    }\n  ],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": false,\n  \"incomplete\": [\n    {\n      \"reason\": \"gap\",\n      \"detail\": \"claim:config:infra/aws_db_instance.orders/backup_retention_period/conflict/file:docs/runbook.md/7, claim:file:docs/runbook.md/imports-not-analysed\",\n      \"resolve\": \"atlas inspect <id> on each, and record what is unknown or disputed in the sources\"\n    }\n  ],\n  \"bearing\": {\n    \"decisions\": [\n      \"decision:adr-0003\"\n    ],\n    \"tickets\": [],\n    \"proposals\": [\n      \"issue:ORD-57\"\n    ],\n    \"conflicts\": [\n      \"claim:config:infra/aws_db_instance.orders/backup_retention_period/conflict/file:docs/runbook.md/7\"\n    ]\n  }\n}\n",
   "stderr": ""
  },
  {
@@ -1102,7 +1102,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "Changing backup_retention_period (infra/main.tf) affects 0 of code, 0 tests and 3 documents.\nNo test is recorded for it.\n1 conflicts are recorded among them.\nWhat bears on the change:\n  Open ticket “ORD-57”: Raise database backup retention to 35 days [issues/ORD-57.json:6]\n  Disagreement: docs/runbook.md says 7 days at line 5; the configuration sets 14. [docs/runbook.md:5, infra/main.tf:22, infra/variables.tf:1]\nDocuments (3):\n  1  docs/runbook.md  via contradicts (conflict)\n  1  ORD-42: Increase database backup retention from 7 to 14 days  via affects (inference)\n  1  ORD-57: Raise database backup retention to 35 days  via affects (proposal)\nNot complete. The list above is a lower bound, because:\n  1 disagreements above are not settled\n  the imports of 1 files were not analysed: no import extractor covers them\n    To resolve: atlas inspect <id> on each, and record what is unknown or disputed in the sources\n",
+  "stdout": "Changing backup_retention_period (infra/main.tf) affects 0 of code, 0 tests and 3 documents.\nNo test is recorded for it.\n1 conflicts are recorded among them.\nWhat bears on the change:\n  Decided in “ADR 0003: Database backup retention”: Set the backup retention period to 14 days. [docs/adr/0003-rds-backup-retention.md]\n  Open proposal “ORD-57”: ORD-57 asks for 35 days and is not closed; the configuration sets 14. [issues/ORD-57.json:6]\n  Disagreement: docs/runbook.md says 7 days at line 5; the configuration sets 14. [docs/runbook.md:5, infra/main.tf:22, infra/variables.tf:1]\nDocuments (3):\n  1  docs/runbook.md  via contradicts (conflict)\n  1  ORD-42: Increase database backup retention from 7 to 14 days  via affects (inference)\n  1  ORD-57: Raise database backup retention to 35 days  via affects (proposal)\nNot complete. The list above is a lower bound, because:\n  1 disagreements above are not settled\n  the imports of 1 files were not analysed: no import extractor covers them\n    To resolve: atlas inspect <id> on each, and record what is unknown or disputed in the sources\n",
   "stderr": ""
  },
  {
@@ -1126,7 +1126,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"config:infra/aws_db_instance.orders/deletion_protection\",\n    \"type\": \"configuration\",\n    \"name\": \"deletion_protection\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 0,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": []\n  },\n  \"conflicts\": [],\n  \"dependents\": [],\n  \"gaps\": [],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": true,\n  \"incomplete\": []\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"config:infra/aws_db_instance.orders/deletion_protection\",\n    \"type\": \"configuration\",\n    \"name\": \"deletion_protection\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 0,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": []\n  },\n  \"conflicts\": [],\n  \"dependents\": [],\n  \"gaps\": [],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": true,\n  \"incomplete\": [],\n  \"bearing\": {\n    \"decisions\": [],\n    \"tickets\": [],\n    \"proposals\": [],\n    \"conflicts\": []\n  }\n}\n",
   "stderr": ""
  },
  {
@@ -1172,7 +1172,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"config:infra/aws_db_instance.orders/engine\",\n    \"type\": \"configuration\",\n    \"name\": \"engine\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 0,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": []\n  },\n  \"conflicts\": [],\n  \"dependents\": [],\n  \"gaps\": [],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": true,\n  \"incomplete\": []\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"config:infra/aws_db_instance.orders/engine\",\n    \"type\": \"configuration\",\n    \"name\": \"engine\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 0,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": []\n  },\n  \"conflicts\": [],\n  \"dependents\": [],\n  \"gaps\": [],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": true,\n  \"incomplete\": [],\n  \"bearing\": {\n    \"decisions\": [],\n    \"tickets\": [],\n    \"proposals\": [],\n    \"conflicts\": []\n  }\n}\n",
   "stderr": ""
  },
  {
@@ -1218,7 +1218,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"config:infra/aws_db_instance.orders/identifier\",\n    \"type\": \"configuration\",\n    \"name\": \"identifier\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 0,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": []\n  },\n  \"conflicts\": [],\n  \"dependents\": [],\n  \"gaps\": [],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": true,\n  \"incomplete\": []\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"config:infra/aws_db_instance.orders/identifier\",\n    \"type\": \"configuration\",\n    \"name\": \"identifier\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 0,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": []\n  },\n  \"conflicts\": [],\n  \"dependents\": [],\n  \"gaps\": [],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": true,\n  \"incomplete\": [],\n  \"bearing\": {\n    \"decisions\": [],\n    \"tickets\": [],\n    \"proposals\": [],\n    \"conflicts\": []\n  }\n}\n",
   "stderr": ""
  },
  {
@@ -1264,7 +1264,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"config:infra/aws_db_instance.orders/instance_class\",\n    \"type\": \"configuration\",\n    \"name\": \"instance_class\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 0,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": []\n  },\n  \"conflicts\": [],\n  \"dependents\": [],\n  \"gaps\": [],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": true,\n  \"incomplete\": []\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"config:infra/aws_db_instance.orders/instance_class\",\n    \"type\": \"configuration\",\n    \"name\": \"instance_class\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 0,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": []\n  },\n  \"conflicts\": [],\n  \"dependents\": [],\n  \"gaps\": [],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": true,\n  \"incomplete\": [],\n  \"bearing\": {\n    \"decisions\": [],\n    \"tickets\": [],\n    \"proposals\": [],\n    \"conflicts\": []\n  }\n}\n",
   "stderr": ""
  },
  {
@@ -1310,7 +1310,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "3feb317469a5388bc312f6983afffcaf3fb71d25e2fbd746c716ee1f0b08bc4a",
+  "stdoutSha256": "a4c803f8f647efd7dfc325e9af1560cac7bb3cd48750e56e959c8b4136d8b54c",
   "stderr": ""
  },
  {
@@ -1334,7 +1334,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "59f34d60e87c9b4f17e138789e3e5309f98b1205d618174f43ab1f8f9f99de2f",
+  "stdoutSha256": "943b9c09d0beb5c0010f1cccbfea0aadbc13370f9d35929c9261d5a4a9d1b964",
   "stderr": ""
  },
  {
@@ -1358,7 +1358,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "3814d8bed4b1779ce9e6553737f84985b46973894c539c9430e06725dc1bf389",
+  "stdoutSha256": "cdcb30e7ca0dfc9b36ecc04ec61347794df0491136a54f139874c191f521caa6",
   "stderr": ""
  },
  {
@@ -1382,7 +1382,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "002e8633bd59aeec9dfdfa023efcdbd1c157f2ae5f87e68ba261aac2051f54d8",
+  "stdoutSha256": "f113c67e4d5dfb63d8de8be1fabc229128ed964f4f19a5b8993a88547051fb73",
   "stderr": ""
  },
  {
@@ -1406,7 +1406,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "7fb2dce72a176c424a55ddb4b03649fa32399adea6634ecc7d39998b88355c5d",
+  "stdoutSha256": "da67af73da07869a9f67de0272daf7bd383c353d5dde69f2859735f5e5d54e1d",
   "stderr": ""
  },
  {
@@ -1430,7 +1430,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "da21302be1a3f00a271fe6e5e38696c73503928331ca31e07939777d7384bad2",
+  "stdoutSha256": "2129aab7c18b0ede82824c53caa25a24d583115c4036eccafec507de5732eb72",
   "stderr": ""
  },
  {
@@ -1454,7 +1454,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "52e010daf1d045b2352cf5b3a3822e07c11bc3823810573d79cc1246bdbd412e",
+  "stdoutSha256": "516187ff6eef85f4e883b392d360da7c536c6441c3229a24eeb2e0a1ba19765c",
   "stderr": ""
  },
  {
@@ -1478,7 +1478,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "e3ce250a2756bf48cd711285af905b69ea09ba16e890aecd22ccda7d3b2b873c",
+  "stdoutSha256": "3e87591553a0d1364ed9b8f7138f20791e240c9544e1eca8f9710b7a79530401",
   "stderr": ""
  },
  {
@@ -1502,7 +1502,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "9b2b6ee02cb14d378b1845d794966c464e817369610c291efb5c9bf4848a0fec",
+  "stdoutSha256": "232f5888fbcdb8ae2a5e7a1729c320d721e3886a2479c61aaa880b061173f0ca",
   "stderr": ""
  },
  {
@@ -1526,7 +1526,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "f381f9b6e145feb5ad6f0104e0fbfd2be2fa261febad5193b6954c67427ed4f2",
+  "stdoutSha256": "748e517ae0b8d386036a5383657018142e43fc592a085dd857f63fbb755efa5e",
   "stderr": ""
  },
  {
@@ -1550,7 +1550,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "7e9b5aea82a07ba75853425d29934528e4a98c016d4976e19db61bbc363f8485",
+  "stdoutSha256": "f41cb250d49e1459faf643893b19fb56a12ce21e49cff0077e8c4f441b7673e4",
   "stderr": ""
  },
  {
@@ -1574,7 +1574,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "9c6cef16b273bc33e89990c398aec99dffc0d49fad00dd66a4f5be1fd3086d17",
+  "stdoutSha256": "e373520698c76160a647c85d3cb7785bda53a7bf559868625f5db1a426755362",
   "stderr": ""
  },
  {
@@ -1598,7 +1598,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "bf1963594f12406f1bfaab525470b571d7aa90f9aeed5e7adb017cfafc8aa37c",
+  "stdoutSha256": "118f395b827e33ac972132ce9b6b84b92bb83d4b08a7eab5e62f9c8fea57f52a",
   "stderr": ""
  },
  {
@@ -1622,7 +1622,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "9a41052c8021e5b13844e7dbe4d982a99fe2a4711e8c3b55ecc8d5e226413be7",
+  "stdoutSha256": "c4cb22b24698b094d6577a6b47456394e0abdf3d80e3dc28cee0441b327f79d3",
   "stderr": ""
  },
  {
@@ -1646,7 +1646,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "f4fe6ab805cb843af000dc88924c7d46d1c1634750e66b798a4f623c3ab71d25",
+  "stdoutSha256": "951deabb37840362de4fe20277627e2adf66b5055b5c7e2750e81332effa8599",
   "stderr": ""
  },
  {
@@ -1670,7 +1670,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "aa267539425c7451e4dc29b5bbf5a9eda67f6ebdeecbefea4d551596fb2ddeae",
+  "stdoutSha256": "8ea2ef5d6011ea69aa138d0772625d9a4bb8518f8c9547df277dc693948343c6",
   "stderr": ""
  },
  {
@@ -1694,7 +1694,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "292404e3f56ebaabe6aa796c475279f3447b8aa052bc2dd8838eca16db890936",
+  "stdoutSha256": "8d8a2651a06b5a9721aa930e9c422cb480c2445dd5a83a40711c4f37b527442b",
   "stderr": ""
  },
  {
@@ -1718,7 +1718,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "196dad8e354926cc2b405eea8b435fef546f57ad20fda30e915a6786d7b813ea",
+  "stdoutSha256": "469284b340deea72d64cb242d26c86154bac8bafb260911586399746e0e84e0f",
   "stderr": ""
  },
  {
@@ -1742,7 +1742,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "df10a88aeca49783beee161a0a6b7fe1406e67294eb882030263826b4f8446e0",
+  "stdoutSha256": "ca833c6d73e9fc5cc6a1d25506e5a719aa05530cefcdaf3da297d7a6c037b99f",
   "stderr": ""
  },
  {
@@ -1766,7 +1766,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "800d9f52c361821b19ceee940a03ac13dff931828851fbd397f07aaa90509f2d",
+  "stdoutSha256": "2e976791ebb20b2b9a1ea431cf7dde7afa72c5d352c0ecaf66f05b58169b8206",
   "stderr": ""
  },
  {
@@ -1790,7 +1790,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "99b42c7e9c6c5c558ae14a80a117c424429d5ddf286fe563ddc228b8800c4b38",
+  "stdoutSha256": "65b3b4711247ae74e8c7558bd74fd2c40156203f7f03efac5cb7f634122a19bd",
   "stderr": ""
  },
  {
@@ -1814,7 +1814,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "ed52742f29b5c50832be5555beb142a9a6370fc851f13cb53e42f7eb10169e59",
+  "stdoutSha256": "23b89a7705389a56fa86a42bf13f1246ef032d8deb7d85cd82ebdcf4e873078c",
   "stderr": ""
  },
  {
@@ -1838,7 +1838,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "3ae5cfb2a33e2bca439e0296e9bf63063fd75908c37e7e7eb999bd16c51116b5",
+  "stdoutSha256": "fc9da3ef2abef788168d89ed650ae2fc93ca999bf844b33a7f5b04cba5634975",
   "stderr": ""
  },
  {
@@ -1862,7 +1862,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "3384047c767417cb799e72710a12aa2fca8f4f3e40ad35646b8d66c84c28b4fe",
+  "stdoutSha256": "4767d92c499991f61b2130d867c049b378ca954161df78352cc46605547b2ea5",
   "stderr": ""
  },
  {
@@ -1886,7 +1886,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "5e4d7196ab15e01e03e2e76f475cd636923c360c47e0af4100259188aa5072ff",
+  "stdoutSha256": "af671b35af34e84ce2d0d2cb204ba817cd2285923d83066cb7a8b4aabaf07c1c",
   "stderr": ""
  },
  {
@@ -1910,7 +1910,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "276307f8c011df5ebb96301babc60a383cce77139a4b20de54c965bc95fd1133",
+  "stdoutSha256": "dfd6b7b05b8c402b15f1bc1a8cb3afbc9f2415737404bb884bb8a4b7efc851b4",
   "stderr": ""
  },
  {
@@ -1934,7 +1934,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "8ce4f6dfbdfe76cd87ce9c2b12fdb414af4fdc6edd08d83a92698bf79c6581cb",
+  "stdoutSha256": "ff69367ce7d3698add678e149db895dff10e12ecb1c0c5eb38768d761068af4d",
   "stderr": ""
  },
  {
@@ -1958,7 +1958,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "962d3c397a6a6997c7e603f0782271445e998c9f2d3f43c632e874de1b3f0897",
+  "stdoutSha256": "e84866da8518eab773200e87e261dd994978ec0df3e2d165d772d6f65cb42c0d",
   "stderr": ""
  },
  {
@@ -1982,7 +1982,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "047954ae84dffa11eb3050aa40822fd1a95ade2b57d679cd39ca757ffdc9ac1a",
+  "stdoutSha256": "c485715d25b944cb8aec20534c89664276aa1aa10fb94af68bafc130d5bea1f0",
   "stderr": ""
  },
  {
@@ -2006,7 +2006,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "57a0472e7d3edb02fd566f65ebd0073f984a119e6e0c11a847e80dacfee4f486",
+  "stdoutSha256": "790ff98abf5683ff220e8cf4e91f1761e026cb6d4d525e6af2e1354e7488fa3c",
   "stderr": ""
  },
  {
@@ -2030,7 +2030,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "ebb6749857c6f146d27a885e20d05cd91fb916d40ac319f14533bd9de9883821",
+  "stdoutSha256": "f93917bf3d86d97c62cc657e717930d2bd47d6fed27961cd16a9b4803e62ea71",
   "stderr": ""
  },
  {
@@ -2054,7 +2054,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "b41c99d53fab98d7a4d1775b6ae4e13aa5633e6c4b884d2196ac9f11b90476dd",
+  "stdoutSha256": "eccfe40020dd155fc0e91937aad806b8059b7d808ac94bcc6d50d1e5601e7be3",
   "stderr": ""
  },
  {
@@ -2078,7 +2078,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "0a6e4cc4740f97e921612ce1258d5da56e70f401e64a7c40d702e1d3ca812d70",
+  "stdoutSha256": "55133e7246bad30461ea9dc8206e5afaf3807a530332f6aed4ffd530ef3ef080",
   "stderr": ""
  },
  {
@@ -2102,7 +2102,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "3ac8cf7861ed5c67c2cf5ac0dc83d9f9bb1083aa2de06d2306d26dea22e2b178",
+  "stdoutSha256": "c773d4a49fd5aeeef617bc9e630c0be1af6d3c5bb4ca80460a038dc0a0269ad6",
   "stderr": ""
  },
  {
@@ -2126,7 +2126,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "dce669c3e48a7257cd7b0ba8c1b1b4825fe37c41f01f8efd0f6bc25f7eb8cee2",
+  "stdoutSha256": "283a367f3afb94e1651b7cdde685be30485128db6edbe90ec0b13d1ead37c95a",
   "stderr": ""
  },
  {
@@ -2150,7 +2150,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "a335eec3baade4ccb417b1233fa24b5ae6696d60a2d3f46f418aeffa2f8fe24c",
+  "stdoutSha256": "289a6aa8f057960d19c4ba8793d1bc40c28e5fceac37f5909cda020b413e13c0",
   "stderr": ""
  },
  {
@@ -2174,7 +2174,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "d00d4a378aa274540cdbc32f81925e8cfe89e947475cc8e03134587a5a98290c",
+  "stdoutSha256": "528a61093e41d3bcbd21942c40414ce03750b49976cb240ba26b57434a1692ca",
   "stderr": ""
  },
  {
@@ -2198,7 +2198,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "5a1f89f4788029c1d22e234aca13c0db8bb0fcd2c4a9a8f5880d3d7ff0ffe704",
+  "stdoutSha256": "80f8b269c5dd707adbeca5e66e9fc7ce54c2c53bebe8ea0a335f47232bed98b3",
   "stderr": ""
  },
  {
@@ -2222,7 +2222,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "fa11dd157cdc388e4e52e569d3043058f297932bada30637cbdddb4d5cc25fda",
+  "stdoutSha256": "1afc5aa88a0e3c7b7c4a6823359a2f133042ccfe0e1a23e77d7c68a9a8910f1e",
   "stderr": ""
  },
  {
@@ -2246,7 +2246,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "14517b114837b94221db3b2336398355a7250dc783b4d4de742c2ba5de802e8b",
+  "stdoutSha256": "7cee8fdeafcdaf977975927f5df430b8a530fd7a3afddce084e832ee3daf22f1",
   "stderr": ""
  },
  {
@@ -2270,7 +2270,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "5a8e4fb1173daa1336271483cfc55e5c89b5ba9e89864e0ee49717f8061a3837",
+  "stdoutSha256": "7b5adfab4f50bd5b305733ead4525ed365c1294b19e46824fcb8942d75788a2f",
   "stderr": ""
  },
  {
@@ -2301,7 +2301,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "Question: backup retention\nDirect answer: yes\n  - ADR 0003: Database backup retention decided: Set the backup retention period to 14 days. (source docs/adr/0003-rds-backup-retention.md:10-12)\n  - backup_retention_period is var.backup_retention_days. (source infra/main.tf:22)\nConflicts about it (1):\n  - docs/runbook.md says 7 days at line 5; the configuration sets 14. (source docs/runbook.md:5, infra/main.tf:22, infra/variables.tf:1-5)\nWhat refers to it: issue:ORD-42, issue:ORD-57, file:docs/runbook.md\nReading the indexed sources whole costs about 1151 tokens, less than this context (7625): read them instead.\nDocuments to read instead (13):\n  src:project .git/commit/70600f37ce2c8d2e277602edb91bd03316a8c999  (about 0 tokens)\n  src:project .git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 119 tokens)\n  src:project docs/adr/0003-rds-backup-retention.md  (about 122 tokens)\n  src:project docs/adr/0005-multi-az.md  (about 77 tokens)\n  src:project docs/requirements.md  (about 107 tokens)\n  src:project docs/risks.md  (about 160 tokens)\n  src:project docs/runbook.md  (about 112 tokens)\n  src:project infra/main.tf  (about 235 tokens)\n  src:project infra/variables.tf  (about 84 tokens)\n  src:project issues/ORD-42.json  (about 71 tokens)\n  src:project issues/ORD-57.json  (about 62 tokens)\nThe records are left out (about 7625 tokens). Run again with --full for them.\n",
+  "stdout": "Question: backup retention\nDirect answer: yes\n  - ADR 0003: Database backup retention decided: Set the backup retention period to 14 days. (source docs/adr/0003-rds-backup-retention.md:10-12)\n  - backup_retention_period is var.backup_retention_days. (source infra/main.tf:22)\nConflicts about it (1):\n  - docs/runbook.md says 7 days at line 5; the configuration sets 14. (source docs/runbook.md:5, infra/main.tf:22, infra/variables.tf:1-5)\nWhat refers to it: issue:ORD-42, issue:ORD-57, file:docs/runbook.md\nReading the indexed sources whole costs about 1151 tokens, less than this context (7625): read them instead.\nSeeds: config:infra/aws_db_instance.orders/allocated_storage (given), config:infra/aws_db_instance.orders/backup_retention_period (given)\nEntities (9):\n  config:infra/aws_db_instance.orders/backup_retention_period  backup_retention_period  [confirmed_fact]\n  config:infra/aws_db_instance.orders/allocated_storage  allocated_storage  [confirmed_fact]\n  issue:ORD-42  ORD-42  [confirmed_fact]\n  issue:ORD-57  ORD-57  [confirmed_fact]\n  file:docs/runbook.md  docs/runbook.md  [confirmed_fact]\n  decision:adr-0003  ADR 0003: Database backup retention  [confirmed_decision]\n  resource:infra/aws_db_instance.orders  aws_db_instance.orders  [confirmed_fact]\n  config:infra/var.backup_retention_days  var.backup_retention_days  [confirmed_fact]\n  requirement:REQ-001  REQ-001 Backup retention  [confirmed_fact]\nRelationships (18):\n  issue:ORD-42 -affects-> config:infra/aws_db_instance.orders/backup_retention_period  [inference]\n  issue:ORD-57 -affects-> config:infra/aws_db_instance.orders/backup_retention_period  [proposal]\n  file:docs/runbook.md -contradicts-> config:infra/aws_db_instance.orders/backup_retention_period  [conflict]\n  issue:ORD-42 -references-> decision:adr-0003  [inference]\n  config:infra/aws_db_instance.orders/backup_retention_period -decided_by-> decision:adr-0003  [inference]\n  config:infra/aws_db_instance.orders/allocated_storage -part_of-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  config:infra/aws_db_instance.orders/backup_retention_period -part_of-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  config:infra/aws_db_instance.orders/backup_retention_period -references-> config:infra/var.backup_retention_days  [confirmed_fact]\n  decision:adr-0003 -justified_by-> requirement:REQ-001  [inference]\n  decision:adr-0003 -references-> requirement:REQ-001  [confirmed_fact]\n  config:infra/aws_db_instance.orders/backup_retention_period -satisfies-> requirement:REQ-001  [inference]\n  file:docs/runbook.md -part_of-> dir:docs  [confirmed_fact]\n  file:docs/runbook.md -references-> config:infra/aws_ecs_service.api/desired_count  [confirmed_fact]\n  file:docs/runbook.md -references-> file:infra/main.tf  [confirmed_fact]\n  decision:adr-0003 -mitigates-> risk:accidental-deletion-of-the-orders-database  [confirmed_fact]\n  risk:accidental-deletion-of-the-orders-database -affects-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  risk:accidental-deletion-of-the-orders-database -references-> decision:adr-0003  [confirmed_fact]\n  risk:accidental-deletion-of-the-orders-database -references-> resource:infra/aws_db_instance.orders  [confirmed_fact]\nClaims (20):\n  claim:config:infra/aws_db_instance.orders/backup_retention_period/conflict/file:docs/runbook.md/7 [conflict] docs/runbook.md says 7 days at line 5; the configuration sets 14.\n  claim:config:infra/aws_db_instance.orders/backup_retention_period/decided/decision:adr-0003 [confirmed_decision] ADR 0003: Database backup retention decided: Set the backup retention period to 14 days.\n  claim:config:infra/aws_db_instance.orders/backup_retention_period/proposal/issue:ORD-57 [proposal] ORD-57 asks for 35 days and is not closed; the configuration sets 14.\n  claim:config:infra/aws_db_instance.orders/backup_retention_period/value [confirmed_fact] backup_retention_period is var.backup_retention_days.\n  claim:config:infra/aws_db_instance.orders/allocated_storage/value [confirmed_fact] allocated_storage is 50.\n  claim:issue:ORD-42/state [confirmed_fact] Recorded state: Done.\n  claim:issue:ORD-42/type [confirmed_fact] Recorded type: Task.\n  claim:issue:ORD-57/state [confirmed_fact] Recorded state: Open.\n  claim:issue:ORD-57/type [confirmed_fact] Recorded type: Proposal.\n  claim:decision:adr-0003/context [confirmed_fact] Context: REQ-001 requires at least 14 days of automated backups. Until now the database kept 7 days.\n  claim:decision:adr-0003/decision [confirmed_decision] Set the backup retention period to 14 days.\n  claim:decision:adr-0003/status [confirmed_fact] Recorded status: accepted.\n  claim:resource:infra/aws_db_instance.orders/named-in/.git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51 [confirmed_fact] Named in commit ec46470: \"Add the orders service\".\n  claim:config:infra/var.backup_retention_days/default [confirmed_fact] var.backup_retention_days defaults to 14.\n  claim:requirement:REQ-001/named-in/.git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51 [confirmed_fact] Named in commit ec46470: \"Add the orders service\".\n  claim:requirement:REQ-001/text [confirmed_fact] Automated database backups must be retained for at least 14 days, so that data can be restored after an error that goes unnoticed for up to two weeks. This requirement comes from the internal disaster recovery policy (wiki page `policies/disaster-recovery`).\n  claim:config:infra/aws_ecs_service.api/desired_count/value [confirmed_fact] desired_count is 2.\n  claim:risk:accidental-deletion-of-the-orders-database/affects [confirmed_fact] Affects: `aws_db_instance.orders`\n  claim:risk:accidental-deletion-of-the-orders-database/impact [confirmed_fact] Impact: Orders are lost until a backup is restored to a new instance\n  claim:risk:accidental-deletion-of-the-orders-database/mitigation [confirmed_fact] Mitigation: Automated backups kept as ADR 0003 decides\nGaps (1):\n  conflict: docs/runbook.md says 7 days at line 5; the configuration sets 14. [docs/runbook.md:5, infra/main.tf:22, infra/variables.tf:1]\nFor reference, further than one step from the question (4 entities, 0 gaps):\n  dir:docs  docs  [confirmed_fact]\n  config:infra/aws_ecs_service.api/desired_count  desired_count  [confirmed_fact]\n  file:infra/main.tf  infra/main.tf  [confirmed_fact]\n  risk:accidental-deletion-of-the-orders-database  Accidental deletion of the orders database  [confirmed_fact]\nPartial: cut by maxDepth, maxTokens. Next: dir:docs/adr, dir:., resource:infra/aws_ecs_service.api, dir:infra, file:docs/risks.md and 12 more (--json lists them under truncation.frontier)\nAbout 7625 tokens. Use --json for evidence locators and the answering rules.\nDocuments to read instead (13):\n  src:project .git/commit/70600f37ce2c8d2e277602edb91bd03316a8c999  (about 0 tokens)\n  src:project .git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 119 tokens)\n  src:project docs/adr/0003-rds-backup-retention.md  (about 122 tokens)\n  src:project docs/adr/0005-multi-az.md  (about 77 tokens)\n  src:project docs/requirements.md  (about 107 tokens)\n  src:project docs/risks.md  (about 160 tokens)\n  src:project docs/runbook.md  (about 112 tokens)\n  src:project infra/main.tf  (about 235 tokens)\n  src:project infra/variables.tf  (about 84 tokens)\n  src:project issues/ORD-42.json  (about 71 tokens)\n  src:project issues/ORD-57.json  (about 62 tokens)\n",
   "stderr": ""
  },
  {
@@ -2367,7 +2367,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "Question: backup retention\nDirect answer: no (records are near it, but none says what it asks: claim:config:infra/aws_db_instance.orders/allocated_storage/value)\nConflicts about it: none\nWhat refers to it: nothing recorded\nSeeds: config:infra/aws_db_instance.orders/allocated_storage (given)\nEntities (2):\n  config:infra/aws_db_instance.orders/allocated_storage  allocated_storage  [confirmed_fact]\n  resource:infra/aws_db_instance.orders  aws_db_instance.orders  [confirmed_fact]\nRelationships (1):\n  config:infra/aws_db_instance.orders/allocated_storage -part_of-> resource:infra/aws_db_instance.orders  [confirmed_fact]\nClaims (2):\n  claim:config:infra/aws_db_instance.orders/allocated_storage/value [confirmed_fact] allocated_storage is 50.\n  claim:resource:infra/aws_db_instance.orders/named-in/.git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51 [confirmed_fact] Named in commit ec46470: \"Add the orders service\".\nGaps (0):\nPartial: cut by maxDepth. Next: file:docs/risks.md, resource:infra/aws_security_group.db, component:orders-service-synthetic/orders-db, config:infra/aws_db_instance.orders/engine, config:infra/aws_db_instance.orders/multi_az, config:infra/aws_db_instance.orders/identifier, risk:accidental-deletion-of-the-orders-database, config:infra/aws_db_instance.orders/instance_class, config:infra/aws_db_instance.orders/storage_encrypted, config:infra/aws_db_instance.orders/deletion_protection, config:infra/aws_db_instance.orders/vpc_security_group_ids, config:infra/aws_db_instance.orders/backup_retention_period\nAbout 822 tokens. Use --json for evidence locators and the answering rules.\n",
+  "stdout": "Question: backup retention\nDirect answer: no (records are near it, but none says what it asks: claim:config:infra/aws_db_instance.orders/allocated_storage/value)\nConflicts about it: none\nWhat refers to it: nothing recorded\nSeeds: config:infra/aws_db_instance.orders/allocated_storage (given)\nEntities (2):\n  config:infra/aws_db_instance.orders/allocated_storage  allocated_storage  [confirmed_fact]\n  resource:infra/aws_db_instance.orders  aws_db_instance.orders  [confirmed_fact]\nRelationships (1):\n  config:infra/aws_db_instance.orders/allocated_storage -part_of-> resource:infra/aws_db_instance.orders  [confirmed_fact]\nClaims (2):\n  claim:config:infra/aws_db_instance.orders/allocated_storage/value [confirmed_fact] allocated_storage is 50.\n  claim:resource:infra/aws_db_instance.orders/named-in/.git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51 [confirmed_fact] Named in commit ec46470: \"Add the orders service\".\nGaps (0):\nPartial: cut by maxDepth. Next: file:docs/risks.md, resource:infra/aws_security_group.db, component:orders-service-synthetic/orders-db, config:infra/aws_db_instance.orders/engine, config:infra/aws_db_instance.orders/multi_az and 7 more (--json lists them under truncation.frontier)\nAbout 822 tokens. Use --json for evidence locators and the answering rules.\n",
   "stderr": ""
  },
  {
@@ -2406,7 +2406,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "Question: backup retention\nDirect answer: no (records are near it, but none says what it asks: claim:config:infra/aws_db_instance.orders/allocated_storage/value)\nConflicts about it: none\nWhat refers to it: nothing recorded\nReading the indexed sources whole costs about 1151 tokens, less than this context (7855): read them instead.\nDocuments to read instead (13):\n  src:project .git/commit/70600f37ce2c8d2e277602edb91bd03316a8c999  (about 0 tokens)\n  src:project .git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 119 tokens)\n  src:project docs/adr/0003-rds-backup-retention.md  (about 122 tokens)\n  src:project docs/adr/0005-multi-az.md  (about 77 tokens)\n  src:project docs/requirements.md  (about 107 tokens)\n  src:project docs/risks.md  (about 160 tokens)\n  src:project docs/runbook.md  (about 112 tokens)\n  src:project infra/main.tf  (about 235 tokens)\n  src:project infra/variables.tf  (about 84 tokens)\n  src:project issues/ORD-42.json  (about 71 tokens)\n  src:project issues/ORD-57.json  (about 62 tokens)\nThe records are left out (about 7855 tokens). Run again with --full for them.\n",
+  "stdout": "Question: backup retention\nDirect answer: no (records are near it, but none says what it asks: claim:config:infra/aws_db_instance.orders/allocated_storage/value)\nConflicts about it: none\nWhat refers to it: nothing recorded\nReading the indexed sources whole costs about 1151 tokens, less than this context (7855): read them instead.\nSeeds: config:infra/aws_db_instance.orders/allocated_storage (given)\nEntities (2):\n  config:infra/aws_db_instance.orders/allocated_storage  allocated_storage  [confirmed_fact]\n  resource:infra/aws_db_instance.orders  aws_db_instance.orders  [confirmed_fact]\nRelationships (27):\n  config:infra/aws_db_instance.orders/allocated_storage -part_of-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  file:docs/risks.md -references-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  resource:infra/aws_security_group.db -aws:attached_to-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  resource:infra/aws_db_instance.orders -depends_on-> resource:infra/aws_security_group.db  [confirmed_fact]\n  resource:infra/aws_db_instance.orders -implements-> component:orders-service-synthetic/orders-db  [inference]\n  config:infra/aws_db_instance.orders/engine -part_of-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  config:infra/aws_db_instance.orders/multi_az -part_of-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  config:infra/aws_db_instance.orders/identifier -part_of-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  risk:accidental-deletion-of-the-orders-database -affects-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  risk:accidental-deletion-of-the-orders-database -references-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  config:infra/aws_db_instance.orders/instance_class -part_of-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  config:infra/aws_db_instance.orders/storage_encrypted -part_of-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  config:infra/aws_db_instance.orders/deletion_protection -part_of-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  config:infra/aws_db_instance.orders/vpc_security_group_ids -part_of-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  config:infra/aws_db_instance.orders/backup_retention_period -part_of-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  file:docs/risks.md -part_of-> dir:docs  [confirmed_fact]\n  decision:adr-0003 -mitigates-> risk:accidental-deletion-of-the-orders-database  [confirmed_fact]\n  file:docs/risks.md -references-> decision:adr-0003  [confirmed_fact]\n  risk:accidental-deletion-of-the-orders-database -references-> decision:adr-0003  [confirmed_fact]\n  config:infra/aws_db_instance.orders/backup_retention_period -decided_by-> decision:adr-0003  [inference]\n  resource:infra/aws_security_group.db -aws:allows-> resource:infra/aws_ecs_service.api  [inference]\n  config:infra/aws_security_group.db/name -part_of-> resource:infra/aws_security_group.db  [confirmed_fact]\n  config:infra/aws_security_group.db/vpc_id -part_of-> resource:infra/aws_security_group.db  [confirmed_fact]\n  config:infra/aws_security_group.db/description -part_of-> resource:infra/aws_security_group.db  [confirmed_fact]\n  config:infra/aws_security_group.db/ingress.to_port -part_of-> resource:infra/aws_security_group.db  [confirmed_fact]\n  config:infra/aws_security_group.db/ingress.protocol -part_of-> resource:infra/aws_security_group.db  [confirmed_fact]\n  config:infra/aws_security_group.db/ingress.from_port -part_of-> resource:infra/aws_security_group.db  [confirmed_fact]\nClaims (25):\n  claim:config:infra/aws_db_instance.orders/allocated_storage/value [confirmed_fact] allocated_storage is 50.\n  claim:resource:infra/aws_db_instance.orders/named-in/.git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51 [confirmed_fact] Named in commit ec46470: \"Add the orders service\".\n  claim:config:infra/aws_db_instance.orders/engine/value [confirmed_fact] engine is \"postgres\".\n  claim:config:infra/aws_db_instance.orders/multi_az/value [confirmed_fact] multi_az is true.\n  claim:config:infra/aws_db_instance.orders/identifier/value [confirmed_fact] identifier is \"orders\".\n  claim:risk:accidental-deletion-of-the-orders-database/affects [confirmed_fact] Affects: `aws_db_instance.orders`\n  claim:risk:accidental-deletion-of-the-orders-database/impact [confirmed_fact] Impact: Orders are lost until a backup is restored to a new instance\n  claim:risk:accidental-deletion-of-the-orders-database/mitigation [confirmed_fact] Mitigation: Automated backups kept as ADR 0003 decides\n  claim:config:infra/aws_db_instance.orders/instance_class/value [confirmed_fact] instance_class is \"db.t4g.medium\".\n  claim:config:infra/aws_db_instance.orders/storage_encrypted/value [confirmed_fact] storage_encrypted is true.\n  claim:config:infra/aws_db_instance.orders/deletion_protection/value [confirmed_fact] deletion_protection is false.\n  claim:config:infra/aws_db_instance.orders/vpc_security_group_ids/value [confirmed_fact] vpc_security_group_ids is [aws_security_group.db.id].\n  claim:config:infra/aws_db_instance.orders/backup_retention_period/conflict/file:docs/runbook.md/7 [conflict] docs/runbook.md says 7 days at line 5; the configuration sets 14.\n  claim:config:infra/aws_db_instance.orders/backup_retention_period/decided/decision:adr-0003 [confirmed_decision] ADR 0003: Database backup retention decided: Set the backup retention period to 14 days.\n  claim:config:infra/aws_db_instance.orders/backup_retention_period/proposal/issue:ORD-57 [proposal] ORD-57 asks for 35 days and is not closed; the configuration sets 14.\n  claim:config:infra/aws_db_instance.orders/backup_retention_period/value [confirmed_fact] backup_retention_period is var.backup_retention_days.\n  claim:decision:adr-0003/context [confirmed_fact] Context: REQ-001 requires at least 14 days of automated backups. Until now the database kept 7 days.\n  claim:decision:adr-0003/decision [confirmed_decision] Set the backup retention period to 14 days.\n  claim:decision:adr-0003/status [confirmed_fact] Recorded status: accepted.\n  claim:config:infra/aws_security_group.db/name/value [confirmed_fact] name is \"orders-db\".\n  claim:config:infra/aws_security_group.db/vpc_id/value [confirmed_fact] vpc_id is var.vpc_id.\n  claim:config:infra/aws_security_group.db/description/value [confirmed_fact] description is \"Allow PostgreSQL from the orders API only\".\n  claim:config:infra/aws_security_group.db/ingress.to_port/value [confirmed_fact] ingress.to_port is 5432.\n  claim:config:infra/aws_security_group.db/ingress.protocol/value [confirmed_fact] ingress.protocol is \"tcp\".\n  claim:config:infra/aws_security_group.db/ingress.from_port/value [confirmed_fact] ingress.from_port is 5432.\nGaps (0):\nFor reference, further than one step from the question (21 entities, 1 gaps):\n  file:docs/risks.md  docs/risks.md  [confirmed_fact]\n  resource:infra/aws_security_group.db  aws_security_group.db  [confirmed_fact]\n  component:orders-service-synthetic/orders-db  orders-db  [confirmed_fact]\n  config:infra/aws_db_instance.orders/engine  engine  [confirmed_fact]\n  config:infra/aws_db_instance.orders/multi_az  multi_az  [confirmed_fact]\n  config:infra/aws_db_instance.orders/identifier  identifier  [confirmed_fact]\n  risk:accidental-deletion-of-the-orders-database  Accidental deletion of the orders database  [confirmed_fact]\n  config:infra/aws_db_instance.orders/instance_class  instance_class  [confirmed_fact]\n  config:infra/aws_db_instance.orders/storage_encrypted  storage_encrypted  [confirmed_fact]\n  config:infra/aws_db_instance.orders/deletion_protection  deletion_protection  [confirmed_fact]\n  config:infra/aws_db_instance.orders/vpc_security_group_ids  vpc_security_group_ids  [confirmed_fact]\n  config:infra/aws_db_instance.orders/backup_retention_period  backup_retention_period  [confirmed_fact]\n  dir:docs  docs  [confirmed_fact]\n  decision:adr-0003  ADR 0003: Database backup retention  [confirmed_decision]\n  resource:infra/aws_ecs_service.api  aws_ecs_service.api  [confirmed_fact]\n  config:infra/aws_security_group.db/name  name  [confirmed_fact]\n  config:infra/aws_security_group.db/vpc_id  vpc_id  [confirmed_fact]\n  config:infra/aws_security_group.db/description  description  [confirmed_fact]\n  config:infra/aws_security_group.db/ingress.to_port  ingress.to_port  [confirmed_fact]\n  config:infra/aws_security_group.db/ingress.protocol  ingress.protocol  [confirmed_fact]\n  config:infra/aws_security_group.db/ingress.from_port  ingress.from_port  [confirmed_fact]\n  conflict claim:config:infra/aws_db_instance.orders/backup_retention_period/conflict/file:docs/runbook.md/7\nPartial: cut by maxTokens, maxEvidence. Next: config:infra/aws_security_group.db/ingress.security_groups, file:README.md, project:orders-service-synthetic, decision:adr-0005, requirement:REQ-002 and 15 more (--json lists them under truncation.frontier)\nAbout 7855 tokens. Use --json for evidence locators and the answering rules.\nDocuments to read instead (13):\n  src:project .git/commit/70600f37ce2c8d2e277602edb91bd03316a8c999  (about 0 tokens)\n  src:project .git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 119 tokens)\n  src:project docs/adr/0003-rds-backup-retention.md  (about 122 tokens)\n  src:project docs/adr/0005-multi-az.md  (about 77 tokens)\n  src:project docs/requirements.md  (about 107 tokens)\n  src:project docs/risks.md  (about 160 tokens)\n  src:project docs/runbook.md  (about 112 tokens)\n  src:project infra/main.tf  (about 235 tokens)\n  src:project infra/variables.tf  (about 84 tokens)\n  src:project issues/ORD-42.json  (about 71 tokens)\n  src:project issues/ORD-57.json  (about 62 tokens)\n",
   "stderr": ""
  },
  {
@@ -2445,7 +2445,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "bdd0c3a2962156480e3e12fcdb6c7677df78b2fbb8c31e5dbcafc5c4a2524a29",
+  "stdoutSha256": "4253c1d3bf1d38534677e88c3b1d62f94ad84725638daad20222b9d3721fb11e",
   "stderr": ""
  },
  {
@@ -2503,7 +2503,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "Question: backup retention\nDirect answer: yes\n  - ADR 0003: Database backup retention decided: Set the backup retention period to 14 days. (source docs/adr/0003-rds-backup-retention.md:10-12)\n  - backup_retention_period is var.backup_retention_days. (source infra/main.tf:22)\nConflicts about it (1):\n  - docs/runbook.md says 7 days at line 5; the configuration sets 14. (source docs/runbook.md:5, infra/main.tf:22, infra/variables.tf:1-5)\nWhat refers to it: issue:ORD-42, issue:ORD-57, file:docs/runbook.md\nReading the indexed sources whole costs about 1151 tokens, less than this context (7724): read them instead.\nDocuments to read instead (13):\n  src:project .git/commit/70600f37ce2c8d2e277602edb91bd03316a8c999  (about 0 tokens)\n  src:project .git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 119 tokens)\n  src:project docs/adr/0003-rds-backup-retention.md  (about 122 tokens)\n  src:project docs/adr/0005-multi-az.md  (about 77 tokens)\n  src:project docs/requirements.md  (about 107 tokens)\n  src:project docs/risks.md  (about 160 tokens)\n  src:project docs/runbook.md  (about 112 tokens)\n  src:project infra/main.tf  (about 235 tokens)\n  src:project infra/variables.tf  (about 84 tokens)\n  src:project issues/ORD-42.json  (about 71 tokens)\n  src:project issues/ORD-57.json  (about 62 tokens)\nThe records are left out (about 7724 tokens). Run again with --full for them.\n",
+  "stdout": "Question: backup retention\nDirect answer: yes\n  - ADR 0003: Database backup retention decided: Set the backup retention period to 14 days. (source docs/adr/0003-rds-backup-retention.md:10-12)\n  - backup_retention_period is var.backup_retention_days. (source infra/main.tf:22)\nConflicts about it (1):\n  - docs/runbook.md says 7 days at line 5; the configuration sets 14. (source docs/runbook.md:5, infra/main.tf:22, infra/variables.tf:1-5)\nWhat refers to it: issue:ORD-42, issue:ORD-57, file:docs/runbook.md\nReading the indexed sources whole costs about 1151 tokens, less than this context (7724): read them instead.\nSeeds: config:infra/aws_db_instance.orders/backup_retention_period (search)\nEntities (8):\n  config:infra/aws_db_instance.orders/backup_retention_period  backup_retention_period  [confirmed_fact]\n  issue:ORD-42  ORD-42  [confirmed_fact]\n  issue:ORD-57  ORD-57  [confirmed_fact]\n  file:docs/runbook.md  docs/runbook.md  [confirmed_fact]\n  decision:adr-0003  ADR 0003: Database backup retention  [confirmed_decision]\n  resource:infra/aws_db_instance.orders  aws_db_instance.orders  [confirmed_fact]\n  config:infra/var.backup_retention_days  var.backup_retention_days  [confirmed_fact]\n  requirement:REQ-001  REQ-001 Backup retention  [confirmed_fact]\nRelationships (20):\n  issue:ORD-42 -affects-> config:infra/aws_db_instance.orders/backup_retention_period  [inference]\n  issue:ORD-57 -affects-> config:infra/aws_db_instance.orders/backup_retention_period  [proposal]\n  file:docs/runbook.md -contradicts-> config:infra/aws_db_instance.orders/backup_retention_period  [conflict]\n  issue:ORD-42 -references-> decision:adr-0003  [inference]\n  config:infra/aws_db_instance.orders/backup_retention_period -decided_by-> decision:adr-0003  [inference]\n  config:infra/aws_db_instance.orders/backup_retention_period -part_of-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  config:infra/aws_db_instance.orders/backup_retention_period -references-> config:infra/var.backup_retention_days  [confirmed_fact]\n  decision:adr-0003 -justified_by-> requirement:REQ-001  [inference]\n  decision:adr-0003 -references-> requirement:REQ-001  [confirmed_fact]\n  config:infra/aws_db_instance.orders/backup_retention_period -satisfies-> requirement:REQ-001  [inference]\n  file:docs/runbook.md -part_of-> dir:docs  [confirmed_fact]\n  file:docs/runbook.md -references-> config:infra/aws_ecs_service.api/desired_count  [confirmed_fact]\n  file:docs/runbook.md -references-> file:infra/main.tf  [confirmed_fact]\n  decision:adr-0003 -mitigates-> risk:accidental-deletion-of-the-orders-database  [confirmed_fact]\n  risk:accidental-deletion-of-the-orders-database -affects-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  risk:accidental-deletion-of-the-orders-database -references-> decision:adr-0003  [confirmed_fact]\n  risk:accidental-deletion-of-the-orders-database -references-> resource:infra/aws_db_instance.orders  [confirmed_fact]\n  file:docs/risks.md -part_of-> dir:docs  [confirmed_fact]\n  file:docs/risks.md -references-> decision:adr-0003  [confirmed_fact]\n  file:docs/risks.md -references-> resource:infra/aws_db_instance.orders  [confirmed_fact]\nClaims (19):\n  claim:config:infra/aws_db_instance.orders/backup_retention_period/conflict/file:docs/runbook.md/7 [conflict] docs/runbook.md says 7 days at line 5; the configuration sets 14.\n  claim:config:infra/aws_db_instance.orders/backup_retention_period/decided/decision:adr-0003 [confirmed_decision] ADR 0003: Database backup retention decided: Set the backup retention period to 14 days.\n  claim:config:infra/aws_db_instance.orders/backup_retention_period/proposal/issue:ORD-57 [proposal] ORD-57 asks for 35 days and is not closed; the configuration sets 14.\n  claim:config:infra/aws_db_instance.orders/backup_retention_period/value [confirmed_fact] backup_retention_period is var.backup_retention_days.\n  claim:issue:ORD-42/state [confirmed_fact] Recorded state: Done.\n  claim:issue:ORD-42/type [confirmed_fact] Recorded type: Task.\n  claim:issue:ORD-57/state [confirmed_fact] Recorded state: Open.\n  claim:issue:ORD-57/type [confirmed_fact] Recorded type: Proposal.\n  claim:decision:adr-0003/context [confirmed_fact] Context: REQ-001 requires at least 14 days of automated backups. Until now the database kept 7 days.\n  claim:decision:adr-0003/decision [confirmed_decision] Set the backup retention period to 14 days.\n  claim:decision:adr-0003/status [confirmed_fact] Recorded status: accepted.\n  claim:resource:infra/aws_db_instance.orders/named-in/.git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51 [confirmed_fact] Named in commit ec46470: \"Add the orders service\".\n  claim:config:infra/var.backup_retention_days/default [confirmed_fact] var.backup_retention_days defaults to 14.\n  claim:requirement:REQ-001/named-in/.git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51 [confirmed_fact] Named in commit ec46470: \"Add the orders service\".\n  claim:requirement:REQ-001/text [confirmed_fact] Automated database backups must be retained for at least 14 days, so that data can be restored after an error that goes unnoticed for up to two weeks. This requirement comes from the internal disaster recovery policy (wiki page `policies/disaster-recovery`).\n  claim:config:infra/aws_ecs_service.api/desired_count/value [confirmed_fact] desired_count is 2.\n  claim:risk:accidental-deletion-of-the-orders-database/affects [confirmed_fact] Affects: `aws_db_instance.orders`\n  claim:risk:accidental-deletion-of-the-orders-database/impact [confirmed_fact] Impact: Orders are lost until a backup is restored to a new instance\n  claim:risk:accidental-deletion-of-the-orders-database/mitigation [confirmed_fact] Mitigation: Automated backups kept as ADR 0003 decides\nGaps (1):\n  conflict: docs/runbook.md says 7 days at line 5; the configuration sets 14. [docs/runbook.md:5, infra/main.tf:22, infra/variables.tf:1]\nFor reference, further than one step from the question (5 entities, 0 gaps):\n  dir:docs  docs  [confirmed_fact]\n  config:infra/aws_ecs_service.api/desired_count  desired_count  [confirmed_fact]\n  file:infra/main.tf  infra/main.tf  [confirmed_fact]\n  risk:accidental-deletion-of-the-orders-database  Accidental deletion of the orders database  [confirmed_fact]\n  file:docs/risks.md  docs/risks.md  [confirmed_fact]\nPartial: cut by maxDepth, maxTokens. Next: dir:docs/adr, dir:., resource:infra/aws_ecs_service.api, dir:infra, file:docs/adr/0003-rds-backup-retention.md and 12 more (--json lists them under truncation.frontier)\nAbout 7724 tokens. Use --json for evidence locators and the answering rules.\nDocuments to read instead (13):\n  src:project .git/commit/70600f37ce2c8d2e277602edb91bd03316a8c999  (about 0 tokens)\n  src:project .git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 119 tokens)\n  src:project docs/adr/0003-rds-backup-retention.md  (about 122 tokens)\n  src:project docs/adr/0005-multi-az.md  (about 77 tokens)\n  src:project docs/requirements.md  (about 107 tokens)\n  src:project docs/risks.md  (about 160 tokens)\n  src:project docs/runbook.md  (about 112 tokens)\n  src:project infra/main.tf  (about 235 tokens)\n  src:project infra/variables.tf  (about 84 tokens)\n  src:project issues/ORD-42.json  (about 71 tokens)\n  src:project issues/ORD-57.json  (about 62 tokens)\n",
   "stderr": ""
  },
  {
@@ -2534,7 +2534,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "Question: backup retention\nDirect answer: yes\n  - ADR 0003: Database backup retention decided: Set the backup retention period to 14 days. (source docs/adr/0003-rds-backup-retention.md:10-12)\n  - backup_retention_period is var.backup_retention_days. (source infra/main.tf:22)\n  - Context: REQ-001 requires at least 14 days of automated backups. Until now the database kept 7 days. (source docs/adr/0003-rds-backup-retention.md:6-8)\n  - Set the backup retention period to 14 days. (source docs/adr/0003-rds-backup-retention.md:10-12)\n  - Recorded status: accepted. (source docs/adr/0003-rds-backup-retention.md:3)\n  - var.backup_retention_days defaults to 14. (source infra/variables.tf:1-5)\n  - Named in commit ec46470: \"Add the orders service\". (source .git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51)\n  - Automated database backups must be retained for at least 14 days, so that data can be restored after an error that goes unnoticed for up to two weeks. This requirement comes from the internal disaster recovery policy (wiki page `policies/di… (source docs/requirements.md:3-7)\nConflicts about it (1):\n  - docs/runbook.md says 7 days at line 5; the configuration sets 14. (source docs/runbook.md:5, infra/main.tf:22, infra/variables.tf:1-5)\nNamed above and not held by the budget (3): ask again with a larger --max-tokens to read their records\nWhat refers to it: issue:ORD-42, issue:ORD-57, file:docs/runbook.md, risk:accidental-deletion-of-the-orders-database, file:docs/risks.md, file:docs/requirements.md\nReading the indexed sources whole costs about 1151 tokens, less than this context (1985): read them instead.\nDocuments to read instead (13):\n  src:project .git/commit/70600f37ce2c8d2e277602edb91bd03316a8c999  (about 0 tokens)\n  src:project .git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 119 tokens)\n  src:project docs/adr/0003-rds-backup-retention.md  (about 122 tokens)\n  src:project docs/adr/0005-multi-az.md  (about 77 tokens)\n  src:project docs/requirements.md  (about 107 tokens)\n  src:project docs/risks.md  (about 160 tokens)\n  src:project docs/runbook.md  (about 112 tokens)\n  src:project infra/main.tf  (about 235 tokens)\n  src:project infra/variables.tf  (about 84 tokens)\n  src:project issues/ORD-42.json  (about 71 tokens)\n  src:project issues/ORD-57.json  (about 62 tokens)\nThe records are left out (about 1985 tokens). Run again with --full for them.\n",
+  "stdout": "Question: backup retention\nDirect answer: yes\n  - ADR 0003: Database backup retention decided: Set the backup retention period to 14 days. (source docs/adr/0003-rds-backup-retention.md:10-12)\n  - backup_retention_period is var.backup_retention_days. (source infra/main.tf:22)\n  - Context: REQ-001 requires at least 14 days of automated backups. Until now the database kept 7 days. (source docs/adr/0003-rds-backup-retention.md:6-8)\n  - Set the backup retention period to 14 days. (source docs/adr/0003-rds-backup-retention.md:10-12)\n  - Recorded status: accepted. (source docs/adr/0003-rds-backup-retention.md:3)\n  - var.backup_retention_days defaults to 14. (source infra/variables.tf:1-5)\n  - Named in commit ec46470: \"Add the orders service\". (source .git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51)\n  - Automated database backups must be retained for at least 14 days, so that data can be restored after an error that goes unnoticed for up to two weeks. This requirement comes from the internal disaster recovery policy (wiki page `policies/di… (source docs/requirements.md:3-7)\nConflicts about it (1):\n  - docs/runbook.md says 7 days at line 5; the configuration sets 14. (source docs/runbook.md:5, infra/main.tf:22, infra/variables.tf:1-5)\nNamed above and not held by the budget (3): ask again with a larger --max-tokens to read their records\nWhat refers to it: issue:ORD-42, issue:ORD-57, file:docs/runbook.md, risk:accidental-deletion-of-the-orders-database, file:docs/risks.md, file:docs/requirements.md\nReading the indexed sources whole costs about 1151 tokens, less than this context (1985): read them instead.\nSeeds: config:infra/aws_db_instance.orders/backup_retention_period (search), config:infra/var.backup_retention_days (search), decision:adr-0003 (search), file:docs/adr/0003-rds-backup-retention.md (search), requirement:REQ-001 (search), issue:ORD-42 (search), issue:ORD-57 (search), resource:infra/aws_db_instance.orders (search)\nEntities (2):\n  config:infra/aws_db_instance.orders/backup_retention_period  backup_retention_period  [confirmed_fact]\n  decision:adr-0003  ADR 0003: Database backup retention  [confirmed_decision]\nRelationships (1):\n  config:infra/aws_db_instance.orders/backup_retention_period -decided_by-> decision:adr-0003  [inference]\nClaims (8):\n  claim:config:infra/aws_db_instance.orders/backup_retention_period/conflict/file:docs/runbook.md/7 [conflict] docs/runbook.md says 7 days at line 5; the configuration sets 14.\n  claim:config:infra/aws_db_instance.orders/backup_retention_period/decided/decision:adr-0003 [confirmed_decision] ADR 0003: Database backup retention decided: Set the backup retention period to 14 days.\n  claim:config:infra/aws_db_instance.orders/backup_retention_period/proposal/issue:ORD-57 [proposal] ORD-57 asks for 35 days and is not closed; the configuration sets 14.\n  claim:config:infra/aws_db_instance.orders/backup_retention_period/value [confirmed_fact] backup_retention_period is var.backup_retention_days.\n  claim:decision:adr-0003/context [confirmed_fact] Context: REQ-001 requires at least 14 days of automated backups. Until now the database kept 7 days.\n  claim:decision:adr-0003/decision [confirmed_decision] Set the backup retention period to 14 days.\n  claim:decision:adr-0003/status [confirmed_fact] Recorded status: accepted.\n  claim:config:infra/var.backup_retention_days/default [confirmed_fact] var.backup_retention_days defaults to 14.\nGaps (1):\n  conflict: docs/runbook.md says 7 days at line 5; the configuration sets 14. [docs/runbook.md:5, infra/main.tf:22, infra/variables.tf:1]\nPartial: cut by maxTokens. Next: config:infra/var.backup_retention_days, requirement:REQ-001, issue:ORD-42, issue:ORD-57, resource:infra/aws_db_instance.orders and 4 more (--json lists them under truncation.frontier)\nAbout 1985 tokens. Use --json for evidence locators and the answering rules.\nDocuments to read instead (13):\n  src:project .git/commit/70600f37ce2c8d2e277602edb91bd03316a8c999  (about 0 tokens)\n  src:project .git/commit/ec464702f4b0825c1beae2fc4c3d2ea02c10df51  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 119 tokens)\n  src:project docs/adr/0003-rds-backup-retention.md  (about 122 tokens)\n  src:project docs/adr/0005-multi-az.md  (about 77 tokens)\n  src:project docs/requirements.md  (about 107 tokens)\n  src:project docs/risks.md  (about 160 tokens)\n  src:project docs/runbook.md  (about 112 tokens)\n  src:project infra/main.tf  (about 235 tokens)\n  src:project infra/variables.tf  (about 84 tokens)\n  src:project issues/ORD-42.json  (about 71 tokens)\n  src:project issues/ORD-57.json  (about 62 tokens)\n",
   "stderr": ""
  },
  {
@@ -2563,7 +2563,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "f7a798bf9f44cd94a34ba3ed1dd5e9435a61762d479a4f94663166f36f4ae46a",
+  "stdoutSha256": "14d9f01829d8b38720162eabb6ec3d42983d10ab5a5c45a424136ce9b2cb406c",
   "stderr": ""
  },
  {
@@ -2577,7 +2577,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "f7a798bf9f44cd94a34ba3ed1dd5e9435a61762d479a4f94663166f36f4ae46a",
+  "stdoutSha256": "14d9f01829d8b38720162eabb6ec3d42983d10ab5a5c45a424136ce9b2cb406c",
   "stderr": ""
  },
  {
@@ -2591,7 +2591,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "f7a798bf9f44cd94a34ba3ed1dd5e9435a61762d479a4f94663166f36f4ae46a",
+  "stdoutSha256": "14d9f01829d8b38720162eabb6ec3d42983d10ab5a5c45a424136ce9b2cb406c",
   "stderr": ""
  },
  {
@@ -2605,7 +2605,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "6185d02bbbef30b587c3fa5a0309fc94d531ec14eaac528c05ca700f05beaef8",
+  "stdoutSha256": "1c764c7859a8312e861188cacab5fc18377fcff70197ad0d1d75aad5fd965a9d",
   "stderr": ""
  },
  {
@@ -2619,7 +2619,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "e01171bc0a97c5fa8aaa2d2d9af58e0d364eb68f0988937d3624e43298fb77d7",
+  "stdoutSha256": "b662187a7e2655d86768777fb69fcb43f61f87de4f7dfe64f867cc7a555d06e4",
   "stderr": ""
  },
  {
@@ -2633,7 +2633,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "4948a9e92f8a3dcbca8d6221781cc76e7d7972637b53d9465257ad6304d43a46",
+  "stdoutSha256": "4ef7f136439e6692a63064470190a8015a0e3d43484fd7807f492be9ccdd70f3",
   "stderr": ""
  },
  {
@@ -2647,7 +2647,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "0e3a934a6c60d01e12a34ffb932c4e753ee309210119e752468e8c30ee3ac688",
+  "stdoutSha256": "0b78f9661912b919fa5e0fc4dc326fd57cab60a756382c00c29079ca18450b15",
   "stderr": ""
  },
  {
@@ -2661,7 +2661,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "0e3a934a6c60d01e12a34ffb932c4e753ee309210119e752468e8c30ee3ac688",
+  "stdoutSha256": "0b78f9661912b919fa5e0fc4dc326fd57cab60a756382c00c29079ca18450b15",
   "stderr": ""
  },
  {
@@ -2675,7 +2675,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "0e3a934a6c60d01e12a34ffb932c4e753ee309210119e752468e8c30ee3ac688",
+  "stdoutSha256": "0b78f9661912b919fa5e0fc4dc326fd57cab60a756382c00c29079ca18450b15",
   "stderr": ""
  },
  {
@@ -2689,7 +2689,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "d17bad1ea01826c1d339b7ee339dda334d12eda1ee62ed251627ed7c0eaa5049",
+  "stdoutSha256": "fb3a696438eed892c63d139a49b6800170ff45a56a91b99f93f233b0ad14725a",
   "stderr": ""
  },
  {
@@ -2703,7 +2703,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "d17bad1ea01826c1d339b7ee339dda334d12eda1ee62ed251627ed7c0eaa5049",
+  "stdoutSha256": "fb3a696438eed892c63d139a49b6800170ff45a56a91b99f93f233b0ad14725a",
   "stderr": ""
  },
  {
@@ -2717,7 +2717,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "d17bad1ea01826c1d339b7ee339dda334d12eda1ee62ed251627ed7c0eaa5049",
+  "stdoutSha256": "fb3a696438eed892c63d139a49b6800170ff45a56a91b99f93f233b0ad14725a",
   "stderr": ""
  },
  {
@@ -2731,7 +2731,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "8b39841801931c794f338e1e0321ff0b61d0f89d7a55fcfc9170281a66278076",
+  "stdoutSha256": "0b01cec934cc4299e09caf2ce2a3d256f5606008b39ec8d5155486650a05c814",
   "stderr": ""
  },
  {
@@ -2745,7 +2745,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "8b39841801931c794f338e1e0321ff0b61d0f89d7a55fcfc9170281a66278076",
+  "stdoutSha256": "0b01cec934cc4299e09caf2ce2a3d256f5606008b39ec8d5155486650a05c814",
   "stderr": ""
  },
  {
@@ -2759,7 +2759,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "8b39841801931c794f338e1e0321ff0b61d0f89d7a55fcfc9170281a66278076",
+  "stdoutSha256": "0b01cec934cc4299e09caf2ce2a3d256f5606008b39ec8d5155486650a05c814",
   "stderr": ""
  },
  {
@@ -2773,7 +2773,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "f8c8b3048417a8f0f483bd2f9c06244888bb44b7997429942591599873f293fa",
+  "stdoutSha256": "8aea09ba20719e33ad98127b06e557eaa04ba5cfec3d0b7b44e7604ad3fe7318",
   "stderr": ""
  },
  {
@@ -2787,7 +2787,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "f8c8b3048417a8f0f483bd2f9c06244888bb44b7997429942591599873f293fa",
+  "stdoutSha256": "8aea09ba20719e33ad98127b06e557eaa04ba5cfec3d0b7b44e7604ad3fe7318",
   "stderr": ""
  },
  {
@@ -2801,7 +2801,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "f8c8b3048417a8f0f483bd2f9c06244888bb44b7997429942591599873f293fa",
+  "stdoutSha256": "8aea09ba20719e33ad98127b06e557eaa04ba5cfec3d0b7b44e7604ad3fe7318",
   "stderr": ""
  },
  {
@@ -2815,7 +2815,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "3feb317469a5388bc312f6983afffcaf3fb71d25e2fbd746c716ee1f0b08bc4a",
+  "stdoutSha256": "a4c803f8f647efd7dfc325e9af1560cac7bb3cd48750e56e959c8b4136d8b54c",
   "stderr": ""
  },
  {
@@ -2829,7 +2829,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "3feb317469a5388bc312f6983afffcaf3fb71d25e2fbd746c716ee1f0b08bc4a",
+  "stdoutSha256": "a4c803f8f647efd7dfc325e9af1560cac7bb3cd48750e56e959c8b4136d8b54c",
   "stderr": ""
  },
  {
@@ -2843,7 +2843,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "3feb317469a5388bc312f6983afffcaf3fb71d25e2fbd746c716ee1f0b08bc4a",
+  "stdoutSha256": "a4c803f8f647efd7dfc325e9af1560cac7bb3cd48750e56e959c8b4136d8b54c",
   "stderr": ""
  },
  {
@@ -2857,7 +2857,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "59f34d60e87c9b4f17e138789e3e5309f98b1205d618174f43ab1f8f9f99de2f",
+  "stdoutSha256": "943b9c09d0beb5c0010f1cccbfea0aadbc13370f9d35929c9261d5a4a9d1b964",
   "stderr": ""
  },
  {
@@ -2871,7 +2871,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "59f34d60e87c9b4f17e138789e3e5309f98b1205d618174f43ab1f8f9f99de2f",
+  "stdoutSha256": "943b9c09d0beb5c0010f1cccbfea0aadbc13370f9d35929c9261d5a4a9d1b964",
   "stderr": ""
  },
  {
@@ -2885,7 +2885,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "59f34d60e87c9b4f17e138789e3e5309f98b1205d618174f43ab1f8f9f99de2f",
+  "stdoutSha256": "943b9c09d0beb5c0010f1cccbfea0aadbc13370f9d35929c9261d5a4a9d1b964",
   "stderr": ""
  },
  {
@@ -2899,7 +2899,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "3814d8bed4b1779ce9e6553737f84985b46973894c539c9430e06725dc1bf389",
+  "stdoutSha256": "cdcb30e7ca0dfc9b36ecc04ec61347794df0491136a54f139874c191f521caa6",
   "stderr": ""
  },
  {
@@ -2913,7 +2913,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "3814d8bed4b1779ce9e6553737f84985b46973894c539c9430e06725dc1bf389",
+  "stdoutSha256": "cdcb30e7ca0dfc9b36ecc04ec61347794df0491136a54f139874c191f521caa6",
   "stderr": ""
  },
  {
@@ -2927,7 +2927,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "3814d8bed4b1779ce9e6553737f84985b46973894c539c9430e06725dc1bf389",
+  "stdoutSha256": "cdcb30e7ca0dfc9b36ecc04ec61347794df0491136a54f139874c191f521caa6",
   "stderr": ""
  },
  {
@@ -2941,7 +2941,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "002e8633bd59aeec9dfdfa023efcdbd1c157f2ae5f87e68ba261aac2051f54d8",
+  "stdoutSha256": "f113c67e4d5dfb63d8de8be1fabc229128ed964f4f19a5b8993a88547051fb73",
   "stderr": ""
  },
  {
@@ -2955,7 +2955,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "002e8633bd59aeec9dfdfa023efcdbd1c157f2ae5f87e68ba261aac2051f54d8",
+  "stdoutSha256": "f113c67e4d5dfb63d8de8be1fabc229128ed964f4f19a5b8993a88547051fb73",
   "stderr": ""
  },
  {
@@ -2969,7 +2969,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "002e8633bd59aeec9dfdfa023efcdbd1c157f2ae5f87e68ba261aac2051f54d8",
+  "stdoutSha256": "f113c67e4d5dfb63d8de8be1fabc229128ed964f4f19a5b8993a88547051fb73",
   "stderr": ""
  },
  {
@@ -2983,7 +2983,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "7fb2dce72a176c424a55ddb4b03649fa32399adea6634ecc7d39998b88355c5d",
+  "stdoutSha256": "da67af73da07869a9f67de0272daf7bd383c353d5dde69f2859735f5e5d54e1d",
   "stderr": ""
  },
  {
@@ -2997,7 +2997,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "7fb2dce72a176c424a55ddb4b03649fa32399adea6634ecc7d39998b88355c5d",
+  "stdoutSha256": "da67af73da07869a9f67de0272daf7bd383c353d5dde69f2859735f5e5d54e1d",
   "stderr": ""
  },
  {
@@ -3011,7 +3011,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "76e07bdef8a628d798030ae86c18ac02782dca1e7072857247d4605b0774dac9",
+  "stdoutSha256": "4d2a01dd9bc57e693f2a80bbabac788c3607a2d7047e0286a6ee305787534eab",
   "stderr": ""
  },
  {
@@ -3025,7 +3025,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "da21302be1a3f00a271fe6e5e38696c73503928331ca31e07939777d7384bad2",
+  "stdoutSha256": "2129aab7c18b0ede82824c53caa25a24d583115c4036eccafec507de5732eb72",
   "stderr": ""
  },
  {
@@ -3039,7 +3039,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "da21302be1a3f00a271fe6e5e38696c73503928331ca31e07939777d7384bad2",
+  "stdoutSha256": "2129aab7c18b0ede82824c53caa25a24d583115c4036eccafec507de5732eb72",
   "stderr": ""
  },
  {
@@ -3053,7 +3053,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "da21302be1a3f00a271fe6e5e38696c73503928331ca31e07939777d7384bad2",
+  "stdoutSha256": "2129aab7c18b0ede82824c53caa25a24d583115c4036eccafec507de5732eb72",
   "stderr": ""
  },
  {
@@ -3069,7 +3069,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"config:infra/aws_db_instance.orders/allocated_storage\",\n    \"type\": \"configuration\",\n    \"name\": \"allocated_storage\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 0,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": []\n  },\n  \"conflicts\": [],\n  \"dependents\": [],\n  \"gaps\": [],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": true,\n  \"incomplete\": []\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"config:infra/aws_db_instance.orders/allocated_storage\",\n    \"type\": \"configuration\",\n    \"name\": \"allocated_storage\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 0,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": []\n  },\n  \"conflicts\": [],\n  \"dependents\": [],\n  \"gaps\": [],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": true,\n  \"incomplete\": [],\n  \"bearing\": {\n    \"decisions\": [],\n    \"tickets\": [],\n    \"proposals\": [],\n    \"conflicts\": []\n  }\n}\n",
   "stderr": ""
  },
  {

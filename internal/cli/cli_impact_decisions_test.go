@@ -54,7 +54,7 @@ func TestTheImpactSaysTheDecisionThatNamesItFirstInOneLineAndCountsTestsByDirect
 	}
 	// The tests that import it straight are looked at first, and the rest counted by directory
 	// (ADR 0176).
-	if !strings.Contains(text, "  Look at first (5):\n    internal/stock/stock_test.go\n    internal/stock/a/a_test.go") || !strings.Contains(text, "    internal/stock/: 4 tests (a/, b/, c/, …)") || strings.Contains(text, "  1  internal/stock/a/a_test.go") {
+	if !strings.Contains(text, "  Look at first (5), chosen by the closeness of their names:\n    internal/stock/stock_test.go\n    internal/stock/a/a_test.go") || !strings.Contains(text, "    internal/stock/: 4 tests (a/, b/, c/, …)") || strings.Contains(text, "  1  internal/stock/a/a_test.go") {
 		t.Errorf("the tests counted by directory:\n%s", text)
 	}
 	if !strings.Contains(text, "--full lists every test") {
@@ -65,7 +65,7 @@ func TestTheImpactSaysTheDecisionThatNamesItFirstInOneLineAndCountsTestsByDirect
 		t.Errorf("--full lists every test:\n%s", full)
 	}
 	_, ja, _ := p.atlas("impact", "internal/stock", "--lang", "ja")
-	for _, want := range []string{"  決定「ADR 0002: How stock is counted」：原文（英語）「internal/stock/stock.go counts", "    internal/stock/：テスト 4 件（a/, b/, c/, …）", "  まず見るテスト（5）：", "--full ですべてのテストを表示"} {
+	for _, want := range []string{"  決定「ADR 0002: How stock is counted」：原文（英語）「internal/stock/stock.go counts", "    internal/stock/：テスト 4 件（a/, b/, c/, …）", "  まず見るテスト（5 件、名前の近さで選んだもの）：", "--full ですべてのテストを表示"} {
 		if !strings.Contains(ja, want) {
 			t.Errorf("in Japanese, %q:\n%s", want, ja)
 		}

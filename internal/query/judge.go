@@ -1,6 +1,7 @@
 package query
 
 import (
+	pathpkg "path"
 	"regexp"
 	"slices"
 	"strings"
@@ -48,7 +49,7 @@ func JudgeContext(index *core.Index, graph *core.Graph, request ContextRequest, 
 	// A question that asks what a change breaks is answered by what depends on it (ADR 0151),
 	// from a start that is certain, or asks where to start (ADR 0176).
 	if AsksImpact(found.Question) {
-		if change := changeImpactOf(index, graph, found); change != nil {
+		if change := ChangeImpactOf(index, graph, found, request.TestText); change != nil {
 			summary.Change = change
 			summary.Answer, summary.Reason, summary.NearClaimIDs = "found", "", nil
 		} else {
@@ -145,19 +146,32 @@ func valuesAnswering(index *core.Index, graph *core.Graph, question string) []*c
 var changeWords = map[string]bool{"change": true, "changes": true, "changed": true, "changing": true, "break": true, "breaks": true,
 	"impact": true, "affect": true, "affects": true, "影響": true, "変更": true, "壊れ": true}
 
+// How the start of a change was chosen (the eighth interviews): named by a word of the question
+// (a path, an ID), a resource of the kind the question names, a value whose name holds its words,
+// the file of such a constant, or the first record search found that holds them.
+const (
+	StartNamed    = "named"
+	StartKind     = "kind"
+	StartValue    = "value"
+	StartConstant = "constant"
+	StartFound    = "found"
+)
+
 // changeStart is where a question that asks what a change breaks starts (ADR 0176): an entity a
 // word of the question names (a path, an ID); else, of the entities search found, the first
-// whose name, ID and description hold every word that names what is changed, a value (a constant,
-// a setting) before anything else and a test last. A constant starts from the file it is
-// declared in: a change of it is a change of that file. A section of a document and what a note
-// says (notesPath) are not where a change starts. Empty when nothing is certain.
-func changeStart(index *core.Index, graph *core.Graph, found *GroundedContext) string {
+// whose name, ID and description hold every word that names what is changed: a resource of the
+// kind those words name before anything else (the eighth interviews: the security group, not a
+// setting of the database that refers to one), then a value (a constant, a setting), and a test
+// last. A constant starts from the file it is declared in: a change of it is a change of that
+// file. A section of a document and what a note says (notesPath) are not where a change starts.
+// Empty when nothing is certain; else with how it was chosen and, for a constant, the constant.
+func changeStart(index *core.Index, graph *core.Graph, found *GroundedContext) (string, string, string) {
 	for _, field := range strings.Fields(QuestionQuery(found.Question)) {
 		if !strings.ContainsAny(field, "/.:_") {
 			continue
 		}
 		if id, failure := ResolveEntity(index, field); failure == nil && graph.Entity(id) != nil {
-			return id
+			return id, StartNamed, ""
 		}
 	}
 	var units [][]string
@@ -167,9 +181,9 @@ func changeStart(index *core.Index, graph *core.Graph, found *GroundedContext) s
 		}
 	}
 	if len(units) == 0 {
-		return ""
+		return "", "", ""
 	}
-	start, rank := "", 3
+	start, rank := "", 4
 	for _, seed := range found.Seeds {
 		entity := graph.Entity(seed.ID)
 		if entity == nil || (seed.Origin != "search" && seed.Origin != "given") || entity.Type == "sections:section" || inNotes(graph, entity) {
@@ -179,25 +193,45 @@ func changeStart(index *core.Index, graph *core.Graph, found *GroundedContext) s
 		if slices.Contains(heldBy(units, words), false) {
 			continue
 		}
-		place := 1
+		place := 2
 		switch {
-		case entity.Type == constantType || graph.CoreTypeOf(entity.Type) == "configuration":
+		case graph.CoreTypeOf(entity.Type) == "resource" && !slices.Contains(heldBy(units, kindWords(entity)), false):
 			place = 0
+		case entity.Type == constantType || graph.CoreTypeOf(entity.Type) == "configuration":
+			place = 1
 		case isTest(entity.Name):
-			place = 2
+			place = 3
 		}
 		if place < rank {
 			start, rank = entity.ID, place
 		}
 	}
-	if entity := graph.Entity(start); entity != nil && entity.Type == constantType {
+	entity := graph.Entity(start)
+	if entity == nil {
+		return "", "", ""
+	}
+	if entity.Type == constantType {
 		for _, edge := range graph.RelationshipsOf(start) {
 			if edge.Type == "part_of" && edge.From == start {
-				return edge.To
+				return edge.To, StartConstant, entity.Name
 			}
 		}
 	}
-	return start
+	return start, []string{StartKind, StartValue, StartFound, StartFound}[rank], ""
+}
+
+// kindWords are the words of the kind of a resource: `security group` of `aws:security_group`, or
+// of the type its name begins with (`aws_security_group.db`).
+func kindWords(entity *core.Entity) []string {
+	kind := entity.Type
+	if _, after, found := strings.Cut(kind, ":"); found {
+		kind = after
+	} else if at := strings.Index(entity.Name, "."); at > 0 {
+		kind = strings.TrimPrefix(entity.Name[:at], "data.")
+	} else {
+		return nil
+	}
+	return wordSet(strings.ReplaceAll(kind, "_", " "))
 }
 
 // constantType is the type of a constant of the code (ADR 0176).
@@ -315,18 +349,73 @@ const changeFirst = 3
 // depends on the thing it names, counted by kind, the nearest of the code and of the tests
 // named, as atlas impact says it (ADR 0151).
 type ChangeImpact struct {
-	TargetID, TargetName   string
+	TargetID, TargetName string
+	// How the start was chosen (StartNamed, …), and the constant a start that is its file is of.
+	Start, Constant        string
 	Code, Tests, Documents int
 	FirstCode, FirstTests  []string
-	Complete               bool
+	// How the first tests were chosen: TestsByText, TestsByNames, or "" for the nearest; and of
+	// them, how many name the change in their text (the first ones).
+	FirstTestsBy     string
+	FirstTestsInText int
+	Complete         bool
 }
 
-// changeImpactOf is what a change of the thing a question names reaches (ADR 0151, 0176): the
+// How the tests to look at first were chosen (the eighth interviews).
+const (
+	TestsByText  = "text"
+	TestsByNames = "names"
+)
+
+// testsNaming are the tests of an impact whose text names what a question changes: the constant
+// it names, or every word of the question that the name of the start holds. Nil when no text is
+// read.
+func testsNaming(graph *core.Graph, impact *Impact, question, constant string, testText func(string) (string, bool)) []string {
+	if testText == nil {
+		return nil
+	}
+	var units [][]string
+	for _, unit := range topicUnits(question) {
+		if len(unit) != 1 || !changeWords[unit[0]] {
+			units = append(units, unit)
+		}
+	}
+	// The words of the name of what is changed that the question names, as a test would write
+	// them.
+	name := constant
+	if target := graph.Entity(impact.TargetID); name == "" && target != nil {
+		name = pathpkg.Base(target.Name)
+	}
+	var words []string
+	for _, word := range nameWordsOf(strings.TrimSuffix(name, pathpkg.Ext(name))) {
+		if len(word) >= 3 && !commonNameWords[word] && slices.Contains(heldBy(units, []string{word}), true) && !slices.Contains(words, word) {
+			words = append(words, word)
+		}
+	}
+	var out []string
+	for _, id := range impact.Groups[GroupTest] {
+		text, read := testText(id)
+		if !read {
+			continue
+		}
+		lower := jstext.ToLower(text)
+		holds := constant != "" && strings.Contains(text, constant)
+		if !holds && len(words) > 0 {
+			holds = !slices.ContainsFunc(words, func(word string) bool { return !strings.Contains(lower, word) })
+		}
+		if holds {
+			out = append(out, id)
+		}
+	}
+	return out
+}
+
+// ChangeImpactOf is what a change of the thing a question names reaches (ADR 0151, 0176): the
 // first word of the question that names an entity (a path, an ID), else what changeStart finds.
 // Nil when the question does not ask it, or when nothing it names is found: a count of what a
 // change reaches is said only of a start that is certain.
-func changeImpactOf(index *core.Index, graph *core.Graph, found *GroundedContext) *ChangeImpact {
-	target := changeStart(index, graph, found)
+func ChangeImpactOf(index *core.Index, graph *core.Graph, found *GroundedContext, testText func(string) (string, bool)) *ChangeImpact {
+	target, how, constant := changeStart(index, graph, found)
 	if target == "" {
 		return nil
 	}
@@ -346,26 +435,36 @@ func changeImpactOf(index *core.Index, graph *core.Graph, found *GroundedContext
 		return out
 	}
 	counts := impact.Counts()
-	// The tests to look at first, when some are, else the nearest (ADR 0176).
-	tests := first(GroupTest)
-	if named := FirstTests(graph, impact); len(named) > 0 {
+	// The tests to look at first: those whose text names what is changed (the eighth interviews),
+	// then those whose names are close to it (ADR 0176), else the nearest.
+	tests, by := first(GroupTest), ""
+	named := FirstTests(graph, impact)
+	if len(named) > 0 {
+		by = TestsByNames
+	}
+	inText := testsNaming(graph, impact, found.Question, constant, testText)
+	if len(inText) > 0 {
+		named, by = append(inText, slices.DeleteFunc(named, func(id string) bool { return slices.Contains(inText, id) })...), TestsByText
+		named = named[:min(len(named), maxFirstTests)]
+	}
+	if len(named) > 0 {
 		tests = []string{}
 		for _, id := range named {
 			tests = append(tests, names[id])
 		}
 	}
 	return &ChangeImpact{
-		TargetID: impact.TargetID, TargetName: impact.TargetName,
+		TargetID: impact.TargetID, TargetName: impact.TargetName, Start: how, Constant: constant,
 		Code: counts[GroupCode], Tests: counts[GroupTest], Documents: counts[GroupDocument],
-		FirstCode: first(GroupCode), FirstTests: tests, Complete: impact.Complete,
+		FirstCode: first(GroupCode), FirstTests: tests, FirstTestsBy: by, FirstTestsInText: min(len(inText), len(tests)), Complete: impact.Complete,
 	}
 }
 
 // JSON returns what a change reaches as a JSON object.
 func (c *ChangeImpact) JSON() any {
 	return jsonx.Object{
-		{Key: "targetId", Value: c.TargetID}, {Key: "code", Value: c.Code}, {Key: "tests", Value: c.Tests},
-		{Key: "documents", Value: c.Documents}, {Key: "firstCode", Value: c.FirstCode}, {Key: "firstTests", Value: c.FirstTests},
+		{Key: "targetId", Value: c.TargetID}, {Key: "start", Value: c.Start}, {Key: "code", Value: c.Code}, {Key: "tests", Value: c.Tests},
+		{Key: "documents", Value: c.Documents}, {Key: "firstCode", Value: c.FirstCode}, {Key: "firstTests", Value: c.FirstTests}, {Key: "firstTestsBy", Value: c.FirstTestsBy}, {Key: "firstTestsInText", Value: c.FirstTestsInText},
 		{Key: "complete", Value: c.Complete},
 	}
 }
