@@ -368,9 +368,11 @@ and has no field (ADR 0083, decisions 9 and 10).
 citation, inside the evidence record it names; `stale` is present when the content hash of an
 evidence record it was written from changed since (`changed`), when it is not `available`
 (`unreadable`) or when the index holds it no more (`missing`), and with it `changedSources`,
-`[{ sourceId, path }]`: the documents of those evidence records, each once, which the page names
-next to the note that the sources changed. A document whose lines are as they were is not one
-of them, also after a full rebuild of the index. The page shows an explanation in
+`[{ sourceId, path }]`: the documents of those evidence records that a sentence cites, each once,
+which the page names next to the note that the sources changed. A document whose lines are as
+they were is not one of them, also after a full rebuild of the index, nor one given to the model
+and not cited; a page of the wiki whose `changedSources` is empty says nothing of it, as its
+Markdown does (ADR 0181). The page shows an explanation in
 its own language when there is one and otherwise in the other, saying so; it marks every
 sentence as an inference and links its citations. The document holds no content hash.
 

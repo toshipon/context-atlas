@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7YRnaLo++0fkcRjQrqxKBU7CtvjfOiSwiGw7tlW2vpg='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HRvfhUQHGRkI/ChC6EPWRbstFdZkzeqraduEJKfOl5M='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Context Atlas</title>
@@ -12679,11 +12679,12 @@ footer {
 	}
 	function generatedNote(lookup, explanation) {
 		const { words } = lookup;
+		const stale = explanation.stale !== void 0 && (explanation.changedSources === void 0 || explanation.changedSources.length > 0);
 		return h("details", {
 			class: "wiki-note",
 			"data-generated-note": "true",
 			"data-stale": explanation.stale
-		}, h("summary", {}, statusGlyph("inference"), words.wiki.generatedNote, explanation.stale !== void 0 && [" ", h("strong", { "data-changed-sources": explanation.changedSources?.length ?? 0 }, words.wiki.staleNote(changedPaths(explanation)))]), h("p", {}, words.explained.markMeaning), h("p", {}, words.explained.by(explanation.generatedBy.id, explanation.generatedAt)), explanation.dropped > 0 && h("p", {}, words.explained.dropped(explanation.dropped, explanation.proposed)), explanation.stale !== void 0 && h("p", { "data-explanation-stale": explanation.stale }, words.explained.stale[explanation.stale]));
+		}, h("summary", {}, statusGlyph("inference"), words.wiki.generatedNote, stale && [" ", h("strong", { "data-changed-sources": explanation.changedSources?.length ?? 0 }, words.wiki.staleNote(changedPaths(explanation)))]), h("p", {}, words.explained.markMeaning), h("p", {}, words.explained.by(explanation.generatedBy.id, explanation.generatedAt)), explanation.dropped > 0 && h("p", {}, words.explained.dropped(explanation.dropped, explanation.proposed)), stale && h("p", { "data-explanation-stale": explanation.stale }, words.explained.stale[explanation.stale]));
 	}
 	function recordSection(name, title, ...children) {
 		return h("section", {

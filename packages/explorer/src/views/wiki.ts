@@ -212,6 +212,11 @@ function generatedSections(lookup: Lookup, cites: Cites, explanation: Explanatio
 /** The one note of a page with generated text: that it is generated and cited, and its state. */
 function generatedNote(lookup: Lookup, explanation: ExplanationJson): VElement {
   const { words } = lookup;
+  // Said only when lines the page cites changed; a document written before changedSources says
+  // it as it did (the eighth interviews).
+  const stale =
+    explanation.stale !== undefined &&
+    (explanation.changedSources === undefined || explanation.changedSources.length > 0);
   return h(
     'details',
     {
@@ -224,7 +229,7 @@ function generatedNote(lookup: Lookup, explanation: ExplanationJson): VElement {
       {},
       statusGlyph('inference'),
       words.wiki.generatedNote,
-      explanation.stale !== undefined && [
+      stale && [
         ' ',
         h(
           'strong',
@@ -237,7 +242,7 @@ function generatedNote(lookup: Lookup, explanation: ExplanationJson): VElement {
     h('p', {}, words.explained.by(explanation.generatedBy.id, explanation.generatedAt)),
     explanation.dropped > 0 &&
       h('p', {}, words.explained.dropped(explanation.dropped, explanation.proposed)),
-    explanation.stale !== undefined &&
+    stale &&
       h(
         'p',
         { 'data-explanation-stale': explanation.stale },

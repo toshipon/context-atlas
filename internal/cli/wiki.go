@@ -84,7 +84,7 @@ func writeWikiMarkdown(in input, directory, shown string, confirmedOnly bool) (*
 	if lang, given := in.arguments.value("lang"); given {
 		language = languageNamed(lang, "en")
 	}
-	written := wiki.Written{Explanations: map[string]*agent.Explanation{}, Stale: map[string]string{}}
+	written := wiki.Written{Explanations: map[string]*agent.Explanation{}, Stale: map[string]string{}, Changed: map[string][]string{}}
 	// Generated text is not a confirmed record: a wiki of confirmed records has none (ADR 0085).
 	if text, found := storage.LoadExplanations(in.project.atlasDirectory); found && !confirmedOnly {
 		for _, explanation := range shownExplanations(text, opened.graph) {
@@ -93,6 +93,10 @@ func writeWikiMarkdown(in input, directory, shown string, confirmedOnly bool) (*
 			}
 			written.Explanations[explanation.Subject] = agent.ForReaders(explanation)
 			written.Stale[explanation.Subject] = agent.Staleness(explanation, opened.graph)
+			written.Changed[explanation.Subject] = nil
+			for _, at := range agent.ChangedSources(explanation, opened.graph) {
+				written.Changed[explanation.Subject] = append(written.Changed[explanation.Subject], at.Path)
+			}
 		}
 	}
 	// Written only into a directory of its own, each file replaced whole and never through a link.

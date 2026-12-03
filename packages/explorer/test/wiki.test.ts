@@ -511,4 +511,25 @@ describe('a page written from sources that changed since', () => {
       ),
     ).toBe(false);
   });
+
+  // The Markdown and the page said so also where no line the page cites changed (the eighth
+  // interviews): a page stale by a line it was given and does not cite says nothing.
+  it('says nothing when no line the page cites changed', () => {
+    const marked: ExplorerData = {
+      ...data,
+      explanations: {
+        ...(data.explanations ?? { notice: '', items: [] }),
+        items: (data.explanations?.items ?? []).map((item) =>
+          item.kind === 'wiki-page' && item.subject === 'architecture'
+            ? { ...item, stale: 'changed' as const, changedSources: [] }
+            : item,
+        ),
+      },
+    };
+    const tree = pageView(inLanguage(createLookup(marked), 'ja'), {
+      page: 'wiki',
+      id: 'architecture',
+    });
+    expect(textOf(tree)).not.toContain('出典がその後変わっています');
+  });
 });

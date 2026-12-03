@@ -1173,10 +1173,11 @@ func Staleness(explanation *Explanation, graph *core.Graph) string {
 	return why
 }
 
-// ChangedSources are the documents an explanation was written from whose lines changed, can no
+// ChangedSources are the documents whose lines an explanation cites and that changed, can no
 // longer be read or are no longer in the index, each once in the order of its inputs: what a
 // reader is told changed when the explanation is stale (the seventh interviews). A document
-// whose lines are as they were is not one of them.
+// whose cited lines are as they were is not one of them, nor one it was given and does not cite
+// (the eighth interviews).
 func ChangedSources(explanation *Explanation, graph *core.Graph) []core.Locator {
 	cited := map[string]core.Locator{}
 	for _, sentence := range explanation.Sentences {
@@ -1191,6 +1192,11 @@ func ChangedSources(explanation *Explanation, graph *core.Graph) []core.Locator 
 		}
 	}
 	for _, input := range explanation.Inputs {
+		// What a reader reads rests on the lines it cites: a line given and not cited changes
+		// nothing it says (the eighth interviews).
+		if _, isCited := cited[input.EvidenceID]; !isCited {
+			continue
+		}
 		resolved := graph.Evidence(input.EvidenceID)
 		switch {
 		case resolved == nil:

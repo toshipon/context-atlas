@@ -608,10 +608,20 @@ func TestAnExplanationSaysWhichOfItsSourcesChanged(t *testing.T) {
 			t.Errorf("%s says %s changed after a full rebuild", key, sources)
 		}
 	}
+	// A line given and not cited changes nothing a reader reads (the eighth interviews).
 	p.write("docs/spec.md", strings.Replace(summarizeSpec, "`worker` が `orders` から受け取る。", "`worker` が `orders` から 2 件ずつ受け取る。", 1))
+	p.with(nil, "index")
+	// The overview was given the line and cites another.
+	if sources := changed()["wiki-page:overview"]; sources != "[]" {
+		t.Errorf("the overview says %s changed, though no line it cites did", sources)
+	}
+	p.write("docs/spec.md", strings.Replace(summarizeSpec, "`api` は注文をキュー `orders` に送る。", "`api` は注文をキュー `orders` に 1 件ずつ送る。", 1))
 	p.with(nil, "index")
 	stale := 0
 	for key, sources := range changed() {
+		if sources == "[]" {
+			continue
+		}
 		if sources != "" {
 			stale++
 			if sources != `[{"sourceId":"src:docs","path":"spec.md"}]` {
@@ -663,5 +673,52 @@ func TestWhatADecisionDecidesIsSummarizedOnlyWhenAsked(t *testing.T) {
 	}
 	if strings.HasSuffix(subjects["decision:adr-0001"], ":1") {
 		t.Errorf("the line rests on the decision, not on the title: %v", subjects)
+	}
+}
+
+// The Markdown of the wiki said its sources changed on 19 pages, naming none, also on a page that
+// cites no line that changed, and did not say how that differs from what `status --changes` calls
+// changed (the eighth interviews). A page says it only when lines it cites changed, names their
+// files, and the README says how it differs from status --changes.
+func TestTheWikiNamesTheSourcesThatChangedOnlyOnThePagesThatCiteThem(t *testing.T) {
+	p := summarizeProject(t, true)
+	p.with(nil, "index")
+	if code, data, _ := p.with(agent.NewFakeExplainer(), "summarize", "--provider", "fake"); code != 0 {
+		t.Fatalf("summarize: %v", data)
+	}
+	p.write("docs/spec.md", strings.Replace(summarizeSpec, "`api` は注文をキュー `orders` に送る。", "`api` は注文をキュー `orders` に 1 件ずつ送る。", 1))
+	p.with(nil, "index")
+	for _, lang := range []string{"ja", "en"} {
+		out := "wiki-" + lang
+		if code, data, _ := p.with(nil, "export", "--format", "wiki", "--out", out, "--lang", lang); code != 0 {
+			t.Fatalf("export: %v", data)
+		}
+		note := map[string]string{"ja": "出典がその後変わっています", "en": "Stale:"}[lang]
+		entries, err := os.ReadDir(filepath.Join(p.directory, out))
+		if err != nil {
+			t.Fatal(err)
+		}
+		stale := 0
+		for _, entry := range entries {
+			if entry.Name() == "README.md" {
+				continue
+			}
+			text := p.read(out + "/" + entry.Name())
+			for _, line := range strings.Split(text, "\n") {
+				if !strings.Contains(line, note) {
+					continue
+				}
+				stale++
+				if !strings.Contains(line, "spec.md") || !strings.Contains(text, "`spec.md:") {
+					t.Errorf("%s %s: %q", lang, entry.Name(), line)
+				}
+			}
+		}
+		if stale == 0 {
+			t.Errorf("%s: no page says that spec.md changed", lang)
+		}
+		if readme := p.read(out + "/README.md"); !strings.Contains(readme, "status --changes") {
+			t.Errorf("%s: the README does not say how it differs from status --changes:\n%s", lang, readme)
+		}
 	}
 }
