@@ -247,7 +247,7 @@ func (a *asker) askTelling(question string, history []agent.Turn, written func(s
 		// where it starts (the eighth interviews): the model is handed it when the start may be
 		// named to it.
 		if failure == nil && query.AsksImpact(question) {
-			if change := query.ChangeImpactOf(a.opened.index, graph, found, testTextOf(a.project, graph, nil)); change != nil {
+			if change := query.ChangeImpactOf(a.opened.index, graph, found, readableText(a.project, graph, nil)); change != nil {
 				out.change, out.start = change, startLine(graph, change)
 				if fact := changeFact(change, func(id string) bool {
 					entity := graph.Entity(id)

@@ -165,7 +165,7 @@ var agentTools = []agentTool{
 				MaxSeeds: numberOf(arguments, "maxSeeds"),
 				Limits:   objectOf(arguments, "limits"),
 				Words:    wordsForAgents(p, opened),
-				TestText: testTextOf(p, opened.graph, p.agentAccess),
+				TestText: readableText(p, opened.graph, p.agentAccess),
 			}
 			found, failure := query.GroundContext(opened.index, opened.graph, request)
 			if failure != nil {
