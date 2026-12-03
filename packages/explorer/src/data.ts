@@ -487,7 +487,7 @@ export interface WikiEnvironmentsJson {
         readonly claims: readonly string[];
         /**
          * Of an environment that calls the module and passes it nothing: the default of the
-         * module's declaration applies, which `claims` say (ADR 0184).
+         * module's declaration applies, which `claims` say (ADR 0183).
          */
         readonly fromModule?: true;
       }[];
@@ -655,7 +655,7 @@ export interface AuditJson {
   };
   /**
    * The comments next to a flag that say it is on where its value is false, or the other way: to
-   * be checked (ADR 0181). `from` is what the comment says, `to` the value. Absent when none is.
+   * be checked (ADR 0183). `from` is what the comment says, `to` the value. Absent when none is.
    */
   readonly atOdds?: readonly StaleReasonJson[];
   readonly items: readonly AuditItemJson[];

@@ -309,7 +309,7 @@ func answer(tool agentTool, directory string, io IO, given jsonx.Object, among *
 	// An argument the tool refuses, or a record an argument names that is not there, is an error
 	// of the parameters (-32602), said in the language of the run, the failure in its data.
 	// The message is the server's own words, the same whatever was sent; what was sent, and what
-	// was wrong with it, is in the data (ADR 0181).
+	// was wrong with it, is in the data (ADR 0183).
 	refusedArgument := func(failure *core.Failure, issues []schema.Issue) mcp.Result {
 		said, detail := refusedArgumentWords[failure.Code == "invalid_arguments"], failure.Message
 		if lang == "ja" {

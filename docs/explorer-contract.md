@@ -274,7 +274,7 @@ and otherwise a note that `atlas serve` answers questions (ADR 0048).
 
 ### `language`: the language of a server
 
-Present only in a page `atlas serve --lang ja|en` serves (ADR 0181): the language the page opens
+Present only in a page `atlas serve --lang ja|en` serves (ADR 0183): the language the page opens
 in when its address (`?lang=`) and the viewer's switch name none; the server also says it in
 `<html lang>`. Without `--lang` it is absent and the page follows the browser.
 
@@ -313,7 +313,7 @@ own project only. The bar lists `list` as links, the one named `current` marked;
 of a project, which its path holds, and `title`, present when the project was registered with
 `--name`, is what the link says (ADR 0083, decision 11); `described`, present when a project
 registered without `--name` has a record of type project, is the name its documents give it,
-the title of the link, which says the ID: two projects may share that name (ADR 0181). The bar
+the title of the link, which says the ID: two projects may share that name (ADR 0183). The bar
 and the card of the map of the wiki say `title`, else that name, else the ID, the name its
 documents give standing under the card's heading when it differs. `cards` are the
 five counts of the cards (ADR 0077) as the command line works them out (`query.CardsOf`, the same
@@ -372,7 +372,7 @@ evidence record it was written from changed since (`changed`), when it is not `a
 which the page names next to the note that the sources changed. A document whose lines are as
 they were is not one of them, also after a full rebuild of the index, nor one given to the model
 and not cited; a page of the wiki whose `changedSources` is empty says nothing of it, as its
-Markdown does (ADR 0181). The page shows an explanation in
+Markdown does (ADR 0183). The page shows an explanation in
 its own language when there is one and otherwise in the other, saying so; it marks every
 sentence as an inference and links its citations. The document holds no content hash.
 
@@ -484,7 +484,7 @@ steps are messages between `participants` (`from` and `to` are their places), el
 `procedures` are the flows of operations. Every box, arrow and step names the records and evidence
 it rests on. A box has `contradicted: true` when the sources contradict the record it stands for or
 a part of it (a claim or a relationship of status `conflict`, `core.Graph.Contradicted`); the page,
-the Mermaid of the wiki and draw.io mark it by that (ADR 0181). A `detail` equal to `component` is
+the Mermaid of the wiki and draw.io mark it by that (ADR 0183). A `detail` equal to `component` is
 the family of the component, which a page says in its own words.
 
 Since ADR 0040, `architecture` is what a reader is shown: 15 boxes at most outside the supporting
@@ -551,7 +551,7 @@ value that changed while the comment did not), `setting`, `from` (the value it w
 value now), said beside that reason on the page of a setting, in the comparison of environments and on page 6 of
 the wiki, and listed with `atOdds` in the section of `#/gaps` of reasons that may be out of date), `atOdds`
 when a comment next to a flag reads as the other of its value (`claimId` of the comment, `setting`, `from` what
-the comment reads as, `to` the value; to be checked, ADR 0181) and `items`, each a conflict, proposal or unknown
+the comment reads as, `to` the value; to be checked, ADR 0183) and `items`, each a conflict, proposal or unknown
 (`kind`) by `recordId`, with `decisions` (decision entities of status `confirmed_decision` among what it is about
 and what one relationship connects to it; of a decision record, only what it names), `openIssues` (issue entities among the same whose recorded state
 is not closed), `evidence` (the IDs it cites) and, of an unknown, `fillable` (false when it is

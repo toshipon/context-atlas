@@ -190,7 +190,7 @@ func TestWhatAnAgentSendsComesBackAsData(t *testing.T) {
 	}
 
 	// A call that names what is not there is refused with the same words whatever it sent, and
-	// what it sent comes back in the data of the error only (ADR 0181).
+	// what it sent comes back in the data of the error only (ADR 0183).
 	refusal := func(tool, id string) jsonx.Object {
 		return s.request("tools/call", jsonx.Object{{Key: "name", Value: tool}, {Key: "arguments", Value: jsonx.Object{{Key: "entityId", Value: id}}}})
 	}
