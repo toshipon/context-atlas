@@ -159,9 +159,12 @@ Status: **enforced** means code and tests exist now. **planned (n)** names the o
   `sensitive` (a parameter `NoEcho`) is what keeps its value out of an index; a line with such a
   word is kept out of every quote and of what a model is sent, and so is a line that holds the word
   and no secret (ADR 0099, decision 5).
-- Free text that gives a secret without a word of `pipeline.SecretWords` before it, or right after
-  the word with a value of letters alone ("password hunter-shaped"), does not read as a secret and
-  is stored (ADR 0099, decision 6). Free text that holds the word and a value after "is" and gives
+- Free text that gives a secret of no known form with no word of a login on its line (password, pw,
+  pass, passphrase, login, user, id, key, token, secret, パスワード, 暗証, 合言葉 and the others of ADR
+  0099, decision 8), or a value of letters alone after a weak one ("key abcdefghij"), or a value on
+  the line after its word, does not read as a secret and is stored (ADR 0099, decisions 6 and 8).
+  `doctor` names such forms by example and the number of rules it looked with; it never says that no
+  secret is there. Free text that holds the word and a value after "is" and gives
   no secret ("DbPassword is declared with Type String") is withheld from the index. A line that reads as an instruction to a model is not sent by `ask` and
   `summarize` (ADR 0109, decision 6), by a short list of phrases: one put another way is sent, in
   the block of data.
