@@ -112,10 +112,11 @@ func wholeDocuments(p *project) []any {
 }
 
 // readWholeInstead is what a context is when reading the indexed sources whole costs less
-// (ADR 0085): what it comes to, and the documents to read, with what each costs; the records
-// are left out unless --full asks for them. Nil when the context costs less, or that is not
-// known.
-func readWholeInstead(p *project, graph *core.Graph, ja bool, found *query.GroundedContext, summary query.ContextSummary) (jsonx.Object, []string) {
+// (ADR 0085): in JSON, what it comes to and the documents to read, with what each costs, the
+// records left out unless --full asks for them; as text, the context with its lists, as a reader
+// still wants them (the eighth interviews), then the documents to read instead. Nil when the
+// context costs less, or that is not known.
+func readWholeInstead(p *project, graph *core.Graph, words recordWords, found *query.GroundedContext, summary query.ContextSummary) (jsonx.Object, []string) {
 	tokens, known := sourceTokensOf(p)
 	documents := wholeDocuments(p)
 	if !known || tokens >= found.Usage.EstimatedTokens || documents == nil {
@@ -129,7 +130,7 @@ func readWholeInstead(p *project, graph *core.Graph, ja bool, found *query.Groun
 		}},
 		{Key: "leftOut", Value: jsonx.Object{{Key: "estimatedTokens", Value: found.Usage.EstimatedTokens}, {Key: "askWith", Value: "--full"}}},
 	}
-	lines := append([]string{"Question: " + found.Question}, summaryLines(p, graph, ja, found, summary)...)
+	lines := summarizeContext(p, graph, words, found, summary)
 	lines = append(lines, "Documents to read instead ("+number(len(documents))+"):")
 	for _, document := range documents {
 		object := document.(jsonx.Object)
@@ -138,7 +139,7 @@ func readWholeInstead(p *project, graph *core.Graph, ja bool, found *query.Groun
 		cost, _ := object.Get("estimatedTokens")
 		lines = append(lines, "  "+source.(string)+" "+path.(string)+"  (about "+number(cost.(int))+" tokens)")
 	}
-	return data, append(lines, "The records are left out (about "+number(found.Usage.EstimatedTokens)+" tokens). Run again with --full for them.")
+	return data, lines
 }
 
 // sourcesJSON says what the indexed sources cost to read whole, and whether that is less than
@@ -188,13 +189,13 @@ func summaryLines(p *project, graph *core.Graph, ja bool, found *query.GroundedC
 	case summary.Change != nil:
 		// A question that asks what a change breaks: what depends on it (ADR 0151).
 		change := summary.Change
+		// How the start was chosen, first (the eighth interviews).
+		lines = append(lines, startLine(graph, change))
 		lines = append(lines, "Direct answer: changing "+change.TargetName+" affects "+number(change.Code)+" of code, "+number(change.Tests)+" tests and "+number(change.Documents)+" documents (atlas impact "+change.TargetID+" lists them)")
 		if len(change.FirstCode) > 0 {
 			lines = append(lines, "  Code, nearest first: "+strings.Join(change.FirstCode, ", "))
 		}
-		if len(change.FirstTests) > 0 {
-			lines = append(lines, "  Tests, nearest first: "+strings.Join(change.FirstTests, ", "))
-		}
+		lines = append(lines, firstTestsLine(change)...)
 		if !change.Complete {
 			lines = append(lines, "  Not complete: the counts are a lower bound (atlas impact says why)")
 		}
@@ -242,6 +243,38 @@ func summaryLines(p *project, graph *core.Graph, ja bool, found *query.GroundedC
 		lines = append(lines, "Reading the indexed sources whole costs about "+number(tokens)+" tokens, less than this context ("+number(found.Usage.EstimatedTokens)+"): read them instead.")
 	}
 	return lines
+}
+
+// firstTestsLine names the tests to look at first, and how they were chosen (the eighth
+// interviews).
+func firstTestsLine(change *query.ChangeImpact) []string {
+	switch {
+	case len(change.FirstTests) == 0:
+		return nil
+	case change.FirstTestsBy == query.TestsByText:
+		lines := []string{"  Tests that name it in their text: " + strings.Join(change.FirstTests[:change.FirstTestsInText], ", ")}
+		if rest := change.FirstTests[change.FirstTestsInText:]; len(rest) > 0 {
+			lines = append(lines, "  Tests chosen by the closeness of their names: "+strings.Join(rest, ", "))
+		}
+		return lines
+	case change.FirstTestsBy == query.TestsByNames:
+		return []string{"  Tests chosen by the closeness of their names: " + strings.Join(change.FirstTests, ", ")}
+	}
+	return []string{"  Tests, nearest first: " + strings.Join(change.FirstTests, ", ")}
+}
+
+// startLine says where a change starts and how that was chosen.
+func startLine(graph *core.Graph, change *query.ChangeImpact) string {
+	why := map[string]string{
+		query.StartNamed: "named in the question",
+		query.StartKind:  "a resource of the kind the question names",
+		query.StartValue: "a value whose name holds every word of the question",
+		query.StartFound: "the first record search found whose name holds every word of the question",
+	}[change.Start]
+	if change.Start == query.StartConstant {
+		why = "the file that declares the constant " + change.Constant + ", whose name holds every word of the question"
+	}
+	return "Start: " + impactLabel(graph, change.TargetID) + " (" + why + ")"
 }
 
 // What a summary says when a question asks what a change breaks and nothing it names was found

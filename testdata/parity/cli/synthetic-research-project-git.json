@@ -285,7 +285,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "Question: sample size\nDirect answer: no (nothing confirmed about it)\nConflicts about it: none\nWhat refers to it: nothing recorded\nReading the indexed sources whole costs about 461 tokens, less than this context (1275): read them instead.\nDocuments to read instead (8):\n  src:project .git/commit/6fecf1a91c1200a7e0b1501f1a86f4529b303a1e  (about 0 tokens)\n  src:project .git/commit/9030648660df5711c8a029373c3bd40324d55aa3  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 116 tokens)\n  src:project analysis/plan.md  (about 52 tokens)\n  src:project data/README.md  (about 46 tokens)\n  src:project notes/2026-05-12-lab-meeting.md  (about 72 tokens)\n  src:project protocol.md  (about 171 tokens)\nThe records are left out (about 1275 tokens). Run again with --full for them.\n",
+  "stdout": "Question: sample size\nDirect answer: no (nothing confirmed about it)\nConflicts about it: none\nWhat refers to it: nothing recorded\nReading the indexed sources whole costs about 461 tokens, less than this context (1275): read them instead.\nSeeds: section:src:project/protocol.md:1.3 (search)\nEntities (2):\n  section:src:project/protocol.md:1.3  Sample size  [confirmed_fact]\n  section:src:project/protocol.md:1  Protocol  [confirmed_fact]\nRelationships (4):\n  section:src:project/protocol.md:1.3 -part_of-> section:src:project/protocol.md:1  [confirmed_fact]\n  section:src:project/protocol.md:1.1 -part_of-> section:src:project/protocol.md:1  [confirmed_fact]\n  section:src:project/protocol.md:1.2 -part_of-> section:src:project/protocol.md:1  [confirmed_fact]\n  section:src:project/protocol.md:1.4 -part_of-> section:src:project/protocol.md:1  [confirmed_fact]\nClaims (0):\nGaps (0):\nFor reference, further than one step from the question (3 entities, 0 gaps):\n  section:src:project/protocol.md:1.1  Hypothesis  [confirmed_fact]\n  section:src:project/protocol.md:1.2  Design  [confirmed_fact]\n  section:src:project/protocol.md:1.4  Ethics  [confirmed_fact]\nComplete for the reachable neighbourhood.\nAbout 1275 tokens. Use --json for evidence locators and the answering rules.\nDocuments to read instead (8):\n  src:project .git/commit/6fecf1a91c1200a7e0b1501f1a86f4529b303a1e  (about 0 tokens)\n  src:project .git/commit/9030648660df5711c8a029373c3bd40324d55aa3  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 116 tokens)\n  src:project analysis/plan.md  (about 52 tokens)\n  src:project data/README.md  (about 46 tokens)\n  src:project notes/2026-05-12-lab-meeting.md  (about 72 tokens)\n  src:project protocol.md  (about 171 tokens)\n",
   "stderr": ""
  },
  {
@@ -331,7 +331,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "Question: why was recruitment stopped\nValue (fact): no (nothing confirmed about it)\nReason: no (no reason is recorded)\nConflicts about it: none\nWhat refers to it: nothing recorded\nReading the indexed sources whole costs about 461 tokens, less than this context (853): read them instead.\nDocuments to read instead (8):\n  src:project .git/commit/6fecf1a91c1200a7e0b1501f1a86f4529b303a1e  (about 0 tokens)\n  src:project .git/commit/9030648660df5711c8a029373c3bd40324d55aa3  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 116 tokens)\n  src:project analysis/plan.md  (about 52 tokens)\n  src:project data/README.md  (about 46 tokens)\n  src:project notes/2026-05-12-lab-meeting.md  (about 72 tokens)\n  src:project protocol.md  (about 171 tokens)\nThe records are left out (about 853 tokens). Run again with --full for them.\n",
+  "stdout": "Question: why was recruitment stopped\nValue (fact): no (nothing confirmed about it)\nReason: no (no reason is recorded)\nConflicts about it: none\nWhat refers to it: nothing recorded\nReading the indexed sources whole costs about 461 tokens, less than this context (853): read them instead.\nSeeds: section:src:project/notes/2026-05-12-lab-meeting.md:1.1 (search)\nEntities (2):\n  section:src:project/notes/2026-05-12-lab-meeting.md:1.1  Recruitment  [confirmed_fact]\n  section:src:project/notes/2026-05-12-lab-meeting.md:1  Lab meeting, 12 May 2026  [confirmed_fact]\nRelationships (2):\n  section:src:project/notes/2026-05-12-lab-meeting.md:1.1 -part_of-> section:src:project/notes/2026-05-12-lab-meeting.md:1  [confirmed_fact]\n  section:src:project/notes/2026-05-12-lab-meeting.md:1.2 -part_of-> section:src:project/notes/2026-05-12-lab-meeting.md:1  [confirmed_fact]\nClaims (0):\nGaps (0):\nFor reference, further than one step from the question (1 entities, 0 gaps):\n  section:src:project/notes/2026-05-12-lab-meeting.md:1.2  Measures  [confirmed_fact]\nComplete for the reachable neighbourhood.\nAbout 853 tokens. Use --json for evidence locators and the answering rules.\nDocuments to read instead (8):\n  src:project .git/commit/6fecf1a91c1200a7e0b1501f1a86f4529b303a1e  (about 0 tokens)\n  src:project .git/commit/9030648660df5711c8a029373c3bd40324d55aa3  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 116 tokens)\n  src:project analysis/plan.md  (about 52 tokens)\n  src:project data/README.md  (about 46 tokens)\n  src:project notes/2026-05-12-lab-meeting.md  (about 72 tokens)\n  src:project protocol.md  (about 171 tokens)\n",
   "stderr": ""
  },
  {
@@ -377,7 +377,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "Question: H1\nDirect answer: no (nothing confirmed about it)\nConflicts about it: none\nWhat refers to it: file:README.md\nReading the indexed sources whole costs about 461 tokens, less than this context (2912): read them instead.\nDocuments to read instead (8):\n  src:project .git/commit/6fecf1a91c1200a7e0b1501f1a86f4529b303a1e  (about 0 tokens)\n  src:project .git/commit/9030648660df5711c8a029373c3bd40324d55aa3  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 116 tokens)\n  src:project analysis/plan.md  (about 52 tokens)\n  src:project data/README.md  (about 46 tokens)\n  src:project notes/2026-05-12-lab-meeting.md  (about 72 tokens)\n  src:project protocol.md  (about 171 tokens)\nThe records are left out (about 2912 tokens). Run again with --full for them.\n",
+  "stdout": "Question: H1\nDirect answer: no (nothing confirmed about it)\nConflicts about it: none\nWhat refers to it: file:README.md\nReading the indexed sources whole costs about 461 tokens, less than this context (2912): read them instead.\nSeeds: dir:analysis (search), file:analysis/plan.md (search), file:protocol.md (search)\nEntities (5):\n  dir:analysis  analysis  [confirmed_fact]\n  file:analysis/plan.md  analysis/plan.md  [confirmed_fact]\n  file:protocol.md  protocol.md  [confirmed_fact]\n  dir:.  .  [confirmed_fact]\n  file:README.md  README.md  [confirmed_fact]\nRelationships (11):\n  file:analysis/plan.md -part_of-> dir:analysis  [confirmed_fact]\n  dir:analysis -part_of-> dir:.  [confirmed_fact]\n  file:protocol.md -part_of-> dir:.  [confirmed_fact]\n  file:README.md -part_of-> dir:.  [confirmed_fact]\n  file:README.md -references-> file:analysis/plan.md  [confirmed_fact]\n  file:README.md -references-> file:protocol.md  [confirmed_fact]\n  file:NOTES.md -part_of-> dir:.  [confirmed_fact]\n  dir:data -part_of-> dir:.  [confirmed_fact]\n  dir:notes -part_of-> dir:.  [confirmed_fact]\n  file:README.md -references-> file:data/README.md  [confirmed_fact]\n  file:data/README.md -part_of-> dir:data  [confirmed_fact]\nClaims (1):\n  claim:dir:data/role [confirmed_fact] Its README says: Recall scores for 96 participants, 48 per group.\nGaps (0):\nFor reference, further than one step from the question (4 entities, 0 gaps):\n  file:NOTES.md  NOTES.md  [confirmed_fact]\n  dir:data  data  [confirmed_fact]\n  dir:notes  notes  [confirmed_fact]\n  file:data/README.md  data/README.md  [confirmed_fact]\nPartial: cut by maxDepth. Next: file:notes/2026-05-12-lab-meeting.md\nAbout 2912 tokens. Use --json for evidence locators and the answering rules.\nDocuments to read instead (8):\n  src:project .git/commit/6fecf1a91c1200a7e0b1501f1a86f4529b303a1e  (about 0 tokens)\n  src:project .git/commit/9030648660df5711c8a029373c3bd40324d55aa3  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 116 tokens)\n  src:project analysis/plan.md  (about 52 tokens)\n  src:project data/README.md  (about 46 tokens)\n  src:project notes/2026-05-12-lab-meeting.md  (about 72 tokens)\n  src:project protocol.md  (about 171 tokens)\n",
   "stderr": ""
  },
  {
@@ -423,7 +423,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "Question: primary analysis\nDirect answer: no (nothing confirmed about it)\nConflicts about it: none\nWhat refers to it: nothing recorded\nReading the indexed sources whole costs about 461 tokens, less than this context (2484): read them instead.\nDocuments to read instead (8):\n  src:project .git/commit/6fecf1a91c1200a7e0b1501f1a86f4529b303a1e  (about 0 tokens)\n  src:project .git/commit/9030648660df5711c8a029373c3bd40324d55aa3  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 116 tokens)\n  src:project analysis/plan.md  (about 52 tokens)\n  src:project data/README.md  (about 46 tokens)\n  src:project notes/2026-05-12-lab-meeting.md  (about 72 tokens)\n  src:project protocol.md  (about 171 tokens)\nThe records are left out (about 2484 tokens). Run again with --full for them.\n",
+  "stdout": "Question: primary analysis\nDirect answer: no (nothing confirmed about it)\nConflicts about it: none\nWhat refers to it: nothing recorded\nReading the indexed sources whole costs about 461 tokens, less than this context (2484): read them instead.\nSeeds: section:src:project/analysis/plan.md:1.1 (search), file:analysis/plan.md (search)\nEntities (5):\n  section:src:project/analysis/plan.md:1.1  A1 Primary analysis  [confirmed_fact]\n  file:analysis/plan.md  analysis/plan.md  [confirmed_fact]\n  section:src:project/analysis/plan.md:1  Analysis plan  [confirmed_fact]\n  file:README.md  README.md  [confirmed_fact]\n  dir:analysis  analysis  [confirmed_fact]\nRelationships (8):\n  section:src:project/analysis/plan.md:1.1 -part_of-> section:src:project/analysis/plan.md:1  [confirmed_fact]\n  file:README.md -references-> file:analysis/plan.md  [confirmed_fact]\n  file:analysis/plan.md -part_of-> dir:analysis  [confirmed_fact]\n  dir:analysis -part_of-> dir:.  [confirmed_fact]\n  file:README.md -part_of-> dir:.  [confirmed_fact]\n  file:README.md -references-> file:data/README.md  [confirmed_fact]\n  file:README.md -references-> file:protocol.md  [confirmed_fact]\n  file:protocol.md -part_of-> dir:.  [confirmed_fact]\nClaims (0):\nGaps (0):\nFor reference, further than one step from the question (3 entities, 0 gaps):\n  dir:.  .  [confirmed_fact]\n  file:data/README.md  data/README.md  [confirmed_fact]\n  file:protocol.md  protocol.md  [confirmed_fact]\nPartial: cut by maxDepth. Next: file:NOTES.md, dir:data, dir:notes\nAbout 2484 tokens. Use --json for evidence locators and the answering rules.\nDocuments to read instead (8):\n  src:project .git/commit/6fecf1a91c1200a7e0b1501f1a86f4529b303a1e  (about 0 tokens)\n  src:project .git/commit/9030648660df5711c8a029373c3bd40324d55aa3  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 116 tokens)\n  src:project analysis/plan.md  (about 52 tokens)\n  src:project data/README.md  (about 46 tokens)\n  src:project notes/2026-05-12-lab-meeting.md  (about 72 tokens)\n  src:project protocol.md  (about 171 tokens)\n",
   "stderr": ""
  },
  {
@@ -926,7 +926,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "Question: zzzz-nothing-matches-this\nDirect answer: no (nothing confirmed about it)\nConflicts about it: none\nWhat refers to it: nothing recorded\nReading the indexed sources whole costs about 461 tokens, less than this context (3209): read them instead.\nDocuments to read instead (8):\n  src:project .git/commit/6fecf1a91c1200a7e0b1501f1a86f4529b303a1e  (about 0 tokens)\n  src:project .git/commit/9030648660df5711c8a029373c3bd40324d55aa3  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 116 tokens)\n  src:project analysis/plan.md  (about 52 tokens)\n  src:project data/README.md  (about 46 tokens)\n  src:project notes/2026-05-12-lab-meeting.md  (about 72 tokens)\n  src:project protocol.md  (about 171 tokens)\nThe records are left out (about 3209 tokens). Run again with --full for them.\n",
+  "stdout": "Question: zzzz-nothing-matches-this\nDirect answer: no (nothing confirmed about it)\nConflicts about it: none\nWhat refers to it: nothing recorded\nReading the indexed sources whole costs about 461 tokens, less than this context (3209): read them instead.\nSeeds: dir:. (search), file:NOTES.md (search)\nEntities (7):\n  dir:.  .  [confirmed_fact]\n  file:NOTES.md  NOTES.md  [confirmed_fact]\n  dir:analysis  analysis  [confirmed_fact]\n  file:README.md  README.md  [confirmed_fact]\n  file:protocol.md  protocol.md  [confirmed_fact]\n  dir:data  data  [confirmed_fact]\n  dir:notes  notes  [confirmed_fact]\nRelationships (12):\n  file:NOTES.md -part_of-> dir:.  [confirmed_fact]\n  dir:analysis -part_of-> dir:.  [confirmed_fact]\n  file:README.md -part_of-> dir:.  [confirmed_fact]\n  file:README.md -references-> file:protocol.md  [confirmed_fact]\n  file:protocol.md -part_of-> dir:.  [confirmed_fact]\n  dir:data -part_of-> dir:.  [confirmed_fact]\n  dir:notes -part_of-> dir:.  [confirmed_fact]\n  file:README.md -references-> file:analysis/plan.md  [confirmed_fact]\n  file:analysis/plan.md -part_of-> dir:analysis  [confirmed_fact]\n  file:README.md -references-> file:data/README.md  [confirmed_fact]\n  file:data/README.md -part_of-> dir:data  [confirmed_fact]\n  file:notes/2026-05-12-lab-meeting.md -part_of-> dir:notes  [confirmed_fact]\nClaims (1):\n  claim:dir:data/role [confirmed_fact] Its README says: Recall scores for 96 participants, 48 per group.\nGaps (0):\nFor reference, further than one step from the question (3 entities, 0 gaps):\n  file:analysis/plan.md  analysis/plan.md  [confirmed_fact]\n  file:data/README.md  data/README.md  [confirmed_fact]\n  file:notes/2026-05-12-lab-meeting.md  notes/2026-05-12-lab-meeting.md  [confirmed_fact]\nComplete for the reachable neighbourhood.\nAbout 3209 tokens. Use --json for evidence locators and the answering rules.\nDocuments to read instead (8):\n  src:project .git/commit/6fecf1a91c1200a7e0b1501f1a86f4529b303a1e  (about 0 tokens)\n  src:project .git/commit/9030648660df5711c8a029373c3bd40324d55aa3  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 116 tokens)\n  src:project analysis/plan.md  (about 52 tokens)\n  src:project data/README.md  (about 46 tokens)\n  src:project notes/2026-05-12-lab-meeting.md  (about 72 tokens)\n  src:project protocol.md  (about 171 tokens)\n",
   "stderr": ""
  },
  {
@@ -950,7 +950,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"dir:.\",\n    \"type\": \"code:directory\",\n    \"name\": \".\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 9,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": [\n      \"dir:analysis\",\n      \"dir:data\",\n      \"dir:notes\",\n      \"file:NOTES.md\",\n      \"file:README.md\",\n      \"file:protocol.md\",\n      \"file:analysis/plan.md\",\n      \"file:data/README.md\",\n      \"file:notes/2026-05-12-lab-meeting.md\"\n    ]\n  },\n  \"conflicts\": [],\n  \"dependents\": [\n    {\n      \"id\": \"dir:analysis\",\n      \"type\": \"code:directory\",\n      \"name\": \"analysis\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:12/dir:analysis/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"dir:data\",\n      \"type\": \"code:directory\",\n      \"name\": \"data\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:8/dir:data/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"dir:notes\",\n      \"type\": \"code:directory\",\n      \"name\": \"notes\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:9/dir:notes/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:NOTES.md\",\n      \"type\": \"code:file\",\n      \"name\": \"NOTES.md\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:13/file:NOTES.md/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:README.md\",\n      \"type\": \"code:file\",\n      \"name\": \"README.md\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:14/file:README.md/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:protocol.md\",\n      \"type\": \"code:file\",\n      \"name\": \"protocol.md\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:16/file:protocol.md/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:analysis/plan.md\",\n      \"type\": \"code:file\",\n      \"name\": \"analysis/plan.md\",\n      \"distance\": 2,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:21/file:analysis/plan.md/part_of/dir:analysis\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:analysis\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:data/README.md\",\n      \"type\": \"code:file\",\n      \"name\": \"data/README.md\",\n      \"distance\": 2,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:19/file:data/README.md/part_of/dir:data\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:data\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:notes/2026-05-12-lab-meeting.md\",\n      \"type\": \"code:file\",\n      \"name\": \"notes/2026-05-12-lab-meeting.md\",\n      \"distance\": 2,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:36/file:notes/2026-05-12-lab-meeting.md/part_of/dir:notes\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:notes\"\n        }\n      ]\n    }\n  ],\n  \"gaps\": [\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:NOTES.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:README.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:protocol.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:analysis/plan.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:data/README.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\"\n    }\n  ],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": false,\n  \"incomplete\": [\n    {\n      \"reason\": \"gap\",\n      \"detail\": \"claim:file:NOTES.md/imports-not-analysed, claim:file:README.md/imports-not-analysed, claim:file:protocol.md/imports-not-analysed, claim:file:analysis/plan.md/imports-not-analysed, claim:file:data/README.md/imports-not-analysed, claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\",\n      \"resolve\": \"atlas inspect <id> on each, and record what is unknown or disputed in the sources\"\n    }\n  ]\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"dir:.\",\n    \"type\": \"code:directory\",\n    \"name\": \".\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 9,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": [\n      \"dir:analysis\",\n      \"dir:data\",\n      \"dir:notes\",\n      \"file:NOTES.md\",\n      \"file:README.md\",\n      \"file:protocol.md\",\n      \"file:analysis/plan.md\",\n      \"file:data/README.md\",\n      \"file:notes/2026-05-12-lab-meeting.md\"\n    ]\n  },\n  \"conflicts\": [],\n  \"dependents\": [\n    {\n      \"id\": \"dir:analysis\",\n      \"type\": \"code:directory\",\n      \"name\": \"analysis\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:12/dir:analysis/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"dir:data\",\n      \"type\": \"code:directory\",\n      \"name\": \"data\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:8/dir:data/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"dir:notes\",\n      \"type\": \"code:directory\",\n      \"name\": \"notes\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:9/dir:notes/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:NOTES.md\",\n      \"type\": \"code:file\",\n      \"name\": \"NOTES.md\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:13/file:NOTES.md/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:README.md\",\n      \"type\": \"code:file\",\n      \"name\": \"README.md\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:14/file:README.md/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:protocol.md\",\n      \"type\": \"code:file\",\n      \"name\": \"protocol.md\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:16/file:protocol.md/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:analysis/plan.md\",\n      \"type\": \"code:file\",\n      \"name\": \"analysis/plan.md\",\n      \"distance\": 2,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:21/file:analysis/plan.md/part_of/dir:analysis\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:analysis\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:data/README.md\",\n      \"type\": \"code:file\",\n      \"name\": \"data/README.md\",\n      \"distance\": 2,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:19/file:data/README.md/part_of/dir:data\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:data\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:notes/2026-05-12-lab-meeting.md\",\n      \"type\": \"code:file\",\n      \"name\": \"notes/2026-05-12-lab-meeting.md\",\n      \"distance\": 2,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:36/file:notes/2026-05-12-lab-meeting.md/part_of/dir:notes\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:notes\"\n        }\n      ]\n    }\n  ],\n  \"gaps\": [\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:NOTES.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:README.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:protocol.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:analysis/plan.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:data/README.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\"\n    }\n  ],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": false,\n  \"incomplete\": [\n    {\n      \"reason\": \"gap\",\n      \"detail\": \"claim:file:NOTES.md/imports-not-analysed, claim:file:README.md/imports-not-analysed, claim:file:protocol.md/imports-not-analysed, claim:file:analysis/plan.md/imports-not-analysed, claim:file:data/README.md/imports-not-analysed, claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\",\n      \"resolve\": \"atlas inspect <id> on each, and record what is unknown or disputed in the sources\"\n    }\n  ],\n  \"bearing\": {\n    \"decisions\": [],\n    \"tickets\": [],\n    \"proposals\": [],\n    \"conflicts\": []\n  }\n}\n",
   "stderr": ""
  },
  {
@@ -996,7 +996,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"dir:analysis\",\n    \"type\": \"code:directory\",\n    \"name\": \"analysis\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 3,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": [\n      \"dir:.\",\n      \"file:analysis/plan.md\",\n      \"file:README.md\"\n    ]\n  },\n  \"conflicts\": [],\n  \"dependents\": [\n    {\n      \"id\": \"dir:.\",\n      \"type\": \"code:directory\",\n      \"name\": \".\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:12/dir:analysis/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:analysis/plan.md\",\n      \"type\": \"code:file\",\n      \"name\": \"analysis/plan.md\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:21/file:analysis/plan.md/part_of/dir:analysis\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:analysis\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:README.md\",\n      \"type\": \"code:file\",\n      \"name\": \"README.md\",\n      \"distance\": 2,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:14/file:README.md/references/file:analysis/plan.md\",\n          \"type\": \"references\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"file:analysis/plan.md\"\n        }\n      ]\n    }\n  ],\n  \"gaps\": [\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:analysis/plan.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:NOTES.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:README.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:protocol.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:data/README.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\"\n    }\n  ],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": false,\n  \"incomplete\": [\n    {\n      \"reason\": \"gap\",\n      \"detail\": \"claim:file:analysis/plan.md/imports-not-analysed, claim:file:NOTES.md/imports-not-analysed, claim:file:README.md/imports-not-analysed, claim:file:protocol.md/imports-not-analysed, claim:file:data/README.md/imports-not-analysed, claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\",\n      \"resolve\": \"atlas inspect <id> on each, and record what is unknown or disputed in the sources\"\n    }\n  ]\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"dir:analysis\",\n    \"type\": \"code:directory\",\n    \"name\": \"analysis\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 3,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": [\n      \"dir:.\",\n      \"file:analysis/plan.md\",\n      \"file:README.md\"\n    ]\n  },\n  \"conflicts\": [],\n  \"dependents\": [\n    {\n      \"id\": \"dir:.\",\n      \"type\": \"code:directory\",\n      \"name\": \".\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:12/dir:analysis/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:analysis/plan.md\",\n      \"type\": \"code:file\",\n      \"name\": \"analysis/plan.md\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:21/file:analysis/plan.md/part_of/dir:analysis\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:analysis\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:README.md\",\n      \"type\": \"code:file\",\n      \"name\": \"README.md\",\n      \"distance\": 2,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:14/file:README.md/references/file:analysis/plan.md\",\n          \"type\": \"references\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"file:analysis/plan.md\"\n        }\n      ]\n    }\n  ],\n  \"gaps\": [\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:analysis/plan.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:NOTES.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:README.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:protocol.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:data/README.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\"\n    }\n  ],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": false,\n  \"incomplete\": [\n    {\n      \"reason\": \"gap\",\n      \"detail\": \"claim:file:analysis/plan.md/imports-not-analysed, claim:file:NOTES.md/imports-not-analysed, claim:file:README.md/imports-not-analysed, claim:file:protocol.md/imports-not-analysed, claim:file:data/README.md/imports-not-analysed, claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\",\n      \"resolve\": \"atlas inspect <id> on each, and record what is unknown or disputed in the sources\"\n    }\n  ],\n  \"bearing\": {\n    \"decisions\": [],\n    \"tickets\": [],\n    \"proposals\": [],\n    \"conflicts\": []\n  }\n}\n",
   "stderr": ""
  },
  {
@@ -1042,7 +1042,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"dir:data\",\n    \"type\": \"code:directory\",\n    \"name\": \"data\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 3,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": [\n      \"dir:.\",\n      \"file:data/README.md\",\n      \"file:README.md\"\n    ]\n  },\n  \"conflicts\": [],\n  \"dependents\": [\n    {\n      \"id\": \"dir:.\",\n      \"type\": \"code:directory\",\n      \"name\": \".\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:8/dir:data/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:data/README.md\",\n      \"type\": \"code:file\",\n      \"name\": \"data/README.md\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:19/file:data/README.md/part_of/dir:data\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:data\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:README.md\",\n      \"type\": \"code:file\",\n      \"name\": \"README.md\",\n      \"distance\": 2,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:14/file:README.md/references/file:data/README.md\",\n          \"type\": \"references\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"file:data/README.md\"\n        }\n      ]\n    }\n  ],\n  \"gaps\": [\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:data/README.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:NOTES.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:README.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:protocol.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:analysis/plan.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\"\n    }\n  ],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": false,\n  \"incomplete\": [\n    {\n      \"reason\": \"gap\",\n      \"detail\": \"claim:file:data/README.md/imports-not-analysed, claim:file:NOTES.md/imports-not-analysed, claim:file:README.md/imports-not-analysed, claim:file:protocol.md/imports-not-analysed, claim:file:analysis/plan.md/imports-not-analysed, claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\",\n      \"resolve\": \"atlas inspect <id> on each, and record what is unknown or disputed in the sources\"\n    }\n  ]\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"dir:data\",\n    \"type\": \"code:directory\",\n    \"name\": \"data\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 3,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": [\n      \"dir:.\",\n      \"file:data/README.md\",\n      \"file:README.md\"\n    ]\n  },\n  \"conflicts\": [],\n  \"dependents\": [\n    {\n      \"id\": \"dir:.\",\n      \"type\": \"code:directory\",\n      \"name\": \".\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:8/dir:data/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:data/README.md\",\n      \"type\": \"code:file\",\n      \"name\": \"data/README.md\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:19/file:data/README.md/part_of/dir:data\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:data\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:README.md\",\n      \"type\": \"code:file\",\n      \"name\": \"README.md\",\n      \"distance\": 2,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:14/file:README.md/references/file:data/README.md\",\n          \"type\": \"references\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"file:data/README.md\"\n        }\n      ]\n    }\n  ],\n  \"gaps\": [\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:data/README.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:NOTES.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:README.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:protocol.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:analysis/plan.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\"\n    }\n  ],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": false,\n  \"incomplete\": [\n    {\n      \"reason\": \"gap\",\n      \"detail\": \"claim:file:data/README.md/imports-not-analysed, claim:file:NOTES.md/imports-not-analysed, claim:file:README.md/imports-not-analysed, claim:file:protocol.md/imports-not-analysed, claim:file:analysis/plan.md/imports-not-analysed, claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\",\n      \"resolve\": \"atlas inspect <id> on each, and record what is unknown or disputed in the sources\"\n    }\n  ],\n  \"bearing\": {\n    \"decisions\": [],\n    \"tickets\": [],\n    \"proposals\": [],\n    \"conflicts\": []\n  }\n}\n",
   "stderr": ""
  },
  {
@@ -1088,7 +1088,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"dir:notes\",\n    \"type\": \"code:directory\",\n    \"name\": \"notes\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 2,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": [\n      \"dir:.\",\n      \"file:notes/2026-05-12-lab-meeting.md\"\n    ]\n  },\n  \"conflicts\": [],\n  \"dependents\": [\n    {\n      \"id\": \"dir:.\",\n      \"type\": \"code:directory\",\n      \"name\": \".\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:9/dir:notes/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:notes/2026-05-12-lab-meeting.md\",\n      \"type\": \"code:file\",\n      \"name\": \"notes/2026-05-12-lab-meeting.md\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:36/file:notes/2026-05-12-lab-meeting.md/part_of/dir:notes\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:notes\"\n        }\n      ]\n    }\n  ],\n  \"gaps\": [\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:NOTES.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:README.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:protocol.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:analysis/plan.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:data/README.md/imports-not-analysed\"\n    }\n  ],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": false,\n  \"incomplete\": [\n    {\n      \"reason\": \"gap\",\n      \"detail\": \"claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed, claim:file:NOTES.md/imports-not-analysed, claim:file:README.md/imports-not-analysed, claim:file:protocol.md/imports-not-analysed, claim:file:analysis/plan.md/imports-not-analysed, claim:file:data/README.md/imports-not-analysed\",\n      \"resolve\": \"atlas inspect <id> on each, and record what is unknown or disputed in the sources\"\n    }\n  ]\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"dir:notes\",\n    \"type\": \"code:directory\",\n    \"name\": \"notes\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 2,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": [\n      \"dir:.\",\n      \"file:notes/2026-05-12-lab-meeting.md\"\n    ]\n  },\n  \"conflicts\": [],\n  \"dependents\": [\n    {\n      \"id\": \"dir:.\",\n      \"type\": \"code:directory\",\n      \"name\": \".\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:9/dir:notes/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"file:notes/2026-05-12-lab-meeting.md\",\n      \"type\": \"code:file\",\n      \"name\": \"notes/2026-05-12-lab-meeting.md\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:36/file:notes/2026-05-12-lab-meeting.md/part_of/dir:notes\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:notes\"\n        }\n      ]\n    }\n  ],\n  \"gaps\": [\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:NOTES.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:README.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:protocol.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:analysis/plan.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:data/README.md/imports-not-analysed\"\n    }\n  ],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": false,\n  \"incomplete\": [\n    {\n      \"reason\": \"gap\",\n      \"detail\": \"claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed, claim:file:NOTES.md/imports-not-analysed, claim:file:README.md/imports-not-analysed, claim:file:protocol.md/imports-not-analysed, claim:file:analysis/plan.md/imports-not-analysed, claim:file:data/README.md/imports-not-analysed\",\n      \"resolve\": \"atlas inspect <id> on each, and record what is unknown or disputed in the sources\"\n    }\n  ],\n  \"bearing\": {\n    \"decisions\": [],\n    \"tickets\": [],\n    \"proposals\": [],\n    \"conflicts\": []\n  }\n}\n",
   "stderr": ""
  },
  {
@@ -1134,7 +1134,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"file:NOTES.md\",\n    \"type\": \"code:file\",\n    \"name\": \"NOTES.md\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 1,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": [\n      \"dir:.\"\n    ]\n  },\n  \"conflicts\": [],\n  \"dependents\": [\n    {\n      \"id\": \"dir:.\",\n      \"type\": \"code:directory\",\n      \"name\": \".\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:13/file:NOTES.md/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    }\n  ],\n  \"gaps\": [\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:NOTES.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:README.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:protocol.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:analysis/plan.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:data/README.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\"\n    }\n  ],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": false,\n  \"incomplete\": [\n    {\n      \"reason\": \"gap\",\n      \"detail\": \"claim:file:NOTES.md/imports-not-analysed, claim:file:README.md/imports-not-analysed, claim:file:protocol.md/imports-not-analysed, claim:file:analysis/plan.md/imports-not-analysed, claim:file:data/README.md/imports-not-analysed, claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\",\n      \"resolve\": \"atlas inspect <id> on each, and record what is unknown or disputed in the sources\"\n    }\n  ]\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"file:NOTES.md\",\n    \"type\": \"code:file\",\n    \"name\": \"NOTES.md\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 1,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": [\n      \"dir:.\"\n    ]\n  },\n  \"conflicts\": [],\n  \"dependents\": [\n    {\n      \"id\": \"dir:.\",\n      \"type\": \"code:directory\",\n      \"name\": \".\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:13/file:NOTES.md/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    }\n  ],\n  \"gaps\": [\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:NOTES.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:README.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:protocol.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:analysis/plan.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:data/README.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\"\n    }\n  ],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": false,\n  \"incomplete\": [\n    {\n      \"reason\": \"gap\",\n      \"detail\": \"claim:file:NOTES.md/imports-not-analysed, claim:file:README.md/imports-not-analysed, claim:file:protocol.md/imports-not-analysed, claim:file:analysis/plan.md/imports-not-analysed, claim:file:data/README.md/imports-not-analysed, claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\",\n      \"resolve\": \"atlas inspect <id> on each, and record what is unknown or disputed in the sources\"\n    }\n  ],\n  \"bearing\": {\n    \"decisions\": [],\n    \"tickets\": [],\n    \"proposals\": [],\n    \"conflicts\": []\n  }\n}\n",
   "stderr": ""
  },
  {
@@ -1180,7 +1180,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"file:README.md\",\n    \"type\": \"code:file\",\n    \"name\": \"README.md\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 1,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": [\n      \"dir:.\"\n    ]\n  },\n  \"conflicts\": [],\n  \"dependents\": [\n    {\n      \"id\": \"dir:.\",\n      \"type\": \"code:directory\",\n      \"name\": \".\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:14/file:README.md/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    }\n  ],\n  \"gaps\": [\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:README.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:NOTES.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:protocol.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:analysis/plan.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:data/README.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\"\n    }\n  ],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": false,\n  \"incomplete\": [\n    {\n      \"reason\": \"gap\",\n      \"detail\": \"claim:file:README.md/imports-not-analysed, claim:file:NOTES.md/imports-not-analysed, claim:file:protocol.md/imports-not-analysed, claim:file:analysis/plan.md/imports-not-analysed, claim:file:data/README.md/imports-not-analysed, claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\",\n      \"resolve\": \"atlas inspect <id> on each, and record what is unknown or disputed in the sources\"\n    }\n  ]\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"file:README.md\",\n    \"type\": \"code:file\",\n    \"name\": \"README.md\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 1,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": [\n      \"dir:.\"\n    ]\n  },\n  \"conflicts\": [],\n  \"dependents\": [\n    {\n      \"id\": \"dir:.\",\n      \"type\": \"code:directory\",\n      \"name\": \".\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:14/file:README.md/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    }\n  ],\n  \"gaps\": [\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:README.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:NOTES.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:protocol.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:analysis/plan.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:data/README.md/imports-not-analysed\"\n    },\n    {\n      \"kind\": \"unknown\",\n      \"recordId\": \"claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\"\n    }\n  ],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [],\n    \"frontier\": []\n  },\n  \"complete\": false,\n  \"incomplete\": [\n    {\n      \"reason\": \"gap\",\n      \"detail\": \"claim:file:README.md/imports-not-analysed, claim:file:NOTES.md/imports-not-analysed, claim:file:protocol.md/imports-not-analysed, claim:file:analysis/plan.md/imports-not-analysed, claim:file:data/README.md/imports-not-analysed, claim:file:notes/2026-05-12-lab-meeting.md/imports-not-analysed\",\n      \"resolve\": \"atlas inspect <id> on each, and record what is unknown or disputed in the sources\"\n    }\n  ],\n  \"bearing\": {\n    \"decisions\": [],\n    \"tickets\": [],\n    \"proposals\": [],\n    \"conflicts\": []\n  }\n}\n",
   "stderr": ""
  },
  {
@@ -1226,7 +1226,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "49804cc48ca39a85ce5bb2ff266b5e8ea321b0713a2ed3e3e3c9b63b3a7f1941",
+  "stdoutSha256": "560dc048450d214e871f03422e6ab94b790fea2c66030ec2e1d6f2ce872db3eb",
   "stderr": ""
  },
  {
@@ -1250,7 +1250,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "c6b41dfc92f027bdd34c6d930e376f7cdab85c4a4db285e0ae9830194eb98cdd",
+  "stdoutSha256": "f4f4290ff4a6fd6fccd430693241adf46d56ed9c7ca84815e90800186d6d4dd8",
   "stderr": ""
  },
  {
@@ -1274,7 +1274,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "2241dfccf211366c2e6b63acb7d2d522aaa22afa9573aeb9c883257d85418934",
+  "stdoutSha256": "126a5fbd70b04a7b362cc4daa260f557d049db01b0a52be16e09cabea322f8fa",
   "stderr": ""
  },
  {
@@ -1298,7 +1298,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "6086f7575e3c4363bc1a17c51d6769801a84a49e34540e84976344d20b9293db",
+  "stdoutSha256": "2fc56bfd432ce4dc7cb3f2ed2ae7af531603c44a7a6c7f30a90d3ccf1d232531",
   "stderr": ""
  },
  {
@@ -1329,7 +1329,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "Question: sample size\nDirect answer: no (nothing confirmed about it)\nConflicts about it: none\nWhat refers to it: nothing recorded\nReading the indexed sources whole costs about 461 tokens, less than this context (3209): read them instead.\nDocuments to read instead (8):\n  src:project .git/commit/6fecf1a91c1200a7e0b1501f1a86f4529b303a1e  (about 0 tokens)\n  src:project .git/commit/9030648660df5711c8a029373c3bd40324d55aa3  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 116 tokens)\n  src:project analysis/plan.md  (about 52 tokens)\n  src:project data/README.md  (about 46 tokens)\n  src:project notes/2026-05-12-lab-meeting.md  (about 72 tokens)\n  src:project protocol.md  (about 171 tokens)\nThe records are left out (about 3209 tokens). Run again with --full for them.\n",
+  "stdout": "Question: sample size\nDirect answer: no (nothing confirmed about it)\nConflicts about it: none\nWhat refers to it: nothing recorded\nReading the indexed sources whole costs about 461 tokens, less than this context (3209): read them instead.\nSeeds: dir:. (given), dir:analysis (given)\nEntities (8):\n  dir:.  .  [confirmed_fact]\n  dir:analysis  analysis  [confirmed_fact]\n  file:NOTES.md  NOTES.md  [confirmed_fact]\n  file:README.md  README.md  [confirmed_fact]\n  file:protocol.md  protocol.md  [confirmed_fact]\n  dir:data  data  [confirmed_fact]\n  dir:notes  notes  [confirmed_fact]\n  file:analysis/plan.md  analysis/plan.md  [confirmed_fact]\nRelationships (12):\n  dir:analysis -part_of-> dir:.  [confirmed_fact]\n  file:NOTES.md -part_of-> dir:.  [confirmed_fact]\n  file:README.md -part_of-> dir:.  [confirmed_fact]\n  file:README.md -references-> file:protocol.md  [confirmed_fact]\n  file:protocol.md -part_of-> dir:.  [confirmed_fact]\n  dir:data -part_of-> dir:.  [confirmed_fact]\n  dir:notes -part_of-> dir:.  [confirmed_fact]\n  file:README.md -references-> file:analysis/plan.md  [confirmed_fact]\n  file:analysis/plan.md -part_of-> dir:analysis  [confirmed_fact]\n  file:README.md -references-> file:data/README.md  [confirmed_fact]\n  file:data/README.md -part_of-> dir:data  [confirmed_fact]\n  file:notes/2026-05-12-lab-meeting.md -part_of-> dir:notes  [confirmed_fact]\nClaims (1):\n  claim:dir:data/role [confirmed_fact] Its README says: Recall scores for 96 participants, 48 per group.\nGaps (0):\nFor reference, further than one step from the question (2 entities, 0 gaps):\n  file:data/README.md  data/README.md  [confirmed_fact]\n  file:notes/2026-05-12-lab-meeting.md  notes/2026-05-12-lab-meeting.md  [confirmed_fact]\nComplete for the reachable neighbourhood.\nAbout 3209 tokens. Use --json for evidence locators and the answering rules.\nDocuments to read instead (8):\n  src:project .git/commit/6fecf1a91c1200a7e0b1501f1a86f4529b303a1e  (about 0 tokens)\n  src:project .git/commit/9030648660df5711c8a029373c3bd40324d55aa3  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 116 tokens)\n  src:project analysis/plan.md  (about 52 tokens)\n  src:project data/README.md  (about 46 tokens)\n  src:project notes/2026-05-12-lab-meeting.md  (about 72 tokens)\n  src:project protocol.md  (about 171 tokens)\n",
   "stderr": ""
  },
  {
@@ -1360,7 +1360,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "Question: sample size\nDirect answer: no (nothing confirmed about it)\nConflicts about it: none\nWhat refers to it: nothing recorded\nSeeds: dir:. (given)\nEntities (1):\n  dir:.  .  [confirmed_fact]\nRelationships (0):\nClaims (0):\nGaps (0):\nPartial: cut by maxDepth. Next: dir:analysis, file:NOTES.md, file:README.md, file:protocol.md, dir:data, dir:notes\nAbout 146 tokens. Use --json for evidence locators and the answering rules.\n",
+  "stdout": "Question: sample size\nDirect answer: no (nothing confirmed about it)\nConflicts about it: none\nWhat refers to it: nothing recorded\nSeeds: dir:. (given)\nEntities (1):\n  dir:.  .  [confirmed_fact]\nRelationships (0):\nClaims (0):\nGaps (0):\nPartial: cut by maxDepth. Next: dir:analysis, file:NOTES.md, file:README.md, file:protocol.md, dir:data and 1 more (--json lists them under truncation.frontier)\nAbout 146 tokens. Use --json for evidence locators and the answering rules.\n",
   "stderr": ""
  },
  {
@@ -1395,7 +1395,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "Question: sample size\nDirect answer: no (nothing confirmed about it)\nConflicts about it: none\nWhat refers to it: nothing recorded\nReading the indexed sources whole costs about 461 tokens, less than this context (614): read them instead.\nDocuments to read instead (8):\n  src:project .git/commit/6fecf1a91c1200a7e0b1501f1a86f4529b303a1e  (about 0 tokens)\n  src:project .git/commit/9030648660df5711c8a029373c3bd40324d55aa3  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 116 tokens)\n  src:project analysis/plan.md  (about 52 tokens)\n  src:project data/README.md  (about 46 tokens)\n  src:project notes/2026-05-12-lab-meeting.md  (about 72 tokens)\n  src:project protocol.md  (about 171 tokens)\nThe records are left out (about 614 tokens). Run again with --full for them.\n",
+  "stdout": "Question: sample size\nDirect answer: no (nothing confirmed about it)\nConflicts about it: none\nWhat refers to it: nothing recorded\nReading the indexed sources whole costs about 461 tokens, less than this context (614): read them instead.\nSeeds: dir:. (given)\nEntities (3):\n  dir:.  .  [confirmed_fact]\n  dir:analysis  analysis  [confirmed_fact]\n  file:NOTES.md  NOTES.md  [confirmed_fact]\nRelationships (2):\n  dir:analysis -part_of-> dir:.  [confirmed_fact]\n  file:NOTES.md -part_of-> dir:.  [confirmed_fact]\nClaims (0):\nGaps (0):\nPartial: cut by maxDepth, maxEntities. Next: file:analysis/plan.md, file:README.md, file:protocol.md, dir:data, dir:notes\nAbout 614 tokens. Use --json for evidence locators and the answering rules.\nDocuments to read instead (8):\n  src:project .git/commit/6fecf1a91c1200a7e0b1501f1a86f4529b303a1e  (about 0 tokens)\n  src:project .git/commit/9030648660df5711c8a029373c3bd40324d55aa3  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 116 tokens)\n  src:project analysis/plan.md  (about 52 tokens)\n  src:project data/README.md  (about 46 tokens)\n  src:project notes/2026-05-12-lab-meeting.md  (about 72 tokens)\n  src:project protocol.md  (about 171 tokens)\n",
   "stderr": ""
  },
  {
@@ -1434,7 +1434,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "Question: sample size\nDirect answer: no (nothing confirmed about it)\nConflicts about it: none\nWhat refers to it: nothing recorded\nReading the indexed sources whole costs about 461 tokens, less than this context (2439): read them instead.\nDocuments to read instead (8):\n  src:project .git/commit/6fecf1a91c1200a7e0b1501f1a86f4529b303a1e  (about 0 tokens)\n  src:project .git/commit/9030648660df5711c8a029373c3bd40324d55aa3  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 116 tokens)\n  src:project analysis/plan.md  (about 52 tokens)\n  src:project data/README.md  (about 46 tokens)\n  src:project notes/2026-05-12-lab-meeting.md  (about 72 tokens)\n  src:project protocol.md  (about 171 tokens)\nThe records are left out (about 2439 tokens). Run again with --full for them.\n",
+  "stdout": "Question: sample size\nDirect answer: no (nothing confirmed about it)\nConflicts about it: none\nWhat refers to it: nothing recorded\nReading the indexed sources whole costs about 461 tokens, less than this context (2439): read them instead.\nSeeds: dir:. (given)\nEntities (7):\n  dir:.  .  [confirmed_fact]\n  dir:analysis  analysis  [confirmed_fact]\n  file:NOTES.md  NOTES.md  [confirmed_fact]\n  file:README.md  README.md  [confirmed_fact]\n  file:protocol.md  protocol.md  [confirmed_fact]\n  dir:data  data  [confirmed_fact]\n  dir:notes  notes  [confirmed_fact]\nRelationships (12):\n  dir:analysis -part_of-> dir:.  [confirmed_fact]\n  file:NOTES.md -part_of-> dir:.  [confirmed_fact]\n  file:README.md -part_of-> dir:.  [confirmed_fact]\n  file:README.md -references-> file:protocol.md  [confirmed_fact]\n  file:protocol.md -part_of-> dir:.  [confirmed_fact]\n  dir:data -part_of-> dir:.  [confirmed_fact]\n  dir:notes -part_of-> dir:.  [confirmed_fact]\n  file:README.md -references-> file:analysis/plan.md  [confirmed_fact]\n  file:analysis/plan.md -part_of-> dir:analysis  [confirmed_fact]\n  file:README.md -references-> file:data/README.md  [confirmed_fact]\n  file:data/README.md -part_of-> dir:data  [confirmed_fact]\n  file:notes/2026-05-12-lab-meeting.md -part_of-> dir:notes  [confirmed_fact]\nClaims (1):\n  claim:dir:data/role [confirmed_fact] Its README says: Recall scores for 96 participants, 48 per group.\nGaps (0):\nFor reference, further than one step from the question (3 entities, 0 gaps):\n  file:analysis/plan.md  analysis/plan.md  [confirmed_fact]\n  file:data/README.md  data/README.md  [confirmed_fact]\n  file:notes/2026-05-12-lab-meeting.md  notes/2026-05-12-lab-meeting.md  [confirmed_fact]\nPartial: cut by maxEvidence. Next: \nAbout 2439 tokens. Use --json for evidence locators and the answering rules.\nDocuments to read instead (8):\n  src:project .git/commit/6fecf1a91c1200a7e0b1501f1a86f4529b303a1e  (about 0 tokens)\n  src:project .git/commit/9030648660df5711c8a029373c3bd40324d55aa3  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 116 tokens)\n  src:project analysis/plan.md  (about 52 tokens)\n  src:project data/README.md  (about 46 tokens)\n  src:project notes/2026-05-12-lab-meeting.md  (about 72 tokens)\n  src:project protocol.md  (about 171 tokens)\n",
   "stderr": ""
  },
  {
@@ -1473,7 +1473,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "17c0db4322e0e0c4417758f6ba4a03ef1ec50f1e7ffebb84f4ecafaecf735801",
+  "stdoutSha256": "59346d27b8de65f706dc9258321b9dcce54928d3d492efe5d86cd70bfd6ade56",
   "stderr": ""
  },
  {
@@ -1504,7 +1504,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "Question: sample size\nDirect answer: no (nothing confirmed about it)\nConflicts about it: none\nWhat refers to it: nothing recorded\nSeeds: dir:. (given)\nEntities (1):\n  dir:.  .  [confirmed_fact]\nRelationships (0):\nClaims (0):\nGaps (0):\nPartial: cut by maxTokens. Next: dir:analysis, file:NOTES.md, file:README.md, file:protocol.md, dir:data, dir:notes\nAbout 146 tokens. Use --json for evidence locators and the answering rules.\n",
+  "stdout": "Question: sample size\nDirect answer: no (nothing confirmed about it)\nConflicts about it: none\nWhat refers to it: nothing recorded\nSeeds: dir:. (given)\nEntities (1):\n  dir:.  .  [confirmed_fact]\nRelationships (0):\nClaims (0):\nGaps (0):\nPartial: cut by maxTokens. Next: dir:analysis, file:NOTES.md, file:README.md, file:protocol.md, dir:data and 1 more (--json lists them under truncation.frontier)\nAbout 146 tokens. Use --json for evidence locators and the answering rules.\n",
   "stderr": ""
  },
  {
@@ -1531,7 +1531,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "Question: sample size\nDirect answer: no (nothing confirmed about it)\nConflicts about it: none\nWhat refers to it: nothing recorded\nReading the indexed sources whole costs about 461 tokens, less than this context (1275): read them instead.\nDocuments to read instead (8):\n  src:project .git/commit/6fecf1a91c1200a7e0b1501f1a86f4529b303a1e  (about 0 tokens)\n  src:project .git/commit/9030648660df5711c8a029373c3bd40324d55aa3  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 116 tokens)\n  src:project analysis/plan.md  (about 52 tokens)\n  src:project data/README.md  (about 46 tokens)\n  src:project notes/2026-05-12-lab-meeting.md  (about 72 tokens)\n  src:project protocol.md  (about 171 tokens)\nThe records are left out (about 1275 tokens). Run again with --full for them.\n",
+  "stdout": "Question: sample size\nDirect answer: no (nothing confirmed about it)\nConflicts about it: none\nWhat refers to it: nothing recorded\nReading the indexed sources whole costs about 461 tokens, less than this context (1275): read them instead.\nSeeds: section:src:project/protocol.md:1.3 (search)\nEntities (2):\n  section:src:project/protocol.md:1.3  Sample size  [confirmed_fact]\n  section:src:project/protocol.md:1  Protocol  [confirmed_fact]\nRelationships (4):\n  section:src:project/protocol.md:1.3 -part_of-> section:src:project/protocol.md:1  [confirmed_fact]\n  section:src:project/protocol.md:1.1 -part_of-> section:src:project/protocol.md:1  [confirmed_fact]\n  section:src:project/protocol.md:1.2 -part_of-> section:src:project/protocol.md:1  [confirmed_fact]\n  section:src:project/protocol.md:1.4 -part_of-> section:src:project/protocol.md:1  [confirmed_fact]\nClaims (0):\nGaps (0):\nFor reference, further than one step from the question (3 entities, 0 gaps):\n  section:src:project/protocol.md:1.1  Hypothesis  [confirmed_fact]\n  section:src:project/protocol.md:1.2  Design  [confirmed_fact]\n  section:src:project/protocol.md:1.4  Ethics  [confirmed_fact]\nComplete for the reachable neighbourhood.\nAbout 1275 tokens. Use --json for evidence locators and the answering rules.\nDocuments to read instead (8):\n  src:project .git/commit/6fecf1a91c1200a7e0b1501f1a86f4529b303a1e  (about 0 tokens)\n  src:project .git/commit/9030648660df5711c8a029373c3bd40324d55aa3  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 116 tokens)\n  src:project analysis/plan.md  (about 52 tokens)\n  src:project data/README.md  (about 46 tokens)\n  src:project notes/2026-05-12-lab-meeting.md  (about 72 tokens)\n  src:project protocol.md  (about 171 tokens)\n",
   "stderr": ""
  },
  {
@@ -1562,7 +1562,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "Question: sample size\nDirect answer: no (nothing confirmed about it)\nConflicts about it: none\nWhat refers to it: nothing recorded\nReading the indexed sources whole costs about 461 tokens, less than this context (1275): read them instead.\nDocuments to read instead (8):\n  src:project .git/commit/6fecf1a91c1200a7e0b1501f1a86f4529b303a1e  (about 0 tokens)\n  src:project .git/commit/9030648660df5711c8a029373c3bd40324d55aa3  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 116 tokens)\n  src:project analysis/plan.md  (about 52 tokens)\n  src:project data/README.md  (about 46 tokens)\n  src:project notes/2026-05-12-lab-meeting.md  (about 72 tokens)\n  src:project protocol.md  (about 171 tokens)\nThe records are left out (about 1275 tokens). Run again with --full for them.\n",
+  "stdout": "Question: sample size\nDirect answer: no (nothing confirmed about it)\nConflicts about it: none\nWhat refers to it: nothing recorded\nReading the indexed sources whole costs about 461 tokens, less than this context (1275): read them instead.\nSeeds: section:src:project/protocol.md:1.3 (search)\nEntities (2):\n  section:src:project/protocol.md:1.3  Sample size  [confirmed_fact]\n  section:src:project/protocol.md:1  Protocol  [confirmed_fact]\nRelationships (4):\n  section:src:project/protocol.md:1.3 -part_of-> section:src:project/protocol.md:1  [confirmed_fact]\n  section:src:project/protocol.md:1.1 -part_of-> section:src:project/protocol.md:1  [confirmed_fact]\n  section:src:project/protocol.md:1.2 -part_of-> section:src:project/protocol.md:1  [confirmed_fact]\n  section:src:project/protocol.md:1.4 -part_of-> section:src:project/protocol.md:1  [confirmed_fact]\nClaims (0):\nGaps (0):\nFor reference, further than one step from the question (3 entities, 0 gaps):\n  section:src:project/protocol.md:1.1  Hypothesis  [confirmed_fact]\n  section:src:project/protocol.md:1.2  Design  [confirmed_fact]\n  section:src:project/protocol.md:1.4  Ethics  [confirmed_fact]\nComplete for the reachable neighbourhood.\nAbout 1275 tokens. Use --json for evidence locators and the answering rules.\nDocuments to read instead (8):\n  src:project .git/commit/6fecf1a91c1200a7e0b1501f1a86f4529b303a1e  (about 0 tokens)\n  src:project .git/commit/9030648660df5711c8a029373c3bd40324d55aa3  (about 0 tokens)\n  src:project NOTES.md  (about 6 tokens)\n  src:project README.md  (about 116 tokens)\n  src:project analysis/plan.md  (about 52 tokens)\n  src:project data/README.md  (about 46 tokens)\n  src:project notes/2026-05-12-lab-meeting.md  (about 72 tokens)\n  src:project protocol.md  (about 171 tokens)\n",
   "stderr": ""
  },
  {
@@ -1591,7 +1591,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "0904c5420496dfefc79cb0b931842e3c77ae84a241c7504f3219a158e3c279d9",
+  "stdoutSha256": "ccc5e613e62e7130718e0a33e2f41b67c913bb24ce5baf6e6b8eb5004fb81c0b",
   "stderr": ""
  },
  {
@@ -1605,7 +1605,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "75d144a494143bf380c16f79e3d07b007d802ee7927a4d56eba0c216edf2170f",
+  "stdoutSha256": "153a1840ceefa77b8717ea4beb8380fb6fbe9e17436b87333b702f330324e886",
   "stderr": ""
  },
  {
@@ -1619,7 +1619,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "3d8f96a42622aa9261d32bbf0a702ad782a38df45b718558e8a5caaeef500da0",
+  "stdoutSha256": "50c49e9e70d33f2aae6a61cc2d7fcf1bc426a1dedf005246c05c6507cb49737d",
   "stderr": ""
  },
  {
@@ -1633,7 +1633,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "269ca077e1f37f09e8f1a56dc17cdbcf6582d0c58f011924d1ce6d2ef5f7b605",
+  "stdoutSha256": "424be4c3484d30cc3cfb9b4d6102b03b9797b82ead3168bdc13504b47527d20a",
   "stderr": ""
  },
  {
@@ -1647,7 +1647,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "ce26d5dbddf06839cc8057c4ecf17c105a21a98f69c33e446730f1fadd942e39",
+  "stdoutSha256": "97962e6d203fcb71ae8a1859f19b35f110ce408815e3dbdfd92008ce7f828def",
   "stderr": ""
  },
  {
@@ -1661,7 +1661,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "874c5be42056170c9ce75ed91c527bc697f1f4b9adf1add92a88ddb1c568cc14",
+  "stdoutSha256": "4bc2a1db1a5d2a7930864fef3890318965f857772d93799e8df3eeee55fbfbd4",
   "stderr": ""
  },
  {
@@ -1675,7 +1675,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "2355eafa6cc3e143f2c9dbd068ec1acf6dbe71dfc4b61d27cc48e686e5066a84",
+  "stdoutSha256": "ed61b2b0f370e5ab726f89b1b6d0880888fd269577c9fc41a3f7cd5cf6778064",
   "stderr": ""
  },
  {
@@ -1689,7 +1689,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "9f438b008338e891a2cf5e7a771a115c19fc8fae2a6968015c2134d9f0f3024d",
+  "stdoutSha256": "27158e44afefd9f6a515fbc9011df6e5c1caa09f2707f652653b73d4360db961",
   "stderr": ""
  },
  {
@@ -1703,7 +1703,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "0aca352fe22567d0a9f7615ace78810e15edf8af8052b916e78e8e9b304e8449",
+  "stdoutSha256": "b7e407d98a537796c59debbe89c7a14d3fd518fc48f70732d84bcdfe17f3311e",
   "stderr": ""
  },
  {
@@ -1717,7 +1717,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "cd5add2253aa72c8a1197be3f7da3a4a5ac4edc99de1224ca97dccf1358adcf9",
+  "stdoutSha256": "274ea631ff76c3d19e1c6ac10add79e3e69429fb5211c8ff463e77628f529356",
   "stderr": ""
  },
  {
@@ -1731,7 +1731,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "7e3d0fff4510b9553238f817626342b55bd1ec4c9e4a9bd9331bc18bc59c8acc",
+  "stdoutSha256": "3183944743a6c7e5566b3bd6d9ced3f7a666b08b919fd27393ca0d0a5f493f40",
   "stderr": ""
  },
  {
@@ -1745,7 +1745,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "74c79fd5152d15dc1fb6830c87600916deade84cf1aaa05b046083df6f74fe82",
+  "stdoutSha256": "05cf526f8131e7048eaca4b4c8d499527d551bf48d1beaf7b212adaed918df20",
   "stderr": ""
  },
  {
@@ -1759,7 +1759,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "b707b35307f0e75d1fdaaea331ef6a9d2ccc2aa80a2da12039ed4e57e7074dc0",
+  "stdoutSha256": "e4933cc570bfd333480e1a651ea6f97a3a3f153d1fab21e5190ffa876d0dfd44",
   "stderr": ""
  },
  {
@@ -1773,7 +1773,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "0966563dbb0472f6ec680da32e086d7356014d366f72df3c97e95255a0ff41ec",
+  "stdoutSha256": "332e517635bcf20dcdc209644480a78204f69c2198cdc147bb312a27b6acc220",
   "stderr": ""
  },
  {
@@ -1787,7 +1787,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "3e3afa04fb9a87a119f215ca73365cbbacb637f1b5b306bf07f100d4252b1074",
+  "stdoutSha256": "4687113625e53d24742c829d51ee164f8267b7549575fac0197b679473cee643",
   "stderr": ""
  },
  {
@@ -1801,7 +1801,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "762762179db49cd2b7707073eb1d8e11eaf2c9287a6979ee2d05458f2fe6800c",
+  "stdoutSha256": "325f28ee2e85a292e8f8ad09e541f7e0b55438cf05bd0f82e4d2e327d3e1c689",
   "stderr": ""
  },
  {
@@ -1815,7 +1815,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "1eea475fc8eb40894b4da6102d749da5b5b5536fec45cfd9b19cbc71b3e8b7a6",
+  "stdoutSha256": "8ab19e7970bd4bd44911843b3ef9f0632eebf3e7f37eaa6e4a8e4f4d0204c192",
   "stderr": ""
  },
  {
@@ -1829,7 +1829,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "57ff4a3f58ab7dfd5f7cff27773e6a36dd0d27ec5221b65e48b6ab73a52d9a2e",
+  "stdoutSha256": "d571d3f8809f666d21694d8d4fdd78d8f455d2330ad05c3b5eb2293a2f3ae9fa",
   "stderr": ""
  },
  {
@@ -1843,7 +1843,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "49804cc48ca39a85ce5bb2ff266b5e8ea321b0713a2ed3e3e3c9b63b3a7f1941",
+  "stdoutSha256": "560dc048450d214e871f03422e6ab94b790fea2c66030ec2e1d6f2ce872db3eb",
   "stderr": ""
  },
  {
@@ -1857,7 +1857,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "b2aa5a75294b9321cc7991f9c248b503e2db689da16f60098518907aba76e3ca",
+  "stdoutSha256": "1948ad0f5f786ca8ad0619c5960bf579cee2460dd7a02f7d1e703d3262e2249c",
   "stderr": ""
  },
  {
@@ -1871,7 +1871,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "fdb901823e055e09ac176a483c106b23e417305c50c80c6e7e75daea7b398184",
+  "stdoutSha256": "b1df3d54b7f0bd32b834c31a8ab66a27cd05148aa702ad0ba9d4f72b25efea51",
   "stderr": ""
  },
  {
@@ -1885,7 +1885,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "c6b41dfc92f027bdd34c6d930e376f7cdab85c4a4db285e0ae9830194eb98cdd",
+  "stdoutSha256": "f4f4290ff4a6fd6fccd430693241adf46d56ed9c7ca84815e90800186d6d4dd8",
   "stderr": ""
  },
  {
@@ -1899,7 +1899,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "9fc1aa211b9f78b5cb6db23401c2e07cbe6e6497d02c3565f2bac82883478e90",
+  "stdoutSha256": "f0a39463145ee4d1577fd08a0a152f0e1a4005810943ab9225e7b3eab84fb931",
   "stderr": ""
  },
  {
@@ -1913,7 +1913,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "bac21ab75ffb34ae46d4ff3d37cb15e3858c65cb32a5c29a21a8a9be39c24082",
+  "stdoutSha256": "5f0e38749668753df3e88e5f90147bc559b2fa36f88a8a75c69d9caae23f89ec",
   "stderr": ""
  },
  {
@@ -1927,7 +1927,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "2241dfccf211366c2e6b63acb7d2d522aaa22afa9573aeb9c883257d85418934",
+  "stdoutSha256": "126a5fbd70b04a7b362cc4daa260f557d049db01b0a52be16e09cabea322f8fa",
   "stderr": ""
  },
  {
@@ -1941,7 +1941,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "2241dfccf211366c2e6b63acb7d2d522aaa22afa9573aeb9c883257d85418934",
+  "stdoutSha256": "126a5fbd70b04a7b362cc4daa260f557d049db01b0a52be16e09cabea322f8fa",
   "stderr": ""
  },
  {
@@ -1955,7 +1955,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "2241dfccf211366c2e6b63acb7d2d522aaa22afa9573aeb9c883257d85418934",
+  "stdoutSha256": "126a5fbd70b04a7b362cc4daa260f557d049db01b0a52be16e09cabea322f8fa",
   "stderr": ""
  },
  {
@@ -1969,7 +1969,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "523a1da512755e1933613e516e2adca66007095b795d3c3e13e074b82494f699",
+  "stdoutSha256": "4857912fcdd378ea4439109a589308f563c482827abac05961ea435a56bdafda",
   "stderr": ""
  },
  {
@@ -1983,7 +1983,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "123d00de777396c3bbadd5185c02e7f92aa2d5560b555c613634ee4d59eb224b",
+  "stdoutSha256": "4696b8c1f0a6d5f5878209dda2a8be19c24a50ff2c6b39942cd53e1de1bae44a",
   "stderr": ""
  },
  {
@@ -1997,7 +1997,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdoutSha256": "fc08b869d46341353e658f5a0a5a7a2b7ffde91b1d005766cd2b49deabf3f961",
+  "stdoutSha256": "3dd4c67c990947256eb7f609ec1dca9cba640ee2a7afa13c3131f23788fdb944",
   "stderr": ""
  },
  {
@@ -2013,7 +2013,7 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"dir:.\",\n    \"type\": \"code:directory\",\n    \"name\": \".\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 1,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": [\n      \"dir:analysis\"\n    ]\n  },\n  \"conflicts\": [],\n  \"dependents\": [\n    {\n      \"id\": \"dir:analysis\",\n      \"type\": \"code:directory\",\n      \"name\": \"analysis\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:12/dir:analysis/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    }\n  ],\n  \"gaps\": [],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [\n      \"maxDepth\",\n      \"maxEntities\"\n    ],\n    \"frontier\": [\n      \"file:analysis/plan.md\",\n      \"file:NOTES.md\",\n      \"file:README.md\",\n      \"file:protocol.md\",\n      \"dir:data\",\n      \"dir:notes\"\n    ]\n  },\n  \"complete\": false,\n  \"incomplete\": [\n    {\n      \"reason\": \"limit\",\n      \"detail\": \"maxDepth, maxEntities\",\n      \"resolve\": \"atlas impact dir:. --depth 8 --max-entities 500\"\n    }\n  ]\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"target\": {\n    \"id\": \"dir:.\",\n    \"type\": \"code:directory\",\n    \"name\": \".\"\n  },\n  \"counts\": {\n    \"code\": 0,\n    \"test\": 0,\n    \"document\": 1,\n    \"conflict\": 0\n  },\n  \"groups\": {\n    \"code\": [],\n    \"test\": [],\n    \"document\": [\n      \"dir:analysis\"\n    ]\n  },\n  \"conflicts\": [],\n  \"dependents\": [\n    {\n      \"id\": \"dir:analysis\",\n      \"type\": \"code:directory\",\n      \"name\": \"analysis\",\n      \"distance\": 1,\n      \"via\": [\n        {\n          \"relationshipId\": \"rel:12/dir:analysis/part_of/dir:.\",\n          \"type\": \"part_of\",\n          \"status\": \"confirmed_fact\",\n          \"to\": \"dir:.\"\n        }\n      ]\n    }\n  ],\n  \"gaps\": [],\n  \"notAnalysed\": {\n    \"total\": 0,\n    \"listed\": []\n  },\n  \"truncation\": {\n    \"limitsHit\": [\n      \"maxDepth\",\n      \"maxEntities\"\n    ],\n    \"frontier\": [\n      \"file:analysis/plan.md\",\n      \"file:NOTES.md\",\n      \"file:README.md\",\n      \"file:protocol.md\",\n      \"dir:data\",\n      \"dir:notes\"\n    ]\n  },\n  \"complete\": false,\n  \"incomplete\": [\n    {\n      \"reason\": \"limit\",\n      \"detail\": \"maxDepth, maxEntities\",\n      \"resolve\": \"atlas impact dir:. --depth 8 --max-entities 500\"\n    }\n  ],\n  \"bearing\": {\n    \"decisions\": [],\n    \"tickets\": [],\n    \"proposals\": [],\n    \"conflicts\": []\n  }\n}\n",
   "stderr": ""
  },
  {

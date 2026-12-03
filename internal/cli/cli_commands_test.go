@@ -302,8 +302,8 @@ func TestAtlasContext(t *testing.T) {
 			t.Errorf("the summary for people lacks %q:\n%s", want, text)
 		}
 	}
-	// When the sources cost less to read whole, a context lists them instead of its records,
-	// unless --full asks for the records (ADR 0085).
+	// When the sources cost less to read whole, the JSON of a context lists them instead of its
+	// records, unless --full asks for the records (ADR 0085).
 	_, whole := p.json("context", "what", "is", "the", "gateway")
 	documents, _ := at(whole, "wholeSources.documents").([]any)
 	if at(whole, "wholeSources.cheaperToReadWhole") != true || len(documents) == 0 || at(documents[0], "path") == nil || at(documents[0], "estimatedTokens") == nil {
@@ -312,7 +312,9 @@ func TestAtlasContext(t *testing.T) {
 	if whole.Has("entities") || whole.Has("claims") || at(whole, "summary.answer") == nil || at(whole, "leftOut.askWith") != "--full" {
 		t.Errorf("what a context of a cheaper project holds: %v", whole)
 	}
-	if _, text, _ := p.atlas("context", "gateway"); !strings.Contains(text, "Run again with --full for them.") || strings.Contains(text, "Seeds:") {
+	// Its text keeps the records, as a reader still wants them, and lists the documents after them
+	// (ADR 0182).
+	if _, text, _ := p.atlas("context", "gateway"); !strings.Contains(text, "Documents to read instead (") || !strings.Contains(text, "Seeds:") || strings.Contains(text, "Run again with --full for them.") {
 		t.Errorf("the text of a cheaper project:\n%s", text)
 	}
 }

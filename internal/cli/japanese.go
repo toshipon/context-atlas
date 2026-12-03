@@ -262,14 +262,22 @@ var japaneseLines = []lineRule{
 	rule(`Seeds: the parts above, and (\d+) records search found`, "起点：上の部品と、検索で見つかったレコード ${1} 件"),
 	rule(`Also in the context \(--json lists them\): directories (\d+), files (\d+), sections of documents (\d+), decision records (\d+), others (\d+)\.`, "ほかに context にあるもの（--json で一覧）：ディレクトリ ${1}、ファイル ${2}、文書の節 ${3}、決定記録 ${4}、そのほか ${5}。"),
 	rule(`Partial: cut by (\S+)\. Left out \(--json lists them under truncation\.frontier\): directories (\d+), files (\d+), sections of documents (\d+), decision records (\d+), others (\d+)\.`, "一部だけ：${1} で打ち切りました。省いたもの（--json の truncation.frontier に一覧）：ディレクトリ ${2}、ファイル ${3}、文書の節 ${4}、決定記録 ${5}、そのほか ${6}。"),
+	rule(`Start: (.+) \(named in the question\)`, "起点：${1}（質問が名指ししたもの）"),
+	rule(`Start: (.+) \(a resource of the kind the question names\)`, "起点：${1}（質問が名指しした種類のリソース）"),
+	rule(`Start: (.+) \(a value whose name holds every word of the question\)`, "起点：${1}（名前が質問の語をすべて含む値）"),
+	rule(`Start: (.+) \(the file that declares the constant (\S+), whose name holds every word of the question\)`, "起点：${1}（名前が質問の語をすべて含む定数 ${2} を宣言したファイル）"),
+	rule(`Start: (.+) \(the first record search found whose name holds every word of the question\)`, "起点：${1}（検索で最初に見つかった、名前が質問の語をすべて含むもの）"),
 	rule(`Seeds: (.*)`, "起点：${1}"),
 	rule(`Direct answer: yes \((.*)\)`, "直接の答え：あり（${1}）"),
 	rule(`Direct answer: yes`, "直接の答え：あり"),
 	rule(`Direct answer: no \(no reason is recorded\)`, "直接の答え：なし（理由の記録なし）"),
 	rule(`Direct answer: name where to start \(no file, setting or feature has every word of the question; put its path or ID in the question, or run atlas impact <id>\)`, "直接の答え：起点を指定してください（質問の語をすべて含むファイル・設定・機能が見つかりません。パスか ID を質問に書くか、atlas impact <id> を実行してください）"),
 	rule(`Direct answer: changing (.+) affects (\d+) of code, (\d+) tests and (\d+) documents \(atlas impact (\S+) lists them\)`, "直接の答え：${1} を変えると、コード ${2} 件・テスト ${3} 件・文書 ${4} 件に影響します（atlas impact ${5} で一覧）"),
+	rule(`Impact \(atlas impact (\S+)\): (\d+) of code, (\d+) tests and (\d+) documents`, "影響（atlas impact ${1}）：コード ${2} 件・テスト ${3} 件・文書 ${4} 件"),
 	rule(`  Code, nearest first: (.*)`, "  コード（近い順）：${1}"),
 	rule(`  Tests, nearest first: (.*)`, "  テスト（近い順）：${1}"),
+	rule(`  Tests that name it in their text: (.*)`, "  本文で名指ししているテスト：${1}"),
+	rule(`  Tests chosen by the closeness of their names: (.*)`, "  名前の近さで選んだテスト：${1}"),
 	rule(`  Not complete: the counts are a lower bound \(atlas impact says why\)`, "  網羅していません：件数は下限です（理由は atlas impact に出ます）"),
 	rule(`Direct answer: no \(records are near it, but none says what it asks: (.*)\)`, "直接の答え：なし（近い記録はあるが答えではない：${1}）"),
 	rule(`Direct answer: not included \(the budget did not hold it; ask again with a larger --max-tokens\)`, "直接の答え：予算不足で入れられませんでした（--max-tokens を増やしてもう一度問い合わせてください）"),
@@ -307,6 +315,7 @@ var japaneseLines = []lineRule{
 	rule(`Gaps \((\d+)\):`, "ギャップ（${1}）："),
 	rule(`About (\d+) tokens\. Use --json for evidence locators and the answering rules\.`, "約 ${1} トークン。根拠の所在と回答の規則は --json で表示できます。"),
 	rule(`Complete for the reachable neighbourhood\.`, "たどれる範囲はすべて含んでいます。"),
+	rule(`Partial: cut by (\S+)\. Next: (.*) and (\d+) more \(--json lists them under truncation\.frontier\)`, "一部だけ：${1} で打ち切りました。次：${2} ほか ${3} 件（--json の truncation.frontier に一覧）"),
 	rule(`Partial: cut by (\S+)\. Next: (.*)`, "一部だけ：${1} で打ち切りました。次：${2}"),
 	rule(`A budget of (\S+) tokens holds nothing: the first seed with its evidence needs at least (\S+) \(--max-tokens (\d+)\)\.`, "予算 ${1} トークンでは何も返せません。最初の起点とその根拠だけでも最低 ${2} トークン要ります（--max-tokens ${3}）。"),
 	rule(`Lists were cut short; use --json for what is shown\.`, "一覧は途中で打ち切りました。表示した分は --json で得られます。"),
@@ -317,7 +326,7 @@ var japaneseLines = []lineRule{
 	rule(`(\d+) conflicts are recorded among them\.`, "その中に矛盾が ${1} 件記録されています。"),
 	rule(`Code and configuration \((\d+)\):`, "コードの依存（${1}）："),
 	rule(`Tests \((\d+)\):`, "テスト（${1}）："),
-	rule(`  Look at first \((\d+)\):`, "  まず見るテスト（${1}）："),
+	rule(`  Look at first \((\d+)\), chosen by the closeness of their names:`, "  まず見るテスト（${1} 件、名前の近さで選んだもの）："),
 	rule(`  In the same package \((\d+)\):`, "  同じ package のテスト（${1}）："),
 	rule(`  Elsewhere \((\d+)\):`, "  ほかのディレクトリのテスト（${1}）："),
 	rule(`Documents \((\d+)\):`, "文書（${1}）："),
@@ -325,6 +334,7 @@ var japaneseLines = []lineRule{
 	rule(`(\d+) files? of values (?:is|are) not read \(the source says "tfvars": false; remove it, or set it to true, to read them\)\. A value compared as "not set" may be set in them\.`, `値ファイル ${1} 件を読んでいません（ソースが "tfvars": false としています。外すか true にすると読めます）。比べた値の「設定なし」は、これらのファイルで設定されているかもしれません。`),
 	rule(`What bears on the change:`, "この変更に関わる決定・チケット・矛盾："),
 	rule(`(\s+)Open ticket “(.*?)”: (.*)`, "${1}未クローズのチケット「${2}」：${3}"),
+	rule(`(\s+)Open proposal “(.*?)”: (.*)`, "${1}未クローズの提案「${2}」：${3}"),
 	rule(`(\s+)and (\d+) more decision records; --full lists them`, "${1}ほかに決定の記録 ${2} 件（--full ですべて表示）"),
 	rule(`(\s+)--full lists every test`, "${1}--full ですべてのテストを表示"),
 	rule(`(\s+\d+  .+)  declared in it`, "${1}  ここで宣言"),
@@ -334,6 +344,11 @@ var japaneseLines = []lineRule{
 	rule(`(\s+)Disagreement: (.*)`, "${1}矛盾：${2}"),
 	rule(`(\s+)(\d+)  (.+): (\d+) settings \((.*)\)`, "${1}${2}  ${3} の設定 ${4} 件（${5}）"),
 	rule(`(\s+)and (\d+) more documents; --full lists them`, "${1}ほかに文書 ${2} 件（--full ですべて表示）"),
+	rule(`Changing (.+) changes the lines that use it\.`, "${1} を変えると、それを使う行が変わります。"),
+	rule(`Used in (\S+): lines? (.+)`, "${1} での使用箇所：${2} 行目"),
+	rule(`Used in (\S+): no other line names it`, "${1} には、ほかにこれを使う行はありません"),
+	rule(`(\s+)where a constant is used outside the file that declares it is not analysed`, "${1}宣言したファイルの外での定数の使用箇所は解析していません"),
+	rule(`(\s+)To resolve: declare variable "(\S+)" in the root this file of values is applied to, or remove the line`, `${1}解消するには：この値ファイルを適用するルートで変数 "${2}" を宣言するか、この行を消します`),
 	rule(`(\s+)To resolve: the limits are at their most; go on from where the walk stopped: (.*)`, "${1}解消するには：上限はすでに最大です。打ち切った所から続けます：${2}"),
 	rule(`(\s+)To resolve: (atlas impact .*)`, "${1}解消するには：${2}"),
 	rule(`(\s+)and (\d+) more gaps; --json lists them`, "${1}ほかにギャップ ${2} 件（--json ですべて表示）"),
@@ -745,6 +760,40 @@ var labelLines = []struct {
 	shape *regexp.Regexp
 	say   func(found []string) string
 }{
+	// The environments that use the source of a module called with git:: (the eighth interviews).
+	{regexp.MustCompile(`^Environments that use the same source: (.*)$`), func(f []string) string {
+		parts := strings.Split(f[1], "; ")
+		using := strings.NewReplacer(" (", "（", ")", "）", ", ", "・", "none other", "ほかになし").Replace(parts[0])
+		said := "同じ取得元を使う環境：" + using
+		for _, part := range parts[1:] {
+			names := strings.TrimSuffix(strings.TrimSuffix(part, " does not use it"), " do not use it")
+			said += "。" + strings.ReplaceAll(names, ", ", "・") + " は使っていません"
+		}
+		return said
+	}},
+	// The value of a variable in each environment (the eighth interviews).
+	{regexp.MustCompile(`^Values by environment: (.*)$`), func(f []string) string {
+		var said []string
+		for _, item := range strings.Split(f[1], ", ") {
+			environment, value, _ := strings.Cut(item, ": ")
+			state, shown, _ := strings.Cut(value, " ")
+			if shown == "(not shown)" {
+				shown = "（値は表示しません）"
+			} else {
+				shown = " " + shown
+			}
+			switch state {
+			case "set":
+				value = "設定" + shown
+			case "default":
+				value = "既定値" + shown
+			default:
+				value = "不明"
+			}
+			said = append(said, environment+"："+value)
+		}
+		return "環境ごとの値：" + strings.Join(said, "、")
+	}},
 	// A decision of an impact: its title, and its first sentence as the source says it, marked
 	// as the original when it is English (ADR 0096, the interviews of 2026-11-30).
 	{regexp.MustCompile(`^(\s+)(Decided|Proposed) in “(.*?)”: (.*?)( \[[^\]]*\])?$`), func(f []string) string {
@@ -827,6 +876,10 @@ var labelLines = []struct {
 	// A gap of a context: its kind, then the record (ADR 0096).
 	{regexp.MustCompile(`^(\s+)(unknown|conflict|insufficient_evidence|stale_evidence|inaccessible_evidence) ([a-z][a-z0-9_-]*:\S+)$`), func(f []string) string {
 		return f[1] + terms.Gap(f[2]) + " " + f[3]
+	}},
+	// A value whose variable is not found, said as an unknown (the eighth interviews).
+	{regexp.MustCompile(`^(\s+)unknown: the variable it sets is not found \(no variable (\S+) is declared\), so what reads the value is not known$`), func(f []string) string {
+		return f[1] + "不明：宣言先の変数が見つかりません（変数 " + f[2] + " の宣言がありません）。値を読むものが分かりません"
 	}},
 	// A gap of an impact: its kind, then what it says or is about (ADR 0107).
 	{regexp.MustCompile(`^(  )(unknown|conflict|insufficient_evidence|stale_evidence|inaccessible_evidence): (.+)$`), func(f []string) string {

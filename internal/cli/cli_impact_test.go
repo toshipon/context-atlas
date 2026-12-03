@@ -63,7 +63,7 @@ func TestTheImpactToPasteFoldsSettingsAndSaysWhatBearsOnTheChange(t *testing.T) 
 		"その中に矛盾が 1 件記録されています。",
 		"この変更に関わる決定・チケット・矛盾：",
 		"  決定「ADR 0003: Database backup retention」：原文（英語）「Set the backup retention period to 14 days.」",
-		"  未クローズのチケット「ORD-57」：Raise database backup retention to 35 days",
+		"  未クローズの提案「ORD-57」：ORD-57 は 35 days を求めていて、閉じていません。設定は 14 です。",
 		"  矛盾：docs/runbook.md の 5 行目は 7 days としていますが、設定は 14 です。 [docs/runbook.md:5",
 		"  1  aws_db_instance.orders (infra/main.tf) の設定 9 件（allocated_storage, backup_retention_period, deletion_protection, engine, identifier, instance_class, …）",
 		"  1  aws_security_group.db (infra/main.tf)  経由：割り当ての関係（確定した事実）",

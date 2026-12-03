@@ -100,9 +100,20 @@ type Impact struct {
 	Frontier          []string
 	// The limits the walk was given.
 	limits map[string]int
-	// True only when no limit cut the walk, nothing in it is in doubt, and no entity of the
-	// target's kind has an unknown recorded. Otherwise the list of dependents is a lower bound.
+	// What was not analysed or could not be tied about the target itself, as the caller knows it
+	// (a constant whose uses are not read, a value whose variable is not found).
+	Unanalysed []Reason
+	// True only when no limit cut the walk, nothing in it is in doubt, no entity of the target's
+	// kind has an unknown recorded, and nothing of the target is unanalysed. Otherwise the list of
+	// dependents is a lower bound.
 	Complete bool
+}
+
+// Leave says that something of the target was not analysed: the answer is not complete (the
+// eighth interviews).
+func (i *Impact) Leave(reason Reason) {
+	i.Unanalysed = append(i.Unanalysed, reason)
+	i.Complete = false
 }
 
 // ImpactOf returns what depends on an entity: everything with an edge that points at it, and
@@ -521,7 +532,7 @@ func (i *Impact) Counts() map[string]int {
 
 // Reason is one reason an impact is incomplete, and what to run to resolve it.
 type Reason struct {
-	// limit, gap or not_analysed.
+	// limit, gap or not_analysed, or what a caller left (Leave).
 	Reason  string
 	Detail  string
 	Resolve string
@@ -561,7 +572,7 @@ func (i *Impact) Incomplete() []Reason {
 		out = append(out, Reason{Reason: "not_analysed", Detail: strings.Join(subjects, ", "),
 			Resolve: "atlas inspect <id> on each: what is unknown about them may be that they depend on " + i.TargetID})
 	}
-	return out
+	return append(out, i.Unanalysed...)
 }
 
 // The most tests an impact names to look at first (ADR 0176).
