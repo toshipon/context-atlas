@@ -86,11 +86,16 @@ func withheldLinesMeeting(graph *core.Graph) func(sourceID, path string, lines *
 	}
 }
 
-// secretLike says whether a text read behind evidence is never quoted, never sent to a model and
-// keeps no words for search: pipeline.SuggestsSecret, a word that suggests a secret or a secret of a
-// known form (ADR 0099, decisions 5 and 7); the reason is secretLikeWord. A text with no secret in
-// it is withheld all the same.
+// secretLike says whether what a model wrote, or a quote it made, is not shown:
+// pipeline.SuggestsSecret, a word that suggests a secret or a secret of a known form (ADR 0099,
+// decisions 5 and 7).
 func secretLike(text string) bool { return pipeline.SuggestsSecret(text) }
+
+// heldText says whether a text read behind evidence is never quoted, never sent whole to a model and
+// keeps no words for search: it has a line of pipeline.HeldLines, the one judgment of such a text
+// (ADR 0099, decision 9), which ask asks line by line. The reason is secretLikeWord. A text with no
+// secret in it is withheld all the same.
+func heldText(text string) bool { return pipeline.WithholdsText(text) }
 
 // secretLikeWord is the reason a text is withheld for a word that suggests a secret.
 const secretLikeWord = "secret_like_word"
@@ -154,7 +159,7 @@ func quoteEvidence(p *project, graph *core.Graph, evidence []cited, limits quote
 			switch {
 			case !quoted.HoldsText():
 				quoted.Reason = outcome.Reason
-			case secretLike(string(outcome.Text)):
+			case heldText(string(outcome.Text)):
 				quoted.Outcome, quoted.Reason = "withheld", secretLikeWord
 			case limits.maxCharacters > 0 && jstext.Len16(string(outcome.Text)) > limits.maxCharacters:
 				quoted.Outcome, quoted.Reason = core.OutcomeSkipped, "too_long"

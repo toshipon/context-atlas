@@ -381,3 +381,20 @@ func TestTheRulesHaveAVersion(t *testing.T) {
 		t.Errorf("rules: %v", SecretRuleNames())
 	}
 }
+
+// Every rule has a note, and no example of one is of a form the scan knows: what repeats it
+// (doctor.json) is not taken for a secret.
+func TestEveryRuleSaysWhatItLooksFor(t *testing.T) {
+	for _, name := range SecretRuleNames() {
+		note, found := SecretRuleNotes[name]
+		if !found || note.Description == "" || note.DescriptionJa == "" || note.Example == "" {
+			t.Errorf("%s has no note", name)
+		}
+		if found := findSecretsOf(note.Example, false); len(found) > 0 {
+			t.Errorf("the example of %s is of a form: %v", name, found)
+		}
+	}
+	if len(SecretRuleNotes) != len(SecretRuleNames()) {
+		t.Errorf("notes of rules that do not exist: %d notes, %d rules", len(SecretRuleNotes), len(SecretRuleNames()))
+	}
+}

@@ -77,6 +77,8 @@ type testProject struct {
 	// XDG_CONFIG_HOME of the person who runs the commands: where a learner's file is kept
 	// (ADR 0097, amended). Empty: neither it nor HOME is set.
 	home string
+	// The locale of the machine the commands run on (LANG); English when empty.
+	locale string
 }
 
 // The key every test project gives its learner's file, so that what is written is the same
@@ -141,6 +143,7 @@ func (p *testProject) atlas(argv ...string) (int, string, string) {
 		NewKey:  func() (string, error) { return testLearningKey, nil },
 		Stdin:   strings.NewReader(strings.Join(p.input, "\n")),
 		Getenv:  p.getenv,
+		Locale:  p.locale,
 	})
 	p.input = nil
 	return code, stdout.String(), stderr.String()

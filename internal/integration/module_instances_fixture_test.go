@@ -217,10 +217,13 @@ func TestTheSummarizePlanOfTheModuleInstancesFixture(t *testing.T) {
 	// are not sent, 839 tokens fewer, all in two components (72,964 and 46,925). Topic coverage
 	// for wiki and component prompts (facts.topics, traces, disputes, and the longer focus) adds
 	// 6,853 tokens (79,817), 5,195 of them in the components (52,120): each component lists its
-	// topics, and wiki pages carry topic and standing facts.
+	// topics, and wiki pages carry topic and standing facts. ADR 0099, decision 9, takes a word
+	// that is a part of a name of code on a line that gives no value for no reason: the call of
+	// key_vault_secret (`source = "../../modules/key_vault_secret"`, `api_key_reference =
+	// var.api_key_reference`) is sent, 128 tokens more, all in the components (79,945 and 52,248).
 	same(t, "the plan of the module-instances fixture", measured, planMeasured{
 		Tasks: map[string]int{"project": 1, "architecture": 1, "environments": 1, "pointers": 1, "component": 28, "wiki-page": 4, "wiki-section": 2},
-		Asked: 38, Tokens: 79817, ComponentTokens: 52120,
+		Asked: 38, Tokens: 79945, ComponentTokens: 52248,
 	})
 
 	// Too small a budget for everything.

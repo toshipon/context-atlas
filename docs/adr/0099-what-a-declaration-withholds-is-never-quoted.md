@@ -12,7 +12,10 @@
   alone and to the description of what is declared sensitive, flagged here for the owner. Decision 8
   added on 2026-12-03 after the eighth round of canaries; it extends the same sentence to a value
   near a word such as login, user, pass or key, and makes every command that reads an index refuse
-  one that holds a secret, flagged here for the owner.
+  one that holds a secret, flagged here for the owner. Decision 9 added on 2026-12-03 after the ninth
+  round of interviews; it makes the lines a text is quoted and sent without one judgment, and lets a
+  line that names code and gives no value be quoted and sent (decision 5 withheld it for the word),
+  flagged here for the owner.
 - Changes: ADR 0095, decision 2 (only the lines of a file of values were withheld) and the item
   it left open; ADR 0015, decision on module calls (what a call gives a module was stated by the
   extractor).
@@ -362,6 +365,90 @@ pack found, before it was narrowed, a value in what the run remembers (`"key":"O
 `["vpc_id",false]`) and in the names of records: hence the names, the keys of issues, a `/` and a line
 being bounds of a value.
 
+### 9. One judgment of the lines of a text, a value on the lines after its word, and what is said of the rules
+
+Added on 2026-12-03 after the ninth round of interviews, reproduced here with invented projects
+(`splitValueProject` and the others of `internal/cli/cli_secret_gaps_test.go`).
+
+- **What was found.** A document said "社外秘のキーは次の通り。" and gave two short values, each alone on
+  the next lines. `ask --dry-run --report` listed both in the text it would send, while `context
+--evidence-text`, `atlas export` and the tool `context` of `atlas mcp` withheld the section: `ask`
+  judged each line by `pipeline.SecretLines` and `NearSecretWord`, the others the whole text by
+  `pipeline.SuggestsSecret`, and the line after one to look at was neither. A value withheld from the
+  index that was changed, and indexed again, was in no `atlas diff` of the snapshots before and after:
+  decision 8 gave a hash to the value of a setting only, not to a description the scan redacted in
+  place, a statement it wrote whole or a line of a document that is never quoted. An index written by
+  other rules for secrets was said by `doctor` alone; `status`, `search`, `context` and `ask` read it
+  without a word. The refusal of an index that holds a secret did not say where. In the dry run of a
+  question about atlas itself, `ask` left out more than ten lines of `internal/cli/ask.go` and eleven
+  of `AGENTS.md` for a word that was a part of a name of code (`askSecret`, `secretscan`). Nothing
+  said what a rule of `doctor` (`worded-value`) looks for.
+- **One judgment.** `pipeline.HeldLines` says which lines of a text read behind evidence are held, and
+  for which word or rule; `ask` leaves those lines out of what it sends (ADR 0161), and every output
+  that quotes a text or sends it whole (`context --evidence-text`, the explorer and `atlas export`
+  with evidence text, the tools of `atlas mcp`, `summarize`, the words kept for search) withholds a
+  text that has one that may give a value (`pipeline.WithholdsText`): a line that suggests a secret,
+  a line next to it, and a value alone after a word. `SecretLines` and `NearSecretWord` are gone;
+  `SuggestsSecret` judges what a model wrote. A line held only for a word near which the scan looks
+  ("the login screen"), which gives no value, is left out of what `ask` sends as `needs_review` and
+  does not withhold the whole text, as before.
+- **A value on the lines after its word.** The lines after a line held for a word that hold a value
+  alone (one to three words of letters and digits, no sign) are held too, as `needs_review`. `キー`
+  is a word near which a line is looked at (not a rule of the scan: what the index holds does not
+  change, nor `SecretRulesVersion`).
+- **A name of code.** A word of `pipeline.SecretWords` that is a part of a name (`askSecret`,
+  `secretscan`, `db_password`, `pipeline.SecretWords`), on a line that gives no value, is no reason:
+  the line is quoted and sent. A line gives a value when, but for such names, it holds a literal in
+  quotes of six characters or more or a word after `=` or `:` with a digit or a sign, neither a
+  reference (`var.`, `data.`, `!Ref`, `${…}`) nor a path. A word alone, in quotes or plural, is prose
+  and still held: the owner's choice of a line withheld wrongly over a value that is quoted holds for
+  every line that gives a value. A weak word written as the first word of a proper name (`Key
+Vault`) is a part of the name, and a member of JSON named `"key"` or `"id"` names a record, as in
+  the scan. The reason of a line left out names the word or the rule (`"word": "token"` in JSON,
+  "holds a word or a form that suggests a secret (token)", 「secret らしい語か形を含む：token」); never
+  the text.
+- **A withheld value that changes.** A snapshot lists, for a record whose text the scan wrote whole or
+  redacted in place, and for the first record of each evidence of lines whose text holds a line that
+  may give a value that no record listed stands for, `withheldHash`: an HMAC-SHA-256 of the hashes of
+  its evidence keyed with `.atlas/snapshot-key` (ADR 0172). `atlas diff` says it changed and never
+  what it was ("changed (the value is withheld)", 「値は非公開で変わりました」). The index is not changed:
+  the hashes of the evidence it holds already change with the lines, and only the key, which never
+  leaves the project, makes them unguessable in a snapshot.
+- **The rules changed.** When what the run remembers says the index was written by other rules for
+  secrets, every command that opens it says so in one line on the standard error
+  (`warning: The index was written by other rules for secrets. Run "atlas index --full" to write it
+by these.`, 「警告：インデックスは別の秘密の規則で書かれています。…」), and `ask`, `summarize` and a
+  question to `serve` send nothing (`secret_rules_changed`).
+- **Where.** The refusal of an index that holds a secret names the first place, as `doctor` does,
+  and how many more: `The index holds a detected secret, at entity config:infra/var.retention_days
+(description). Run "atlas index" again.` (「…（場所：…）」); never the text.
+- **The sheet of a dry run.** It begins by saying that forms no rule looks for may be in it (a value
+  split over two lines, a short string with no label near it) and marks a line of fewer than 24
+  letters and digits alone, with a digit or a capital after its first letter, with `⟵`; the mark is
+  not sent. The reasons it gives are in the language of the run, `--lang` or the locale.
+- **What each rule looks for.** `doctor --json` lists for `index-secrets` and `export-secrets` every
+  rule with what it looks for, in English and in Japanese, and an invented example cut short with
+  `…`, never of the form itself (`pipeline.SecretRuleNotes`); `docs/security-summary.md` holds the
+  same table.
+
+`TestAValueOnTheLinesAfterItsWordReachesNoOutput`, `TestTheLinesAfterAWordOfASecretAreHeld`,
+`TestANameOfCodeAloneIsSentAndTheReasonNamesTheWord`,
+`TestAWithheldValueThatChangesIsSaidToHaveChangedAfterIndex`,
+`TestAnIndexWrittenByOtherRulesIsSaidAndNotSent`, `TestTheRefusalOfAnIndexWithASecretSaysWhere`,
+`TestTheSheetOfAskSaysWhatNoRuleLooksFor`, `TestDoctorSaysWhatEachRuleLooksFor` and
+`TestEveryRuleSaysWhatItLooksFor` hold it.
+
+What it costs: the built indexes of the fixtures, their explorer documents and the measures of ADR
+0056 do not move, nor what the generated inputs of ADR 0010 come to. The plan of `summarize` of the
+module-instances fixture sends 79,945 tokens (79,817), 52,248 in the components (52,120): the call of
+`key_vault_secret`, whose lines name the module and pass `var.api_key_reference`, is sent. What `ask`
+leaves out for a word near which the scan looks is as before (`key = "dev.tfstate"` of a backend, a
+requirement of login), but for a line that names Key Vault (nine lines of the Azure and big-picture
+fixtures), which is sent now. The recorded outputs of the command line differ in
+18 of 1,945 invocations: 14 of `doctor --json`, which lists the rules, and 4 of `explore` and `export`
+of the scenario of errors, whose refusal says where. The file of words is of version 3: one of an
+earlier version may hold the words of a text now withheld, and is read as no words.
+
 ## Consequences
 
 - The built indexes of the fixtures hold the same records: the explorer documents of six fixtures
@@ -376,7 +463,8 @@ being bounds of a value.
   call of a local module is the linker's now (`TestWhatACallGivesAModuleIsStatedAsTheModuleAllows`).
 - Open: a description that gives a secret of no form decisions 7 and 8 know, with no word of a login
   on its line, or a value of letters alone after a weak word ("key abcdefghij"), or on the line after
-  its word, is stored, as `docs/security.md` says. A value next to a word in a member of JSON named
+  its word, is stored, as `docs/security.md` says. Read behind evidence, a value on the lines after
+  its word is held (decision 9); one with a sign in it, or of more than three words, is not. A value next to a word in a member of JSON named
   `"key"` or `"id"` is stored.
 - Open: a value under a name that gives no hint, in a variable not declared sensitive, on a line
   that holds no word of `pipeline.SecretWords`, is stated and quoted, as `docs/security.md` says.

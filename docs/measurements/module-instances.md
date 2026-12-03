@@ -86,4 +86,8 @@ User" (lines 126 to 132) are not sent: 72,964 tokens, 46,925 of them in the comp
 for `key_vault`, 129 for `role_assignment`), the same 38 explanations. Topic coverage for wiki and
 component prompts (`facts.topics`, traces, disputes, and the longer focus text) raises the plan to
 79,817 tokens, 52,120 of them in the components, still 38 explanations: each component lists its
-topics, and wiki pages carry topic and standing facts without raising sentence caps.
+topics, and wiki pages carry topic and standing facts without raising sentence caps. ADR 0099,
+decision 9, takes a word that is a part of a name of code, on a line that gives no value, for no
+reason to withhold the text: the call of `key_vault_secret` in `infra/env/dev/main.tf`, whose lines
+name the module and pass `var.api_key_reference`, is sent: 79,945 tokens, 52,248 of them in the
+components, the same 38 explanations.

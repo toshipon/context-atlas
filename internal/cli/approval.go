@@ -55,7 +55,10 @@ func (p plannedProvider) Destination() string {
 // The words of a sheet, in the language of the run.
 var sheetWords = map[string]map[string]string{
 	"en": {
-		"title": "# What atlas would send to a model", "command": "Command", "planned": "Planned at", "provider": "Provider",
+		"title":   "# What atlas would send to a model",
+		"outside": "Forms no rule looks for may be in it (a value split over two lines, a short string with no label near it): look at the text before it is sent. A line marked ⟵ is such a string.",
+		"mark":    "a short string alone on its line; look at it (the mark is not sent)",
+		"command": "Command", "planned": "Planned at", "provider": "Provider",
 		"destination": "Sent to", "question": "Question", "sources": "Sources whose text may be sent", "totals": "What would be sent",
 		"files": "files", "ranges": "ranges of lines", "tokens": "tokens, about", "source": "Source", "file": "File", "lines": "Lines",
 		"notSent":  "Not sent, because the source did not opt in",
@@ -67,7 +70,10 @@ var sheetWords = map[string]map[string]string{
 		"stop": "To stop it: do not give --allow-network; set ATLAS_OFFLINE=1 in the environment, which refuses every connection and every model; or remove \"agentExtraction\" from a source in .atlas/config.json.",
 	},
 	"ja": {
-		"title": "# モデルに送る内容（atlas の試行）", "command": "コマンド", "planned": "作成日時", "provider": "プロバイダ",
+		"title":   "# モデルに送る内容（atlas の試行）",
+		"outside": "規則の対象外の形（2 行に分かれた値、ラベルのない短い文字列など）が含まれうる。送る前に本文を目で確認を。⟵ の印の行がそうした文字列です。",
+		"mark":    "孤立した短い英数字。目で確認を（印は送りません）",
+		"command": "コマンド", "planned": "作成日時", "provider": "プロバイダ",
 		"destination": "送信先", "question": "質問", "sources": "本文を送ってよいソース", "totals": "送る量",
 		"files": "ファイル", "ranges": "行の範囲", "tokens": "トークン（概算）", "source": "ソース", "file": "ファイル", "lines": "行",
 		"notSent":  "送らないもの（ソースが許可していない）",
@@ -108,6 +114,7 @@ func approvalSheet(language, command, plannedAt string, provider agent.Provider,
 	}
 	lines := []string{
 		words["title"], "",
+		"> " + words["outside"], "",
 		"- " + words["command"] + ": `" + command + "`",
 		"- " + words["planned"] + ": " + plannedAt,
 		"- " + words["provider"] + ": " + provider.ProviderID(),
@@ -144,7 +151,12 @@ func approvalSheet(language, command, plannedAt string, provider agent.Provider,
 				continue
 			}
 			lines = append(lines, "````text")
-			lines = append(lines, excerpt.Lines...)
+			for _, line := range excerpt.Lines {
+				if lonelyString(line) {
+					line += "  ⟵ " + words["mark"]
+				}
+				lines = append(lines, line)
+			}
 			lines = append(lines, "````", "")
 		}
 	}
@@ -167,6 +179,29 @@ func approvalSheet(language, command, plannedAt string, provider agent.Provider,
 	}
 	lines = append(lines, "", words["after"], "", words["stop"], "")
 	return strings.Join(lines, "\n")
+}
+
+// lonelyString says whether a line is a string alone that no rule takes for a secret and that may
+// be one: fewer than 24 letters and digits and nothing else, with a digit or a capital after the
+// first letter (`Xk9pQ2Lm`, not `Overview`). A sheet marks it to be looked at (ADR 0099, decision 9).
+func lonelyString(line string) bool {
+	word := strings.TrimSpace(line)
+	if word == "" || len(word) >= 24 {
+		return false
+	}
+	mixed := false
+	for i, r := range word {
+		switch {
+		case r >= '0' && r <= '9':
+			mixed = true
+		case r >= 'A' && r <= 'Z':
+			mixed = mixed || i > 0
+		case r >= 'a' && r <= 'z':
+		default:
+			return false
+		}
+	}
+	return mixed
 }
 
 // mergeRanges sorts ranges of lines and joins those that overlap or touch.
@@ -229,6 +264,9 @@ type leftOutLines struct {
 	start, end int
 	// For lines withheld, the lines of the claims that withhold them.
 	withheldAt [][2]int
+	// For lines left out for a secret or to look at, the word or the rule they were left out for:
+	// never their text (ADR 0099, decision 9).
+	word string
 }
 
 // lines is the lines left out, as a reader is shown them.
@@ -242,6 +280,12 @@ func (l leftOutLines) lines(language string) string {
 // why is the reason, with the lines that withhold.
 func (l leftOutLines) why(language string) string {
 	said := leftOutSaid(language)
+	if l.word != "" && language == "ja" {
+		return said[l.reason] + "：" + l.word
+	}
+	if l.word != "" {
+		return said[l.reason] + " (" + l.word + ")"
+	}
 	if l.reason != leftOutWithheld || len(l.withheldAt) == 0 {
 		return said[l.reason]
 	}
@@ -274,13 +318,13 @@ func leftOutOf(locator core.Locator, reason string) leftOutLines {
 // mergedLeftOut is what was left out, by reason, source and file, the lines merged: a whole
 // document left out is said once.
 func mergedLeftOut(left []leftOutLines) []leftOutLines {
-	type place struct{ source, path, reason string }
+	type place struct{ source, path, reason, word string }
 	var order []place
 	ranges := map[place][][2]int{}
 	at := map[place][][2]int{}
 	whole := map[place]bool{}
 	for _, l := range left {
-		p := place{l.source, l.path, l.reason}
+		p := place{l.source, l.path, l.reason, l.word}
 		if _, known := ranges[p]; !known {
 			order = append(order, p)
 			ranges[p] = nil
@@ -293,17 +337,17 @@ func mergedLeftOut(left []leftOutLines) []leftOutLines {
 		at[p] = append(at[p], l.withheldAt...)
 	}
 	slices.SortStableFunc(order, func(x, y place) int {
-		return strings.Compare(x.reason+"\x00"+x.source+"\x00"+x.path, y.reason+"\x00"+y.source+"\x00"+y.path)
+		return strings.Compare(x.reason+"\x00"+x.source+"\x00"+x.path+"\x00"+x.word, y.reason+"\x00"+y.source+"\x00"+y.path+"\x00"+y.word)
 	})
 	var out []leftOutLines
 	for _, p := range order {
 		withheldAt := mergeRanges(at[p])
 		if whole[p] {
-			out = append(out, leftOutLines{source: p.source, path: p.path, reason: p.reason, withheldAt: withheldAt})
+			out = append(out, leftOutLines{source: p.source, path: p.path, reason: p.reason, withheldAt: withheldAt, word: p.word})
 			continue
 		}
 		for _, r := range mergeRanges(ranges[p]) {
-			out = append(out, leftOutLines{source: p.source, path: p.path, reason: p.reason, start: r[0], end: r[1], withheldAt: withheldAt})
+			out = append(out, leftOutLines{source: p.source, path: p.path, reason: p.reason, start: r[0], end: r[1], withheldAt: withheldAt, word: p.word})
 		}
 	}
 	return out
@@ -317,6 +361,9 @@ func leftOutJSON(left []leftOutLines) []any {
 			start, end = l.start, l.end
 		}
 		entry := jsonx.Object{{Key: "sourceId", Value: l.source}, {Key: "path", Value: l.path}, {Key: "start", Value: start}, {Key: "end", Value: end}, {Key: "reason", Value: l.reason}}
+		if l.word != "" {
+			entry = append(entry, jsonx.Member{Key: "word", Value: l.word})
+		}
 		if len(l.withheldAt) > 0 {
 			lines := []any{}
 			for _, r := range l.withheldAt {
@@ -351,7 +398,7 @@ var leftOutWords = map[string]map[string]string{
 // that suggests a secret, or a line that reads as an instruction to a model.
 func notToSend(text string) string {
 	switch {
-	case secretLike(text):
+	case heldText(text):
 		return leftOutSecretWord
 	case agent.ReadsAsInstruction(text):
 		return leftOutInstruction

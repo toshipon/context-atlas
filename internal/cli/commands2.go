@@ -1256,6 +1256,10 @@ var doctorCommand = command{
 				if c.sendsTo != nil {
 					entry = append(entry, jsonx.Member{Key: "sendsTo", Value: c.sendsTo})
 				}
+				// What each rule looks for, with an example (ADR 0099, decision 9).
+				if c.id == "index-secrets" || c.id == "export-secrets" {
+					entry = append(entry, jsonx.Member{Key: "rules", Value: secretRulesJSON()})
+				}
 				listed[i] = entry
 				text = append(text, line, strings.Repeat(" ", 8)+"Shows: "+scope[0]+" Does not show: "+scope[1])
 			}
