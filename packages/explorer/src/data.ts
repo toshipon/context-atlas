@@ -648,6 +648,11 @@ export interface AuditJson {
     /** The reasons that may be out of date (ADR 0176); absent when none is. */
     readonly staleReasons?: readonly StaleReasonJson[];
   };
+  /**
+   * The comments next to a flag that say it is on where its value is false, or the other way: to
+   * be checked (ADR 0181). `from` is what the comment says, `to` the value. Absent when none is.
+   */
+  readonly atOdds?: readonly StaleReasonJson[];
   readonly items: readonly AuditItemJson[];
 }
 

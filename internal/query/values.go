@@ -23,6 +23,10 @@ type SettingValue struct {
 	Value                string
 	Withheld             bool
 	Hash                 string
+	// The claim of the comment next to the value, if any, and a keyed hash of its lines: two
+	// snapshots tell by it that the comment did not change while the value did (the eighth
+	// interviews), and nothing of what it says.
+	Comment, CommentHash string
 }
 
 // ValueChange is a value of a setting that changed between two indexes or two snapshots.
@@ -76,6 +80,17 @@ func SettingValues(index *core.Index, graph *core.Graph, withholds func(*core.Cl
 			}
 		}
 		value := SettingValue{ClaimID: claim.ID, At: at, Setting: subject.Name, Withheld: withheld, Hash: "hmac-sha256:" + hex.EncodeToString(digest.Sum(nil))}
+		for _, comment := range graph.ClaimsAbout(subject.ID) {
+			if !strings.HasPrefix(comment.Statement, core.CommentOpening) {
+				continue
+			}
+			said := hmac.New(sha256.New, key)
+			for _, id := range comment.EvidenceIDs {
+				said.Write([]byte(hashes[id] + "\n"))
+			}
+			value.Comment, value.CommentHash = comment.ID, "hmac-sha256:"+hex.EncodeToString(said.Sum(nil))
+			break
+		}
 		if !withheld {
 			value.Value = stated[1]
 		}
@@ -185,6 +200,12 @@ func StaleReasons(previous, changes []ValueChange, before, after *core.Index) []
 		return "", false
 	}
 	out := []ValueChange{}
+	// The value each comment found stale was written next to: a change back to it is the value
+	// going back, not a new reason out of date (the eighth interviews).
+	writtenNext := map[string]string{}
+	for _, stale := range previous {
+		writtenNext[stale.ClaimID] = stale.From
+	}
 	for _, stale := range previous {
 		comment := now[stale.ClaimID]
 		if !unchanged(stale.ClaimID) || len(comment.SubjectIDs) == 0 {
@@ -200,6 +221,9 @@ func StaleReasons(previous, changes []ValueChange, before, after *core.Index) []
 			continue
 		}
 		for _, comment := range about[value.SubjectIDs[0]] {
+			if from, wasStale := writtenNext[comment.ID]; wasStale && from == change.To {
+				continue
+			}
 			if strings.HasPrefix(comment.Statement, core.CommentOpening) && unchanged(comment.ID) &&
 				!slices.ContainsFunc(out, func(stale ValueChange) bool { return stale.ClaimID == comment.ID }) {
 				out = append(out, ValueChange{ClaimID: comment.ID, At: change.At, Setting: change.Setting, From: change.From, To: change.To})
@@ -213,4 +237,48 @@ func StaleReasons(previous, changes []ValueChange, before, after *core.Index) []
 // the setting, the value it was written next to and the value now.
 func (c ValueChange) StaleJSON() any {
 	return jsonx.Object{{Key: "claimId", Value: c.ClaimID}, {Key: "setting", Value: c.Setting}, {Key: "from", Value: c.From}, {Key: "to", Value: c.To}}
+}
+
+// The words a comment says a flag is on or off with, in English and in Japanese.
+var (
+	saysOn  = jstext.MustCompile(`(?:^|[^a-z])(?:on|enabled?|enables|true)(?:$|[^a-z])|オン|有効`, "i")
+	saysOff = jstext.MustCompile(`(?:^|[^a-z])(?:off|disabled?|disables|false)(?:$|[^a-z])|オフ|無効`, "i")
+)
+
+// CommentsAtOdds are the comments next to a flag that say it is on where its value is false, or
+// off where it is true (the eighth interviews): each with what the comment says (From) and the
+// value (To), keyed by the claim of the comment. A comment that says both, or neither, is not one.
+// It is read from the words of the comment, so a reader is told to check it, never that it is
+// wrong.
+func CommentsAtOdds(index *core.Index, graph *core.Graph) []ValueChange {
+	out := []ValueChange{}
+	for i := range index.Claims {
+		comment := &index.Claims[i]
+		text, isComment := strings.CutPrefix(comment.Statement, core.CommentOpening)
+		at := strings.Index(text, " says: ")
+		if !isComment || at < 0 || len(comment.SubjectIDs) == 0 {
+			continue
+		}
+		text = text[at+len(" says: "):]
+		on, off := saysOn.MatchString(text), saysOff.MatchString(text)
+		if on == off {
+			continue
+		}
+		said := map[bool]string{true: "true", false: "false"}[on]
+		subject := graph.Entity(comment.SubjectIDs[0])
+		if subject == nil {
+			continue
+		}
+		for _, value := range graph.ClaimsAbout(subject.ID) {
+			found := valueStated.FindStringSubmatch(value.Statement)
+			if value.Status != core.ConfirmedFact || found == nil || (found[1] != "true" && found[1] != "false") {
+				continue
+			}
+			if found[1] != said {
+				out = append(out, ValueChange{ClaimID: comment.ID, Setting: subject.Name, From: said, To: found[1]})
+			}
+			break
+		}
+	}
+	return out
 }

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vDnZ2NWIs3V37k17MQ4mmwFmaOfOKlOxF496NthoXKc='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PU3u4Lo9EJn5m0rQ9JRGZtJBSb608EJOAoJS5atMxwk='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Context Atlas</title>
@@ -3120,8 +3120,12 @@ footer {
 				proposals: (count) => `Proposals not decided (${n$1(count)})`,
 				unknowns: (fillable, coverage) => coverage === 0 ? `Unknowns: ${n$1(fillable)} fillable` : `Unknowns: ${n$1(fillable)} fillable (${n$1(coverage)} about what the tool does not read, apart)`,
 				changes: (count) => `New or changed since the index before (${n$1(count)})`,
-				first: "Changes since the index before: this is the first index"
+				first: "Changes since the index before: this is the first index",
+				reasons: (count) => `Reasons that may be out of date (${String(count)})`
 			},
+			reasonsLead: "Comments next to a value that may no longer say what the value is: a value that changed while the comment did not, and a comment that reads as the other of the value now (to check). Setting the value back or writing the comment again takes it off the list.",
+			staleReasonRow: (setting, from, to) => `${setting}: the value changed ${from} → ${to} and the comment next to it did not.`,
+			atOddsRow: (setting, from, to) => `To check: the comment next to ${setting} reads as ${from}, and the value is ${to}.`,
 			decided: "Decided",
 			openTickets: "Open tickets",
 			lines: "Lines",
@@ -4825,8 +4829,12 @@ footer {
 				proposals: (count) => `未決の提案（${n(count)}）`,
 				unknowns: (fillable, coverage) => coverage === 0 ? `不明点：埋められる ${n(fillable)} 件` : `不明点：埋められる ${n(fillable)} 件（ツールが読まない部分 ${n(coverage)} 件は別）`,
 				changes: (count) => `前回の index から新しく・変わった記録（${n(count)}）`,
-				first: "前回の index からの差分：初回の index です"
+				first: "前回の index からの差分：初回の index です",
+				reasons: (count) => `理由が古い可能性（${n(count)} 件）`
 			},
+			reasonsLead: "値の横のコメントが、いまの値とずれているかもしれないものです。値が変わってコメントが変わっていないもの、コメントの言う値といまの値が逆のもの（要確認）を挙げます。値を戻すか、コメントを書き直すと消えます。",
+			staleReasonRow: (setting, from, to) => `${setting}：値が ${from} → ${to} に変わり、横のコメントは変わっていません。`,
+			atOddsRow: (setting, from, to) => `要確認：${setting} の横のコメントは ${from} と読めますが、値は ${to} です。`,
 			decided: "決定",
 			openTickets: "未クローズのチケット",
 			lines: "根拠の行",
@@ -11526,6 +11534,20 @@ footer {
 			}, h("code", {}, value.at), " ", h("code", {}, value.setting), " ", value.withheld === true ? words.audit.valueWithheld : words.audit.valueChanged(value.from ?? "", value.to ?? "")), recordLine(lookup, record));
 		}, 50));
 	}
+	function reasonsSection(lookup, audit) {
+		const { words } = lookup;
+		const stale = audit.lastRun?.staleReasons ?? [];
+		const odds = audit.atOdds ?? [];
+		if (stale.length + odds.length === 0) return null;
+		const reasonRow = (claimId, said) => {
+			const record = recordOf(lookup, claimId);
+			return h("div", {
+				class: "audit-row",
+				"data-reason-record": claimId
+			}, h("p", { class: "notice" }, said), record === void 0 ? h("code", {}, claimId) : recordLine(lookup, record));
+		};
+		return sectionView("audit-reasons", words.audit.section.reasons(stale.length + odds.length), h("p", { class: "meaning" }, words.audit.reasonsLead), stale.map((reason) => reasonRow(reason.claimId, words.audit.staleReasonRow(reason.setting, reason.from, reason.to))), odds.map((odd) => reasonRow(odd.claimId, words.audit.atOddsRow(odd.setting, odd.from, odd.to))));
+	}
 	function auditView(lookup, section) {
 		const { words } = lookup;
 		const audit = lookup.data.audit;
@@ -11538,7 +11560,11 @@ footer {
 		return h("div", {
 			class: "audit",
 			"data-audit": section ?? "all"
-		}, headView("audit", words.audit.title, h("p", { class: "meaning" }, words.audit.lead), section !== void 0 && h("p", {}, h("a", { href: hrefOf({ page: "audit" }) }, words.audit.showAll))), audit === void 0 ? h("p", { class: "notice" }, words.audit.absent) : [statusCards(lookup, void 0, false), sections.map((name) => name === "changes" ? changesSection$1(lookup, audit) : kindSection(lookup, audit, name, section === void 0))]);
+		}, headView("audit", words.audit.title, h("p", { class: "meaning" }, words.audit.lead), section !== void 0 && h("p", {}, h("a", { href: hrefOf({ page: "audit" }) }, words.audit.showAll))), audit === void 0 ? h("p", { class: "notice" }, words.audit.absent) : [
+			statusCards(lookup, void 0, false),
+			section === void 0 && reasonsSection(lookup, audit),
+			sections.map((name) => name === "changes" ? changesSection$1(lookup, audit) : kindSection(lookup, audit, name, section === void 0))
+		]);
 	}
 
 // packages/explorer/src/projects.ts

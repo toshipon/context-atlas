@@ -277,7 +277,14 @@ export const ja: Words = {
           : `不明点：埋められる ${n(fillable)} 件（ツールが読まない部分 ${n(coverage)} 件は別）`,
       changes: (count: number): string => `前回の index から新しく・変わった記録（${n(count)}）`,
       first: '前回の index からの差分：初回の index です',
+      reasons: (count: number): string => `理由が古い可能性（${n(count)} 件）`,
     },
+    reasonsLead:
+      '値の横のコメントが、いまの値とずれているかもしれないものです。値が変わってコメントが変わっていないもの、コメントの言う値といまの値が逆のもの（要確認）を挙げます。値を戻すか、コメントを書き直すと消えます。',
+    staleReasonRow: (setting: string, from: string, to: string): string =>
+      `${setting}：値が ${from} → ${to} に変わり、横のコメントは変わっていません。`,
+    atOddsRow: (setting: string, from: string, to: string): string =>
+      `要確認：${setting} の横のコメントは ${from} と読めますが、値は ${to} です。`,
     decided: '決定',
     openTickets: '未クローズのチケット',
     lines: '根拠の行',

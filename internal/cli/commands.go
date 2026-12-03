@@ -523,6 +523,12 @@ var statusCommand = command{
 			text = append(text, "Not analysed, apart from the gaps: the imports of "+number(notAnalysed.(int))+" files, which no extractor read. No record can answer them.")
 		}
 		data := append(jsonx.Object{{Key: "indexFile", Value: indexFile}}, summary...)
+		// Said only when there is some: the reasons that may be out of date and the comments at odds
+		// with their value, which #/gaps lists (the eighth interviews).
+		if stale, odds := len(staleReasonsOf(in.project)), len(query.CommentsAtOdds(index, graph)); stale+odds > 0 {
+			data = append(data, jsonx.Member{Key: "reasons", Value: jsonx.Object{{Key: "stale", Value: stale}, {Key: "atOdds", Value: odds}}})
+			text = append(text, "Reasons: "+number(stale)+" may be out of date, "+number(odds)+" comments at odds with their value, to check (the explorer lists them on #/gaps).")
+		}
 		// Said only when there is some: evidence that was not checked in the run that wrote the
 		// index, because its source was not asked.
 		if notChecked, line := notCheckedOf(index, graph); notChecked != nil {

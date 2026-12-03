@@ -175,6 +175,9 @@ func snapshotList(index *core.Index, states map[string]string, values map[string
 			} else {
 				listed = append(listed, jsonx.Member{Key: "value", Value: value.Value})
 			}
+			if value.Comment != "" {
+				listed = append(listed, jsonx.Member{Key: "comment", Value: value.Comment}, jsonx.Member{Key: "commentHash", Value: value.CommentHash})
+			}
 		}
 		recordList[i] = listed
 	}

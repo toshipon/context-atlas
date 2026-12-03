@@ -61,7 +61,8 @@ func readSnapshot(cwd, file string) (*listedSnapshot, *core.Failure) {
 		out.records[id] = snapshotRecord{id: id, kind: text16(jsonAt(entry, "kind")), status: text16(jsonAt(entry, "status"))}
 		if setting, says := jsonAt(entry, "setting").(string); says {
 			hash := text16(jsonAt(entry, "valueHash"))
-			out.values[id] = query.SettingValue{ClaimID: id, Setting: setting, Value: text16(jsonAt(entry, "value")), Withheld: hash != "", Hash: hash}
+			out.values[id] = query.SettingValue{ClaimID: id, Setting: setting, Value: text16(jsonAt(entry, "value")), Withheld: hash != "", Hash: hash,
+				Comment: text16(jsonAt(entry, "comment")), CommentHash: text16(jsonAt(entry, "commentHash"))}
 		}
 		ids, _ := jsonAt(entry, "evidenceIds").([]any)
 		for _, cited := range ids {
@@ -162,9 +163,16 @@ var diffCommand = command{
 				change.At = where
 			}
 			value := change.JSON().(jsonx.Object)
-			changed = append(changed, jsonx.Object{{Key: "id", Value: change.ClaimID}, {Key: "kind", Value: r.kind}, {Key: "from", Value: before.records[change.ClaimID].status}, {Key: "to", Value: r.status},
-				{Key: "at", Value: nilIfEmpty(change.At)}, {Key: "setting", Value: change.Setting}, {Key: "value", Value: value[3:]}})
-			valueText = append(valueText, "  ~ "+change.Line())
+			row := jsonx.Object{{Key: "id", Value: change.ClaimID}, {Key: "kind", Value: r.kind}, {Key: "from", Value: before.records[change.ClaimID].status}, {Key: "to", Value: r.status},
+				{Key: "at", Value: nilIfEmpty(change.At)}, {Key: "setting", Value: change.Setting}, {Key: "value", Value: value[3:]}}
+			line := "  ~ " + change.Line()
+			// The comment next to the value is what it was: its reason may be out of date (ADR 0176).
+			if old, now := before.values[change.ClaimID], after.values[change.ClaimID]; old.CommentHash != "" && old.Comment == now.Comment && old.CommentHash == now.CommentHash {
+				row = append(row, jsonx.Member{Key: "staleReason", Value: now.Comment})
+				line += "  (the comment next to it did not change: its reason may be out of date)"
+			}
+			changed = append(changed, row)
+			valueText = append(valueText, line)
 		}
 		for _, id := range sortedIDs(before.records) {
 			if _, kept := after.records[id]; !kept {

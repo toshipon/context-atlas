@@ -549,9 +549,11 @@ belongs to the index; since ADR 0172 also `values`, each value of a setting the 
 since ADR 0176 also `staleReasons` when some reason may be out of date: `claimId` (the claim of a comment next to a
 value that changed while the comment did not), `setting`, `from` (the value it was written next to) and `to` (the
 value now), said beside that reason on the page of a setting, in the comparison of environments and on page 6 of
-the wiki) and `items`, each a conflict, proposal or unknown (`kind`) by `recordId`,
-with `decisions` (decision entities of status `confirmed_decision` among what it is about and what
-one relationship connects to it), `openIssues` (issue entities among the same whose recorded state
+the wiki, and listed with `atOdds` in the section of `#/gaps` of reasons that may be out of date), `atOdds`
+when a comment next to a flag reads as the other of its value (`claimId` of the comment, `setting`, `from` what
+the comment reads as, `to` the value; to be checked, ADR 0181) and `items`, each a conflict, proposal or unknown
+(`kind`) by `recordId`, with `decisions` (decision entities of status `confirmed_decision` among what it is about
+and what one relationship connects to it; of a decision record, only what it names), `openIssues` (issue entities among the same whose recorded state
 is not closed), `evidence` (the IDs it cites) and, of an unknown, `fillable` (false when it is
 about what the tool did not read).
 

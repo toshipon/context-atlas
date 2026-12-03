@@ -432,3 +432,42 @@ describe('the decisions every record of a section shares', () => {
     expect(textOf(rows[0] ?? tree)).toContain('ADR 0005');
   });
 });
+
+/**
+ * A reason that may be out of date was said on the page of its setting and in the wiki, not in
+ * the list of what is open; a comment that says the other of its value was said nowhere (the
+ * eighth interviews). Both are listed in one section, the second to be checked.
+ */
+describe('the reasons that may be out of date', () => {
+  it('are a section of what is open, with the comments at odds with their value to check', () => {
+    const comments = built.index.claims.slice(0, 2).map((claim) => claim.id);
+    const [stale = '', odd = ''] = comments;
+    const run = built.audit?.lastRun ?? { at: '2026-12-03T00:00:00Z', mode: 'update' as const };
+    const listed: ExplorerData = {
+      ...built,
+      audit: {
+        ...(built.audit ?? { items: [] }),
+        lastRun: { ...run, staleReasons: [{ claimId: stale, setting: 'a', from: '30', to: '60' }] },
+        atOdds: [{ claimId: odd, setting: 'b', from: 'true', to: 'false' }],
+      },
+    };
+    const tree = pageView(createLookup(listed, 'ja'), { page: 'audit' });
+    const section = elementsOf(tree).find(
+      (element) => element.attrs['data-section'] === 'audit-reasons',
+    );
+    expect(section).toBeDefined();
+    const text = textOf(section ?? tree);
+    expect(text).toContain('理由が古い可能性（2 件）');
+    expect(text).toContain('30 → 60');
+    expect(text).toContain('要確認');
+    const rows = elementsOf(section ?? tree).filter(
+      (element) => element.attrs['data-reason-record'] !== undefined,
+    );
+    expect(rows.map((one) => one.attrs['data-reason-record'])).toEqual([stale, odd]);
+    // Nothing to list, no section.
+    const none = pageView(createLookup(built, 'ja'), { page: 'audit' });
+    expect(
+      elementsOf(none).some((element) => element.attrs['data-section'] === 'audit-reasons'),
+    ).toBe(false);
+  });
+});

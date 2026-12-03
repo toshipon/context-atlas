@@ -595,6 +595,35 @@ function changesSection(lookup: Lookup, audit: AuditJson): VElement {
   );
 }
 
+/**
+ * The reasons that may be out of date (ADR 0176) and the comments at odds with their value, to be
+ * checked (the eighth interviews), in one section; nothing when there is neither.
+ */
+function reasonsSection(lookup: Lookup, audit: AuditJson): Child {
+  const { words } = lookup;
+  const stale = audit.lastRun?.staleReasons ?? [];
+  const odds = audit.atOdds ?? [];
+  if (stale.length + odds.length === 0) return null;
+  const reasonRow = (claimId: string, said: string): Child => {
+    const record = recordOf(lookup, claimId);
+    return h(
+      'div',
+      { class: 'audit-row', 'data-reason-record': claimId },
+      h('p', { class: 'notice' }, said),
+      record === undefined ? h('code', {}, claimId) : recordLine(lookup, record),
+    );
+  };
+  return sectionView(
+    'audit-reasons',
+    words.audit.section.reasons(stale.length + odds.length),
+    h('p', { class: 'meaning' }, words.audit.reasonsLead),
+    stale.map((reason) =>
+      reasonRow(reason.claimId, words.audit.staleReasonRow(reason.setting, reason.from, reason.to)),
+    ),
+    odds.map((odd) => reasonRow(odd.claimId, words.audit.atOddsRow(odd.setting, odd.from, odd.to))),
+  );
+}
+
 /** Every conflict, proposal and unknown with what bears on it, or one section of them. */
 export function auditView(lookup: Lookup, section?: AuditSection): VElement {
   const { words } = lookup;
@@ -616,6 +645,7 @@ export function auditView(lookup: Lookup, section?: AuditSection): VElement {
       : [
           // The cards count and link; what each record says is in its row below, once (Y4).
           statusCards(lookup, undefined, false),
+          section === undefined && reasonsSection(lookup, audit),
           sections.map((name) =>
             name === 'changes'
               ? changesSection(lookup, audit)
