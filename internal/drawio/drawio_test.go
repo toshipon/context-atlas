@@ -496,8 +496,13 @@ func TestAContradictedResourceIsMarked(t *testing.T) {
 func TestAComponentOfAContradictedResourceIsMarked(t *testing.T) {
 	parts := []components.Component{{ID: "c:app", Key: "app", Family: "containers", Resources: []string{"resource:a"}}, {ID: "c:db", Key: "db", Family: "database", Resources: []string{"resource:b"}}}
 	architecture := components.Architecture{Environments: []components.Environment{{ID: "env:a", Path: "infra/envs/dev", Components: parts}}}
-	text, _ := Components(architecture, "ja", func(id string) bool { return id == "resource:b" })
-	if strings.Count(text, "矛盾する記述あり") != 1 || !strings.Contains(text, `atlasComponent="c:db"`) || strings.Count(text, `conflict="true"`) != 1 {
+	text, _ := Components(architecture, "ja", func(id string) string {
+		if id == "resource:b" {
+			return "runbook は 7 days、設定は 14"
+		}
+		return ""
+	})
+	if strings.Count(text, "矛盾する記述あり&#10;runbook は 7 days、設定は 14") != 1 || !strings.Contains(text, `atlasComponent="c:db"`) || strings.Count(text, `conflict="true"`) != 1 {
 		t.Errorf("the component of the contradicted resource is not marked once:\n%s", text)
 	}
 }

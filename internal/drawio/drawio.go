@@ -34,7 +34,15 @@ type Options struct {
 	// A drawing of the whole (ADR 0077): a rule that lets in one resource and is attached to
 	// another is said on a line between them, not drawn as a vertex (ADR 0125).
 	Fold bool
+	// What the sources say of an entity they contradict, in a line of the language of the file,
+	// or "" when they do not contradict it (Contradiction). Nil: core.Graph.Contradicted, said
+	// without a line.
+	Contradiction Contradiction
 }
+
+// Contradiction says, of an entity, what its sources say where they contradict it or a part of
+// it, in one line, and "" when they do not (the ninth interviews).
+type Contradiction func(entityID string) string
 
 // The core types that are drawn. Everything else is configuration, documents and claims,
 // which a structure diagram does not show.
@@ -57,8 +65,10 @@ type node struct {
 	shape        shape
 	seed         bool
 	component    bool
-	// Whether the sources contradict it or a part of it (core.Graph.Contradicted).
-	contradicted bool
+	// Whether the sources contradict it or a part of it (core.Graph.Contradicted), and what they
+	// say, in a line, when it is known.
+	contradicted  bool
+	contradiction string
 	// The box an entity is placed in before boundaries are looked at: what it is part of, or
 	// its directory.
 	base *node
@@ -107,6 +117,8 @@ type Diagram struct {
 	Omitted  int
 	// The words of the file, in its language.
 	words words
+	// What the sources say of a box they contradict; nil when only whether they do is known.
+	contradiction Contradiction
 }
 
 // Build walks the graph from the seeds and lays out what it reaches.
@@ -136,7 +148,7 @@ func Build(graph *core.Graph, options Options) (*Diagram, *core.Failure) {
 		return out
 	}
 
-	diagram := &Diagram{LimitsHit: []string{}, Frontier: []string{}, words: wordsOf(options.Language)}
+	diagram := &Diagram{LimitsHit: []string{}, Frontier: []string{}, words: wordsOf(options.Language), contradiction: options.Contradiction}
 	var chosen []*core.Entity
 	seeds := map[string]bool{}
 	if len(options.SeedIDs) == 0 {
@@ -232,6 +244,10 @@ func (d *Diagram) place(graph *core.Graph, chosen []*core.Entity, seeds map[stri
 	byID := map[string]*node{}
 	for _, entity := range chosen {
 		n := &node{entity: entity, label: entity.Name, seed: seeds[entity.ID], component: coreTypes[entity.ID] == "component", contradicted: graph.Contradicted(entity.ID)}
+		if d.contradiction != nil {
+			n.contradiction = d.contradiction(entity.ID)
+			n.contradicted = n.contradiction != ""
+		}
 		if resourceTypeOf != nil {
 			n.resourceType = resourceTypeOf(entity)
 		}

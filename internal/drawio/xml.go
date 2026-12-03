@@ -171,9 +171,27 @@ func (n *node) style() string {
 		return directoryBox
 	}
 	if n.contradicted {
-		return n.plainStyle() + conflictStroke
+		return withStyle(n.plainStyle(), conflictStroke)
 	}
 	return n.plainStyle()
+}
+
+// withStyle is a style with the keys of more set to what more says: a key is given once (the
+// ninth interviews: a contradicted box said strokeColor twice, and draw.io takes the last).
+func withStyle(style, more string) string {
+	set := map[string]bool{}
+	for _, part := range strings.Split(more, ";") {
+		if key, _, _ := strings.Cut(part, "="); key != "" {
+			set[key] = true
+		}
+	}
+	var kept []string
+	for _, part := range strings.Split(style, ";") {
+		if key, _, _ := strings.Cut(part, "="); key != "" && !set[key] {
+			kept = append(kept, part)
+		}
+	}
+	return strings.Join(kept, ";") + ";" + more
 }
 
 // conflictStroke is the line of a box whose settings the sources contradict: the colour of a
@@ -188,15 +206,15 @@ func (n *node) plainStyle() string {
 	}
 	switch {
 	case n.isContainer() && n.shape.container != "":
-		return n.shape.container + seed
+		return withStyle(n.shape.container, seed)
 	case n.isContainer():
-		return entityGroup + strokeOfBoxes + dashOf(status) + seed
+		return withStyle(entityGroup+strokeOfBoxes+dashOf(status), seed)
 	case n.shape.style != "":
-		return n.shape.style + seed
+		return withStyle(n.shape.style, seed)
 	case n.component:
-		return componentBox + strokeOfBoxes + dashOf(status) + seed
+		return withStyle(componentBox+strokeOfBoxes+dashOf(status), seed)
 	}
-	return plainBox + "strokeColor=#4a5563;" + dashOf(status) + seed
+	return withStyle(plainBox+"strokeColor=#4a5563;"+dashOf(status), seed)
 }
 
 func (n *node) text(said words) string {
@@ -212,6 +230,9 @@ func (n *node) text(said words) string {
 	}
 	if n.contradicted {
 		label += "\n" + said.contradicted
+		if n.contradiction != "" {
+			label += "\n" + n.contradiction
+		}
 	}
 	return label
 }
@@ -294,7 +315,7 @@ func (d *Diagram) XML() string {
 	y := d.root.height + padding
 	for i, status := range key {
 		id := "key" + strconv.Itoa(i+1)
-		out.WriteString(`        <mxCell id="` + id + `" style="` + escape(edgeBase+"strokeWidth=1.5;endArrow=none;"+lineOf[status]) + `" edge="1" parent="1"><mxGeometry relative="1" as="geometry">` +
+		out.WriteString(`        <mxCell id="` + id + `" style="` + escape(withStyle(edgeBase, "strokeWidth=1.5;endArrow=none;"+lineOf[status])) + `" edge="1" parent="1"><mxGeometry relative="1" as="geometry">` +
 			`<mxPoint x="` + strconv.Itoa(padding) + `" y="` + strconv.Itoa(y+10) + `" as="sourcePoint"/><mxPoint x="` + strconv.Itoa(padding+60) + `" y="` + strconv.Itoa(y+10) + `" as="targetPoint"/></mxGeometry></mxCell>` + "\n")
 		out.WriteString(`        <mxCell id="` + id + `t" value="` + escape(d.words.key[status]) + `" style="` + escape(noteStyle) + `" vertex="1" parent="1">` + geometry(padding+70, y, 260, 20) + "</mxCell>\n")
 		y += 22

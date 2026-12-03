@@ -1,6 +1,8 @@
 package cli
 
 import (
+	"strings"
+
 	"github.com/toshipon/context-atlas/internal/cloudformation"
 	"github.com/toshipon/context-atlas/internal/components"
 	"github.com/toshipon/context-atlas/internal/core"
@@ -47,6 +49,50 @@ func ComponentOptions() components.Options {
 	return components.Options{Families: families, ResourceTypeOf: resourceTypeOf()}
 }
 
+// contradictionOf says what the sources say of an entity they contradict, or of a part of it, in
+// one line in the words given: the first disagreement among its claims and relationships (the
+// ninth interviews). "" when they do not contradict it.
+func contradictionOf(opened *openedIndex, words recordWords) drawio.Contradiction {
+	graph := opened.graph
+	return func(entityID string) string {
+		records := []string{entityID}
+		for _, edge := range graph.RelationshipsOf(entityID) {
+			if edge.Type == "part_of" && edge.To == entityID {
+				records = append(records, edge.From)
+			}
+		}
+		for _, record := range records {
+			for _, claim := range graph.ClaimsAbout(record) {
+				if claim.Status == core.Conflict {
+					return shortLine(words.claim(claim))
+				}
+			}
+			for _, edge := range graph.RelationshipsOf(record) {
+				if edge.Status == core.Conflict {
+					line := impactLabel(graph, edge.From) + " " + relationshipWords(edge.Type) + " " + impactLabel(graph, edge.To)
+					if words.japanese {
+						line = japaneseLine(line)
+					}
+					return shortLine(line)
+				}
+			}
+		}
+		return ""
+	}
+}
+
+// shortLine is a sentence as one line of a box: without its full stop, at most maxBoxLine long.
+func shortLine(text string) string {
+	text = strings.TrimRight(strings.Join(strings.Fields(text), " "), "。.")
+	if jstext.Len16(text) > maxBoxLine {
+		text = jstext.Slice16(text, maxBoxLine) + "…"
+	}
+	return text
+}
+
+// The longest line a box of a drawing says of a contradiction.
+const maxBoxLine = 80
+
 // writeComponents writes the components of every environment and the flows between them as a
 // draw.io file (ADR 0027).
 func writeComponents(in input, target explorerTarget) (*output, *core.Failure) {
@@ -54,7 +100,7 @@ func writeComponents(in input, target explorerTarget) (*output, *core.Failure) {
 	if failure != nil {
 		return nil, failure
 	}
-	text, report := drawio.Components(components.Of(opened.index, opened.graph, ComponentOptions()), languageOfRun(in), opened.graph.Contradicted)
+	text, report := drawio.Components(components.Of(opened.index, opened.graph, ComponentOptions()), languageOfRun(in), contradictionOf(opened, recordWordsOf(in, opened.graph)))
 	if err := writeWhole(target.file, text); err != nil {
 		return nil, fail("write_failed", "Could not write "+target.shown+": the target must be a file")
 	}
@@ -132,8 +178,10 @@ func writeDrawio(in input, target explorerTarget) (*output, *core.Failure) {
 		MaxEntities:    bounds.MaxEntities,
 		ResourceTypeOf: resourceTypeOf(),
 		Language:       languageOfRun(in),
-		// A system of few parts drawn whole says its rules on its lines (ADR 0125).
-		Fold: auto,
+		// A system of few parts drawn whole says its rules on its lines (ADR 0125), unless the rules
+		// are asked for as boxes (the ninth interviews).
+		Fold:          auto && !in.arguments.flags["rules-as-boxes"],
+		Contradiction: contradictionOf(opened, recordWordsOf(in, opened.graph)),
 	})
 	if failure != nil {
 		return nil, failure

@@ -586,10 +586,10 @@ var exploreCommand = command{
 var exportCommand = command{
 	name:    "export",
 	summary: "Write the explorer as one file to share, with no link to this machine, or the structure for draw.io",
-	usage:   "atlas export --out <file|directory> [--format html|drawio|feature-map|wiki|snapshot|audit-pack] [--confirmed-only] [--level components|resources] [--evidence-text] [--seed <id>]... [--depth <n>] [--max-entities <n>] [--force]",
+	usage:   "atlas export --out <file|directory> [--format html|drawio|feature-map|wiki|snapshot|audit-pack] [--confirmed-only] [--level components|resources] [--evidence-text] [--seed <id>]... [--depth <n>] [--max-entities <n>] [--rules-as-boxes] [--force]",
 	options: map[string]option{
 		"evidence-text": {}, "confirmed-only": {}, "force": {}, "out": {takesValue: true}, "format": {takesValue: true}, "level": {takesValue: true},
-		"seed": {takesValue: true, multiple: true}, "depth": {takesValue: true}, "max-entities": {takesValue: true},
+		"seed": {takesValue: true, multiple: true}, "depth": {takesValue: true}, "max-entities": {takesValue: true}, "rules-as-boxes": {},
 	},
 	run: func(in input) (*output, *core.Failure) {
 		out, _ := in.arguments.value("out")
@@ -615,6 +615,9 @@ var exportCommand = command{
 				if _, given := in.arguments.value(name); given || len(in.arguments.lists[name]) > 0 {
 					return nil, fail(usage, "--"+name+" is for --format drawio")
 				}
+			}
+			if in.arguments.flags["rules-as-boxes"] {
+				return nil, fail(usage, "--rules-as-boxes is for --format drawio")
 			}
 		}
 		file := resolve(in.io.Cwd, out)
