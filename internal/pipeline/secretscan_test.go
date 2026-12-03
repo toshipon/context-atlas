@@ -398,3 +398,18 @@ func TestEveryRuleSaysWhatItLooksFor(t *testing.T) {
 		t.Errorf("notes of rules that do not exist: %d notes, %d rules", len(SecretRuleNotes), len(SecretRuleNames()))
 	}
 }
+
+// A word of a secret with digits or signs joined to it is a value, not a name of code: the line is
+// held (ADR 0099, decision 9).
+func TestAWordWithDigitsJoinedIsNoNameOfCode(t *testing.T) {
+	for _, line := range []string{"The vault opens with Secret2024 today.", "Use token9876xyz for the queue.", "Reach it as db_password_2024 from the job."} {
+		if len(HeldLines(line)) == 0 {
+			t.Errorf("not held: %q", line)
+		}
+	}
+	for _, line := range []string{"The function askSecret reads the question.", "The package secretscan holds the rules.", "Read pipeline.SecretWords first."} {
+		if held := HeldLines(line); len(held) != 0 {
+			t.Errorf("a name of code is held: %q %+v", line, held)
+		}
+	}
+}

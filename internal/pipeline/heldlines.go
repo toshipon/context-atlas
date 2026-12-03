@@ -139,8 +139,8 @@ func canonicalWord(matched string) string {
 
 // nameAround says whether a word found at [start, end) of a line is a part of a name of code
 // (askSecret, secretscan, db_password, pipeline.SecretWords), and where the name is: the name is
-// more than the word, written in letters, digits, `_`, `-` or `.`. A word alone, in quotes or
-// plural, is prose.
+// more than the word, written in letters, `_`, `-` or `.`. A word alone, in quotes or plural, is
+// prose, and a name that holds a digit is taken for a value.
 func nameAround(line string, start, end int) ([2]int, bool) {
 	nameRune := func(b byte) bool {
 		return b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z' || b >= '0' && b <= '9' || b == '_' || b == '-' || b == '.'
@@ -155,6 +155,11 @@ func nameAround(line string, start, end int) ([2]int, bool) {
 	name := strings.TrimRight(line[from:to], ".-")
 	word := line[start:end]
 	rest := strings.ToLower(strings.TrimPrefix(name, word))
+	// A digit joined to the word makes a value of it (`Secret2024`, `db_password_2024`), not a name:
+	// the judgment fails closed.
+	if strings.ContainsAny(name, "0123456789") {
+		return [2]int{from, to}, false
+	}
 	return [2]int{from, to}, len(name) > len(word) && !(strings.HasPrefix(name, word) && (rest == "s" || rest == "es"))
 }
 

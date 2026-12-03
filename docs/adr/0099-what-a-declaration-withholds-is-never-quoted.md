@@ -397,7 +397,8 @@ Added on 2026-12-03 after the ninth round of interviews, reproduced here with in
   is a word near which a line is looked at (not a rule of the scan: what the index holds does not
   change, nor `SecretRulesVersion`).
 - **A name of code.** A word of `pipeline.SecretWords` that is a part of a name (`askSecret`,
-  `secretscan`, `db_password`, `pipeline.SecretWords`), on a line that gives no value, is no reason:
+  `secretscan`, `db_password`, `pipeline.SecretWords`; a name that holds a digit, such as
+  `Secret2024`, is taken for a value), on a line that gives no value, is no reason:
   the line is quoted and sent. A line gives a value when, but for such names, it holds a literal in
   quotes of six characters or more or a word after `=` or `:` with a digit or a sign, neither a
   reference (`var.`, `data.`, `!Ref`, `${…}`) nor a path. A word alone, in quotes or plural, is prose
