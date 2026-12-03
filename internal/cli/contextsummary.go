@@ -231,6 +231,10 @@ func summaryLines(p *project, graph *core.Graph, ja bool, found *query.GroundedC
 		lines = append(lines, "Conflicts about it ("+number(len(said))+"):")
 		lines = append(lines, recordLines(graph, ja, summary, said)...)
 	}
+	if change := summary.Change; change != nil && len(found.Parts) == 0 {
+		ahead := slices.DeleteFunc(slices.Clone(change.Conflicts), func(id string) bool { return slices.Contains(summary.Conflicts, id) })
+		lines = append(lines, conflictsAheadLine(graph, ja, change.TargetID, ahead)...)
+	}
 	if len(summary.LeftOut) > 0 {
 		lines = append(lines, "Named above and not held by the budget ("+number(len(summary.LeftOut))+"): ask again with a larger --max-tokens to read their records")
 	}
@@ -243,6 +247,32 @@ func summaryLines(p *project, graph *core.Graph, ja bool, found *query.GroundedC
 		lines = append(lines, "Reading the indexed sources whole costs about "+number(tokens)+" tokens, less than this context ("+number(found.Usage.EstimatedTokens)+"): read them instead.")
 	}
 	return lines
+}
+
+// conflictsAheadLine counts the disagreements the impact of a change reaches, which a context
+// does not hold when they are about what depends on its start, and says the first (the ninth
+// interviews).
+func conflictsAheadLine(graph *core.Graph, ja bool, target string, conflicts []string) []string {
+	if len(conflicts) == 0 {
+		return nil
+	}
+	words := recordWords{japanese: ja, graph: graph}
+	said := ""
+	for _, entity := range graph.Entities() {
+		for _, claim := range graph.ClaimsAbout(entity.ID) {
+			if said == "" && claim.ID == conflicts[0] {
+				said = strings.Join(strings.Fields(words.claim(claim)), " ")
+			}
+		}
+	}
+	if said == "" {
+		said = conflicts[0]
+	}
+	said = strings.TrimRight(said, "。.")
+	if jstext.Len16(said) > maxSaid {
+		said = jstext.Slice16(said, maxSaid) + "…"
+	}
+	return []string{"Conflicts in what it affects (" + number(len(conflicts)) + "): " + said + "; atlas impact " + target + " lists them"}
 }
 
 // firstTestsLine names the tests to look at first, and how they were chosen (the eighth

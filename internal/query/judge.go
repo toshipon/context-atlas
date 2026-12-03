@@ -361,6 +361,8 @@ type ChangeImpact struct {
 	FirstTestsBy     string
 	FirstTestsInText int
 	Complete         bool
+	// The disagreements among what it reaches (the ninth interviews).
+	Conflicts []string
 }
 
 // How the tests to look at first were chosen (the eighth interviews).
@@ -461,6 +463,7 @@ func ChangeImpactOf(index *core.Index, graph *core.Graph, found *GroundedContext
 		TargetID: impact.TargetID, TargetName: impact.TargetName, Start: how, Constant: constant,
 		Code: counts[GroupCode], Tests: counts[GroupTest], Documents: counts[GroupDocument],
 		FirstCode: first(GroupCode), FirstTests: tests, FirstCodeIDs: firstIDs(GroupCode), FirstTestIDs: testIDs, FirstTestsBy: by, FirstTestsInText: min(len(inText), len(tests)), Complete: impact.Complete,
+		Conflicts: append([]string{}, impact.Conflicts...),
 	}
 }
 
@@ -469,6 +472,6 @@ func (c *ChangeImpact) JSON() any {
 	return jsonx.Object{
 		{Key: "targetId", Value: c.TargetID}, {Key: "start", Value: c.Start}, {Key: "code", Value: c.Code}, {Key: "tests", Value: c.Tests},
 		{Key: "documents", Value: c.Documents}, {Key: "firstCode", Value: c.FirstCode}, {Key: "firstTests", Value: c.FirstTests}, {Key: "firstTestsBy", Value: c.FirstTestsBy}, {Key: "firstTestsInText", Value: c.FirstTestsInText},
-		{Key: "complete", Value: c.Complete},
+		{Key: "complete", Value: c.Complete}, {Key: "conflicts", Value: append([]string{}, c.Conflicts...)},
 	}
 }

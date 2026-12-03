@@ -303,6 +303,7 @@ var japaneseLines = []lineRule{
 	rule(`Conflicts about it: not checked \(the budget did not hold the walk\)`, "これについての矛盾：未確認（予算不足）"),
 	rule(`Named above and not held by the budget \((\d+)\): ask again with a larger --max-tokens to read their records`, "上に挙げた記録のうち予算に入らなかったもの（${1} 件）：本文を読むには --max-tokens を増やしてもう一度問い合わせてください"),
 	rule(`Conflicts about it \((\d+)\):`, "これについての矛盾（${1} 件）："),
+	rule(`Conflicts in what it affects \((\d+)\): (.*); (atlas impact \S+) lists them`, "影響の先に矛盾 ${1} 件（${2}）。${3} で確認"),
 	rule(`Conflicts about it: (.*)`, "これについての矛盾：${1}"),
 	rule(`  - (.+) and (.+) disagree \((\S+)\) \(source ([^()]+)\)`, "  - ${1} と ${2} が食い違っています（${3}）（出典 ${4}）"),
 	rule(`  - (.+) and (.+) disagree \((\S+)\)`, "  - ${1} と ${2} が食い違っています（${3}）"),
