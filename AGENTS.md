@@ -247,6 +247,7 @@ internal/sourceconfluence   a space of Confluence Cloud as a source (pages in th
 internal/sourcegdrive       a folder of Google Drive as a source (Docs, Sheets and Slides exported, text files; bounded)
 internal/workitem           the text in which a tracker source hands over an item (pure)
 internal/fakeapi            stand-ins for the four APIs over made-up data; tests and tools only
+internal/testhome           the home of a run of the tests: XDG_CONFIG_HOME and HOME of their own; tests only
 internal/pipeline           index pipeline, what a run remembers, record helpers, secret scan, reference linker
 internal/query              search, inspect, grounded context, impact, explorer data document
 internal/learning           questions from confirmed records, a learner's progress, what to ask next (pure)
