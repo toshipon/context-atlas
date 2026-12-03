@@ -420,6 +420,59 @@ function claimsSection(lookup: Lookup, entity: EntityRecord): VElement {
   );
 }
 
+/**
+ * What changing a file of code breaks, as `atlas impact` counts it, and the tests to look at
+ * first, each with why (the ninth interviews). Null for what is not a file of code.
+ */
+function breaksSection(lookup: Lookup, entity: EntityRecord): VElement | null {
+  const impact = lookup.data.impacts?.[entity.id];
+  if (impact === undefined) return null;
+  const { words } = lookup;
+  const reasons = [
+    ...new Set(impact.incomplete.map((reason) => words.entity.breaksReason(reason))),
+  ];
+  return sectionView(
+    'breaks',
+    words.entity.breaks,
+    h(
+      'p',
+      { 'data-impact': entity.id },
+      words.entity.breaksCounts(impact.counts.code, impact.counts.test, impact.counts.document),
+      ' ',
+      impact.complete
+        ? words.entity.breaksComplete
+        : words.entity.breaksLowerBound(
+            reasons.length > 0 ? reasons : [words.entity.breaksReason('')],
+          ),
+      ' ',
+      withCode(words.entity.breaksCommand(entity.id)),
+    ),
+    impact.firstTests.length > 0 && [
+      h('h3', {}, words.entity.breaksFirstTests),
+      h(
+        'ul',
+        { class: 'list' },
+        impact.firstTests.map((test) => {
+          const found = lookup.entity(test.id);
+          const through =
+            test.through === undefined ? '' : (lookup.entity(test.through)?.name ?? test.through);
+          return h(
+            'li',
+            { 'data-first-test': test.id, 'data-why': test.why },
+            found ? entityRef(words, found, lookup) : h('code', {}, test.id),
+            ' ',
+            h(
+              'span',
+              { class: 'meaning' },
+              words.entity.breaksWhy(test.why, test.uses ?? '', test.distance, through),
+            ),
+          );
+        }),
+      ),
+    ],
+  );
+}
+
 function connectionsSection(lookup: Lookup, entity: EntityRecord): VElement {
   const containers = containersOf(lookup, entity.id);
   const parts = partsOf(lookup, entity.id);
@@ -558,6 +611,7 @@ export function entityView(lookup: Lookup, entityId: string): Child {
     valueSection(lookup, entity),
     reasonSection(lookup, entity),
     claimsSection(lookup, entity),
+    breaksSection(lookup, entity),
     environmentValuesSection(lookup, entity.id),
     otherEnvironmentsSection(lookup, entity.id),
     connectionsSection(lookup, entity),

@@ -127955,6 +127955,1105 @@
       }
     ]
   },
+  "impacts": {
+    "file:infra/env/dev/main.tf": {
+      "counts": {
+        "code": 198,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "limit",
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/env/dev/variables.tf": {
+      "counts": {
+        "code": 118,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/env/prod/main.tf": {
+      "counts": {
+        "code": 198,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "limit",
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/env/prod/variables.tf": {
+      "counts": {
+        "code": 161,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/env/stg/main.tf": {
+      "counts": {
+        "code": 198,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "limit",
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/env/stg/variables.tf": {
+      "counts": {
+        "code": 143,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/action_group/main.tf": {
+      "counts": {
+        "code": 136,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/action_group/outputs.tf": {
+      "counts": {
+        "code": 14,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/action_group/variables.tf": {
+      "counts": {
+        "code": 12,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/app_service/main.tf": {
+      "counts": {
+        "code": 64,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/app_service/outputs.tf": {
+      "counts": {
+        "code": 2,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/app_service/variables.tf": {
+      "counts": {
+        "code": 21,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/container_app/main.tf": {
+      "counts": {
+        "code": 111,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/container_app/outputs.tf": {
+      "counts": {
+        "code": 8,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/container_app/variables.tf": {
+      "counts": {
+        "code": 21,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/container_registry/main.tf": {
+      "counts": {
+        "code": 128,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/container_registry/outputs.tf": {
+      "counts": {
+        "code": 9,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/container_registry/variables.tf": {
+      "counts": {
+        "code": 12,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/cosmosdb/main.tf": {
+      "counts": {
+        "code": 23,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/cosmosdb/outputs.tf": {
+      "counts": {
+        "code": 2,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/cosmosdb/variables.tf": {
+      "counts": {
+        "code": 14,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/cost_anomaly_alert/main.tf": {
+      "counts": {
+        "code": 24,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/cost_anomaly_alert/variables.tf": {
+      "counts": {
+        "code": 14,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/cost_budget/main.tf": {
+      "counts": {
+        "code": 30,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/cost_budget/variables.tf": {
+      "counts": {
+        "code": 13,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/cost_management_budget/main.tf": {
+      "counts": {
+        "code": 18,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/cost_management_budget/variables.tf": {
+      "counts": {
+        "code": 13,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/diagnostic_setting/main.tf": {
+      "counts": {
+        "code": 35,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/diagnostic_setting/variables.tf": {
+      "counts": {
+        "code": 12,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/dns_zone/main.tf": {
+      "counts": {
+        "code": 27,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/dns_zone/variables.tf": {
+      "counts": {
+        "code": 14,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/eventgrid_topic/main.tf": {
+      "counts": {
+        "code": 29,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/eventgrid_topic/variables.tf": {
+      "counts": {
+        "code": 16,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/frontdoor/main.tf": {
+      "counts": {
+        "code": 58,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/frontdoor/outputs.tf": {
+      "counts": {
+        "code": 5,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/frontdoor/variables.tf": {
+      "counts": {
+        "code": 17,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/frontdoor_waf_policy/main.tf": {
+      "counts": {
+        "code": 23,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/frontdoor_waf_policy/variables.tf": {
+      "counts": {
+        "code": 16,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/function_app/main.tf": {
+      "counts": {
+        "code": 65,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/function_app/outputs.tf": {
+      "counts": {
+        "code": 6,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/function_app/variables.tf": {
+      "counts": {
+        "code": 19,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/key_vault/main.tf": {
+      "counts": {
+        "code": 183,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/key_vault/outputs.tf": {
+      "counts": {
+        "code": 24,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/key_vault/variables.tf": {
+      "counts": {
+        "code": 16,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/key_vault_secret/main.tf": {
+      "counts": {
+        "code": 35,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/key_vault_secret/variables.tf": {
+      "counts": {
+        "code": 17,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/log_analytics/main.tf": {
+      "counts": {
+        "code": 174,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/log_analytics/outputs.tf": {
+      "counts": {
+        "code": 17,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/log_analytics/variables.tf": {
+      "counts": {
+        "code": 18,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/logic_app/main.tf": {
+      "counts": {
+        "code": 24,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/logic_app/outputs.tf": {
+      "counts": {
+        "code": 2,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/logic_app/variables.tf": {
+      "counts": {
+        "code": 13,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/managed_identity/main.tf": {
+      "counts": {
+        "code": 197,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "limit",
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/managed_identity/outputs.tf": {
+      "counts": {
+        "code": 25,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/managed_identity/variables.tf": {
+      "counts": {
+        "code": 12,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/metric_alert/main.tf": {
+      "counts": {
+        "code": 55,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/metric_alert/variables.tf": {
+      "counts": {
+        "code": 19,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/nat_gateway/main.tf": {
+      "counts": {
+        "code": 27,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/nat_gateway/variables.tf": {
+      "counts": {
+        "code": 17,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/network/main.tf": {
+      "counts": {
+        "code": 197,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "limit",
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/network/outputs.tf": {
+      "counts": {
+        "code": 53,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/network/variables.tf": {
+      "counts": {
+        "code": 20,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/networking/main.tf": {
+      "counts": {
+        "code": 44,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/networking/variables.tf": {
+      "counts": {
+        "code": 17,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/policy_assignment/main.tf": {
+      "counts": {
+        "code": 25,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/policy_assignment/variables.tf": {
+      "counts": {
+        "code": 12,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/postgresql/main.tf": {
+      "counts": {
+        "code": 96,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/postgresql/outputs.tf": {
+      "counts": {
+        "code": 10,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/postgresql/variables.tf": {
+      "counts": {
+        "code": 18,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/private_endpoint/main.tf": {
+      "counts": {
+        "code": 69,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/private_endpoint/variables.tf": {
+      "counts": {
+        "code": 21,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/redis_cache/main.tf": {
+      "counts": {
+        "code": 33,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/redis_cache/outputs.tf": {
+      "counts": {
+        "code": 2,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/redis_cache/variables.tf": {
+      "counts": {
+        "code": 14,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/role_assignment/main.tf": {
+      "counts": {
+        "code": 47,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/role_assignment/variables.tf": {
+      "counts": {
+        "code": 17,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/route_table/main.tf": {
+      "counts": {
+        "code": 54,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/route_table/variables.tf": {
+      "counts": {
+        "code": 17,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/servicebus/main.tf": {
+      "counts": {
+        "code": 96,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/servicebus/outputs.tf": {
+      "counts": {
+        "code": 7,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/servicebus/variables.tf": {
+      "counts": {
+        "code": 16,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/storage_account/main.tf": {
+      "counts": {
+        "code": 186,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/storage_account/outputs.tf": {
+      "counts": {
+        "code": 15,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/modules/storage_account/variables.tf": {
+      "counts": {
+        "code": 17,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    }
+  },
   "freshness": {
     "indexedAt": "2026-11-27T00:00:00Z",
     "sources": [

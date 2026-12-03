@@ -27671,6 +27671,281 @@
       }
     ]
   },
+  "impacts": {
+    "file:env/dev/data.tf": {
+      "counts": {
+        "code": 113,
+        "test": 0,
+        "document": 1
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:env/dev/locals.tf": {
+      "counts": {
+        "code": 31,
+        "test": 0,
+        "document": 1
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:env/dev/main.tf": {
+      "counts": {
+        "code": 90,
+        "test": 0,
+        "document": 1
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:env/dev/outputs.tf": {
+      "counts": {
+        "code": 3,
+        "test": 0,
+        "document": 1
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:env/dev/terraform.tfvars": {
+      "counts": {
+        "code": 37,
+        "test": 0,
+        "document": 1
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:env/dev/variables.tf": {
+      "counts": {
+        "code": 35,
+        "test": 0,
+        "document": 1
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:env/prod/data.tf": {
+      "counts": {
+        "code": 119,
+        "test": 0,
+        "document": 1
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:env/prod/locals.tf": {
+      "counts": {
+        "code": 31,
+        "test": 0,
+        "document": 1
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:env/prod/main.tf": {
+      "counts": {
+        "code": 116,
+        "test": 0,
+        "document": 1
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:env/prod/outputs.tf": {
+      "counts": {
+        "code": 4,
+        "test": 0,
+        "document": 1
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:env/prod/terraform.tfvars": {
+      "counts": {
+        "code": 69,
+        "test": 0,
+        "document": 1
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:env/prod/variables.tf": {
+      "counts": {
+        "code": 47,
+        "test": 0,
+        "document": 1
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:modules/app/main.tf": {
+      "counts": {
+        "code": 78,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:modules/app/outputs.tf": {
+      "counts": {
+        "code": 4,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:modules/app/variables.tf": {
+      "counts": {
+        "code": 36,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:modules/monitoring/main.tf": {
+      "counts": {
+        "code": 111,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:modules/monitoring/outputs.tf": {
+      "counts": {
+        "code": 7,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:modules/monitoring/variables.tf": {
+      "counts": {
+        "code": 24,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:modules/network/main.tf": {
+      "counts": {
+        "code": 113,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:modules/network/outputs.tf": {
+      "counts": {
+        "code": 12,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:modules/network/variables.tf": {
+      "counts": {
+        "code": 25,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    }
+  },
   "freshness": {
     "indexedAt": "2026-11-27T00:00:00Z",
     "sources": [

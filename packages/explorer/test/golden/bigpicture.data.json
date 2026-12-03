@@ -108006,6 +108006,564 @@
       }
     ]
   },
+  "impacts": {
+    "file:mirai-docs/01___/.gitkeep@600a3d898c00dcce": {
+      "counts": {
+        "code": 1,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-docs/03___/_/_______.mmd@9a43c7c8b8cb8e80": {
+      "counts": {
+        "code": 1,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-docs/03___/_/____________________________.mmd@15be6afa406b3913": {
+      "counts": {
+        "code": 1,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/env/dev/main.tf": {
+      "counts": {
+        "code": 175,
+        "test": 0,
+        "document": 22
+      },
+      "complete": false,
+      "incomplete": [
+        "limit",
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/env/dev/terraform.tfvars": {
+      "counts": {
+        "code": 52,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/env/dev/variables.tf": {
+      "counts": {
+        "code": 80,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/env/prod/main.tf": {
+      "counts": {
+        "code": 175,
+        "test": 0,
+        "document": 22
+      },
+      "complete": false,
+      "incomplete": [
+        "limit",
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/env/prod/terraform.tfvars": {
+      "counts": {
+        "code": 52,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/env/prod/variables.tf": {
+      "counts": {
+        "code": 80,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/modules/api_management/main.tf": {
+      "counts": {
+        "code": 77,
+        "test": 0,
+        "document": 6
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/modules/api_management/outputs.tf": {
+      "counts": {
+        "code": 6,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/modules/api_management/variables.tf": {
+      "counts": {
+        "code": 16,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/modules/container_apps/main.tf": {
+      "counts": {
+        "code": 188,
+        "test": 0,
+        "document": 9
+      },
+      "complete": false,
+      "incomplete": [
+        "limit",
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/modules/container_apps/outputs.tf": {
+      "counts": {
+        "code": 16,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/modules/container_apps/variables.tf": {
+      "counts": {
+        "code": 37,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/modules/front_door/main.tf": {
+      "counts": {
+        "code": 51,
+        "test": 0,
+        "document": 2
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/modules/front_door/outputs.tf": {
+      "counts": {
+        "code": 2,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/modules/front_door/variables.tf": {
+      "counts": {
+        "code": 15,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/modules/identity/main.tf": {
+      "counts": {
+        "code": 188,
+        "test": 0,
+        "document": 9
+      },
+      "complete": false,
+      "incomplete": [
+        "limit",
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/modules/identity/outputs.tf": {
+      "counts": {
+        "code": 12,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/modules/identity/variables.tf": {
+      "counts": {
+        "code": 11,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/modules/key_vault/main.tf": {
+      "counts": {
+        "code": 184,
+        "test": 0,
+        "document": 13
+      },
+      "complete": false,
+      "incomplete": [
+        "limit",
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/modules/key_vault/outputs.tf": {
+      "counts": {
+        "code": 15,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/modules/key_vault/variables.tf": {
+      "counts": {
+        "code": 12,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/modules/monitoring/main.tf": {
+      "counts": {
+        "code": 188,
+        "test": 0,
+        "document": 9
+      },
+      "complete": false,
+      "incomplete": [
+        "limit",
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/modules/monitoring/outputs.tf": {
+      "counts": {
+        "code": 18,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/modules/monitoring/variables.tf": {
+      "counts": {
+        "code": 14,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/modules/network/main.tf": {
+      "counts": {
+        "code": 179,
+        "test": 0,
+        "document": 18
+      },
+      "complete": false,
+      "incomplete": [
+        "limit",
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/modules/network/outputs.tf": {
+      "counts": {
+        "code": 25,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/modules/network/variables.tf": {
+      "counts": {
+        "code": 19,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/modules/postgresql/main.tf": {
+      "counts": {
+        "code": 183,
+        "test": 0,
+        "document": 14
+      },
+      "complete": false,
+      "incomplete": [
+        "limit",
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/modules/postgresql/outputs.tf": {
+      "counts": {
+        "code": 15,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/modules/postgresql/variables.tf": {
+      "counts": {
+        "code": 13,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/modules/redis/main.tf": {
+      "counts": {
+        "code": 184,
+        "test": 0,
+        "document": 13
+      },
+      "complete": false,
+      "incomplete": [
+        "limit",
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/modules/redis/outputs.tf": {
+      "counts": {
+        "code": 6,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/modules/redis/variables.tf": {
+      "counts": {
+        "code": 16,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/modules/service_bus/main.tf": {
+      "counts": {
+        "code": 184,
+        "test": 0,
+        "document": 13
+      },
+      "complete": false,
+      "incomplete": [
+        "limit",
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/modules/service_bus/outputs.tf": {
+      "counts": {
+        "code": 21,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/modules/service_bus/variables.tf": {
+      "counts": {
+        "code": 7,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/modules/spot_fx_feed/main.tf": {
+      "counts": {
+        "code": 89,
+        "test": 0,
+        "document": 1
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/modules/spot_fx_feed/outputs.tf": {
+      "counts": {
+        "code": 2,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:mirai-infra/modules/spot_fx_feed/variables.tf": {
+      "counts": {
+        "code": 29,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    }
+  },
   "freshness": {
     "indexedAt": "2026-11-27T00:00:00Z",
     "sources": [

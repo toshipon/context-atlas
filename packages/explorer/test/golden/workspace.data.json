@@ -21270,6 +21270,242 @@
       }
     ]
   },
+  "impacts": {
+    "file:nagare-infra/env/dev/main.tf": {
+      "counts": {
+        "code": 94,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:nagare-infra/env/dev/terraform.tfvars": {
+      "counts": {
+        "code": 33,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:nagare-infra/env/dev/variables.tf": {
+      "counts": {
+        "code": 43,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:nagare-infra/env/prod/main.tf": {
+      "counts": {
+        "code": 94,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:nagare-infra/env/prod/terraform.tfvars": {
+      "counts": {
+        "code": 33,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:nagare-infra/env/prod/variables.tf": {
+      "counts": {
+        "code": 43,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:nagare-infra/modules/container_apps/main.tf": {
+      "counts": {
+        "code": 49,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:nagare-infra/modules/container_apps/outputs.tf": {
+      "counts": {
+        "code": 2,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:nagare-infra/modules/container_apps/variables.tf": {
+      "counts": {
+        "code": 20,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:nagare-infra/modules/database/main.tf": {
+      "counts": {
+        "code": 106,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:nagare-infra/modules/database/outputs.tf": {
+      "counts": {
+        "code": 6,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:nagare-infra/modules/database/variables.tf": {
+      "counts": {
+        "code": 14,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:nagare-infra/modules/monitoring/main.tf": {
+      "counts": {
+        "code": 68,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:nagare-infra/modules/monitoring/outputs.tf": {
+      "counts": {
+        "code": 6,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:nagare-infra/modules/monitoring/variables.tf": {
+      "counts": {
+        "code": 12,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:nagare-infra/modules/network/main.tf": {
+      "counts": {
+        "code": 133,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:nagare-infra/modules/network/outputs.tf": {
+      "counts": {
+        "code": 12,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:nagare-infra/modules/network/variables.tf": {
+      "counts": {
+        "code": 18,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    }
+  },
   "freshness": {
     "indexedAt": "2026-11-27T00:00:00Z",
     "sources": [

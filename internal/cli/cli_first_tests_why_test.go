@@ -4,6 +4,8 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/toshipon/context-atlas/internal/jsonx"
 )
 
 // The tests to look at first were chosen by the closeness of their names only, and a file no test
@@ -95,5 +97,31 @@ func TestAnImpactTheLimitsCutSaysFirstWhatItReachesAtTheirMost(t *testing.T) {
 	_, text, _ = p.atlas("impact", "aws_security_group.db")
 	if strings.Contains(text, "With the limits at their most") {
 		t.Errorf("said where no limit cut it:\n%s", text)
+	}
+}
+
+// The explorer holds what a change of each file of code reaches, for the page of the file (the
+// ninth interviews): the counts, why they are a lower bound and the tests to look at first.
+func TestTheExplorerHoldsWhatAChangeOfEachFileReaches(t *testing.T) {
+	p := builtProject(t,
+		"go.mod", "module example.com/shop\n\ngo 1.26\n",
+		"layout/layout.go", "package layout\n\n// ArrangeRows arranges the rows.\nfunc ArrangeRows() {}\n",
+		"layout/rows_test.go", "package layout\n\nimport \"testing\"\n\nfunc TestRows(t *testing.T) { ArrangeRows() }\n",
+		"docs/notes.md", "# Notes\n\nlayout/layout.go arranges.\n",
+	)
+	if code, _, stderr := p.atlas("explore"); code != 0 {
+		t.Fatal(stderr)
+	}
+	_, data := p.embedded(".atlas/explorer.html")
+	impacts, _ := at(data, "impacts").(jsonx.Object)
+	layout, _ := impacts.Get("file:layout/layout.go")
+	if got := at(layout, "firstTests.0.id"); got != "file:layout/rows_test.go" {
+		t.Errorf("impacts of layout.go = %v", layout)
+	}
+	if got := at(layout, "counts.test"); got != float64(1) {
+		t.Errorf("counts = %v", at(layout, "counts"))
+	}
+	if _, found := impacts.Get("file:docs/notes.md"); found {
+		t.Error("a document has an impact")
 	}
 }

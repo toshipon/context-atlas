@@ -534,6 +534,29 @@ export const ja: Words = {
     related: '関係するもの',
     parts: (count: number): string => `部分（${n(count)}）`,
     around: '周辺',
+    breaks: 'これを変えると何が壊れるか',
+    breaksCounts: (code: number, tests: number, documents: number): string =>
+      `変えると、コード ${n(code)} 件・テスト ${n(tests)} 件・文書 ${n(documents)} 件に影響します（atlas impact が数えたもの）。`,
+    breaksComplete: '件数は網羅しています。',
+    breaksLowerBound: (reasons: readonly string[]): string =>
+      `件数は下限です：${reasons.join('、')}。`,
+    breaksReason: (reason: string): string =>
+      ({
+        limit: '上限で打ち切った',
+        gap: '届く先に不明・食い違い・未解析のものがある',
+        not_analysed: '不明なことのある同じ種類の実体も依存しているかもしれない',
+      })[reason] ?? '解析していないところがある',
+    breaksFirstTests: 'まず見るテスト',
+    breaksWhy: (why: string, uses: string, distance: number, through: string): string =>
+      `（${
+        {
+          uses: `これが宣言する ${uses} を使う`,
+          imports: 'これを直接使う',
+          same_package: '同じ package',
+          name: '名前が近い',
+        }[why] ?? (through === '' ? `${n(distance)} 段先` : `${n(distance)} 段先、${through} 経由`)
+      }）`,
+    breaksCommand: (id: string): string => `atlas impact ${id} で一覧。`,
     deepDive: '深掘り（Deep Dive）',
     deepDiveMeaning: (
       depth: number,

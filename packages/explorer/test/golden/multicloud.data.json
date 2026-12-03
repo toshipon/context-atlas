@@ -71726,6 +71726,611 @@
       }
     ]
   },
+  "impacts": {
+    "file:infra/aws/env/prod/main.tf": {
+      "counts": {
+        "code": 56,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/aws/env/prod/terraform.tfvars": {
+      "counts": {
+        "code": 23,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/aws/env/prod/variables.tf": {
+      "counts": {
+        "code": 19,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/aws/env/stg/main.tf": {
+      "counts": {
+        "code": 56,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/aws/env/stg/terraform.tfvars": {
+      "counts": {
+        "code": 23,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/aws/env/stg/variables.tf": {
+      "counts": {
+        "code": 19,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/aws/modules/alarms/main.tf": {
+      "counts": {
+        "code": 25,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/aws/modules/alarms/variables.tf": {
+      "counts": {
+        "code": 8,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/aws/modules/ingest/main.tf": {
+      "counts": {
+        "code": 101,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/aws/modules/ingest/outputs.tf": {
+      "counts": {
+        "code": 6,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/aws/modules/ingest/variables.tf": {
+      "counts": {
+        "code": 21,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/aws/modules/network/main.tf": {
+      "counts": {
+        "code": 79,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/aws/modules/network/outputs.tf": {
+      "counts": {
+        "code": 11,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/aws/modules/network/variables.tf": {
+      "counts": {
+        "code": 7,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/aws/modules/storage/main.tf": {
+      "counts": {
+        "code": 77,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/aws/modules/storage/outputs.tf": {
+      "counts": {
+        "code": 11,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/aws/modules/storage/variables.tf": {
+      "counts": {
+        "code": 4,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/azure/env/dev/locals.tf": {
+      "counts": {
+        "code": 24,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/azure/env/dev/main.tf": {
+      "counts": {
+        "code": 196,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "limit",
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/azure/env/dev/terraform.tfvars": {
+      "counts": {
+        "code": 94,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/azure/env/dev/variables.tf": {
+      "counts": {
+        "code": 70,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/azure/env/prod/locals.tf": {
+      "counts": {
+        "code": 29,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/azure/env/prod/main.tf": {
+      "counts": {
+        "code": 196,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "limit",
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/azure/env/prod/terraform.tfvars": {
+      "counts": {
+        "code": 99,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/azure/env/prod/variables.tf": {
+      "counts": {
+        "code": 74,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/azure/env/stg/locals.tf": {
+      "counts": {
+        "code": 29,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/azure/env/stg/main.tf": {
+      "counts": {
+        "code": 196,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "limit",
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/azure/env/stg/terraform.tfvars": {
+      "counts": {
+        "code": 99,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/azure/env/stg/variables.tf": {
+      "counts": {
+        "code": 74,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/azure/modules/app/main.tf": {
+      "counts": {
+        "code": 141,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/azure/modules/app/outputs.tf": {
+      "counts": {
+        "code": 6,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/azure/modules/app/variables.tf": {
+      "counts": {
+        "code": 45,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/azure/modules/database/main.tf": {
+      "counts": {
+        "code": 168,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/azure/modules/database/outputs.tf": {
+      "counts": {
+        "code": 7,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/azure/modules/database/variables.tf": {
+      "counts": {
+        "code": 17,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/azure/modules/edge/main.tf": {
+      "counts": {
+        "code": 46,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/azure/modules/edge/variables.tf": {
+      "counts": {
+        "code": 12,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/azure/modules/messaging/main.tf": {
+      "counts": {
+        "code": 197,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "limit",
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/azure/modules/messaging/outputs.tf": {
+      "counts": {
+        "code": 20,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/azure/modules/messaging/variables.tf": {
+      "counts": {
+        "code": 16,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/azure/modules/monitoring/main.tf": {
+      "counts": {
+        "code": 154,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/azure/modules/monitoring/outputs.tf": {
+      "counts": {
+        "code": 13,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/azure/modules/monitoring/variables.tf": {
+      "counts": {
+        "code": 14,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/azure/modules/network/main.tf": {
+      "counts": {
+        "code": 197,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "limit",
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/azure/modules/network/outputs.tf": {
+      "counts": {
+        "code": 32,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/azure/modules/network/variables.tf": {
+      "counts": {
+        "code": 23,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    }
+  },
   "freshness": {
     "indexedAt": "2026-11-27T00:00:00Z",
     "sources": [

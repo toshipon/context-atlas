@@ -6746,6 +6746,60 @@
       }
     ]
   },
+  "impacts": {
+    "file:infra/main.tf": {
+      "counts": {
+        "code": 24,
+        "test": 0,
+        "document": 6
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/variables.tf": {
+      "counts": {
+        "code": 11,
+        "test": 0,
+        "document": 3
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:issues/ORD-42.json": {
+      "counts": {
+        "code": 1,
+        "test": 0,
+        "document": 1
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:issues/ORD-57.json": {
+      "counts": {
+        "code": 1,
+        "test": 0,
+        "document": 1
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    }
+  },
   "freshness": {
     "indexedAt": "2026-11-27T00:00:00Z",
     "sources": [

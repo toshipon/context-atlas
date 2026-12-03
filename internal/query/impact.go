@@ -622,6 +622,62 @@ func (i *Impact) AtMost() (ImpactRequest, string, bool) {
 	return ImpactRequest{EntityID: i.TargetID, Limits: limits}, strings.Join(raise, " "), len(raise) > 0
 }
 
+// How many tests the page of a file names to look at first (the ninth interviews).
+const fileFirstTests = 3
+
+// FileImpacts are what a change of each file of code reaches, by the ID of the file, as the page of
+// the file says it (the ninth interviews): the counts, whether they are complete and why not, and
+// the first tests to look at with why. Nil when no file is of code.
+func FileImpacts(index *core.Index, graph *core.Graph, reading TestReading) any {
+	// A test is read once, however many files it is a test of.
+	if text := reading.Text; text != nil {
+		type read struct {
+			text string
+			ok   bool
+		}
+		kept := map[string]read{}
+		reading.Text = func(id string) (string, bool) {
+			if known, found := kept[id]; found {
+				return known.text, known.ok
+			}
+			content, ok := text(id)
+			kept[id] = read{content, ok}
+			return content, ok
+		}
+	}
+	out := jsonx.Object{}
+	for _, entity := range graph.Entities() {
+		if entity.Type != "code:file" || documentPath.MatchString(entity.Name) {
+			continue
+		}
+		impact, failure := ImpactOf(index, graph, ImpactRequest{EntityID: entity.ID})
+		if failure != nil {
+			continue
+		}
+		counts := impact.Counts()
+		reasons := []string{}
+		for _, reason := range impact.Incomplete() {
+			if !slices.Contains(reasons, reason.Reason) {
+				reasons = append(reasons, reason.Reason)
+			}
+		}
+		first := FirstTests(graph, impact, reading)
+		tests := []any{}
+		for _, test := range first[:min(len(first), fileFirstTests)] {
+			tests = append(tests, test.JSON())
+		}
+		out = append(out, jsonx.Member{Key: entity.ID, Value: jsonx.Object{
+			{Key: "counts", Value: jsonx.Object{{Key: "code", Value: counts[GroupCode]}, {Key: "test", Value: counts[GroupTest]}, {Key: "document", Value: counts[GroupDocument]}}},
+			{Key: "complete", Value: impact.Complete}, {Key: "incomplete", Value: reasons}, {Key: "firstTests", Value: tests},
+		}})
+	}
+	if len(out) == 0 {
+		return nil
+	}
+	slices.SortStableFunc(out, func(a, b jsonx.Member) int { return jstext.Compare(a.Key, b.Key) })
+	return out
+}
+
 // The most tests an impact names to look at first (ADR 0176).
 const maxFirstTests = 10
 

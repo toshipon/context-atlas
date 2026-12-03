@@ -543,6 +543,22 @@ export interface FreshnessJson {
   readonly staleDays?: number;
 }
 
+/** What a change of a file reaches, as `atlas impact` says it (the ninth interviews). */
+export interface FileImpactJson {
+  readonly counts: { readonly code: number; readonly test: number; readonly document: number };
+  readonly complete: boolean;
+  /** Why the counts are a lower bound: `limit`, `gap`, `not_analysed` or another reason. */
+  readonly incomplete: readonly string[];
+  /** The tests to look at first, at most three, each with why (`uses`, `imports`, …). */
+  readonly firstTests: readonly {
+    readonly id: string;
+    readonly why: string;
+    readonly distance: number;
+    readonly uses?: string;
+    readonly through?: string;
+  }[];
+}
+
 export interface ExplorerData {
   readonly format: 1;
   readonly generatedAt: string;
@@ -595,6 +611,11 @@ export interface ExplorerData {
    * ninth interviews). Absent when there is none, or in a document written before.
    */
   readonly environmentValues?: Readonly<Record<string, readonly EnvironmentValueJson[]>>;
+  /**
+   * What a change of each file of code reaches, by the ID of the file, as `atlas impact` says it
+   * (the ninth interviews). Absent when no file is of code, or in a document written before.
+   */
+  readonly impacts?: Readonly<Record<string, FileImpactJson>>;
   /**
    * The categories of features in the order a reader is shown them, with who each is for
    * (ADR 0030). Absent when the index records none, or in a document written before.

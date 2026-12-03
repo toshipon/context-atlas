@@ -106,6 +106,9 @@ type ExplorerDocumentOptions struct {
 	// The value of each variable of a directory that an environment calls from a remote
 	// repository, in each environment, as JSON (the ninth interviews). Nil when there is none.
 	EnvironmentValues any
+	// What a change of each file of code reaches, as atlas impact says it, by the ID of the file
+	// (FileImpacts). Nil when there is none.
+	Impacts any
 }
 
 // SourceEnvironments is what the configuration of one source says its environments are.
@@ -245,6 +248,9 @@ func ExplorerDocument(index *core.Index, graph *core.Graph, options ExplorerDocu
 	}
 	if options.RemoteModules != nil {
 		document = append(document, jsonx.Member{Key: "remoteModules", Value: options.RemoteModules})
+	}
+	if options.Impacts != nil {
+		document = append(document, jsonx.Member{Key: "impacts", Value: options.Impacts})
 	}
 	if options.EnvironmentValues != nil {
 		document = append(document, jsonx.Member{Key: "environmentValues", Value: options.EnvironmentValues})

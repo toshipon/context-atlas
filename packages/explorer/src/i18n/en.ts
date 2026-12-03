@@ -580,6 +580,32 @@ export const en = {
     related: 'Related',
     parts: (count: number): string => `Parts (${n(count)})`,
     around: 'Around it',
+    breaks: 'What changing it breaks',
+    breaksCounts: (code: number, tests: number, documents: number): string =>
+      `Changing it affects ${n(code)} of code, ${n(tests)} tests and ${n(documents)} documents, as atlas impact counts them.`,
+    breaksComplete: 'The counts are complete.',
+    breaksLowerBound: (reasons: readonly string[]): string =>
+      `The counts are a lower bound: ${reasons.join('; ')}.`,
+    breaksReason: (reason: string): string =>
+      ({
+        limit: 'the walk stopped at its limits',
+        gap: 'some of what it reaches is unknown, disputed or not analysed',
+        not_analysed: 'entities of its kind with something unknown may depend on it too',
+      })[reason] ?? 'something of it is not analysed',
+    breaksFirstTests: 'Tests to look at first',
+    breaksWhy: (why: string, uses: string, distance: number, through: string): string =>
+      `(${
+        {
+          uses: `uses ${uses}, which it declares`,
+          imports: 'uses it directly',
+          same_package: 'in the same package',
+          name: 'its name is close',
+        }[why] ??
+        (through === ''
+          ? `${n(distance)} steps away`
+          : `${n(distance)} steps away, through ${through}`)
+      })`,
+    breaksCommand: (id: string): string => `atlas impact ${id} lists them.`,
     deepDive: 'Deep Dive',
     deepDiveMeaning: (
       depth: number,

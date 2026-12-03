@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rASU13xXHCtlJvOFPXYCohpBj/RLzJ8bcHAfGxnGf+A='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sYp7jKqyVerArw/QIf65JHYtQbt3IgzsUfYLSHjVSvQ='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Context Atlas</title>
@@ -3314,6 +3314,23 @@ footer {
 			related: "Related",
 			parts: (count) => `Parts (${n$1(count)})`,
 			around: "Around it",
+			breaks: "What changing it breaks",
+			breaksCounts: (code, tests, documents) => `Changing it affects ${n$1(code)} of code, ${n$1(tests)} tests and ${n$1(documents)} documents, as atlas impact counts them.`,
+			breaksComplete: "The counts are complete.",
+			breaksLowerBound: (reasons) => `The counts are a lower bound: ${reasons.join("; ")}.`,
+			breaksReason: (reason) => ({
+				limit: "the walk stopped at its limits",
+				gap: "some of what it reaches is unknown, disputed or not analysed",
+				not_analysed: "entities of its kind with something unknown may depend on it too"
+			})[reason] ?? "something of it is not analysed",
+			breaksFirstTests: "Tests to look at first",
+			breaksWhy: (why, uses, distance, through) => `(${{
+				uses: `uses ${uses}, which it declares`,
+				imports: "uses it directly",
+				same_package: "in the same package",
+				name: "its name is close"
+			}[why] ?? (through === "" ? `${n$1(distance)} steps away` : `${n$1(distance)} steps away, through ${through}`)})`,
+			breaksCommand: (id) => `atlas impact ${id} lists them.`,
 			deepDive: "Deep Dive",
 			deepDiveMeaning: (depth, maxEntities, others, claims, gaps) => `Everything within ${n$1(depth)} steps of this entity, up to ${n$1(maxEntities)} entities: ${n$1(others)} other entities, ${n$1(claims)} claims, ${n$1(gaps)} gaps. A Context Bridge prompt for this entity carries these records.`,
 			group: (type, count) => `${type} (${n$1(count)})`,
@@ -5055,6 +5072,23 @@ footer {
 			related: "関係するもの",
 			parts: (count) => `部分（${n(count)}）`,
 			around: "周辺",
+			breaks: "これを変えると何が壊れるか",
+			breaksCounts: (code, tests, documents) => `変えると、コード ${n(code)} 件・テスト ${n(tests)} 件・文書 ${n(documents)} 件に影響します（atlas impact が数えたもの）。`,
+			breaksComplete: "件数は網羅しています。",
+			breaksLowerBound: (reasons) => `件数は下限です：${reasons.join("、")}。`,
+			breaksReason: (reason) => ({
+				limit: "上限で打ち切った",
+				gap: "届く先に不明・食い違い・未解析のものがある",
+				not_analysed: "不明なことのある同じ種類の実体も依存しているかもしれない"
+			})[reason] ?? "解析していないところがある",
+			breaksFirstTests: "まず見るテスト",
+			breaksWhy: (why, uses, distance, through) => `（${{
+				uses: `これが宣言する ${uses} を使う`,
+				imports: "これを直接使う",
+				same_package: "同じ package",
+				name: "名前が近い"
+			}[why] ?? (through === "" ? `${n(distance)} 段先` : `${n(distance)} 段先、${through} 経由`)}）`,
+			breaksCommand: (id) => `atlas impact ${id} で一覧。`,
 			deepDive: "深掘り（Deep Dive）",
 			deepDiveMeaning: (depth, maxEntities, others, claims, gaps) => `このエンティティから ${n(depth)} 段以内にある、最大 ${n(maxEntities)} 件のエンティティです。ほかのエンティティ ${n(others)} 件、主張 ${n(claims)} 件、ギャップ ${n(gaps)} 件。このエンティティの Context Bridge のプロンプトには、これらのレコードが入ります。`,
 			group: (type, count) => `${type}（${n(count)}）`,
@@ -11367,6 +11401,20 @@ footer {
 			"data-history": history.length
 		}, h("h3", {}, words.entity.history), boundedList(words, history, (claim) => claimLine(lookup, claim, entity.id))));
 	}
+	function breaksSection(lookup, entity) {
+		const impact = lookup.data.impacts?.[entity.id];
+		if (impact === void 0) return null;
+		const { words } = lookup;
+		const reasons = [...new Set(impact.incomplete.map((reason) => words.entity.breaksReason(reason)))];
+		return sectionView("breaks", words.entity.breaks, h("p", { "data-impact": entity.id }, words.entity.breaksCounts(impact.counts.code, impact.counts.test, impact.counts.document), " ", impact.complete ? words.entity.breaksComplete : words.entity.breaksLowerBound(reasons.length > 0 ? reasons : [words.entity.breaksReason("")]), " ", withCode(words.entity.breaksCommand(entity.id))), impact.firstTests.length > 0 && [h("h3", {}, words.entity.breaksFirstTests), h("ul", { class: "list" }, impact.firstTests.map((test) => {
+			const found = lookup.entity(test.id);
+			const through = test.through === void 0 ? "" : lookup.entity(test.through)?.name ?? test.through;
+			return h("li", {
+				"data-first-test": test.id,
+				"data-why": test.why
+			}, found ? entityRef(words, found, lookup) : h("code", {}, test.id), " ", h("span", { class: "meaning" }, words.entity.breaksWhy(test.why, test.uses ?? "", test.distance, through)));
+		}))]);
+	}
 	function connectionsSection(lookup, entity) {
 		const containers = containersOf(lookup, entity.id);
 		const parts = partsOf(lookup, entity.id);
@@ -11409,6 +11457,7 @@ footer {
 			valueSection(lookup, entity),
 			reasonSection(lookup, entity),
 			claimsSection(lookup, entity),
+			breaksSection(lookup, entity),
 			environmentValuesSection(lookup, entity.id),
 			otherEnvironmentsSection(lookup, entity.id),
 			connectionsSection(lookup, entity),

@@ -200,3 +200,54 @@ describe('the description a file has of itself', () => {
     expect(textOf(english)).not.toContain(`File ${FILE.slice('file:'.length)}.`);
   });
 });
+
+/**
+ * The page of a file says what changing it breaks, as `atlas impact` counts it, why the counts are
+ * a lower bound, and three tests to look at first with why (the ninth interviews).
+ */
+describe('what changing a file breaks', () => {
+  it('is said with the counts, the reason they are a lower bound and the tests to look at first', async () => {
+    const data = await loadData('code');
+    const test = data.index.entities.find(
+      (entity) => entity.id.startsWith('file:') && entity.id !== FILE,
+    );
+    expect(test).toBeDefined();
+    const withImpact: ExplorerData = {
+      ...data,
+      impacts: {
+        [FILE]: {
+          counts: { code: 4, test: 2, document: 1 },
+          complete: false,
+          incomplete: ['gap', 'limit'],
+          firstTests: [{ id: test?.id ?? '', why: 'uses', distance: 2, uses: 'validateSku' }],
+        },
+      },
+    };
+    const ja = inLanguage(createLookup(withImpact), 'ja');
+    const page = pageView(ja, { page: 'entity', id: FILE });
+    const section = elementsOf(page).find((element) => element.attrs['data-section'] === 'breaks');
+    expect(section).toBeDefined();
+    const said = textOf(section as VElement);
+    expect(said).toContain('これを変えると何が壊れるか');
+    expect(said).toContain(
+      '変えると、コード 4 件・テスト 2 件・文書 1 件に影響します（atlas impact が数えたもの）。',
+    );
+    expect(said).toContain(
+      '件数は下限です：届く先に不明・食い違い・未解析のものがある、上限で打ち切った。',
+    );
+    expect(said).toContain('（これが宣言する validateSku を使う）');
+    const first = elementsOf(section as VElement).find(
+      (element) => element.attrs['data-first-test'] !== undefined,
+    );
+    expect(first?.attrs['data-why']).toBe('uses');
+    const en = createLookup(withImpact);
+    expect(textOf(pageView(en, { page: 'entity', id: FILE }))).toContain(
+      'Changing it affects 4 of code, 2 tests and 1 documents, as atlas impact counts them.',
+    );
+    // A page of what is not a file of code says nothing of it.
+    const other = pageView(ja, { page: 'entity', id: test?.id ?? '' });
+    expect(elementsOf(other).some((element) => element.attrs['data-section'] === 'breaks')).toBe(
+      false,
+    );
+  });
+});

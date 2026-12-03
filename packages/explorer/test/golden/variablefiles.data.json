@@ -4591,6 +4591,86 @@
       }
     ]
   },
+  "impacts": {
+    "file:infra/env/dev.tfvars": {
+      "counts": {
+        "code": 4,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/env/prod.tfvars": {
+      "counts": {
+        "code": 13,
+        "test": 0,
+        "document": 2
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/env/stg.tfvars": {
+      "counts": {
+        "code": 7,
+        "test": 0,
+        "document": 0
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/main.tf": {
+      "counts": {
+        "code": 13,
+        "test": 0,
+        "document": 2
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:infra/variables.tf": {
+      "counts": {
+        "code": 10,
+        "test": 0,
+        "document": 2
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    },
+    "file:issues/LED-12.json": {
+      "counts": {
+        "code": 1,
+        "test": 0,
+        "document": 1
+      },
+      "complete": false,
+      "incomplete": [
+        "gap",
+        "not_analysed"
+      ],
+      "firstTests": []
+    }
+  },
   "freshness": {
     "indexedAt": "2026-11-27T00:00:00Z",
     "sources": [
