@@ -218,7 +218,7 @@ const maxFactsBytes = 256 * 1024
 // secret. Such a document is not remembered: what is written next to the index holds none,
 // like the index.
 func (r *remembered) holdsSecret() bool {
-	if text, _ := RedactText(r.path); text != r.path {
+	if text, _ := RedactIdentifier(r.path); text != r.path {
 		return true
 	}
 	for _, result := range r.results {
@@ -228,7 +228,7 @@ func (r *remembered) holdsSecret() bool {
 	}
 	for _, diagnostic := range r.diagnostics {
 		if diagnostic.RecordID != nil {
-			if text, _ := RedactText(*diagnostic.RecordID); text != *diagnostic.RecordID {
+			if text, _ := RedactIdentifier(*diagnostic.RecordID); text != *diagnostic.RecordID {
 				return true
 			}
 		}

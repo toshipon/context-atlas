@@ -538,7 +538,7 @@ func couldNotBeKept(id string, lost []pipeline.LostDocument) string {
 	named := make([]string, 0, maxNamedDocuments)
 	for _, document := range lost[:min(len(lost), maxNamedDocuments)] {
 		// A path can hold a secret, and is shown here as it would be in a report.
-		path, _ := pipeline.RedactText(document.Path)
+		path, _ := pipeline.RedactIdentifier(document.Path)
 		named = append(named, path+" could not be read ("+document.Reason+")")
 	}
 	said := id + ": " + strings.Join(named, ", ")

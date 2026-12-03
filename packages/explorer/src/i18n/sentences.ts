@@ -768,5 +768,12 @@ export function sentencePatternOf(
  * and a pattern above says it; otherwise as it came.
  */
 export function recordSentenceInJapanese(record: SentenceOf, sentence: string): string {
-  return sentencePatternOf(record, sentence)?.said ?? sentence;
+  return (sentencePatternOf(record, sentence)?.said ?? sentence).replaceAll(REDACTED, REDACTED_JA);
 }
+
+/**
+ * The marker the scan of secrets writes in place of one, and the same in Japanese: it is atlas's
+ * word, not the source's (ADR 0099, decision 8).
+ */
+export const REDACTED = '[redacted]';
+export const REDACTED_JA = '[伏せ字]';

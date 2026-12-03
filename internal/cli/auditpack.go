@@ -67,13 +67,13 @@ func writeAuditPack(in input, directory, shown string, confirmedOnly bool) (*out
 	}
 	packSecrets := jsonx.Object{
 		{Key: "status", Value: "ok"},
-		{Key: "message", Value: "No text of the files of the pack reads as a secret. " + rulesLookedFor()},
+		{Key: "message", Value: nothingFound("the files of the pack")},
 		{Key: "checked", Value: anyStrings(written)},
 	}
 	if len(found) > 0 {
 		packSecrets = jsonx.Object{
 			{Key: "status", Value: "failed"},
-			{Key: "message", Value: "Text that reads as a secret, in " + strings.Join(found, "; ") + ". Written all the same, as --force asked. " + rulesLookedFor()},
+			{Key: "message", Value: "Text that reads as a secret, in " + strings.Join(found, "; ") + ". Written all the same, as --force asked. " + rulesCounted()},
 			{Key: "checked", Value: anyStrings(written)},
 		}
 	}

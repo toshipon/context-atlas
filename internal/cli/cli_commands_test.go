@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/toshipon/context-atlas/internal/jsonx"
+	"github.com/toshipon/context-atlas/internal/pipeline"
 )
 
 func gitIn(t *testing.T, directory string, args ...string) string {
@@ -132,7 +133,8 @@ func TestAtlasDoctor(t *testing.T) {
 	expect(t, "exit code", code, 0)
 	for id, want := range map[string]string{
 		"config": "ok: 1 source(s) configured", "domains": "ok: notes, sections, guide", "source:src:repo": "ok: Readable with the filesystem adapter",
-		"index": "ok: 5 records", "index-private": "ok: Readable by its owner only", "index-secrets": "ok: No text of .atlas/atlas-index.json, .atlas/atlas-state.jsonl reads as a secret. " + rulesLookedFor(),
+		"index": "ok: 5 records", "index-private": "ok: Readable by its owner only", "index-secrets": "ok: " + nothingFound(".atlas/atlas-index.json, .atlas/atlas-state.jsonl"),
+		"secret-rules": "ok: The index was written by the rules for secrets of this version (" + pipeline.SecretRulesVersion + ", " + number(len(pipeline.SecretRuleNames())) + " rules).",
 	} {
 		expect(t, id, found[id], want)
 	}

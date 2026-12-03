@@ -54,6 +54,12 @@ func secretPlaces(index *core.Index, directory string) (places []string, count i
 // the labels of a drawing, and the lines of any other file.
 func fileSecretPlaces(file, text string) []string {
 	switch {
+	case filepath.Base(file) == "doctor.json":
+		// What doctor says: its own words, the names of rules and the IDs of records, never the text
+		// of a source. Only a known form is looked for, as in an identifier.
+		if document, err := jsonx.Parse(text); err == nil {
+			return pipeline.FormsInDocument(document)
+		}
 	case strings.HasSuffix(file, ".html"):
 		return pageSecretPlaces(text)
 	case strings.HasSuffix(file, ".jsonl"):
@@ -111,10 +117,21 @@ func scanSecretPlaces(target, shown string) ([]string, int, error) {
 	return places, count, nil
 }
 
-// rulesLookedFor says what doctor looked for and what it does not, in no language but the names
-// of the rules.
-func rulesLookedFor() string {
-	return "Looked for: " + strings.Join(pipeline.SecretRuleNames(), ", ") + ". Not looked for: a secret of no such form with no word such as password before it, such as a short random string or a value of words alone."
+// nothingFound says that nothing was found in what was read, within how many rules and which, and
+// names by example what the rules do not look for (ADR 0099, decision 8): "ok" alone would read as
+// "no secret", which no rule can say.
+func nothingFound(read string) string {
+	names := pipeline.SecretRuleNames()
+	return "Nothing found within the " + number(len(names)) + " rules in " + read + ": " + strings.Join(names, ", ") + ". " + outsideTheRules
+}
+
+// outsideTheRules names by example what no rule looks for. It holds no word a rule goes by, so that
+// a file that repeats it (doctor.json) is not taken for one that gives a secret.
+const outsideTheRules = `Outside them, for example: a value of words alone with no label before it ("correct horse battery"), a random string shorter than 24 characters with no label near it ("Xk9pQ2Lm"), a value split over two lines, and a value in a file atlas did not write.`
+
+// rulesCounted says how many rules a failure was looked for by.
+func rulesCounted() string {
+	return "Looked for by " + number(len(pipeline.SecretRuleNames())) + " rules."
 }
 
 // pageSecretPlaces says where the data document of an explorer page holds text that reads as a

@@ -165,7 +165,8 @@ var japaneseLines = []lineRule{
 	rule(`It holds names, types and statuses of records, and no text of your documents\. Look at it before you share it\.`, "レコードの名前・種類・状態だけを含み、文書の本文は含みません。共有する前に中身を確かめてください。"),
 	rule(`(\S+): (\d+) of (\d+) resources have an icon of their type\.`, "${1}：リソース ${3} 件のうち ${2} 件に、その種類のアイコンがあります。"),
 	rule(`The pages of the wiki and what each is about are worked out from the records by fixed rules; a diagram is drawn from the records, or from a flowchart a document draws\. What a page says in prose was written by a model from the lines it cites and checked against them: an inference, never a record\.`, wiki.NoticeJa),
-	rule(`Secrets redacted: (.+)`, "伏せた秘密情報：${1}"),
+	rule(`Secrets redacted: (\d+), by rule: (.+)`, "秘密を伏せた所：${1} か所。規則：${2}"),
+	rule(`Where they were: (.+)`, "伏せた場所：${1}"),
 	rule(`A source could not be read to the end\.`, "最後まで読めなかったソースがあります。"),
 	rule(`Nothing was written: the index and what was remembered are as they were\.`, "何も書き出していません。インデックスと前回の記録は元のままです。"),
 
@@ -480,7 +481,10 @@ var japaneseLines = []lineRule{
 	rule(`Readable with the (\S+) adapter`, "${1} アダプタで読める"),
 	rule(`(\d+) records`, "レコード ${1} 件"),
 	rule(`Readable by its owner only`, "所有者だけが読める"),
-	rule(`No text of (.+) reads as a secret\. Looked for: (.+)\. Not looked for: a secret of no such form with no word such as password before it, such as a short random string or a value of words alone\.`, "${1} に秘密らしい文はありません。調べた規則：${2}。調べていないもの：これらの形でなく、前に password などの語もない秘密（短いランダムな文字列や、語だけの値など）。"),
+	rule(`Nothing found within the (\d+) rules in (.+?): (.+)\. Outside them, for example: a value of words alone with no label before it \("correct horse battery"\), a random string shorter than 24 characters with no label near it \("Xk9pQ2Lm"\), a value split over two lines, and a value in a file atlas did not write\.`, "${2} は、規則 ${1} 件の範囲で検出なし（${3}）。対象外の形（例）：前にラベルのない語だけの値（\"correct horse battery\"）、近くにラベルのない 24 文字未満のランダムな文字列（\"Xk9pQ2Lm\"）、2 行に分かれた値、atlas が書いていないファイルの値。"),
+	rule(`The index was written by other rules for secrets \((.+?); now (.+?)\)\. Run "atlas index --full" to write it by these\.`, "インデックスは別の秘密の規則（${1}。今は ${2}）で書かれています。atlas index --full で再 index してください。"),
+	rule(`The index was written by the rules for secrets of this version \((.+?), (\d+) rules\)\.`, "インデックスはこの版の秘密の規則（${1}、${2} 件）で書かれています。"),
+	rule(`Looked for by (\d+) rules\.`, "調べた規則は ${1} 件です。"),
 	rule(`Text that reads as a secret, in (\d+) places: (.+)\. Run "atlas index" and "atlas explore" to write them again\.`, `秘密らしい文が ${1} か所にあります：${2}。"atlas index" と "atlas explore" で書き直してください。`),
 	rule(`Text that reads as a secret, in (\d+) places: (.+)\. Write it again with "atlas export" and delete the copy an earlier version wrote\.`, `秘密らしい文が ${1} か所にあります：${2}。"atlas export" で書き直し、以前の版が書いたものは削除してください。`),
 	rule(`Git ignores (\S+)`, "${1} は Git に無視されています"),
@@ -554,7 +558,7 @@ var japaneseLines = []lineRule{
 	rule(`Records: (\d+) added, (\d+) removed, (\d+) changed status`, "記録：追加 ${1} 件、削除 ${2} 件、状態の変化 ${3} 件"),
 	rule(`Records: (\d+) added, (\d+) removed, (\d+) changed status, (\d+) changed value`, "記録：追加 ${1} 件、削除 ${2} 件、状態の変化 ${3} 件、値の変化 ${4} 件"),
 	rule(`Values changed since the last run \((\d+)\):`, "前回の実行から値が変わった設定（${1} 件）："),
-	rule(`(  (?:~ )?)(\S+) (\S+) changed \(the value is withheld\)`, "${1}${2} ${3} は変わりました（値は非公開）"),
+	rule(`(  (?:~ )?)(\S+) (\S+) changed \(the value is withheld\)`, "${1}${2} ${3} の値は非公開で変わりました"),
 	rule(`Evidence: (\d+) added, (\d+) removed, (\d+) changed state`, "根拠：追加 ${1} 件、削除 ${2} 件、状態の変化 ${3} 件"),
 	rule(`Evidence that changed state:`, "状態が変わった根拠："),
 	rule(`diff needs two snapshots: atlas diff <snapshotA> <snapshotB>`, "diff には snapshot が 2 つ必要です：atlas diff <snapshotA> <snapshotB>"),
@@ -722,6 +726,7 @@ var japaneseWords = strings.NewReplacer(
 	"it was remembered by another build of atlas", "前回の記録は別のビルドの atlas のもの",
 	"the index is not the one that was remembered", "インデックスが前回記録したものと違う",
 	"the configuration changed", "設定が変わった",
+	"the rules secrets are looked for by changed", "秘密の規則が変わった",
 	"a document changed without its source saying so", "ソースが知らせないまま文書が変わった",
 	"the update failed", "差分での更新に失敗した",
 	// Why a source could not be read to the end (remote.go), after a rule said the rest.
@@ -900,7 +905,7 @@ var labelLines = []struct {
 			lines = strings.TrimPrefix(f[3], "lines ") + " 行"
 		}
 		why := f[4]
-		for _, key := range []string{leftOutWithheld, leftOutNotOptedIn, leftOutSecretWord, leftOutInstruction} {
+		for _, key := range []string{leftOutWithheld, leftOutNotOptedIn, leftOutSecretWord, leftOutInstruction, leftOutReview} {
 			if why == en[key] {
 				why = ja[key]
 			}
@@ -920,6 +925,15 @@ var labelLines = []struct {
 }
 
 func japaneseLine(line string) string {
+	// The marker the scan writes in place of a secret is atlas's word, not the source's (ADR 0099,
+	// decision 8).
+	return strings.ReplaceAll(japaneseLineOf(line), "[redacted]", redactedJa)
+}
+
+// redactedJa is the marker of a secret redacted, in Japanese.
+const redactedJa = "[伏せ字]"
+
+func japaneseLineOf(line string) string {
 	for _, r := range labelLines {
 		if found := r.shape.FindStringSubmatch(line); found != nil {
 			return r.say(found)

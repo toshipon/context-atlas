@@ -12,7 +12,6 @@ import (
 	"github.com/toshipon/context-atlas/internal/domainazure"
 	"github.com/toshipon/context-atlas/internal/domainfeatures"
 	"github.com/toshipon/context-atlas/internal/jsonx"
-	"github.com/toshipon/context-atlas/internal/pipeline"
 	"github.com/toshipon/context-atlas/internal/storage"
 	"github.com/toshipon/context-atlas/internal/wiki"
 )
@@ -76,9 +75,6 @@ func writeWikiMarkdown(in input, directory, shown string, confirmedOnly bool) (*
 	opened, failure := openFor(in.project, confirmedOnly)
 	if failure != nil {
 		return nil, failure
-	}
-	if len(pipeline.ScanForSecrets(opened.index)) > 0 {
-		return nil, fail("secret_detected", `The index holds a detected secret. Run "atlas index" again.`)
 	}
 	language := languageNamed(in.io.Locale, "en")
 	if lang, given := in.arguments.value("lang"); given {

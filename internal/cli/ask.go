@@ -111,9 +111,6 @@ func newAsker(in input) (*asker, *core.Failure) {
 	if failure != nil {
 		return nil, failure
 	}
-	if len(pipeline.ScanForSecrets(opened.index)) > 0 {
-		return nil, fail("secret_detected", `The index holds a detected secret. Run "atlas index" again.`)
-	}
 	language := languageNamed(in.io.Locale, "en")
 	if lang, given := in.arguments.value("lang"); given {
 		language = languageNamed(lang, "en")
@@ -391,13 +388,18 @@ func (a *asker) askTelling(question string, history []agent.Turn, written func(s
 			}
 			// A line that suggests a secret is left out, and the rest is sent, each line in its
 			// place (ADR 0099, ADR 0161).
-			text, secret := withoutSecretLines(string(outcome.Text))
+			text, secret, review := withoutSecretLines(string(outcome.Text))
 			first := 1
 			if resolved.Record.Locator.Lines != nil {
 				first = resolved.Record.Locator.Lines.Start
 			}
 			for _, n := range secret {
 				left := leftOutOf(resolved.Record.Locator, leftOutSecretWord)
+				left.start, left.end = first+n-1, first+n-1
+				out.leftOut = append(out.leftOut, left)
+			}
+			for _, n := range review {
+				left := leftOutOf(resolved.Record.Locator, leftOutReview)
 				left.start, left.end = first+n-1, first+n-1
 				out.leftOut = append(out.leftOut, left)
 			}
@@ -760,7 +762,7 @@ func askDryRun(in input, a *asker, question string, report bool) (*output, *core
 		for _, excerpt := range answer.excerpts {
 			tokens += (jstext.Len16(strings.Join(excerpt.Lines, "\n")) + 3) / 4
 		}
-		sheet := approvalSheet(a.language, "atlas ask --dry-run", in.io.Now(), a.provider, question, in.project.agentExtraction, answer.excerpts, answer.notOptedIn, leftOut, tokens)
+		sheet := approvalSheet(a.language, "atlas ask --dry-run", in.io.Now(), a.provider, question, in.project.agentExtraction, answer.excerpts, answer.notOptedIn, leftOut, tokens, in.project.isLocal)
 		var failure *core.Failure
 		if shown, failure = writeReport(in, sheet); failure != nil {
 			return nil, failure
@@ -892,14 +894,32 @@ func (a *asker) pointed(question string, subjects []subject, wanted []agent.Want
 // withoutSecretLines is a text with every line made empty that pipeline.SecretLines names (a word
 // that suggests a secret, text that reads as one, a line a secret of a known form spans), and the
 // numbers of those lines, from 1 (ADR 0161, ADR 0099): the line, not the whole text, is left out.
-func withoutSecretLines(text string) (string, []int) {
+// So is a line to look at first (ADR 0099, decision 8): one that holds a word near which the scan
+// looks for a secret, or that is next to a line left out for one; their numbers are the third.
+func withoutSecretLines(text string) (string, []int, []int) {
 	secret := pipeline.SecretLines(text)
-	if secret == nil {
-		return text, nil
-	}
 	lines := strings.Split(text, "\n")
+	held := make([]bool, len(lines))
+	for _, n := range secret {
+		held[n-1] = true
+	}
+	var review []int
+	for i, line := range lines {
+		if held[i] || strings.TrimSpace(line) == "" {
+			continue
+		}
+		if pipeline.NearSecretWord(line) || i > 0 && held[i-1] || i+1 < len(lines) && held[i+1] {
+			review = append(review, i+1)
+		}
+	}
+	if secret == nil && review == nil {
+		return text, nil, nil
+	}
 	for _, n := range secret {
 		lines[n-1] = ""
 	}
-	return strings.Join(lines, "\n"), secret
+	for _, n := range review {
+		lines[n-1] = ""
+	}
+	return strings.Join(lines, "\n"), secret, review
 }

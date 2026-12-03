@@ -68,7 +68,7 @@ func RecordKey(naturalKey string) string {
 	// A secret in the key is replaced before the key is made readable: once its quotes and
 	// separators are gone it would no longer be recognized, and it would be stored in an ID.
 	// The fingerprint is still that of the key as it was.
-	shown, _ := RedactText(naturalKey)
+	shown, _ := RedactIdentifier(naturalKey)
 	var readable strings.Builder
 	for _, r := range shown {
 		if readable.Len() >= maxKeyLength-17 {

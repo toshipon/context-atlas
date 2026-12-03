@@ -196,12 +196,30 @@ func summarizeReport(report *pipeline.Report) []string {
 		lines = append(lines, "Left out: "+strings.Join(parts, ", "))
 	}
 	if len(report.SecretFindings) > 0 {
-		lines = append(lines, "Secrets redacted: "+number(len(report.SecretFindings))+" (see --json for where)")
+		lines = append(lines, secretFindingLines(report.SecretFindings)...)
 	}
 	if len(report.LimitsHit) > 0 {
 		lines = append(lines, "Cut short by: "+strings.Join(report.LimitsHit, ", ")+". The index is partial.")
 	}
 	return append(lines, "Wrote "+indexFile)
+}
+
+// secretFindingLines say how many secrets a run redacted, by which rules, and where the first
+// were, never what they were (ADR 0099, decision 8).
+func secretFindingLines(findings []pipeline.SecretFinding) []string {
+	var rules, places []string
+	counts := map[string]int{}
+	for _, finding := range findings {
+		if counts[finding.Rule] == 0 {
+			rules = append(rules, finding.Rule)
+		}
+		counts[finding.Rule]++
+		places = append(places, finding.Kind+" "+finding.RecordID+" ("+finding.Field+")")
+	}
+	for i, rule := range rules {
+		rules[i] = rule + " " + number(counts[rule])
+	}
+	return []string{"Secrets redacted: " + number(len(findings)) + ", by rule: " + strings.Join(rules, ", "), "Where they were: " + namedPlaces(places)}
 }
 
 // agentExtractionReport says what was asked of a model in a run, or why nothing was: a run

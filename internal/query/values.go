@@ -29,6 +29,9 @@ type SettingValue struct {
 	Comment, CommentHash string
 }
 
+// RedactedMarker is what the scan of the pipeline writes in place of a secret it knows.
+const RedactedMarker = "[redacted]"
+
 // ValueChange is a value of a setting that changed between two indexes or two snapshots.
 type ValueChange struct {
 	ClaimID, At, Setting string
@@ -66,8 +69,10 @@ func SettingValues(index *core.Index, graph *core.Graph, withholds func(*core.Cl
 		if subject == nil || graph.CoreTypeOf(subject.Type) != "configuration" {
 			continue
 		}
-		withheld := withholds != nil && withholds(claim)
 		stated := valueStated.FindStringSubmatch(claim.Statement)
+		// A value the scan redacted in place is withheld as well: it says the same marker whatever
+		// it held, so only the hash of its lines tells a change (ADR 0099, decision 8).
+		withheld := withholds != nil && withholds(claim) || stated != nil && strings.Contains(stated[1], RedactedMarker)
 		if stated == nil && !withheld {
 			continue
 		}

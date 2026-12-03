@@ -303,7 +303,10 @@ func TestJapaneseChangesOnlyTheTextForAPerson(t *testing.T) {
 	// 4690 and 4314 before ADR 0182: a context whose sources cost less to read whole lists its
 	// records as at any other budget, then the documents, and a disagreement among its gaps is
 	// said by its sentence; 2076 more lines, 14 of them records not translated.
-	if want := (struct{ Lines, Said int }{6766, 6376}); same != want {
+	// 6766 and 6376 before ADR 0099, decision 8: doctor says which rules for secrets wrote the index
+	// (secret-rules) in 28 runs, and index says where it redacted in a line of its own, both said in
+	// Japanese; the line of how many were redacted no longer keeps "(see --json for where)" in English.
+	if want := (struct{ Lines, Said int }{6795, 6406}); same != want {
 		t.Errorf("lines of text, and those said in Japanese: %+v, want %+v", same, want)
 	}
 }

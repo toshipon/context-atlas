@@ -16,6 +16,7 @@ import (
 	"github.com/toshipon/context-atlas/internal/core"
 	"github.com/toshipon/context-atlas/internal/jsonx"
 	"github.com/toshipon/context-atlas/internal/jstext"
+	"github.com/toshipon/context-atlas/internal/pipeline"
 	"github.com/toshipon/context-atlas/internal/query"
 	"github.com/toshipon/context-atlas/internal/storage"
 	"github.com/toshipon/context-atlas/internal/wiki"
@@ -1226,7 +1227,7 @@ var doctorCommand = command{
 			case err != nil:
 				return nil, fail(usage, "--scan names a file or a directory that could not be read: "+target)
 			case count == 0:
-				scanned = &check{id: "export-secrets", status: "ok", message: "No text of " + target + " reads as a secret. " + rulesLookedFor()}
+				scanned = &check{id: "export-secrets", status: "ok", message: nothingFound(target)}
 			default:
 				scanned = &check{id: "export-secrets", status: "failed", message: "Text that reads as a secret, in " + number(count) + " places: " + strings.Join(places, "; ") + `. Write it again with "atlas export" and delete the copy an earlier version wrote.`}
 			}
@@ -1404,7 +1405,7 @@ var doctorCommand = command{
 			}
 		}
 
-		index, failure := openIndex(opened)
+		index, failure := loadIndex(opened)
 		if failure != nil {
 			if failure.Code == "no_index" {
 				add("index", "warning", `Not built yet. Run "atlas index".`)
@@ -1436,9 +1437,21 @@ var doctorCommand = command{
 		// The files of .atlas/ an earlier run wrote, by the judgment the index is written with (ADR
 		// 0099, decisions 6 and 7): an earlier version wrote what it now withholds.
 		if places, count, read := secretPlaces(index.index, opened.atlasDirectory); count == 0 {
-			add("index-secrets", "ok", "No text of "+strings.Join(read, ", ")+" reads as a secret. "+rulesLookedFor())
+			add("index-secrets", "ok", nothingFound(strings.Join(read, ", ")))
 		} else {
 			add("index-secrets", "failed", "Text that reads as a secret, in "+number(count)+" places: "+strings.Join(places, "; ")+`. Run "atlas index" and "atlas explore" to write them again.`)
+		}
+		// The rules the index was written by, as what the run remembers says (ADR 0099, decision 8).
+		if text, found := storage.LoadState(opened.atlasDirectory); found {
+			if header, _, ok := readState(text); ok && header.secretRules != pipeline.SecretRulesVersion {
+				written := header.secretRules
+				if written == "" {
+					written = "no version"
+				}
+				add("secret-rules", "failed", "The index was written by other rules for secrets ("+written+"; now "+pipeline.SecretRulesVersion+`). Run "atlas index --full" to write it by these.`)
+			} else if ok {
+				add("secret-rules", "ok", "The index was written by the rules for secrets of this version ("+pipeline.SecretRulesVersion+", "+number(len(pipeline.SecretRuleNames()))+" rules).")
+			}
 		}
 		if scanned != nil {
 			checks = append(checks, *scanned)
