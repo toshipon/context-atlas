@@ -156,8 +156,9 @@ func SerializeWords(words map[string][]string) string {
 
 // wordsVersion is the version of the words file. 2 since a text that holds a word that suggests
 // a secret keeps no words (ADR 0099, amended): a file of an earlier version may hold the words of
-// such a text, and is read as no words at all.
-const wordsVersion = 2
+// such a text, and is read as no words at all. 3 since a text with a line held by the judgment of
+// ADR 0099, decision 9 (a word of a key, a value on the lines after its word) keeps none either.
+const wordsVersion = 3
 
 // ParseWords reads a words file. False when it is not one: it is then read as no words at all.
 func ParseWords(text string) (map[string][]string, bool) {

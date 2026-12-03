@@ -86,7 +86,7 @@ func writeWords(p *project, index *core.Index) {
 			// Text that changed since the index was written is not what its hash names.
 			// A text that holds a word that suggests a secret is never quoted, and keeps no words
 			// either (ADR 0099, amended).
-			if outcome.Outcome != core.OutcomeFetched || secretLike(string(outcome.Text)) {
+			if outcome.Outcome != core.OutcomeFetched || heldText(string(outcome.Text)) {
 				continue
 			}
 			redacted, _ := pipeline.RedactText(string(outcome.Text))

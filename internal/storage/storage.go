@@ -3,6 +3,7 @@
 package storage
 
 import (
+	"bufio"
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
@@ -141,6 +142,28 @@ func LoadState(directory string) (string, bool) {
 	}
 	return string(data), true
 }
+
+// LoadStateHeader returns the first line of what the last run remembered: its header, which says
+// by which rules it was written. False when there is no such line to read.
+func LoadStateHeader(directory string) (string, bool) {
+	file, err := os.Open(filepath.Join(directory, StateFileName))
+	if err != nil {
+		return "", false
+	}
+	defer file.Close()
+	if info, err := file.Stat(); err != nil || !info.Mode().IsRegular() {
+		return "", false
+	}
+	reader := bufio.NewReaderSize(file, 64*1024)
+	line, err := reader.ReadString('\n')
+	if err != nil || len(line) > maxStateHeaderBytes {
+		return "", false
+	}
+	return line, true
+}
+
+// The longest header of a state file read.
+const maxStateHeaderBytes = 16 * 1024 * 1024
 
 // RemoveState removes what the last run remembered, when there is something.
 func RemoveState(directory string) {

@@ -601,7 +601,10 @@ var japaneseLines = []lineRule{
 	rule(`ATLAS_MODEL_PROVIDER names a provider atlas does not have\. Use one of (.+)\.`, "ATLAS_MODEL_PROVIDER が atlas にないプロバイダを指定しています。次のどれかを使ってください：${1}。"),
 	rule(`No source may be sent to a model\. Set "agentExtraction": true on the sources whose text may be sent, in (\S+)\.`,
 		`モデルに送ってよいソースがありません。本文を送ってよいソースに、${1} で "agentExtraction": true を設定してください。`),
-	rule(`The index holds a detected secret\. Run "atlas index" again\.`, `インデックスに秘密情報が見つかりました。"atlas index" をもう一度実行してください。`),
+	rule(`The index holds a detected secret, at (.+?) and (\d+) more\. Run "atlas index" again\.`, `インデックスに秘密情報が見つかりました（場所：${1} ほか ${2} 件）。"atlas index" をもう一度実行してください。`),
+	rule(`The index holds a detected secret, at (.+?)\. Run "atlas index" again\.`, `インデックスに秘密情報が見つかりました（場所：${1}）。"atlas index" をもう一度実行してください。`),
+	rule(`warning: The index was written by other rules for secrets\. Run "atlas index --full" to write it by these\.`, "警告：インデックスは別の秘密の規則で書かれています。atlas index --full で再 index してください。"),
+	rule(`The index was written by other rules for secrets: nothing is sent to a model until "atlas index --full" writes it by these\.`, "インデックスは別の秘密の規則で書かれています。atlas index --full で再 index するまで、モデルには何も送りません。"),
 	rule(`The provider (\S+) sends what it is given off this machine\. Look at the plan with --dry-run, then run again with --allow-network\.`,
 		"プロバイダ ${1} は、渡したものをこのマシンの外へ送ります。--dry-run で計画を確かめてから、--allow-network を付けて実行し直してください。"),
 	rule(`The provider (\S+) sends what it is given off this machine\. Run again with --allow-network, or name a model of this machine in the environment: (.+)\.`,
@@ -767,6 +770,9 @@ func label(word string) string {
 // labelLines are the lines whose labels are words of labelWords, each said by a function.
 var withheldAtEn = regexp.MustCompile(`^value withheld on lines (.+) \(sensitive\)$`)
 
+// reasonWithWord is a reason a line was left out for, and the word or the rule after it.
+var reasonWithWord = regexp.MustCompile(`^(.+) \(([^()]+)\)$`)
+
 var labelLines = []struct {
 	shape *regexp.Regexp
 	say   func(found []string) string
@@ -901,11 +907,19 @@ var labelLines = []struct {
 		if f[3] != en["whole"] {
 			lines = strings.TrimPrefix(f[3], "lines ") + " 行"
 		}
-		why := f[4]
+		why, word := f[4], ""
+		// The word a line was left out for, after its reason (ADR 0099, decision 9).
+		if found := reasonWithWord.FindStringSubmatch(why); found != nil {
+			why, word = found[1], "："+found[2]
+		}
 		for _, key := range []string{leftOutWithheld, leftOutNotOptedIn, leftOutSecretWord, leftOutInstruction, leftOutReview} {
 			if why == en[key] {
-				why = ja[key]
+				why = ja[key] + word
+				word = ""
 			}
+		}
+		if word != "" {
+			why += " (" + strings.TrimPrefix(word, "：") + ")"
 		}
 		if found := withheldAtEn.FindStringSubmatch(why); found != nil {
 			why = strings.ReplaceAll(ja["withheldAt"], "{lines}", found[1])

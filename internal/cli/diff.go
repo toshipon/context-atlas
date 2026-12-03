@@ -59,6 +59,10 @@ func readSnapshot(cwd, file string) (*listedSnapshot, *core.Failure) {
 	for _, entry := range records {
 		id := text16(jsonAt(entry, "id"))
 		out.records[id] = snapshotRecord{id: id, kind: text16(jsonAt(entry, "kind")), status: text16(jsonAt(entry, "status"))}
+		// A record whose text is withheld (ADR 0099, decision 9): its hash, under its own ID.
+		if hash, says := jsonAt(entry, "withheldHash").(string); says {
+			out.values[id] = query.SettingValue{ClaimID: id, Setting: id, Withheld: true, Hash: hash}
+		}
 		if setting, says := jsonAt(entry, "setting").(string); says {
 			hash := text16(jsonAt(entry, "valueHash"))
 			out.values[id] = query.SettingValue{ClaimID: id, Setting: setting, Value: text16(jsonAt(entry, "value")), Withheld: hash != "", Hash: hash,
