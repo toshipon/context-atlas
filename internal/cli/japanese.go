@@ -933,7 +933,14 @@ func japaneseLine(line string) string {
 // redactedJa is the marker of a secret redacted, in Japanese.
 const redactedJa = "[伏せ字]"
 
+// throughLine is a line of what bears on a change through what depends on it: the way, then the
+// line (the ninth interviews).
+var throughLine = regexp.MustCompile(`^(\s+)Through (.+?): ((?:Decided in|Proposed in|Open ticket|Open proposal|Disagreement:) .*)$`)
+
 func japaneseLineOf(line string) string {
+	if f := throughLine.FindStringSubmatch(line); f != nil {
+		return f[1] + f[2] + " 経由：" + strings.TrimLeft(japaneseLineOf(f[1]+f[3]), " ")
+	}
 	for _, r := range labelLines {
 		if found := r.shape.FindStringSubmatch(line); found != nil {
 			return r.say(found)

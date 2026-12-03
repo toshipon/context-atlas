@@ -980,6 +980,39 @@ type bearing struct {
 	tickets   []string
 	proposals []string
 	conflicts []string
+	// The way to what bears on the change only through what depends on it: the dependents between
+	// the target and it, nearest first (the ninth interviews).
+	through map[string][]string
+}
+
+// waysOf is, for each dependent of an impact, the dependents on a shortest path from the target
+// to it, the target and the dependent left out, nearest first.
+func waysOf(impact *query.Impact) func(id string) []string {
+	distance := map[string]int{impact.TargetID: 0}
+	vias := map[string][]query.Via{}
+	for _, dependent := range impact.Dependents {
+		distance[dependent.ID], vias[dependent.ID] = dependent.Distance, dependent.Via
+	}
+	return func(id string) []string {
+		var way []string
+		for at := id; at != impact.TargetID; {
+			next := ""
+			for _, via := range vias[at] {
+				if d, known := distance[via.To]; known && via.To != at && d < distance[at] {
+					next = via.To
+					break
+				}
+			}
+			if next == "" || slices.Contains(way, next) {
+				return way
+			}
+			if next != impact.TargetID {
+				way = append([]string{next}, way...)
+			}
+			at = next
+		}
+		return way
+	}
 }
 
 // bearingOf is what bears on the change (the eighth interviews): each confirmed decision, then
@@ -1023,28 +1056,59 @@ func bearingOf(impact *query.Impact, index *core.Index, graph *core.Graph, full 
 		}
 	}
 	share := namingShare(graph, impact.TargetID)
-	for _, id := range byWhatTheyName(graph, impact.TargetID, consider) {
+	// What a path of dependencies other than a mention leads to bears on the change through what
+	// lies between, which is said with it (the ninth interviews).
+	reached := map[string]bool{}
+	for _, dependent := range impact.Dependents {
+		if slices.ContainsFunc(dependent.Via, func(via query.Via) bool { return via.Type != "references" }) {
+			reached[dependent.ID] = true
+		}
+	}
+	way := waysOf(impact)
+	out.through = map[string][]string{}
+	bears := func(id string) bool { return share(id) > 0 || tied(id) }
+	// What bears on it directly comes before what bears on it through something else.
+	ordered := byWhatTheyName(graph, impact.TargetID, consider)
+	slices.SortStableFunc(ordered, func(a, b string) int {
+		switch {
+		case bears(a) && !bears(b):
+			return -1
+		case !bears(a) && bears(b):
+			return 1
+		}
+		return 0
+	})
+	mark := func(id string) {
+		if !bears(id) {
+			if path := way(id); len(path) > 0 {
+				out.through[id] = path
+			}
+		}
+	}
+	for _, id := range ordered {
 		entity := graph.Entity(id)
 		if entity == nil {
 			continue
 		}
 		switch graph.CoreTypeOf(entity.Type) {
 		case "decision":
-			bears := share(id) > 0 || tied(id)
+			shown := bears(id) || reached[id]
 			switch entity.Status {
 			case core.ConfirmedDecision:
 				out.decisions++
-				if full || (len(out.decided) < maxDecisionsShown && bears) {
+				if full || (len(out.decided) < maxDecisionsShown && shown) {
 					out.decided = append(out.decided, id)
+					mark(id)
 				}
 			case core.Proposal:
 				out.decisions++
-				if full || (len(out.proposedDecisions) < maxDecisionsShown && bears) {
+				if full || (len(out.proposedDecisions) < maxDecisionsShown && shown) {
 					out.proposedDecisions = append(out.proposedDecisions, id)
+					mark(id)
 				}
 			}
 		case "issue":
-			if !auditRules.IssueOpen(graph, entity.ID) || !(share(id) > 0 || tied(id)) {
+			if !auditRules.IssueOpen(graph, entity.ID) || !(bears(id) || reached[id]) {
 				continue
 			}
 			if proposalOf(graph, id) != nil {
@@ -1052,6 +1116,7 @@ func bearingOf(impact *query.Impact, index *core.Index, graph *core.Graph, full 
 			} else {
 				out.tickets = append(out.tickets, id)
 			}
+			mark(id)
 		}
 	}
 	claims := map[string]*core.Claim{}
@@ -1062,15 +1127,29 @@ func bearingOf(impact *query.Impact, index *core.Index, graph *core.Graph, full 
 	for i := range index.Relationships {
 		edges[index.Relationships[i].ID] = &index.Relationships[i]
 	}
+	var direct, indirect []string
 	for _, id := range impact.Conflicts {
+		var about []string
 		switch {
-		case claims[id] != nil && slices.ContainsFunc(claims[id].SubjectIDs, func(subject string) bool { return ground[subject] }):
-		case edges[id] != nil && (ground[edges[id].From] || ground[edges[id].To]):
-		default:
+		case claims[id] != nil:
+			about = claims[id].SubjectIDs
+		case edges[id] != nil:
+			about = []string{edges[id].From, edges[id].To}
+		}
+		if slices.ContainsFunc(about, func(subject string) bool { return ground[subject] }) {
+			direct = append(direct, id)
 			continue
 		}
-		out.conflicts = append(out.conflicts, id)
+		indirect = append(indirect, id)
+		// The way to a disagreement is the way to what it is about, and that too.
+		for _, subject := range about {
+			if path := way(subject); slices.ContainsFunc(impact.Dependents, func(d query.Dependent) bool { return d.ID == subject }) {
+				out.through[id] = append(path, subject)
+				break
+			}
+		}
 	}
+	out.conflicts = append(direct, indirect...)
 	return out
 }
 
@@ -1086,12 +1165,44 @@ func proposalOf(graph *core.Graph, issueID string) *core.Claim {
 }
 
 func (b bearing) JSON() jsonx.Object {
-	return jsonx.Object{
+	out := jsonx.Object{
 		{Key: "decisions", Value: append(append([]string{}, b.decided...), b.proposedDecisions...)},
 		{Key: "tickets", Value: append([]string{}, b.tickets...)},
 		{Key: "proposals", Value: append([]string{}, b.proposals...)},
 		{Key: "conflicts", Value: append([]string{}, b.conflicts...)},
 	}
+	if through := b.throughJSON(); len(through) > 0 {
+		out = append(out, jsonx.Member{Key: "through", Value: through})
+	}
+	return out
+}
+
+// throughJSON is the way to each record that bears on the change only through what depends on it,
+// by the record, in the order the lists name them.
+func (b bearing) throughJSON() jsonx.Object {
+	out := jsonx.Object{}
+	for _, list := range [][]string{b.decided, b.proposedDecisions, b.tickets, b.proposals, b.conflicts} {
+		for _, id := range list {
+			if path, found := b.through[id]; found {
+				out = append(out, jsonx.Member{Key: id, Value: append([]string{}, path...)})
+			}
+		}
+	}
+	return out
+}
+
+// throughLead is what a line of something that bears on the change only through what depends on
+// it says first: the way to it.
+func (b bearing) throughLead(graph *core.Graph, id string) string {
+	path, found := b.through[id]
+	if !found {
+		return ""
+	}
+	labels := make([]string, len(path))
+	for i, step := range path {
+		labels[i] = impactLabel(graph, step)
+	}
+	return "Through " + strings.Join(labels, " → ") + ": "
 }
 
 // bearingOnTheChange is what bears on the change, in sentences with their lines (bearingOf).
@@ -1100,7 +1211,7 @@ func bearingOnTheChange(impact *query.Impact, index *core.Index, graph *core.Gra
 	var lines []string
 	decision := func(lead, id string) string {
 		entity := graph.Entity(id)
-		return "  " + lead + " “" + impactLabel(graph, entity.ID) + "”: " + oneLine(entity.Description) + linesOf(graph, entity.EvidenceIDs)
+		return "  " + found.throughLead(graph, id) + lead + " “" + impactLabel(graph, entity.ID) + "”: " + oneLine(entity.Description) + linesOf(graph, entity.EvidenceIDs)
 	}
 	for _, id := range found.decided {
 		lines = append(lines, decision("Decided in", id))
@@ -1110,11 +1221,11 @@ func bearingOnTheChange(impact *query.Impact, index *core.Index, graph *core.Gra
 	}
 	for _, id := range found.tickets {
 		entity := graph.Entity(id)
-		lines = append(lines, "  Open ticket “"+entity.Name+"”: "+entity.Description+linesOf(graph, entity.EvidenceIDs))
+		lines = append(lines, "  "+found.throughLead(graph, id)+"Open ticket “"+entity.Name+"”: "+entity.Description+linesOf(graph, entity.EvidenceIDs))
 	}
 	for _, id := range found.proposals {
 		entity, claim := graph.Entity(id), proposalOf(graph, id)
-		lines = append(lines, "  Open proposal “"+entity.Name+"”: "+words.claim(claim)+linesOf(graph, entity.EvidenceIDs))
+		lines = append(lines, "  "+found.throughLead(graph, id)+"Open proposal “"+entity.Name+"”: "+words.claim(claim)+linesOf(graph, entity.EvidenceIDs))
 	}
 	shown := len(found.decided) + len(found.proposedDecisions)
 	if !full && found.decisions > shown {
@@ -1131,7 +1242,7 @@ func bearingOnTheChange(impact *query.Impact, index *core.Index, graph *core.Gra
 	}
 	for _, id := range found.conflicts {
 		if said, known := disagreements[id]; known {
-			lines = append(lines, "  Disagreement: "+said)
+			lines = append(lines, "  "+found.throughLead(graph, id)+"Disagreement: "+said)
 		}
 	}
 	if len(lines) == 0 {

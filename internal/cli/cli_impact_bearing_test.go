@@ -3,6 +3,8 @@ package cli
 import (
 	"strings"
 	"testing"
+
+	"github.com/toshipon/context-atlas/internal/jsonx"
 )
 
 // bearingSection is the section of the text of an impact that says what bears on the change.
@@ -48,8 +50,10 @@ func TestWhatBearsOnAChangeIsWhatItsDependenciesLeadTo(t *testing.T) {
 		t.Errorf("in Japanese:\n%s", ja)
 	}
 	_, text, _ := p.atlas("impact", "aws_security_group.db")
-	if said := bearingSection(text); strings.Contains(said, "ADR 0003") || strings.Contains(said, "ORD-57") || strings.Contains(said, "runbook") {
-		t.Errorf("the security group is said to bear on the backups:\n%s", text)
+	for _, line := range strings.Split(bearingSection(text), "\n") {
+		if (strings.Contains(line, "ADR 0003") || strings.Contains(line, "ORD-57") || strings.Contains(line, "runbook")) && !strings.HasPrefix(line, "  Through ") {
+			t.Errorf("the security group is said to bear on the backups as if directly:\n%s", text)
+		}
 	}
 	// The JSON, and so the tool of the server, names them too.
 	_, data := p.json("impact", "var.backup_retention_days")
@@ -62,8 +66,70 @@ func TestWhatBearsOnAChangeIsWhatItsDependenciesLeadTo(t *testing.T) {
 	if got := texts(at(data, "bearing.conflicts")); len(got) != 1 {
 		t.Errorf("bearing.conflicts = %v", at(data, "bearing"))
 	}
-	_, data = p.json("impact", "aws_security_group.db")
-	if got := texts(at(data, "bearing.decisions")); len(got) != 0 {
-		t.Errorf("the security group: bearing = %v", at(data, "bearing"))
+}
+
+// What bears on a change through what depends on it is said, marked with the way it is reached
+// (the ninth interviews): the impact of the security group said in its text the decision of the
+// backups, ORD-57 and the disagreement of the runbook, and its JSON, which is what the tool of the
+// server returns to an agent, said none of them.
+func TestWhatBearsOnAChangeThroughWhatDependsOnItIsSaidWithItsWay(t *testing.T) {
+	p := exampleProject(t, "synthetic-aws-project")
+	_, text, _ := p.atlas("impact", "aws_security_group.db")
+	said := bearingSection(text)
+	for _, want := range []string{
+		"  Through aws_db_instance.orders (infra/main.tf) → Accidental deletion of the orders database: Decided in “ADR 0003: Database backup retention”",
+		"  Through aws_db_instance.orders (infra/main.tf) → backup_retention_period (infra/main.tf): Open proposal “ORD-57”",
+		"  Through aws_db_instance.orders (infra/main.tf) → backup_retention_period (infra/main.tf): Disagreement: docs/runbook.md says 7 days",
+	} {
+		if !strings.Contains(said, want) {
+			t.Errorf("no %q in what bears on the change:\n%s", want, text)
+		}
+	}
+	_, data := p.json("impact", "aws_security_group.db")
+	if got := strings.Join(texts(at(data, "bearing.decisions")), ","); got != "decision:adr-0003" {
+		t.Errorf("bearing.decisions = %v", at(data, "bearing"))
+	}
+	if got := strings.Join(texts(at(data, "bearing.proposals")), ","); got != "issue:ORD-57" {
+		t.Errorf("bearing.proposals = %v", at(data, "bearing"))
+	}
+	if got := texts(at(data, "bearing.conflicts")); len(got) != 1 {
+		t.Errorf("bearing.conflicts = %v", at(data, "bearing"))
+	}
+	if got := texts(at(data, "bearing.through.decision:adr-0003")); len(got) == 0 || got[0] != "resource:infra/aws_db_instance.orders" {
+		t.Errorf("bearing.through = %v", at(data, "bearing.through"))
+	}
+	_, ja, _ := p.atlas("--lang", "ja", "impact", "aws_security_group.db")
+	if !strings.Contains(bearingSection(ja), "  aws_db_instance.orders (infra/main.tf) → Accidental deletion of the orders database 経由：決定「ADR 0003: Database backup retention」") {
+		t.Errorf("in Japanese:\n%s", ja)
+	}
+}
+
+// The text and the JSON of an impact say the same things bear on the change: every record the
+// JSON names under bearing is a line of the text, and every line of the text is a record of the
+// JSON (the ninth interviews).
+func TestTheTextAndTheJSONOfAnImpactSayTheSameBearing(t *testing.T) {
+	for _, fixture := range []string{"synthetic-aws-project", "synthetic-japanese-project", "synthetic-variable-files-project"} {
+		p := exampleProject(t, fixture)
+		index, _ := jsonx.Parse(p.read(".atlas/atlas-index.json"))
+		entities, _ := at(index, "entities").([]any)
+		for _, entity := range entities {
+			id, _ := at(entity, "id").(string)
+			_, text, _ := p.atlas("impact", id)
+			_, data := p.json("impact", id)
+			said := bearingSection(text)
+			lines := 0
+			for _, line := range strings.Split(said, "\n") {
+				if line != "" && line != "  nothing recorded" && !strings.Contains(line, "more decision records") {
+					lines++
+				}
+			}
+			named := 0
+			for _, key := range []string{"decisions", "tickets", "proposals", "conflicts"} {
+				named += len(texts(at(data, "bearing."+key)))
+			}
+			if lines != named {
+				t.Errorf("%s %s: the text says %d, the JSON %d:\n%s\n%v", fixture, id, lines, named, said, at(data, "bearing"))
+			}
+		}
 	}
 }

@@ -230,6 +230,7 @@ var agentTools = []agentTool{
 			}
 			return impactJSON(opened, impact, uses), []string{
 				"`dependents` are the entities with a path of edges to the target, nearest first; `via` is the edge that takes each one step closer, and an edge with status inference is a weaker tie. `environments`, when there is one, names the environments the change reaches and counts the `callers` in them.",
+				"`bearing` names the decisions, the open tickets and proposals and the disagreements that bear on the change, as the text of `atlas impact` says them; `bearing.through` gives, for each of them reached only through what depends on the target, the entities between, nearest first.",
 				"Unless `complete` is true the list is a lower bound: `limitsHit` and `frontier` say where the walk was cut, `gaps` what is in doubt, and `notAnalysed` which entities of the same kind have something recorded as unknown and may depend on the target too. \"Nothing depends on this\" must not be read from an incomplete answer.",
 			}, nil
 		},
