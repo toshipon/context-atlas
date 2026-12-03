@@ -340,14 +340,26 @@ function bearing(lookup: Lookup, label: string, ids: readonly string[], none: st
 }
 
 /** What bears on one or more records: the decisions, the open tickets and the lines, once. */
-function bearings(lookup: Lookup, items: readonly AuditItemJson[]): VElement[] {
+function bearings(
+  lookup: Lookup,
+  items: readonly AuditItemJson[],
+  common: ReadonlySet<string> = new Set(),
+): VElement[] {
   const { words } = lookup;
   const first = items[0];
   const evidence = [...new Set(items.flatMap((item) => item.evidence))].flatMap(
     (id) => lookup.evidence(id) ?? [],
   );
+  // What every record of the section shares is said at its head, not again here.
+  const decisions = (first?.decisions ?? []).filter((id) => !common.has(id));
+  const onlyCommon = decisions.length === 0 && (first?.decisions.length ?? 0) > 0;
   return [
-    bearing(lookup, words.audit.decided, first?.decisions ?? [], words.audit.noDecision),
+    bearing(
+      lookup,
+      words.audit.decided,
+      decisions,
+      onlyCommon ? words.audit.onlyCommon : words.audit.noDecision,
+    ),
     bearing(lookup, words.audit.openTickets, first?.openIssues ?? [], words.audit.noTicket),
     h(
       'div',
@@ -360,7 +372,21 @@ function bearings(lookup: Lookup, items: readonly AuditItemJson[]): VElement[] {
   ];
 }
 
-function row(lookup: Lookup, item: AuditItemJson): VElement | null {
+/**
+ * The decisions that bear on every disagreement or proposal of a section of two or more: said
+ * once at its head (the eighth interviews).
+ */
+function commonDecisions(items: readonly AuditItemJson[]): ReadonlySet<string> {
+  const [first, ...rest] = items;
+  if (first === undefined || rest.length === 0 || first.kind === 'unknown') return new Set();
+  return new Set(first.decisions.filter((id) => rest.every((item) => item.decisions.includes(id))));
+}
+
+function row(
+  lookup: Lookup,
+  item: AuditItemJson,
+  common: ReadonlySet<string> = new Set(),
+): VElement | null {
   const record = recordOf(lookup, item.recordId);
   if (record === undefined) return null;
   return h(
@@ -372,7 +398,7 @@ function row(lookup: Lookup, item: AuditItemJson): VElement | null {
       'data-fillable': item.fillable === undefined ? undefined : String(item.fillable),
     },
     recordLine(lookup, record),
-    bearings(lookup, [item]),
+    bearings(lookup, [item], common),
   );
 }
 
@@ -382,7 +408,11 @@ function sharedTitle(lookup: Lookup, items: readonly AuditItemJson[]): string {
 }
 
 /** The records that share their decisions and tickets, in one card, with what bears on them once. */
-function sharedRow(lookup: Lookup, items: readonly AuditItemJson[]): VElement {
+function sharedRow(
+  lookup: Lookup,
+  items: readonly AuditItemJson[],
+  common: ReadonlySet<string> = new Set(),
+): VElement {
   const title = sharedTitle(lookup, items);
   return h(
     'div',
@@ -405,7 +435,7 @@ function sharedRow(lookup: Lookup, items: readonly AuditItemJson[]): VElement {
             ),
           ];
     }),
-    bearings(lookup, items),
+    bearings(lookup, items, common),
   );
 }
 
@@ -420,10 +450,11 @@ function kindSection(
   // A card of records that share their decisions and tickets is said where its first record is,
   // and pointed to from the other sections of the whole page (ADR 0112).
   const shared = sharedOf(audit.items);
+  const common = commonDecisions(items);
   const said = new Set<readonly AuditItemJson[]>();
   const rowOrShared = (item: AuditItemJson): Child => {
     const group = shared.get(item.recordId);
-    if (group === undefined) return row(lookup, item) ?? h('code', {}, item.recordId);
+    if (group === undefined) return row(lookup, item, common) ?? h('code', {}, item.recordId);
     if (said.has(group)) return null;
     said.add(group);
     if (whole && group[0]?.kind !== item.kind)
@@ -436,7 +467,11 @@ function kindSection(
           words.audit.sharedAbove(sharedTitle(lookup, group)),
         ),
       );
-    return sharedRow(lookup, group);
+    return sharedRow(
+      lookup,
+      group,
+      group.every((one) => one.kind === items[0]?.kind) ? common : new Set(),
+    );
   };
   // Those a document could fill first; those about what the tool did not read folded after them.
   const fillable = items.filter((item) => item.fillable !== false);
@@ -486,6 +521,20 @@ function kindSection(
         'p',
         { class: 'meaning', 'data-unknowns-lead': true },
         words.audit.unknownsLead(items.length, fillable.length, coverage.length),
+      ),
+    common.size > 0 &&
+      h(
+        'div',
+        { class: 'audit-row__bearing', 'data-common-decisions': common.size },
+        h('span', { class: 'label' }, words.audit.commonDecisions(items.length)),
+        h(
+          'ul',
+          { class: 'audit-row__list' },
+          [...common].flatMap((id) => {
+            const entity = lookup.entity(id);
+            return entity === undefined ? [] : [h('li', {}, entityRef(words, entity, lookup))];
+          }),
+        ),
       ),
     section === 'unknowns' ? listed(fillable) : fillable.map(rowOrShared),
     coverage.length > 0 &&

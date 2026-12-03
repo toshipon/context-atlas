@@ -122,6 +122,15 @@ function ownRoleOf(lookup: Lookup, entity: EntityRecord, claims: readonly ClaimR
   );
 }
 
+/**
+ * Whether a description says nothing but the name the heading says: 「ファイル internal/cli/ask.go。」
+ * under internal/cli/ask.go (the eighth interviews).
+ */
+function namesItselfOnly(entity: EntityRecord): boolean {
+  const named = /^File (\S+)\.$/.exec(entity.description)?.[1];
+  return named !== undefined && (named === entity.name || entity.id.endsWith(`:${named}`));
+}
+
 function identity(lookup: Lookup, entity: EntityRecord): VElement {
   const coreType = lookup.coreTypeOf(entity.type);
   const typeInfo = lookup.typeInfo(entity.type);
@@ -146,7 +155,12 @@ function identity(lookup: Lookup, entity: EntityRecord): VElement {
           : [`${words.englishQuote}「`, h('span', { lang: 'en' }, entity.name), '」'],
       ),
       roleOf(lookup, entity),
-      h('p', { class: 'description' }, withCode(shownSentence(lookup, entity, entity.description))),
+      !namesItselfOnly(entity) &&
+        h(
+          'p',
+          { class: 'description' },
+          withCode(shownSentence(lookup, entity, entity.description)),
+        ),
       h(
         'dl',
         { class: 'facts' },

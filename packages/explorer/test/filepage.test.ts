@@ -59,8 +59,9 @@ describe('the page of a file', () => {
     expect(role?.attrs['data-role']).toBe(`claim:${FILE}/role`);
     expect(textOf(role as VElement)).toContain('ファイルの先頭のコメントによると');
     expect(textOf(role as VElement)).toContain('Checks that a SKU is well formed.');
+    // Its own description only names the file, and is not said (the eighth interviews).
     const description = parts.find((element) => element.attrs['class'] === 'description');
-    expect(parts.indexOf(role as VElement)).toBeLessThan(parts.indexOf(description as VElement));
+    expect(description).toBeUndefined();
   });
 
   it('puts what a commit says under its history, not among the confirmed facts', () => {
@@ -186,5 +187,16 @@ describe('the page of a file that says nothing of itself', () => {
       element.children.includes(code as VElement),
     );
     expect(sentence?.attrs['class']).toBe('sentence');
+  });
+});
+
+describe('the description a file has of itself', () => {
+  // The page of internal/cli/ask.go said 「ファイル internal/cli/ask.go。」: a sentence that says
+  // nothing the heading does not (the eighth interviews). It is not said.
+  it('is not said when it only names the file', () => {
+    const page = pageView(lookup, { page: 'entity', id: FILE });
+    expect(textOf(page)).not.toContain(`ファイル ${FILE.slice('file:'.length)}。`);
+    const english = pageView(inLanguage(lookup, 'en'), { page: 'entity', id: FILE });
+    expect(textOf(english)).not.toContain(`File ${FILE.slice('file:'.length)}.`);
   });
 });

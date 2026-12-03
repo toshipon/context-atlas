@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HRvfhUQHGRkI/ChC6EPWRbstFdZkzeqraduEJKfOl5M='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vDnZ2NWIs3V37k17MQ4mmwFmaOfOKlOxF496NthoXKc='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Context Atlas</title>
@@ -3085,6 +3085,8 @@ footer {
 		},
 		audit: {
 			title: "What is open",
+			commonDecisions: (count) => `Decisions that bear on all ${String(count)} of this section, not repeated under each:`,
+			onlyCommon: "None but those at the head of the section.",
 			lead: "Every disagreement, proposal and unknown of the index, each with the decisions recorded and the tickets still open about what it is about, and the lines it cites.",
 			cardsLabel: "Where things stand",
 			decisions: "decisions recorded",
@@ -4791,6 +4793,8 @@ footer {
 		},
 		audit: {
 			title: "未解決の一覧",
+			commonDecisions: (count) => `この節の ${n(count)} 件すべてに関わる決定です。各項目では繰り返しません：`,
+			onlyCommon: "節の先頭に挙げた決定のほかにはありません。",
 			lead: "インデックスの矛盾・提案・不明点をすべて並べ、それぞれに関わる記録済みの決定、まだ閉じていないチケット、引用している行を添えています。",
 			cardsLabel: "いまの状況",
 			decisions: "記録された決定",
@@ -11070,6 +11074,10 @@ footer {
 			"data-file-role": "implements"
 		}, lookup.words.entity.implementsCommands(commands)));
 	}
+	function namesItselfOnly(entity) {
+		const named = /^File (\S+)\.$/.exec(entity.description)?.[1];
+		return named !== void 0 && (named === entity.name || entity.id.endsWith(`:${named}`));
+	}
 	function identity(lookup, entity) {
 		const coreType = lookup.coreTypeOf(entity.type);
 		const typeInfo = lookup.typeInfo(entity.type);
@@ -11090,7 +11098,7 @@ footer {
 			`${words.englishQuote}「`,
 			h("span", { lang: "en" }, entity.name),
 			"」"
-		]), roleOf(lookup, entity), h("p", { class: "description" }, withCode(shownSentence(lookup, entity, entity.description))), h("dl", { class: "facts" }, h("dt", {}, words.entity.id), h("dd", {}, h("code", {}, entity.id)), h("dt", {}, words.entity.type), h("dd", {}, h("a", { href: hrefOf({
+		]), roleOf(lookup, entity), !namesItselfOnly(entity) && h("p", { class: "description" }, withCode(shownSentence(lookup, entity, entity.description))), h("dl", { class: "facts" }, h("dt", {}, words.entity.id), h("dd", {}, h("code", {}, entity.id)), h("dt", {}, words.entity.type), h("dd", {}, h("a", { href: hrefOf({
 			page: "type",
 			type: entity.type
 		}) }, words.typeName(entity.type)), coreType !== void 0 && coreType !== entity.type && words.entity.isA(words.coreType[coreType]), typeInfo !== void 0 && `: ${typeInfo.description}`), entity.configPath !== void 0 && [h("dt", {}, words.entity.path), h("dd", {}, h("code", {}, entity.configPath))], place !== void 0 && place.path !== "." && [h("dt", {}, words.entity.place), h("dd", { "data-place": place.path }, directory && directory.id !== entity.id ? entityRef(words, directory) : h("code", {}, places.label(place)), environment !== void 0 && words.entity.environmentOf(environment.name, environment.family))], h("dt", {}, words.entity.assertedBy), h("dd", {}, `${words.assertedBy[entity.assertedBy.kind]} `, h("code", {}, entity.assertedBy.id)))));
@@ -11416,17 +11424,24 @@ footer {
 		const entities = ids.flatMap((id) => lookup.entity(id) ?? []);
 		return h("div", { class: "audit-row__bearing" }, h("span", { class: "label" }, label), entities.length === 0 ? h("span", { class: "audit-row__none" }, none) : h("ul", { class: "audit-row__list" }, entities.map((entity) => h("li", {}, entityRef(lookup.words, entity, lookup), " ", entity.description !== "" && h("span", { class: "description" }, entity.description)))));
 	}
-	function bearings(lookup, items) {
+	function bearings(lookup, items, common = /* @__PURE__ */ new Set()) {
 		const { words } = lookup;
 		const first = items[0];
 		const evidence = [...new Set(items.flatMap((item) => item.evidence))].flatMap((id) => lookup.evidence(id) ?? []);
+		const decisions = (first?.decisions ?? []).filter((id) => !common.has(id));
+		const onlyCommon = decisions.length === 0 && (first?.decisions.length ?? 0) > 0;
 		return [
-			bearing(lookup, words.audit.decided, first?.decisions ?? [], words.audit.noDecision),
+			bearing(lookup, words.audit.decided, decisions, onlyCommon ? words.audit.onlyCommon : words.audit.noDecision),
 			bearing(lookup, words.audit.openTickets, first?.openIssues ?? [], words.audit.noTicket),
 			h("div", { class: "audit-row__bearing" }, h("span", { class: "label" }, words.audit.lines), evidence.length === 0 ? h("span", { class: "audit-row__none" }, words.audit.noLines) : evidence.map((found) => locatorView(lookup, found)))
 		];
 	}
-	function row$1(lookup, item) {
+	function commonDecisions(items) {
+		const [first, ...rest] = items;
+		if (first === void 0 || rest.length === 0 || first.kind === "unknown") return /* @__PURE__ */ new Set();
+		return new Set(first.decisions.filter((id) => rest.every((item) => item.decisions.includes(id))));
+	}
+	function row$1(lookup, item, common = /* @__PURE__ */ new Set()) {
 		const record = recordOf(lookup, item.recordId);
 		if (record === void 0) return null;
 		return h("div", {
@@ -11434,13 +11449,13 @@ footer {
 			"data-audit-record": item.recordId,
 			"data-audit-kind": item.kind,
 			"data-fillable": item.fillable === void 0 ? void 0 : String(item.fillable)
-		}, recordLine(lookup, record), bearings(lookup, [item]));
+		}, recordLine(lookup, record), bearings(lookup, [item], common));
 	}
 	function sharedTitle(lookup, items) {
 		const count = (kind) => items.filter((item) => item.kind === kind).length;
 		return lookup.words.audit.shared(count("conflict"), count("proposal"));
 	}
-	function sharedRow(lookup, items) {
+	function sharedRow(lookup, items, common = /* @__PURE__ */ new Set()) {
 		const title = sharedTitle(lookup, items);
 		return h("div", {
 			class: "audit-row audit-row--shared",
@@ -11452,16 +11467,17 @@ footer {
 				"data-audit-record": item.recordId,
 				"data-audit-kind": item.kind
 			}, recordLine(lookup, record))];
-		}), bearings(lookup, items));
+		}), bearings(lookup, items, common));
 	}
 	function kindSection(lookup, audit, section, whole) {
 		const { words } = lookup;
 		const items = audit.items.filter((item) => item.kind === KIND_OF[section]);
 		const shared = sharedOf(audit.items);
+		const common = commonDecisions(items);
 		const said = /* @__PURE__ */ new Set();
 		const rowOrShared = (item) => {
 			const group = shared.get(item.recordId);
-			if (group === void 0) return row$1(lookup, item) ?? h("code", {}, item.recordId);
+			if (group === void 0) return row$1(lookup, item, common) ?? h("code", {}, item.recordId);
 			if (said.has(group)) return null;
 			said.add(group);
 			if (whole && group[0]?.kind !== item.kind) return h("p", {
@@ -11471,7 +11487,7 @@ footer {
 				page: "audit",
 				section: "conflicts"
 			}) }, words.audit.sharedAbove(sharedTitle(lookup, group))));
-			return sharedRow(lookup, group);
+			return sharedRow(lookup, group, group.every((one) => one.kind === items[0]?.kind) ? common : /* @__PURE__ */ new Set());
 		};
 		const fillable = items.filter((item) => item.fillable !== false);
 		const coverage = items.filter((item) => item.fillable === false);
@@ -11486,7 +11502,13 @@ footer {
 		return sectionView(`audit-${section}`, section === "unknowns" ? words.audit.section.unknowns(fillable.length, coverage.length) : words.audit.section[section](items.length), items.length === 0 && h("p", { class: "notice" }, words.audit.none), section === "unknowns" && items.length > 0 && h("p", {
 			class: "meaning",
 			"data-unknowns-lead": true
-		}, words.audit.unknownsLead(items.length, fillable.length, coverage.length)), section === "unknowns" ? listed(fillable) : fillable.map(rowOrShared), coverage.length > 0 && h("details", {
+		}, words.audit.unknownsLead(items.length, fillable.length, coverage.length)), common.size > 0 && h("div", {
+			class: "audit-row__bearing",
+			"data-common-decisions": common.size
+		}, h("span", { class: "label" }, words.audit.commonDecisions(items.length)), h("ul", { class: "audit-row__list" }, [...common].flatMap((id) => {
+			const entity = lookup.entity(id);
+			return entity === void 0 ? [] : [h("li", {}, entityRef(words, entity, lookup))];
+		}))), section === "unknowns" ? listed(fillable) : fillable.map(rowOrShared), coverage.length > 0 && h("details", {
 			class: "more",
 			"data-audit-coverage": coverage.length
 		}, h("summary", {}, words.audit.coverageFolded(coverage.length)), h("p", { class: "meaning" }, words.audit.coverage), listed(coverage)));

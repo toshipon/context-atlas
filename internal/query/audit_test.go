@@ -180,3 +180,43 @@ func TestAProposalAndTheClaimOfWhatItWouldDecideAreOneItem(t *testing.T) {
 		t.Errorf("the card counts %d proposals, the page lists %d", cards.Proposals, len(proposals))
 	}
 }
+
+// On this repository each of 99 proposals was said with the same five decisions, the decisions
+// whose records name every proposal (the eighth interviews). What bears on a proposed decision
+// record is what it names: a decision that names the proposal does not bear on it.
+func TestAProposedDecisionIsBorneOnOnlyByTheDecisionsItNames(t *testing.T) {
+	index := auditFixture()
+	proposed := func(id string) core.Entity {
+		item := entity(id, "decision", id, "Entity "+id)
+		item.Assertion = assertion(core.Proposal, "ev:adr")
+		return item
+	}
+	index.Entities = append(index.Entities, proposed("decision:adr-3"), proposed("decision:adr-4"))
+	index.Entities = append(index.Entities, func() core.Entity {
+		item := entity("decision:adr-0", "decision", "decision:adr-0", "The list of decisions")
+		item.Assertion = assertion(core.ConfirmedDecision, "ev:adr")
+		return item
+	}())
+	mention := func(from, to string) core.Relationship {
+		item := edge(from, to)
+		item.ID, item.Type, item.Assertion = "rel:"+from+"->"+to, "references", assertion(core.ConfirmedFact, "ev:adr")
+		return item
+	}
+	index.Relationships = append(index.Relationships,
+		mention("decision:adr-0", "decision:adr-3"), mention("decision:adr-0", "decision:adr-4"),
+		mention("decision:adr-3", "decision:adr-1"))
+	_, graph := explorerDocumentOf(t, index, ExplorerDocumentOptions{})
+	items, _ := Audit(index, graph, auditRules, nil).Get("items")
+	got := map[string]any{}
+	for _, item := range items.([]any) {
+		id, _ := item.(jsonx.Object).Get("recordId")
+		got[id.(string)], _ = item.(jsonx.Object).Get("decisions")
+	}
+	if !reflect.DeepEqual(got["decision:adr-3"], []any{"decision:adr-1"}) || !reflect.DeepEqual(got["decision:adr-4"], []any{}) {
+		t.Errorf("adr-3 %v, adr-4 %v", got["decision:adr-3"], got["decision:adr-4"])
+	}
+	// What a setting is decided by bears on a disagreement about it, whichever way it points.
+	if !reflect.DeepEqual(got["claim:retention/conflict"], []any{"decision:adr-1"}) {
+		t.Errorf("the disagreement about the setting: %v", got["claim:retention/conflict"])
+	}
+}

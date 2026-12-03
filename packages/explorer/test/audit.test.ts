@@ -393,3 +393,42 @@ describe('what is open, counted and said once (ADR 0112)', () => {
     ).toHaveLength(1);
   });
 });
+
+/**
+ * On this repository each of 99 proposals was said with the same list of decisions (the eighth
+ * interviews). A decision that bears on every record of a section is said once, at its head, and
+ * each record says only the others.
+ */
+describe('the decisions every record of a section shares', () => {
+  it('are said once at the head of the section', () => {
+    const records = built.index.entities
+      .filter((entity) => entity.id.startsWith('resource:'))
+      .slice(0, 3)
+      .map((entity) => entity.id);
+    const shared: ExplorerData = {
+      ...built,
+      audit: {
+        ...(built.audit ?? { items: [] }),
+        items: records.map((recordId, at) => ({
+          recordId,
+          kind: 'proposal' as const,
+          decisions: at === 0 ? ['decision:adr-0003', 'decision:adr-0005'] : ['decision:adr-0003'],
+          openIssues: [],
+          evidence: [],
+        })),
+      },
+    };
+    const tree = pageView(createLookup(shared, 'ja'), { page: 'audit', section: 'proposals' });
+    const head = elementsOf(tree).filter(
+      (element) => element.attrs['data-common-decisions'] !== undefined,
+    );
+    expect(head.length).toBe(1);
+    expect(textOf(head[0] ?? tree)).toContain('ADR 0003');
+    const rows = elementsOf(tree).filter(
+      (element) => typeof element.attrs['data-audit-record'] === 'string',
+    );
+    expect(rows.length).toBe(3);
+    for (const one of rows) expect(textOf(one)).not.toContain('ADR 0003');
+    expect(textOf(rows[0] ?? tree)).toContain('ADR 0005');
+  });
+});

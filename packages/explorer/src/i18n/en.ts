@@ -266,6 +266,9 @@ export const en = {
   /** Where to pick up, and what is open (ADR 0077). */
   audit: {
     title: 'What is open',
+    commonDecisions: (count: number): string =>
+      `Decisions that bear on all ${String(count)} of this section, not repeated under each:`,
+    onlyCommon: 'None but those at the head of the section.',
     lead: 'Every disagreement, proposal and unknown of the index, each with the decisions recorded and the tickets still open about what it is about, and the lines it cites.',
     cardsLabel: 'Where things stand',
     decisions: 'decisions recorded',

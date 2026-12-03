@@ -222,6 +222,9 @@ export const ja: Words = {
   /** 再開の手がかりと、未解決のもの（ADR 0077）。 */
   audit: {
     title: '未解決の一覧',
+    commonDecisions: (count: number): string =>
+      `この節の ${n(count)} 件すべてに関わる決定です。各項目では繰り返しません：`,
+    onlyCommon: '節の先頭に挙げた決定のほかにはありません。',
     lead: 'インデックスの矛盾・提案・不明点をすべて並べ、それぞれに関わる記録済みの決定、まだ閉じていないチケット、引用している行を添えています。',
     cardsLabel: 'いまの状況',
     decisions: '記録された決定',

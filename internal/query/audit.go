@@ -64,9 +64,15 @@ func Audit(index *core.Index, graph *core.Graph, rules AuditRules, last *LastRun
 			consider(subject)
 		}
 		for _, subject := range subjects {
+			// A decision record is borne on by what it names, not by a record that names it: a
+			// list of the decisions names every proposal (the eighth interviews).
+			_, isDecision := decisions[subject]
 			for _, edge := range graph.RelationshipsOf(subject) {
 				other := edge.To
 				if other == subject {
+					if isDecision {
+						continue
+					}
 					other = edge.From
 				}
 				consider(other)
