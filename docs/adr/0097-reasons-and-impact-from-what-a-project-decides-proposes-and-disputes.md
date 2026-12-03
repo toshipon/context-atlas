@@ -125,11 +125,20 @@ it, and these commands refuse with `no_home`, as `atlas projects` does.
 Costs. A project moved to another directory, or a copy of it, starts a new key unless it is
 registered; registering it keeps its answers under its ID wherever it is. Removing a registration
 leaves the file under the ID, and the project then starts under its hash. The tests keep
-XDG_CONFIG_HOME in a directory of their own (`tests/go-programs.ts` for `pnpm test` and `pnpm e2e`,
-`TestMain` of `internal/cli` and `internal/integration` for every program and script they run, and
-the IO of their tests), so a run of the tests writes nothing in the home of whoever runs them; each
-of the three compares what atlas keeps in the real home before and after the run, and fails the run
-when it changed.
+XDG_CONFIG_HOME and HOME in directories of their own (`tests/go-programs.ts` for `pnpm test` and
+`pnpm e2e`, `TestMain` of `internal/cli` and `internal/integration` by `internal/testhome`, for every
+program and script they run, and the IO of their tests), so a run of the tests writes nothing in the
+home of whoever runs them. Each fails the run when a file was kept under the HOME of the run although
+XDG_CONFIG_HOME was set, which is what atlas would do in the real home of a person who sets it.
+
+Amended on 2026-12-03: the first version of this check compared what atlas keeps in the real home
+before and after the run, and failed the tests of at least five workers in a few days when another
+atlas of the same machine, run by someone else, wrote there meanwhile; in `go test` it failed a
+package after `PASS` without naming a test. With both variables pointed at the run, what the tests
+run cannot reach the real home through either, and what another program writes there is not looked
+at. The programs the tests run that keep a cache under HOME keep it where it was: Go (`GOCACHE`,
+`GOPATH`, `GOENV`), and for `pnpm test` and `pnpm e2e` the browsers of Playwright and the pnpm of
+Corepack.
 
 ## Measured
 
