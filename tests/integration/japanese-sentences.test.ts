@@ -188,6 +188,7 @@ describe('the sentences of the command line in Japanese', () => {
         'internal/domaindocs/settings.go',
         'decision.Name+" decides "+value+" "+one.unitWord',
       ],
+      'asks-of-several': ['internal/domaindocs/settings.go', '" settings answer to its words: "'],
       'asks-another-value': [
         'internal/domaindocs/settings.go',
         '" and is not closed; the configuration sets "',

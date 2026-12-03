@@ -129,6 +129,17 @@ func nothingFound(read string) string {
 // a file that repeats it (doctor.json) is not taken for one that gives a secret.
 const outsideTheRules = `Outside them, for example: a value of words alone with no label before it ("correct horse battery"), a random string shorter than 24 characters with no label near it ("Xk9pQ2Lm"), a value split over two lines, and a value in a file atlas did not write.`
 
+// secretRulesJSON is every rule the scan looks with, what it looks for and an invented example.
+func secretRulesJSON() []any {
+	var out []any
+	for _, name := range pipeline.SecretRuleNames() {
+		note := pipeline.SecretRuleNotes[name]
+		out = append(out, jsonx.Object{{Key: "id", Value: name}, {Key: "description", Value: note.Description},
+			{Key: "descriptionJa", Value: note.DescriptionJa}, {Key: "example", Value: note.Example}})
+	}
+	return out
+}
+
 // rulesCounted says how many rules a failure was looked for by.
 func rulesCounted() string {
 	return "Looked for by " + number(len(pipeline.SecretRuleNames())) + " rules."

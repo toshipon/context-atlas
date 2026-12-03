@@ -448,12 +448,16 @@ type verification struct {
 	staleIDs, inaccessibleIDs    []string
 	// What checking each evidence found: fetched, stale or inaccessible.
 	states map[string]string
+	// With judged, the evidence of lines whose text has a line pipeline.HeldLines holds: a value
+	// that is never quoted (ADR 0099, decision 9).
+	held map[string]bool
 }
 
-// verify reads every evidence text again and compares it with the hash in the index (M2).
-func verify(index *core.Index, graph *core.Graph, adapters map[string]core.SourceAdapter, allowNetwork bool) (verification, *core.Failure) {
+// verify reads every evidence text again and compares it with the hash in the index (M2). With
+// judged, it also says which evidence of lines holds text that is never quoted.
+func verify(index *core.Index, graph *core.Graph, adapters map[string]core.SourceAdapter, allowNetwork, judged bool) (verification, *core.Failure) {
 	outcomes := map[string]string{}
-	result := verification{staleIDs: []string{}, inaccessibleIDs: []string{}}
+	result := verification{staleIDs: []string{}, inaccessibleIDs: []string{}, held: map[string]bool{}}
 	evidenceIDs := make([]string, len(index.Evidence))
 	for i := range index.Evidence {
 		evidenceIDs[i] = index.Evidence[i].ID
@@ -475,6 +479,11 @@ func verify(index *core.Index, graph *core.Graph, adapters map[string]core.Sourc
 			}
 			if _, seen := outcomes[outcome.EvidenceID]; !seen {
 				order = append(order, outcome.EvidenceID)
+			}
+			if judged && outcome.Outcome == core.OutcomeFetched && heldText(string(outcome.Text)) {
+				if resolved := graph.Evidence(outcome.EvidenceID); resolved != nil && resolved.Record.Locator.Lines != nil {
+					result.held[outcome.EvidenceID] = true
+				}
 			}
 			outcomes[outcome.EvidenceID] = state
 		}
@@ -586,7 +595,7 @@ var statusCommand = command{
 			return &output{data: data, text: text}, nil
 		}
 
-		checked, failure := verify(index, graph, in.project.adapters, in.arguments.flags["allow-network"])
+		checked, failure := verify(index, graph, in.project.adapters, in.arguments.flags["allow-network"], false)
 		if failure != nil {
 			return nil, failure
 		}

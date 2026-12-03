@@ -276,6 +276,9 @@ func runSummarize(in input) (*output, *core.Failure) {
 	if failure != nil {
 		return nil, failure
 	}
+	if failure := rulesRefusal(in.project); failure != nil {
+		return nil, failure
+	}
 	index, graph := opened.index, opened.graph
 	allowed := map[string]bool{}
 	for _, id := range in.project.agentExtraction {

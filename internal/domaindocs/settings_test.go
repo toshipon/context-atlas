@@ -323,3 +323,29 @@ func TestAnIssueIsOpenUnlessItsRecordedStateIsClosed(t *testing.T) {
 		}
 	}
 }
+
+// An issue that names a setting two settings answer to is tied to both (the ninth interviews): a
+// second setting of the same name, such as the argument of a module call, does not untie a ticket
+// silently. What it proposes is one proposal, which says the value of each, where it is set.
+func TestAnIssueThatNamesASettingTwoSettingsAnswerToIsTiedToBoth(t *testing.T) {
+	for state, want := range map[string][]string{
+		"Open": {
+			"issue:OPS-1 affects config:cache/retry_window_days inference",
+			"issue:OPS-1 affects config:db/retry_window_days inference",
+			"proposal: OPS-1 asks for 4 days and is not closed; 2 settings answer to its words: 1 (main.tf), 1 (main.tf).",
+		},
+		"Done": {
+			"issue:OPS-1 affects config:cache/retry_window_days inference",
+			"issue:OPS-1 affects config:db/retry_window_days inference",
+		},
+	} {
+		p := newSettingsProject()
+		p.entity("issue:OPS-1", "issue", "OPS-1", "Raise the retry window to 4 days", evidenceOn("issues/OPS-1.json", 6))
+		p.claim("claim:issue:OPS-1/state", "issue:OPS-1", "Recorded state: "+state+".", evidenceOn("issues/OPS-1.json", 4))
+		result := p.link(t)
+		same(t, state, append(edgesOf(result), statementsOf(result)...), want)
+		if state == "Open" {
+			same(t, "subjects", result.Claims[0].SubjectIDs, []string{"config:db/retry_window_days", "config:cache/retry_window_days", "issue:OPS-1"})
+		}
+	}
+}

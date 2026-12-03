@@ -536,6 +536,10 @@ type project struct {
 	// What the last run of the pipeline in this command said of each source, for a command that
 	// says which failed (ADR 0078).
 	lastReport *pipeline.Report
+	// Says a line of warning to whoever runs the command, on the standard error; nil says nothing.
+	warn func(line string)
+	// Whether the index was said to be written by other rules for secrets in this command.
+	warnedRules bool
 }
 
 // isLocal says whether a source is read from this machine, not over the network.
@@ -764,6 +768,7 @@ func openProject(directory string, io IO) (*project, *core.Failure) {
 		config:         loaded,
 		adapters:       map[string]core.SourceAdapter{},
 		agentAccess:    map[string]bool{},
+		warn:           io.Stderr,
 	}
 	for _, source := range loaded.sources {
 		adapter, err := adapterFor(source, directory, io)
@@ -862,16 +867,53 @@ func openIndex(p *project) (*openedIndex, *core.Failure) {
 	if failure != nil {
 		return nil, failure
 	}
-	if len(pipeline.ScanForSecrets(opened.index)) > 0 {
-		return nil, secretDetected()
+	if found := pipeline.ScanForSecrets(opened.index); len(found) > 0 {
+		return nil, secretDetected(found)
+	}
+	// An index written by other rules for secrets is read, and said so, once (ADR 0099, decision 9).
+	if rulesChanged(p) && !p.warnedRules && p.warn != nil {
+		p.warnedRules = true
+		p.warn(otherRulesWarning)
 	}
 	return opened, nil
 }
 
-// secretDetected is how a command refuses an index that holds a detected secret.
-func secretDetected() *core.Failure {
-	return fail("secret_detected", `The index holds a detected secret. Run "atlas index" again.`)
+// secretDetected is how a command refuses an index that holds a detected secret: where, as doctor
+// says it, never the text (ADR 0099, decision 9).
+func secretDetected(found []pipeline.SecretFinding) *core.Failure {
+	place := found[0].Kind + " " + found[0].RecordID + " (" + found[0].Field + ")"
+	if len(found) > 1 {
+		place += " and " + number(len(found)-1) + " more"
+	}
+	return fail("secret_detected", `The index holds a detected secret, at `+place+`. Run "atlas index" again.`)
 }
+
+// What a command that reads an index written by other rules for secrets says, in one line.
+const otherRulesWarning = `warning: The index was written by other rules for secrets. Run "atlas index --full" to write it by these.` + "\n"
+
+// rulesChanged says whether the index was written by other rules for secrets than these, as the
+// header of what the run remembers says. False when nothing says.
+func rulesChanged(p *project) bool {
+	line, found := storage.LoadStateHeader(p.atlasDirectory)
+	if !found {
+		return false
+	}
+	header, _, ok := readState(line)
+	return ok && header.secretRules != pipeline.SecretRulesVersion
+}
+
+// rulesRefusal is how a command that would send a text to a model refuses an index written by
+// other rules for secrets: what they left in it was judged by rules no longer held (ADR 0099,
+// decision 9).
+func rulesRefusal(p *project) *core.Failure {
+	if !rulesChanged(p) {
+		return nil
+	}
+	return fail(secretRulesChanged, `The index was written by other rules for secrets: nothing is sent to a model until "atlas index --full" writes it by these.`)
+}
+
+// The code of rulesRefusal.
+const secretRulesChanged = "secret_rules_changed"
 
 // loadIndex is openIndex without the scan: for doctor, which says where the secrets are.
 func loadIndex(p *project) (*openedIndex, *core.Failure) {

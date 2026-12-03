@@ -119,7 +119,7 @@ func TestTheTextAndTheJSONOfAnImpactSayTheSameBearing(t *testing.T) {
 			said := bearingSection(text)
 			lines := 0
 			for _, line := range strings.Split(said, "\n") {
-				if line != "" && line != "  nothing recorded" && !strings.Contains(line, "more decision records") {
+				if line != "" && line != "  nothing recorded" && !strings.Contains(line, "more decision records") && !strings.HasPrefix(line, "  What the configuration sets") {
 					lines++
 				}
 			}

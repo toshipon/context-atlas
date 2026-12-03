@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/toshipon/context-atlas/internal/core"
@@ -45,16 +46,40 @@ func leftOf(p *project, graph *core.Graph, impact *query.Impact, readable map[st
 		impact.Leave(query.Reason{Reason: "usage_not_analysed", Detail: file, Resolve: "atlas impact " + file})
 		return usesInFile(p, graph, entity, file, readable)
 	}
-	if at, ok := firstLocator(graph, entity); ok && graph.CoreTypeOf(entity.Type) == "configuration" && tfvarsFile.MatchString(at.Path) {
-		for _, edge := range graph.RelationshipsOf(entity.ID) {
-			if edge.To == entity.ID && edge.Type == "depends_on" {
-				return nil
+	// A file of values: each of its lines whose variable no root declares, by name (the ninth
+	// interviews).
+	if path, isFile := strings.CutPrefix(entity.ID, "file:"); isFile && tfvarsFile.MatchString(path) {
+		var names []string
+		for _, line := range graph.Entities() {
+			if at, ok := firstLocator(graph, line); ok && at.Path == path && graph.CoreTypeOf(line.Type) == "configuration" && !setsAVariable(graph, line.ID) {
+				names = append(names, line.Name)
 			}
+		}
+		if len(names) > 0 {
+			slices.SortFunc(names, func(a, b string) int { return strings.Compare(a, b) })
+			impact.Leave(query.Reason{Reason: "variables_not_found", Detail: strings.Join(names, ", "),
+				Resolve: "declare each variable in the root this file of values is applied to, or remove its line"})
+		}
+		return nil
+	}
+	if at, ok := firstLocator(graph, entity); ok && graph.CoreTypeOf(entity.Type) == "configuration" && tfvarsFile.MatchString(at.Path) {
+		if setsAVariable(graph, entity.ID) {
+			return nil
 		}
 		impact.Leave(query.Reason{Reason: "variable_not_found", Detail: entity.Name,
 			Resolve: `declare variable "` + entity.Name + `" in the root this file of values is applied to, or remove the line`})
 	}
 	return nil
+}
+
+// setsAVariable says whether a variable depends on a line of a file of values.
+func setsAVariable(graph *core.Graph, lineID string) bool {
+	for _, edge := range graph.RelationshipsOf(lineID) {
+		if edge.To == lineID && edge.Type == "depends_on" {
+			return true
+		}
+	}
+	return false
 }
 
 // A file of values of Terraform.
@@ -195,6 +220,12 @@ func leftLines(reason query.Reason) []string {
 		return []string{"  where a constant is used outside the file that declares it is not analysed"}
 	case "variable_not_found":
 		return []string{"  unknown: the variable it sets is not found (no variable " + reason.Detail + " is declared), so what reads the value is not known"}
+	case "variables_not_found":
+		var lines []string
+		for _, name := range strings.Split(reason.Detail, ", ") {
+			lines = append(lines, "  unknown: "+name+": no variable "+name+" is declared, so what reads the value is not known")
+		}
+		return lines
 	}
 	return nil
 }

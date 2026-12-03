@@ -283,36 +283,8 @@ func wordedValues(text string) [][4]int {
 }
 
 // The words of credentialWeak that name a person, not what lets one in: a line that holds one is
-// not taken for one to look at (NearSecretWord).
+// not taken for one to look at (HeldLines).
 var personWords = []string{"user", "username", "userid", "id", "ユーザー名", "ユーザー", "ユーザ"}
-
-// NearSecretWord says whether a line holds a word near which the scan looks for a secret
-// (credentialStrong, credentialWeak but the words of a person, SecretWords): a line that no rule
-// takes for a secret, but that is to be looked at before it is sent (ADR 0099, decision 8).
-func NearSecretWord(line string) bool {
-	if SecretWord.MatchString(line) {
-		return true
-	}
-	for _, token := range strings.FieldsFunc(line, credentialSeparator) {
-		if credentialStrength(token) == 2 {
-			return true
-		}
-		trimmed := strings.ToLower(strings.Trim(token, "\"'`()[]<>{}.;!?「」『』（）"))
-		if credentialStrength(token) == 1 && !slices.Contains(personWords, trimmed) {
-			for _, part := range strings.FieldsFunc(trimmed, func(r rune) bool { return r == '-' || r == '_' || r == '.' }) {
-				if slices.Contains(credentialWeak, part) && !slices.Contains(personWords, part) {
-					return true
-				}
-			}
-			for _, word := range credentialWeak {
-				if word[0] >= 0x80 && !slices.Contains(personWords, word) && strings.Contains(trimmed, word) {
-					return true
-				}
-			}
-		}
-	}
-	return false
-}
 
 // What follows a word and is no value: the name of a record or of code (`aws_db_instance.orders`), a
 // UUID and the key of an issue (`ORD-60`), which identify, and a tag of a CloudFormation function
@@ -641,6 +613,12 @@ const (
 	WithheldSensitiveDescription = "The description is not shown: what it describes is declared sensitive."
 )
 
+// WithheldInIndex says whether a text of a record was withheld where the index was written: a
+// sentence that stands for a text written whole, or the marker of a secret redacted in place.
+func WithheldInIndex(text string) bool {
+	return text == WithheldDescription || text == WithheldText || text == WithheldSensitiveDescription || strings.Contains(text, redactedMarker)
+}
+
 // byProse says whether one of the rules named goes by a word near a value: what it found is written
 // whole, as text that reads as a secret is (ADR 0099, decisions 6 and 8).
 func byProse(rules []string) bool {
@@ -824,44 +802,11 @@ func ReadsAsSecret(text string) bool {
 	return false
 }
 
-// SuggestsSecret is the judgment of a text read behind evidence (lines of a document, a section):
-// it holds a word of SecretWords, or it reads as a secret (ReadsAsSecret). Such a text is never
-// quoted, never sent to a model and keeps no words for search (ADR 0099, decisions 5 and 7). Every
-// place that quotes or sends such a text asks this and nothing else.
+// SuggestsSecret is the judgment of what a model wrote, a sentence or a quote of it: it holds a word
+// of SecretWords, or it reads as a secret (ReadsAsSecret). Such a sentence is not shown (ADR 0099,
+// decisions 3 and 5). A text read behind evidence is judged by HeldLines (decision 9).
 func SuggestsSecret(text string) bool {
 	return SecretWord.MatchString(text) || ReadsAsSecret(text)
-}
-
-// SecretLines are the numbers of the lines of a text, from 1, that SuggestsSecret says of, and of
-// every line a secret of a known form spans: the lines of a key in PEM between its first and its
-// last.
-func SecretLines(text string) []int {
-	lines := strings.Split(text, "\n")
-	secret := make([]bool, len(lines))
-	for n, line := range lines {
-		secret[n] = SuggestsSecret(line)
-	}
-	starts := make([]int, len(lines))
-	for n, position := 1, 0; n < len(lines); n++ {
-		position += len(lines[n-1]) + 1
-		starts[n] = position
-	}
-	lineAt := func(offset int) int {
-		n, _ := slices.BinarySearch(starts, offset+1)
-		return n - 1
-	}
-	for _, span := range secretSpans(text) {
-		for n := lineAt(span[0]); n <= lineAt(max(span[0], span[1]-1)); n++ {
-			secret[n] = true
-		}
-	}
-	var numbers []int
-	for n, held := range secret {
-		if held {
-			numbers = append(numbers, n+1)
-		}
-	}
-	return numbers
 }
 
 // inARN reports whether the word at start is part of an ARN, which names a secret without giving it.

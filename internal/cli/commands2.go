@@ -312,6 +312,7 @@ var impactCommand = command{
 
 		first := query.FirstTests(opened.graph, impact, testReading(in.project, opened.graph, nil))
 		text := impactText(impact, uses, first, opened.index, opened.graph, recordWordsOf(in, opened.graph), in.arguments.flags["full"])
+		text = withValuesSaid(text, bearingOf(impact, opened.index, opened.graph, false), valuesSetAgainst(opened, impact, environmentsReached(opened, impact).names))
 		// What a limit cut is counted first with the limits at their most (the ninth interviews).
 		if most, options := atMostOf(opened, impact); most != nil {
 			counts := most.Counts()
@@ -344,7 +345,9 @@ func analysedImpact(p *project, opened *openedIndex, request query.ImpactRequest
 	if failure != nil {
 		return nil, nil, failure
 	}
-	return impact, leftOf(p, opened.graph, impact, readable), nil
+	uses := leftOf(p, opened.graph, impact, readable)
+	countValues(opened, impact, valuesByEnvironment(opened, impact.TargetID, environmentsReached(opened, impact).names))
+	return impact, uses, nil
 }
 
 // impactJSON is what impact and the tool of the server return: with the environments the change
@@ -387,6 +390,11 @@ func impactJSON(opened *openedIndex, impact *query.Impact, uses []constantUse, f
 	}
 	// The other environments of the source of a module called with git::, and the value of a
 	// variable in each environment (the eighth interviews).
+	if source, remote := remoteSourceOf(opened.graph, impact.TargetID); remote {
+		data = append(data, jsonx.Member{Key: "fetchedFrom", Value: jsonx.Object{
+			{Key: "repository", Value: source.Repository}, {Key: "path", Value: source.Path}, {Key: "ref", Value: source.Ref},
+		}})
+	}
 	if same, found := sameSourceOf(opened, impact.TargetID); found {
 		data = append(data, jsonx.Member{Key: "sameSource", Value: same.JSON()})
 	}
@@ -400,6 +408,11 @@ func impactJSON(opened *openedIndex, impact *query.Impact, uses []constantUse, f
 func impactEnvironmentLines(opened *openedIndex, impact *query.Impact) []string {
 	reached := environmentsReached(opened, impact)
 	lines := reached.lines()
+	// Where the module of a call is fetched from, the repository and the version (the ninth
+	// interviews).
+	if source, remote := remoteSourceOf(opened.graph, impact.TargetID); remote {
+		lines = append(lines, fetchedFrom(source))
+	}
 	if same, found := sameSourceOf(opened, impact.TargetID); found {
 		lines = append(lines, same.line())
 	}
@@ -447,6 +460,10 @@ func environmentsReached(opened *openedIndex, impact *query.Impact) reachedEnvir
 	}
 	places := []string{impact.TargetID}
 	for _, dependent := range impact.Dependents {
+		// What sets a variable in an environment is not reached by a change of it.
+		if len(dependent.Via) == 1 && dependent.Via[0].Type == query.ViaSets {
+			continue
+		}
 		places = append(places, dependent.ID)
 	}
 	modules := map[string]bool{}
@@ -598,8 +615,10 @@ func impactText(impact *query.Impact, uses []constantUse, first []query.FirstTes
 			text = append(text, "  the walk was cut by "+strings.Join(impact.LimitsHit, ", ")+"; next: "+labelsOf(graph, impact.Frontier, maxFrontierNamed))
 		case "gap":
 			text = append(text, gapLines(impact, claims, index, graph)...)
-		case "usage_not_analysed", "variable_not_found":
+		case "usage_not_analysed", "variable_not_found", "variables_not_found":
 			text = append(text, leftLines(reason)...)
+		case "remote_versions_not_read":
+			text = append(text, remoteVersionsLine(reason))
 		case "not_analysed":
 			text = append(text, "  "+number(impact.NotAnalysedTotal)+" entities of this kind have something recorded as unknown and may depend on it too:")
 			coverage := 0
@@ -1418,6 +1437,10 @@ var doctorCommand = command{
 					{Key: "assures", Value: assures}, {Key: "doesNotAssure", Value: doesNotAssure}}
 				if c.sendsTo != nil {
 					entry = append(entry, jsonx.Member{Key: "sendsTo", Value: c.sendsTo})
+				}
+				// What each rule looks for, with an example (ADR 0099, decision 9).
+				if c.id == "index-secrets" || c.id == "export-secrets" {
+					entry = append(entry, jsonx.Member{Key: "rules", Value: secretRulesJSON()})
 				}
 				listed[i] = entry
 				text = append(text, line, strings.Repeat(" ", 8)+"Shows: "+scope[0]+" Does not show: "+scope[1])

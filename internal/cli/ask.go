@@ -200,6 +200,12 @@ const (
 
 // askTelling is ask, telling progress each step as it begins.
 func (a *asker) askTelling(question string, history []agent.Turn, written func(sentence jsonx.Object), progress func(step string)) *asked {
+	// Nothing is sent of an index written by other rules for secrets (ADR 0099, decision 9): a
+	// server may have been started before the rules changed.
+	if refused := rulesRefusal(a.project); refused != nil {
+		return &asked{notOptedIn: map[string]int{}, failed: refused.Code,
+			reply: &agent.Reply{Question: question, Language: a.language, Provider: a.provider.ProviderID(), Sentences: []agent.Sentence{}, Dropped: map[string]int{}}}
+	}
 	graph := a.opened.graph
 	progress(stepSearching)
 	out := &asked{notOptedIn: map[string]int{}}
@@ -389,19 +395,17 @@ func (a *asker) askTelling(question string, history []agent.Turn, written func(s
 			}
 			// A line that suggests a secret is left out, and the rest is sent, each line in its
 			// place (ADR 0099, ADR 0161).
-			text, secret, review := withoutSecretLines(string(outcome.Text))
+			text, held := withoutHeldLines(string(outcome.Text))
 			first := 1
 			if resolved.Record.Locator.Lines != nil {
 				first = resolved.Record.Locator.Lines.Start
 			}
-			for _, n := range secret {
+			for _, line := range held {
 				left := leftOutOf(resolved.Record.Locator, leftOutSecretWord)
-				left.start, left.end = first+n-1, first+n-1
-				out.leftOut = append(out.leftOut, left)
-			}
-			for _, n := range review {
-				left := leftOutOf(resolved.Record.Locator, leftOutReview)
-				left.start, left.end = first+n-1, first+n-1
+				if line.Review {
+					left.reason = leftOutReview
+				}
+				left.start, left.end, left.word = first+line.Line-1, first+line.Line-1, line.Word
 				out.leftOut = append(out.leftOut, left)
 			}
 			// What a person said, quoted in a record, is not evidence of the system (the ninth
@@ -747,6 +751,9 @@ func runAsk(in input) (*output, *core.Failure) {
 	if failure != nil {
 		return nil, failure
 	}
+	if failure := rulesRefusal(in.project); failure != nil {
+		return nil, failure
+	}
 	dryRun := in.arguments.flags["dry-run"]
 	report, failure := reportOption(in, dryRun)
 	if failure != nil {
@@ -953,11 +960,6 @@ func (a *asker) pointed(question string, subjects []subject, wanted []agent.Want
 	return append(append(slices.Clone(wanted[:values]), held...), rest...)
 }
 
-// withoutSecretLines is a text with every line made empty that pipeline.SecretLines names (a word
-// that suggests a secret, text that reads as one, a line a secret of a known form spans), and the
-// numbers of those lines, from 1 (ADR 0161, ADR 0099): the line, not the whole text, is left out.
-// So is a line to look at first (ADR 0099, decision 8): one that holds a word near which the scan
-// looks for a secret, or that is next to a line left out for one; their numbers are the third.
 // remark is a line that quotes what a person said and names them after it: 「…」 (中村), "…" (Tanaka).
 var remark = regexp.MustCompile(`[」”"][^「」“”"]*[（(][^()（）\s\d][^()（）\s]{0,19}[)）]`)
 
@@ -978,30 +980,17 @@ func withoutRemarks(text string) (string, []int) {
 	return strings.Join(lines, "\n"), left
 }
 
-func withoutSecretLines(text string) (string, []int, []int) {
-	secret := pipeline.SecretLines(text)
+// withoutHeldLines is a text with every line made empty that pipeline.HeldLines holds, the one
+// judgment every output that quotes a text asks (ADR 0099, decision 9), and those lines: the line,
+// not the whole text, is left out (ADR 0161).
+func withoutHeldLines(text string) (string, []pipeline.HeldLine) {
+	held := pipeline.HeldLines(text)
+	if held == nil {
+		return text, nil
+	}
 	lines := strings.Split(text, "\n")
-	held := make([]bool, len(lines))
-	for _, n := range secret {
-		held[n-1] = true
+	for _, line := range held {
+		lines[line.Line-1] = ""
 	}
-	var review []int
-	for i, line := range lines {
-		if held[i] || strings.TrimSpace(line) == "" {
-			continue
-		}
-		if pipeline.NearSecretWord(line) || i > 0 && held[i-1] || i+1 < len(lines) && held[i+1] {
-			review = append(review, i+1)
-		}
-	}
-	if secret == nil && review == nil {
-		return text, nil, nil
-	}
-	for _, n := range secret {
-		lines[n-1] = ""
-	}
-	for _, n := range review {
-		lines[n-1] = ""
-	}
-	return strings.Join(lines, "\n"), secret, review
+	return strings.Join(lines, "\n"), held
 }

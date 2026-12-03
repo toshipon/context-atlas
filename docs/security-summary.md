@@ -45,9 +45,39 @@ secret らしい語（`password`、`passwd`、`pwd`、`secret`、`token`、`api_
 
 **この版より前の index は作り直してください。** 以前の版が書いたインデックスと explorer には、こうした文がそのまま入っていることがあります。`atlas doctor` の `index-secrets` は、インデックス、`.atlas/atlas-state.jsonl`、`.atlas/explorer.html`、`.atlas/atlas-explanations.json` を同じ判定で調べ、見つかれば「要対応」と件数と場所（レコードの ID と欄、または行。本文は出しません）を出します。見つからないときも、調べた規則の一覧と、調べていない形を出します。以前に書き出した snapshot、ページ、wiki、監査パックは `atlas doctor --scan <ファイルかディレクトリ>` で同じように調べられ、見つかれば `atlas export` で書き出し直すよう言います。そのあいだは `atlas explore` などもそのインデックスを読みません。`atlas index` と `atlas explore` を実行すると、前回の記憶（`.atlas/atlas-state.jsonl`）にかかわらず、その文を含まないものに書き直されます。以前に `atlas export` で書き出して共有したファイルは、atlas からは直せないので、書き出し直して差し替えてください。
 
-語を伴わなくても、形で秘密と分かるものは同じように扱います（ADR 0099 の決定 7）。JWT、`ghp_`・`gho_`・`ghu_`・`ghs_`・`github_pat_` などの GitHub のトークン、Azure の `AccountKey=`・`SharedAccessKey=`・`SharedAccessSignature`・URL の `sig=`、`Authorization:` ヘッダと `Basic`・`Bearer` の値、PEM の `BEGIN … KEY` のブロック、`login admin/…` や `user:pass@host` のようなユーザーとパスワードの組、AWS のアクセスキー ID（`AKIA` などで始まる 20 字以上）、長いランダムな英数字列（大文字・小文字・数字が混ざった 24 字以上）です。インデックスでは `[redacted]` に置き換え、そうした行は `secret_like_word` として引用せず、モデルにも送りません。誤って伏せる行が出ることがあります（オーナーの判断です）。`sensitive = true` の変数と output、`NoEcho` のパラメータは、description もインデックスに保存せず、「説明は出しません。sensitive と宣言されているためです。」とだけ残します。判定はコードの 1 か所です。形の規則は `pipeline` の 1 つの表にあり、保存する文は `pipeline.ReadsAsSecret`、引用・送信する行は `pipeline.SuggestsSecret`（語か、`ReadsAsSecret`）で判定します。インデックスの保存、`ask`・`summarize` の除外、`atlas mcp`、explorer、`atlas export`、`doctor`、監査パックのすべてがこれを使います。
+語を伴わなくても、形で秘密と分かるものは同じように扱います（ADR 0099 の決定 7）。JWT、`ghp_`・`gho_`・`ghu_`・`ghs_`・`github_pat_` などの GitHub のトークン、Azure の `AccountKey=`・`SharedAccessKey=`・`SharedAccessSignature`・URL の `sig=`、`Authorization:` ヘッダと `Basic`・`Bearer` の値、PEM の `BEGIN … KEY` のブロック、`login admin/…` や `user:pass@host` のようなユーザーとパスワードの組、AWS のアクセスキー ID（`AKIA` などで始まる 20 字以上）、長いランダムな英数字列（大文字・小文字・数字が混ざった 24 字以上）です。インデックスでは `[redacted]` に置き換え、そうした行は `secret_like_word` として引用せず、モデルにも送りません。誤って伏せる行が出ることがあります（オーナーの判断です）。`sensitive = true` の変数と output、`NoEcho` のパラメータは、description もインデックスに保存せず、「説明は出しません。sensitive と宣言されているためです。」とだけ残します。判定はコードの 1 か所です。形の規則は `pipeline` の 1 つの表にあり、保存する文は `pipeline.ReadsAsSecret`、引用・送信する行は `pipeline.HeldLines` で判定します（決定 9 で 1 つにしました）。インデックスの保存、`ask`・`summarize` の除外、`atlas mcp`、explorer、`atlas export`、`doctor`、監査パックのすべてがこれを使います。
 
 ログインに使う語の近くにある値も伏せます（ADR 0099 の決定 8）。`login`・`user`・`id`・`pass`・`pw`・`passphrase`・`secret`・`key`・`token`・`パスワード`・`暗証`・`合言葉` などの語のあと 2 語以内（同じ行、区切りは `:`・`/`・`,`・`、`・`=` と空白）にある 6 文字以上の語（`login: svc / …`、`ID svc, PW …`、`ユーザー svc、パスワード …`、`pass=…`）、`… is the root passphrase`、`ssh svc@host with …`、単独の `svc:…`、語のない 40 文字前後の base64 風の文字列です。`user`・`id`・`key` などよく使う語のあとは、数字か記号を含む語だけを伏せます。誤って伏せる行が出ることがあります（オーナーの判断です）。秘密を検出したインデックス（以前の版が書いたものを含む）は、`ask`・`export` だけでなく `search`・`context`・`inspect`・`impact`・`atlas mcp` などインデックスを読むすべてのコマンドが同じエラー（`secret_detected`）で読みません。`atlas doctor` は「規則 N 件の範囲で検出なし」と、規則の対象外の形を例つきで出し、規則が更新されたあとのインデックスには `secret-rules` で「--full で再 index してください」と出します。伏せた値だけが変わったとき、`atlas diff` は「値は非公開で変わりました」と出します。`atlas ask --dry-run --report` の資料には、このマシンのソースについて送る本文の節があり、秘密の語に近い行は「要確認」として送りません。
+
+引用・送信する行の判定は 1 つの関数（`pipeline.HeldLines`）です（ADR 0099 の決定 9）。`ask` はその行だけを除いて送り、`context --evidence-text`・explorer・`atlas export`・`atlas mcp` は、その行を含む本文を引用しません。秘密の語に近いとして除いた行に続く、値だけに見える短い行（3 語以内、英数字だけ）も除くので、「社外秘のキーは次の通り」の次の 2 行に分けて書いた値も送りません。`askSecret` や `secretscan` のようなコードの名前だけで値を伴わない行は除きません。値を伴う行は、名前の一部でも今までどおり除きます。除いた理由には、反応した語か規則の名前を添えます（本文は出しません）。`atlas ask --dry-run --report` の資料は、先頭で規則の対象外の形（2 行に分かれた値、ラベルのない短い文字列など）がありうることを言い、24 文字未満の孤立した英数字だけの行に ⟵ の印を付けます。インデックスが別の版の規則で書かれているときは、インデックスを読むコマンドが 1 行の警告を出し、`ask`・`summarize`・`serve` の質問はモデルに何も送りません。秘密を検出したインデックスを拒むときは、場所（レコードの ID と欄）を添えます。伏せた値が変わったときは、2 つの snapshot の `atlas diff` が「値は非公開で変わりました」と出します（鍵は `.atlas/snapshot-key`）。
+
+`atlas doctor --json` の `index-secrets` と `export-secrets` は、規則ごとに次の説明と例（架空の値、… で省略）を `rules` に出します。
+
+| 規則                | 何を探すか                                                                 | 例                                                            |
+| ------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `private-key-block` | PEM 形式の鍵のブロック。                                                   | `-----BEGIN … KEY----- から -----END … KEY----- まで`         |
+| `aws-access-key-id` | AWS のアクセスキー ID。                                                    | `AKIA… (AKIA と英大文字・数字 16 文字以上)`                   |
+| `github-token`      | GitHub のトークン。                                                        | `ghp_… (16 文字以上)`                                         |
+| `slack-token`       | Slack のトークン。                                                         | `xoxb-… (10 文字以上)`                                        |
+| `stripe-key`        | Stripe の秘密鍵。                                                          | `sk_live_… (16 文字以上)`                                     |
+| `google-api-key`    | Google の API キー。                                                       | `AIza… (39 文字)`                                             |
+| `jwt`               | JSON Web Token。                                                           | `eyJ… . eyJ… . …`                                             |
+| `url-credentials`   | URL の中のパスワード。                                                     | `https://svc:…@db.example.test`                               |
+| `azure-account-key` | Azure Storage や Service Bus の接続文字列のキー。                          | `AccountKey=…`                                                |
+| `azure-sas`         | Azure の共有アクセス署名（SAS）。                                          | `…&sig=…`                                                     |
+| `auth-header`       | Authorization ヘッダーの値と、Basic や Bearer の資格情報。                 | `Authorization: Bearer …`                                     |
+| `login-pair`        | login のあとに書いたユーザーとパスワードの組。                             | `login admin/… (数字か記号を含む)`                            |
+| `user-pass-at`      | ホストの前に書いたユーザーとパスワード。                                   | `svc:…@db.example.test`                                       |
+| `high-entropy`      | 24 文字以上のランダムに見える文字列。                                      | `大文字・小文字・数字が 2 つ以上ずつ混ざった 24 文字以上の列` |
+| `worded-value`      | ログインの語（password・login・user・key など）の 2 語以内にある値。       | `login: svc / … 、ユーザー svc、パスワード …`                 |
+| `value-before-word` | パスワードだと書かれた、その前の値。                                       | `… is the root passphrase`                                    |
+| `ssh-with`          | ssh コマンドに添えて書いた値。                                             | `ssh svc@bastion with …`                                      |
+| `colon-pair`        | コロンでつないだユーザーとパスワード（単独で書いたもの）。                 | `svc:… (大文字・小文字・数字が混ざる)`                        |
+| `base64-40`         | / か + を含む 40 文字前後の base64（AWS のシークレットアクセスキーの形）。 | `40 文字前後の base64 の列`                                   |
+| `named-secret-pair` | 秘密らしい名前と値の組（環境変数の一覧など）。                             | `name: DB_PASSWORD, value: "…"`                               |
+| `env-secret`        | 秘密らしい名前の環境変数の NAME=value。                                    | `DB_PASSWORD=…`                                               |
+| `assigned-secret`   | 秘密らしい名前に引用符で与えた値。                                         | `api_key = "…"`                                               |
+| `secret-like-text`  | password や token などの語と、そのあとの値。                               | `the password is …`                                           |
 
 宣言がなく、名前にも特徴がなく、行にも上の語を含まず、上のどの形でもない値は対象外です。記録も引用もされます。
 

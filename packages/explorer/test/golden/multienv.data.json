@@ -24253,6 +24253,170 @@
       "ref": "v1.4.0"
     }
   ],
+  "environmentValues": {
+    "config:infra/modules/dns/var.location": [
+      {
+        "environment": "dev",
+        "state": "default",
+        "value": "\"japaneast\"",
+        "by": "config:infra/envs/dev/var.location",
+        "path": "infra/envs/dev/variables.tf",
+        "ref": "v1.4.0"
+      },
+      {
+        "environment": "stg",
+        "state": "default",
+        "value": "\"japaneast\"",
+        "by": "config:infra/envs/stg/var.location",
+        "path": "infra/envs/stg/variables.tf",
+        "ref": "v1.4.0"
+      },
+      {
+        "environment": "prod",
+        "state": "default",
+        "value": "\"japaneast\"",
+        "by": "config:infra/envs/prod/var.location",
+        "path": "infra/envs/prod/variables.tf",
+        "ref": "v1.4.0"
+      }
+    ],
+    "config:infra/modules/dns/var.resource_group_name": [
+      {
+        "environment": "dev",
+        "state": "set",
+        "value": "azurerm_resource_group.main.name",
+        "by": "config:infra/envs/dev/module.dns/resource_group_name",
+        "path": "infra/envs/dev/main.tf",
+        "ref": "v1.4.0"
+      },
+      {
+        "environment": "stg",
+        "state": "set",
+        "value": "azurerm_resource_group.main.name",
+        "by": "config:infra/envs/stg/module.dns/resource_group_name",
+        "path": "infra/envs/stg/main.tf",
+        "ref": "v1.4.0"
+      },
+      {
+        "environment": "prod",
+        "state": "set",
+        "value": "azurerm_resource_group.main.name",
+        "by": "config:infra/envs/prod/module.dns/resource_group_name",
+        "path": "infra/envs/prod/main.tf",
+        "ref": "v1.4.0"
+      }
+    ],
+    "config:infra/modules/dns/var.tags": [
+      {
+        "environment": "dev",
+        "state": "set",
+        "value": "local.tags",
+        "by": "config:infra/envs/dev/module.dns/tags",
+        "path": "infra/envs/dev/main.tf",
+        "overrides": "{}",
+        "ref": "v1.4.0"
+      },
+      {
+        "environment": "stg",
+        "state": "set",
+        "value": "local.tags",
+        "by": "config:infra/envs/stg/module.dns/tags",
+        "path": "infra/envs/stg/main.tf",
+        "overrides": "{}",
+        "ref": "v1.4.0"
+      },
+      {
+        "environment": "prod",
+        "state": "set",
+        "value": "local.tags",
+        "by": "config:infra/envs/prod/module.dns/tags",
+        "path": "infra/envs/prod/main.tf",
+        "overrides": "{}",
+        "ref": "v1.4.0"
+      }
+    ],
+    "config:infra/modules/keyvault/var.location": [
+      {
+        "environment": "dev",
+        "state": "default",
+        "value": "\"japaneast\"",
+        "by": "config:infra/envs/dev/var.location",
+        "path": "infra/envs/dev/variables.tf",
+        "ref": "v1.4.0"
+      },
+      {
+        "environment": "stg",
+        "state": "default",
+        "value": "\"japaneast\"",
+        "by": "config:infra/envs/stg/var.location",
+        "path": "infra/envs/stg/variables.tf",
+        "ref": "v1.4.0"
+      },
+      {
+        "environment": "prod",
+        "state": "default",
+        "value": "\"japaneast\"",
+        "by": "config:infra/envs/prod/var.location",
+        "path": "infra/envs/prod/variables.tf",
+        "ref": "v1.4.0"
+      }
+    ],
+    "config:infra/modules/keyvault/var.resource_group_name": [
+      {
+        "environment": "dev",
+        "state": "set",
+        "value": "azurerm_resource_group.main.name",
+        "by": "config:infra/envs/dev/module.keyvault/resource_group_name",
+        "path": "infra/envs/dev/main.tf",
+        "ref": "v1.4.0"
+      },
+      {
+        "environment": "stg",
+        "state": "set",
+        "value": "azurerm_resource_group.main.name",
+        "by": "config:infra/envs/stg/module.keyvault/resource_group_name",
+        "path": "infra/envs/stg/main.tf",
+        "ref": "v1.4.0"
+      },
+      {
+        "environment": "prod",
+        "state": "set",
+        "value": "azurerm_resource_group.main.name",
+        "by": "config:infra/envs/prod/module.keyvault/resource_group_name",
+        "path": "infra/envs/prod/main.tf",
+        "ref": "v1.4.0"
+      }
+    ],
+    "config:infra/modules/keyvault/var.tags": [
+      {
+        "environment": "dev",
+        "state": "set",
+        "value": "local.tags",
+        "by": "config:infra/envs/dev/module.keyvault/tags",
+        "path": "infra/envs/dev/main.tf",
+        "overrides": "{}",
+        "ref": "v1.4.0"
+      },
+      {
+        "environment": "stg",
+        "state": "set",
+        "value": "local.tags",
+        "by": "config:infra/envs/stg/module.keyvault/tags",
+        "path": "infra/envs/stg/main.tf",
+        "overrides": "{}",
+        "ref": "v1.4.0"
+      },
+      {
+        "environment": "prod",
+        "state": "set",
+        "value": "local.tags",
+        "by": "config:infra/envs/prod/module.keyvault/tags",
+        "path": "infra/envs/prod/main.tf",
+        "overrides": "{}",
+        "ref": "v1.4.0"
+      }
+    ]
+  },
   "freshness": {
     "indexedAt": "2026-11-27T00:00:00Z",
     "sources": [

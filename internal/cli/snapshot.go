@@ -1,16 +1,20 @@
 package cli
 
 import (
+	"crypto/hmac"
+	"crypto/sha256"
 	"encoding/hex"
 	"os"
 	"path/filepath"
 	"runtime/debug"
+	"slices"
 	"sort"
 	"strings"
 
 	"github.com/toshipon/context-atlas/internal/core"
 	"github.com/toshipon/context-atlas/internal/jsonx"
 	"github.com/toshipon/context-atlas/internal/jstext"
+	"github.com/toshipon/context-atlas/internal/pipeline"
 	"github.com/toshipon/context-atlas/internal/query"
 )
 
@@ -40,7 +44,7 @@ func writeSnapshot(in input, file, shown string, confirmedOnly bool) (*output, *
 		return nil, failure
 	}
 	// The sources that need the network are not asked: an export is not authorized to.
-	checked, failure := verify(index, graph, in.project.adapters, false)
+	checked, failure := verify(index, graph, in.project.adapters, false, true)
 	if failure != nil {
 		return nil, failure
 	}
@@ -80,7 +84,7 @@ func writeSnapshot(in input, file, shown string, confirmedOnly bool) (*output, *
 			{Key: "byStatus", Value: byStatus},
 		}},
 		{Key: "verification", Value: checked.JSON()},
-		{Key: "list", Value: snapshotList(index, checked.states, query.SettingValues(index, graph, withholdsIn(graph), key))},
+		{Key: "list", Value: snapshotList(index, checked.states, withheldValues(index, query.SettingValues(index, graph, withholdsIn(graph), key), checked.held, key))},
 	}
 	if confirmedOnly {
 		sort.Slice(ids, func(i, j int) bool { return jstext.Less(ids[i], ids[j]) })
@@ -164,7 +168,10 @@ func snapshotList(index *core.Index, states map[string]string, values map[string
 	for i, record := range records {
 		ids := append([]string{}, record.evidence...)
 		listed := jsonx.Object{{Key: "id", Value: record.id}, {Key: "kind", Value: record.kind}, {Key: "status", Value: record.status}, {Key: "evidenceIds", Value: anyStrings(ids)}}
-		if value, says := values[record.id]; says {
+		if value, says := values[record.id]; says && value.Setting == "" {
+			// A record whose text was withheld: its hash alone (ADR 0099, decision 9).
+			listed = append(listed, jsonx.Member{Key: "withheldHash", Value: value.Hash})
+		} else if says {
 			listed = append(listed, jsonx.Member{Key: "setting", Value: value.Setting})
 			if value.Withheld {
 				listed = append(listed, jsonx.Member{Key: "valueHash", Value: value.Hash})
@@ -195,6 +202,86 @@ func snapshotList(index *core.Index, states map[string]string, values map[string
 		evidenceList[i] = jsonx.Object{{Key: "id", Value: record.ID}, {Key: "sourceId", Value: record.Locator.SourceID}, {Key: "path", Value: record.Locator.Path}, {Key: "lines", Value: lines}, {Key: "state", Value: state}}
 	}
 	return jsonx.Object{{Key: "records", Value: recordList}, {Key: "evidence", Value: evidenceList}}
+}
+
+// withheldValues are values, the values of settings and the records whose text is withheld where
+// the index was written or where it would be quoted (ADR 0099, decision 9), each with a keyed hash of
+// the lines it rests on and no setting: a statement or a description the scan wrote whole or
+// redacted in place, and the first record, by ID, of each evidence whose text holds a line that is
+// never quoted that no other record of them stands for. Two snapshots tell by them that such a value
+// changed, and never what it was.
+func withheldValues(index *core.Index, values map[string]query.SettingValue, held map[string]bool, key []byte) map[string]query.SettingValue {
+	hashes := map[string]string{}
+	locators := map[string]core.Locator{}
+	for i := range index.Evidence {
+		hashes[index.Evidence[i].ID] = index.Evidence[i].ContentHash
+		locators[index.Evidence[i].ID] = index.Evidence[i].Locator
+	}
+	covered := map[string]bool{}
+	// Evidence is stood for when its lines meet the lines of evidence a record listed stands on: a
+	// block and the line of it a claim cites change together.
+	coveredLines := func(id string) bool {
+		at := locators[id]
+		for other := range covered {
+			there := locators[other]
+			if there.SourceID == at.SourceID && there.Path == at.Path && there.Lines != nil && at.Lines != nil &&
+				there.Lines.Start <= at.Lines.End && at.Lines.Start <= there.Lines.End {
+				return true
+			}
+		}
+		return false
+	}
+	for _, value := range values {
+		claim := value.ClaimID
+		for i := range index.Claims {
+			if index.Claims[i].ID == claim {
+				for _, id := range index.Claims[i].EvidenceIDs {
+					covered[id] = true
+				}
+			}
+		}
+	}
+	type record struct {
+		id       string
+		texts    []string
+		evidence []string
+	}
+	var records []record
+	for i := range index.Entities {
+		e := &index.Entities[i]
+		records = append(records, record{e.ID, []string{e.Name, e.Description}, e.EvidenceIDs})
+	}
+	for i := range index.Claims {
+		c := &index.Claims[i]
+		records = append(records, record{c.ID, []string{c.Statement}, c.EvidenceIDs})
+	}
+	for i := range index.Relationships {
+		r := &index.Relationships[i]
+		records = append(records, record{r.ID, nil, r.EvidenceIDs})
+	}
+	sort.Slice(records, func(i, j int) bool { return jstext.Less(records[i].id, records[j].id) })
+	add := func(r record) {
+		digest := hmac.New(sha256.New, key)
+		for _, id := range r.evidence {
+			digest.Write([]byte(hashes[id] + "\n"))
+			covered[id] = true
+		}
+		values[r.id] = query.SettingValue{ClaimID: r.id, Withheld: true, Hash: "hmac-sha256:" + hex.EncodeToString(digest.Sum(nil))}
+	}
+	for _, r := range records {
+		if _, says := values[r.id]; !says && slices.ContainsFunc(r.texts, pipeline.WithheldInIndex) {
+			add(r)
+		}
+	}
+	for _, r := range records {
+		if _, says := values[r.id]; says {
+			continue
+		}
+		if slices.ContainsFunc(r.evidence, func(id string) bool { return held[id] && !covered[id] && !coveredLines(id) }) {
+			add(r)
+		}
+	}
+	return values
 }
 
 // revisionOfThisProgram is the commit the binary was built from, as Go recorded it, with

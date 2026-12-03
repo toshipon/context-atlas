@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gW4FbZ6ioq9mF8P1YDE7IC6L2EzDNjthXG+l7MXJtX0='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rASU13xXHCtlJvOFPXYCohpBj/RLzJ8bcHAfGxnGf+A='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Context Atlas</title>
@@ -3202,6 +3202,18 @@ footer {
 			sharedSection: (count, family) => `This is in a shared directory. ${plural(count, "environment", "environments")} of ${family} use it, each with settings of its own.`,
 			sameSection: (family) => `The same declaration in the other environments of ${family}.`,
 			notHere: "not declared here",
+			valuesByEnvironment: "Values by environment",
+			valuesMeaning: "As atlas impact works them out: what each call of the module passes, followed to the file of values that sets it, or the default declared here. Of an environment that fetches the module from a remote repository, that version is not read.",
+			setValue: (value) => `set ${value}`,
+			setBy: "by",
+			defaultOf: "of",
+			defaultValue: (value) => `default ${value}`,
+			valueNotKnown: "not known",
+			valueNotShown: "(not shown)",
+			overridesDefault: (value) => `overrides the default ${value}`,
+			declaredHere: "as declared here",
+			fetches: (ref) => `fetches ${ref}`,
+			valueNotes: (notes) => ` (${notes.join("; ")})`,
 			compareRows: (count) => `Compare ${plural(count, "setting", "settings")} side by side`
 		},
 		overview: {
@@ -4456,6 +4468,12 @@ footer {
 			japanese: (decision, number, unit, value) => `${decision} は ${number} ${unit} と決めていますが、設定は ${value} です。`
 		},
 		{
+			id: "asks-of-several",
+			of: claimAbout("configuration"),
+			english: /^(\S+) asks for (\S+) (\S+) and is not closed; (\d+) settings answer to its words: (.+)\.$/,
+			japanese: (issue, number, unit, count, values) => `${issue} は ${number} ${unit} を求めていて、閉じていません。その言葉に当たる設定が ${count} 件あります：${values.replaceAll(", ", "、")}。`
+		},
+		{
 			id: "asks-another-value",
 			of: claimAbout("configuration"),
 			english: /^(\S+) asks for (\S+) (\S+) and is not closed; the configuration sets (.+)\.$/,
@@ -4925,6 +4943,18 @@ footer {
 			sharedSection: (count, family) => `これは共有のディレクトリにあります。${family} の ${n(count)} 個の環境がこれを使い、それぞれ独自の設定を持ちます。`,
 			sameSection: (family) => `${family} のほかの環境にある同じ宣言です。`,
 			notHere: "この環境では宣言されていません",
+			valuesByEnvironment: "環境ごとの値",
+			valuesMeaning: "atlas impact と同じ求め方です。モジュールの呼び出しが渡す値を、それを設定する値ファイルまでたどり、渡していなければここで宣言された既定値を示します。リモートのリポジトリから取得する環境では、その版の中身は読んでいません。",
+			setValue: (value) => `設定 ${value}`,
+			setBy: "設定元",
+			defaultOf: "既定値の宣言",
+			defaultValue: (value) => `既定値 ${value}`,
+			valueNotKnown: "不明",
+			valueNotShown: "（値は表示しません）",
+			overridesDefault: (value) => `既定値 ${value} を上書き`,
+			declaredHere: "ここで宣言された値",
+			fetches: (ref) => `${ref} を取得`,
+			valueNotes: (notes) => `（${notes.join("。")}）`,
 			compareRows: (count) => `${n(count)} 件の設定を並べて比べる`
 		},
 		overview: {
@@ -8915,7 +8945,29 @@ footer {
 	const SEARCHES = 6;
 	const HOT = 25;
 	const COLD = .05;
+	const arranged = /* @__PURE__ */ new Map();
+	const KEEP = 16;
 	function arrangeRows(input) {
+		const key = JSON.stringify([
+			input.rows,
+			input.lines.map((line) => [line.from, line.to]),
+			input.columns,
+			[...input.besideOf],
+			input.box,
+			input.gap,
+			input.left,
+			input.top,
+			input.searches
+		]);
+		let found = arranged.get(key);
+		if (found === void 0) {
+			found = search(input);
+			if (arranged.size >= KEEP) arranged.delete(arranged.keys().next().value);
+			arranged.set(key, found);
+		}
+		return found.map((row) => [...row]);
+	}
+	function search(input) {
 		const { columns, box } = input;
 		const slotsOf = (ids) => {
 			const lines = Math.max(1, Math.ceil(ids.length / columns));
@@ -11127,6 +11179,29 @@ footer {
 			id: entityId
 		}) }, words.compare.compareRows(comparison.rows.length)), row?.differs === true && [" ", h("span", { class: "chip" }, words.compare.differs)]));
 	}
+	function environmentValuesSection(lookup, entityId) {
+		const values = lookup.data.environmentValues?.[entityId];
+		if (!values || values.length === 0) return null;
+		const { words } = lookup;
+		return sectionView("environment-values", words.compare.valuesByEnvironment, h("p", { class: "meaning" }, words.compare.valuesMeaning), h("ul", { class: "environment-values" }, values.map((one) => {
+			const shown = one.value === "" ? words.compare.valueNotShown : one.value;
+			const notes = [
+				one.overrides !== void 0 && words.compare.overridesDefault(one.overrides),
+				one.state === "default" && one.ref !== void 0 && words.compare.declaredHere,
+				one.ref !== void 0 && words.compare.fetches(one.ref)
+			].filter((note) => typeof note === "string");
+			const setter = one.by === void 0 ? void 0 : lookup.entity(one.by);
+			return h("li", {
+				"data-environment": one.environment,
+				"data-state": one.state
+			}, h("strong", {}, one.environment), " ", one.state === "set" ? words.compare.setValue(shown) : one.state === "default" ? words.compare.defaultValue(shown) : words.compare.valueNotKnown, setter !== void 0 && [
+				" ",
+				one.state === "set" ? words.compare.setBy : words.compare.defaultOf,
+				" ",
+				entityRef(words, setter, lookup)
+			], notes.length > 0 && words.compare.valueNotes(notes));
+		})));
+	}
 
 // packages/explorer/src/views/entity.ts
 	const TRAIL_LENGTH = 8;
@@ -11334,6 +11409,7 @@ footer {
 			valueSection(lookup, entity),
 			reasonSection(lookup, entity),
 			claimsSection(lookup, entity),
+			environmentValuesSection(lookup, entity.id),
 			otherEnvironmentsSection(lookup, entity.id),
 			connectionsSection(lookup, entity),
 			sectionView("diagram", words.entity.around, diagramView(lookup, diagramOf(lookup, {

@@ -227,7 +227,7 @@ func TestALineWithASecretLikeWordIsNeitherQuotedNorSent(t *testing.T) {
 	for _, evidence := range index.Evidence {
 		if evidence.Locator.Path == "docs/setup.md" {
 			kept := query.SerializeWords(map[string][]string{evidence.ContentHash: query.TextWords(p.read("docs/setup.md"))})
-			p.write(".atlas/"+storage.WordsFileName, strings.Replace(kept, `"version":2`, `"version":1`, 1))
+			p.write(".atlas/"+storage.WordsFileName, strings.Replace(kept, `"version":3`, `"version":2`, 1))
 		}
 	}
 	if _, found := p.json("search", "Hunter"); len(at(found, "hits").([]any)) > 0 {

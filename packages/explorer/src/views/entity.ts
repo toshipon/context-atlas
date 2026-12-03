@@ -23,7 +23,7 @@ import {
   withCode,
 } from './common.ts';
 import { COMMENT_OPENING, reasonsOfSetting } from '../compare.ts';
-import { otherEnvironmentsSection } from './compare.ts';
+import { environmentValuesSection, otherEnvironmentsSection } from './compare.ts';
 import { diagramView } from './diagram.ts';
 import { icon } from './icons.ts';
 
@@ -558,6 +558,7 @@ export function entityView(lookup: Lookup, entityId: string): Child {
     valueSection(lookup, entity),
     reasonSection(lookup, entity),
     claimsSection(lookup, entity),
+    environmentValuesSection(lookup, entity.id),
     otherEnvironmentsSection(lookup, entity.id),
     connectionsSection(lookup, entity),
     sectionView(
