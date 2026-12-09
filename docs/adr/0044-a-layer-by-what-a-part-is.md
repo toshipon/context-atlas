@@ -1,3 +1,8 @@
+---
+id: adr-0044
+date: 2026-11-28
+---
+
 # ADR 0044: A part's layer by what it is, not by the group it is drawn in
 
 - Status: proposed. Implemented; the owner has not reviewed it. No core principle changes. It

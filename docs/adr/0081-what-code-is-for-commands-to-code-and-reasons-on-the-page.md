@@ -1,3 +1,8 @@
+---
+id: adr-0081
+date: 2026-11-29
+---
+
 # ADR 0081: What a file is for, the roles first, commands to their code, and the reason on the page
 
 - Status: proposed. The owner asked for each item (X3 of the interviews of 2026-11-29) and has

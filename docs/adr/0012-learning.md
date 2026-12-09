@@ -1,3 +1,8 @@
+---
+id: adr-0012
+date: 2026-11-27
+---
+
 # ADR 0012: Learning: questions from confirmed records, and a learner's progress
 
 - Status: proposed. It is implemented, because phase 4 could not proceed without these

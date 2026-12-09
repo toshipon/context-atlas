@@ -1,3 +1,8 @@
+---
+id: adr-0077
+date: 2026-11-29
+---
+
 # ADR 0077: Where to pick up, what is open, resources when parts are few, and confirmed only
 
 - Status: proposed. The owner asked for each item (W1 of the interviews of 2026-11-29) and has not reviewed this record. No core principle of `docs/architecture.md` changes: nothing below states a record, a status or a reason; it counts, lists and draws records the index already holds.

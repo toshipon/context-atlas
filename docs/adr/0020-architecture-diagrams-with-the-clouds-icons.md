@@ -1,3 +1,8 @@
+---
+id: adr-0020
+date: 2026-11-27
+---
+
 # ADR 0020: Architecture diagrams with the clouds' own icons
 
 - Status: accepted

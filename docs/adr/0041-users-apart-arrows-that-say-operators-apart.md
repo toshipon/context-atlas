@@ -1,3 +1,8 @@
+---
+id: adr-0041
+date: 2026-11-28
+---
+
 # ADR 0041: Users apart from systems outside, arrows that say what goes along them, operators apart
 
 - Status: proposed. Implemented; the owner has not reviewed it. No core principle changes. It

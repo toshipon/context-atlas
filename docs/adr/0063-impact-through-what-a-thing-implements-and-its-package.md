@@ -1,3 +1,8 @@
+---
+id: adr-0063
+date: 2026-11-29
+---
+
 # ADR 0063: Impact through what a thing implements and the package it is in, said by kind
 
 - Status: proposed. The output of `atlas impact` (and of the `impact` tool) changes, and the

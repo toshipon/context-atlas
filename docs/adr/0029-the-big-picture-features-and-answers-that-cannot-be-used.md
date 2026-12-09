@@ -1,3 +1,8 @@
+---
+id: adr-0029
+date: 2026-11-28
+---
+
 # ADR 0029: The big picture first: what a summary rests on, features as records, and answers that cannot be used
 
 - Status: proposed. Implemented; the owner has not reviewed it. Two parts change rules earlier

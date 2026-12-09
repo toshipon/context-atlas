@@ -1,3 +1,8 @@
+---
+id: adr-0105
+date: 2026-11-30
+---
+
 # ADR 0105: A value apart from its reason, whatever the budget, and a value that is withheld
 
 - Status: proposed. The owner asked for it after the fifth interviews of 2026-11-30 (Z1: "事実と

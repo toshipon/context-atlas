@@ -1,3 +1,8 @@
+---
+id: adr-0064
+date: 2026-11-29
+---
+
 # ADR 0064: Questions about reasons and impact first, a set of ten to start, and an area to ask in
 
 - Status: proposed. Implemented; the owner asked for it ("クイズを理由と影響中心に", W5 of the

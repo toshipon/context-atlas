@@ -1,3 +1,8 @@
+---
+id: adr-0079
+date: 2026-11-29
+---
+
 # ADR 0079: The lines of a drawing are the relationships recorded, and no sentence says a path they do not
 
 - Status: proposed. The owner asked for it (X2 of the interviews of 2026-11-29) and has not

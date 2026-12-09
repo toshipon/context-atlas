@@ -1,3 +1,8 @@
+---
+id: adr-0174
+date: 2026-12-03
+---
+
 # ADR 0174: The repository is public, and nothing of real work goes into it
 
 - Status: accepted. Decided by the owner on 2026-12-03 ("public 用に書き換え、新しい ADR で置き

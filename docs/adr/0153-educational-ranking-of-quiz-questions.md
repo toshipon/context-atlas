@@ -1,3 +1,8 @@
+---
+id: adr-0153
+date: 2026-12-02
+---
+
 # ADR 0153: Educational ranking of quiz questions
 
 - Status: proposed. It changes ADR 0086 (how importance is weighed) and ADR 0090 (the order of

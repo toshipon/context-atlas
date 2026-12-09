@@ -1,3 +1,8 @@
+---
+id: adr-0039
+date: 2026-11-28
+---
+
 # ADR 0039: A wiki that reads top to bottom, and the system drawn by its parts
 
 - Status: proposed. Implemented; the owner has not reviewed it. No core principle changes. It

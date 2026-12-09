@@ -1,3 +1,8 @@
+---
+id: adr-0173
+date: 2026-11-30
+---
+
 # ADR 0173: Ask offers only what matches the question, and impact names the environments first
 
 - Status: proposed. The owner asked for both after the sixth interviews of 2026-11-30 (the third

@@ -1,3 +1,8 @@
+---
+id: adr-0066
+date: 2026-11-29
+---
+
 # ADR 0066: A proposal or a disagreement, asked about with its standing
 
 - Status: accepted. The owner decided it on 2026-11-29 ("入れてよい（状態つきで問う）"). It changes

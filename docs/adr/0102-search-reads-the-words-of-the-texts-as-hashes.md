@@ -1,3 +1,8 @@
+---
+id: adr-0102
+date: 2026-11-30
+---
+
 # ADR 0102: Search reads the words of the texts behind the evidence, kept as hashes
 
 - Status: proposed. The owner asked for it after merging ADR 0098, whose record left two things

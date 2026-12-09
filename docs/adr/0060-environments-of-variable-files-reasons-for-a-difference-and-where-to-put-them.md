@@ -1,3 +1,8 @@
+---
+id: adr-0060
+date: 2026-11-29
+---
+
 # ADR 0060: Environments of variable files, the reasons for a difference, and how to get a comparison
 
 - Status: proposed. Implemented; the owner asked for it ("環境ごとの値の差を表にする", W5 of the

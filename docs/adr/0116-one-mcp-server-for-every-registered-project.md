@@ -1,3 +1,8 @@
+---
+id: adr-0116
+date: 2026-11-30
+---
+
 # ADR 0116: One MCP server for every registered project, each call naming one
 
 - Status: proposed. The owner decided it on 2026-11-30 and has not reviewed this record. It

@@ -1,3 +1,8 @@
+---
+id: adr-0109
+date: 2026-11-30
+---
+
 # ADR 0109: What a dry run left out, a snapshot that lists its records, `atlas diff` and an audit pack
 
 - Status: proposed. The owner asked for the change on 2026-11-30 and has not reviewed this record.

@@ -1,3 +1,8 @@
+---
+id: adr-0144
+date: 2026-11-30
+---
+
 # ADR 0144: The name of the project once, options marked alike, and the details of the page
 
 - Status: proposed. The owner asked for it (V4 of the interviews of 2026-11-30) and has not

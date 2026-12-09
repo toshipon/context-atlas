@@ -1,3 +1,8 @@
+---
+id: adr-0040
+date: 2026-11-28
+---
+
 # ADR 0040: What a reader is shown of the wiki, not what was drawn or named
 
 - Status: proposed. Implemented; the owner has not reviewed it. No core principle changes. It

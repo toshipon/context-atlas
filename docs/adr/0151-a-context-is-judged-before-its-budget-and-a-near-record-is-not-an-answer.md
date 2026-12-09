@@ -1,3 +1,8 @@
+---
+id: adr-0151
+date: 2026-11-30
+---
+
 # ADR 0151: A context is judged before its budget, a near record is not an answer, and a change is answered by its impact
 
 - Status: proposed. The owner asked for it after the sixth interviews of 2026-11-30 (V3: "予算と

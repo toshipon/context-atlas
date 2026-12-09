@@ -1,3 +1,8 @@
+---
+id: adr-0043
+date: 2026-11-28
+---
+
 # ADR 0043: Users by what they are, sentences by what the parts are, the overview without hosts
 
 - Status: proposed. Implemented; the owner has not reviewed it. No core principle changes. It

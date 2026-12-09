@@ -1,3 +1,8 @@
+---
+id: adr-0014
+date: 2026-11-27
+---
+
 # ADR 0014: The incremental index
 
 - Status: proposed. It is implemented, because phase 5 could not be built without these

@@ -1,3 +1,8 @@
+---
+id: adr-0119
+date: 2026-11-30
+---
+
 # ADR 0119: A rule that lets something in is drawn the way the traffic goes
 
 - Status: proposed. The owner asked for this (Z3 of the interviews of 2026-11-30) and has not

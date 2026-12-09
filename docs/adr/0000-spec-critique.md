@@ -1,3 +1,8 @@
+---
+id: adr-0000
+date: 2026-11-27
+---
+
 # ADR 0000: Critique of the original specification
 
 - Status: accepted (section D lists what was decided and what is still open)

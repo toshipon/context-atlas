@@ -1,3 +1,8 @@
+---
+id: adr-0005
+date: 2026-11-27
+---
+
 # ADR 0005: Security boundaries
 
 - Status: accepted

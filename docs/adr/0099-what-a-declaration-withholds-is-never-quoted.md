@@ -1,3 +1,8 @@
+---
+id: adr-0099
+date: 2026-11-30
+---
+
 # ADR 0099: What a declaration withholds is never quoted
 
 - Status: proposed. The owner asked for the change on 2026-11-30 and has not reviewed this record.

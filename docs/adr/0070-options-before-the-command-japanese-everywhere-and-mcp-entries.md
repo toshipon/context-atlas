@@ -1,3 +1,8 @@
+---
+id: adr-0070
+date: 2026-11-29
+---
+
 # ADR 0070: Options before the command, no English left in Japanese, and the MCP entry of a project
 
 - Status: accepted. The owner asked for all three after the interviews of 2026-11-29. No core principle of `docs/architecture.md` changes.

@@ -1,3 +1,8 @@
+---
+id: adr-0035
+date: 2026-11-28
+---
+
 # ADR 0035: The summary names the service first, and keeps what the service is when it drops upkeep
 
 - Status: proposed. Implemented; the owner has not reviewed it. No core principle changes. It

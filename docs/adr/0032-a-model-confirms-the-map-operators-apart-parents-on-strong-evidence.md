@@ -1,3 +1,8 @@
+---
+id: adr-0032
+date: 2026-11-28
+---
+
 # ADR 0032: A model confirms every candidate of the map, operators apart, parents on strong evidence
 
 - Status: proposed. Implemented; the owner has not reviewed it. No core principle changes. It

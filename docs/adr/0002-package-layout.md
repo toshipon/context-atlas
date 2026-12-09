@@ -1,3 +1,9 @@
+---
+id: adr-0002
+date: 2026-11-27
+superseded_by: [adr-0010]
+---
+
 # ADR 0002: Package layout
 
 - Status: superseded by ADR 0010, which keeps the same boundaries as Go packages under

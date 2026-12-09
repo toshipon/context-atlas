@@ -1,3 +1,8 @@
+---
+id: adr-0076
+date: 2026-11-29
+---
+
 # ADR 0076: Ask says what to try, what it did not read, and what it is doing
 
 - Status: proposed. It is implemented; the owner has not reviewed it. No core principle of

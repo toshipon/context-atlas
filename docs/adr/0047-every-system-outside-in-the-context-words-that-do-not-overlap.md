@@ -1,3 +1,8 @@
+---
+id: adr-0047
+date: 2026-11-28
+---
+
 # ADR 0047: Every system outside in the context, words that do not overlap, no layer merged whole
 
 - Status: proposed. Implemented; the owner has not reviewed it. No core principle changes. It keeps

@@ -1,3 +1,8 @@
+---
+id: adr-0180
+date: 2026-12-03
+---
+
 # ADR 0180: Decisions first, the whole counted, a decision said in the reader's language, and the names and the words of a server
 
 - Status: proposed. The owner asked for it (W3 of the interviews of 2026-12-03, 田中, 小林, 中村)

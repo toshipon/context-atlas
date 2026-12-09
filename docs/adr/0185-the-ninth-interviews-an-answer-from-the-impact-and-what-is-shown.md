@@ -1,3 +1,8 @@
+---
+id: adr-0185
+date: 2026-12-03
+---
+
 # ADR 0185: The ninth interviews: an answer from the impact, and what is shown of it
 
 - Status: proposed. The owner asked for it (C2 of the ninth interviews, 2026-12-03: 小林, 中村,

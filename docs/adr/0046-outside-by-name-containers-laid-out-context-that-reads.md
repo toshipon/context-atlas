@@ -1,3 +1,8 @@
+---
+id: adr-0046
+date: 2026-11-28
+---
+
 # ADR 0046: A store of a system outside is outside, containers laid out to cross less, a context that reads
 
 - Status: proposed. Implemented; the owner has not reviewed it. No core principle changes. It keeps

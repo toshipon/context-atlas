@@ -1,3 +1,8 @@
+---
+id: adr-0095
+date: 2026-11-30
+---
+
 # ADR 0095: Files of values and the sections of documents are read by default
 
 - Status: proposed. The owner decided both defaults on 2026-11-30 and has not reviewed this

@@ -1,3 +1,8 @@
+---
+id: adr-0115
+date: 2026-11-30
+---
+
 # ADR 0115: Every part, the most depended on first, and the commands as the features
 
 - Status: proposed. The owner asked for each item (Z5 of the interviews of 2026-11-30) and has

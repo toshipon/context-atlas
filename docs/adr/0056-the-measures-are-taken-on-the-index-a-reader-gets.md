@@ -1,3 +1,8 @@
+---
+id: adr-0056
+date: 2026-11-29
+---
+
 # ADR 0056: The measures are taken on the index a reader gets
 
 - Status: proposed. Implemented; the owner decided the direction ("テストを実物に向けて、決定・要件・矛盾をつなぐ") and has not reviewed this record. No core principle of `docs/architecture.md` changes.

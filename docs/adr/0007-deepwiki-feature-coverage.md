@@ -1,3 +1,8 @@
+---
+id: adr-0007
+date: 2026-11-27
+---
+
 # ADR 0007: What to take from DeepWiki
 
 - Status: accepted

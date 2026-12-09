@@ -1,3 +1,8 @@
+---
+id: adr-0182
+date: 2026-12-03
+---
+
 # ADR 0182: An impact says what it did not analyse, and a change is answered from one start
 
 - Status: proposed. The owner asked for it after the eighth interviews of 2026-12-03 (A2: 中村,

@@ -1,3 +1,8 @@
+---
+id: adr-0013
+date: 2026-11-27
+---
+
 # ADR 0013: Tracker sources: GitHub and Jira
 
 - Status: proposed. It is implemented, because the adapters could not be built without these

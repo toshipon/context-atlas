@@ -1,3 +1,8 @@
+---
+id: adr-0054
+date: 2026-11-29
+---
+
 # ADR 0054: The sheet of a survey
 
 - Status: proposed. The owner looked at the result of ADR 0053 on a real project and found it

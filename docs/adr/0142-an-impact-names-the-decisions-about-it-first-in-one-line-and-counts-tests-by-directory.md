@@ -1,3 +1,8 @@
+---
+id: adr-0142
+date: 2026-11-30
+---
+
 # ADR 0142: An impact names the decisions about it first, in one line, and counts tests by directory
 
 - Status: proposed. The owner asked for it (V4 of the interviews of 2026-11-30) and has not

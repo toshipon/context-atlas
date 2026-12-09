@@ -1,3 +1,8 @@
+---
+id: adr-0075
+date: 2026-11-29
+---
+
 # ADR 0075: A context says first what it comes to, at half the budget
 
 - Status: proposed. It is implemented; the owner has not reviewed it. The default budget is the

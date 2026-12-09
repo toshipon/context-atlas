@@ -1,3 +1,8 @@
+---
+id: adr-0038
+date: 2026-11-28
+---
+
 # ADR 0038: The flows of the service before the procedures of operations
 
 - Status: proposed. Implemented; the owner has not reviewed it. No core principle changes. It

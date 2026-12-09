@@ -1,3 +1,8 @@
+---
+id: adr-0028
+date: 2026-11-28
+---
+
 # ADR 0028: A real project in size: the index on disk, components by family, and what summarize sends
 
 - Status: proposed. Implemented; the owner has not reviewed it. It changes how the index is

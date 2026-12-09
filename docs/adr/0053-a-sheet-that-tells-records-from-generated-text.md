@@ -1,3 +1,8 @@
+---
+id: adr-0053
+date: 2026-11-29
+---
+
 # ADR 0053: A sheet that tells records from generated text
 
 - Status: proposed. The owner asked for the design of the explorer to follow what the product is;

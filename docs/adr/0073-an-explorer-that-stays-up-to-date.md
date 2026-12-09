@@ -1,3 +1,8 @@
+---
+id: adr-0073
+date: 2026-11-29
+---
+
 # ADR 0073: An explorer that stays up to date
 
 - Status: proposed. The owner asked for a way to keep the explorer up to date; this ADR is how it

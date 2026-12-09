@@ -1,3 +1,8 @@
+---
+id: adr-0071
+date: 2026-11-29
+---
+
 # ADR 0071: Offline, and the providers of the Chat Completions API
 
 - Status: accepted. The owner asked for both after the interviews of 2026-11-29. Flagged for the owner: `AGENTS.md` said "Do not add another provider that calls a service"; this ADR adds two, on the owner's request, inside `internal/agenthttp` and through its one request, and the rule now reads that no provider is added outside that package. No core principle of `docs/architecture.md` changes.

@@ -1,3 +1,8 @@
+---
+id: adr-0083
+date: 2026-11-29
+---
+
 # ADR 0083: Projects registered by name, and switched in one server
 
 - Status: proposed. The owner asked for it (X5 of the interviews of 2026-11-29) and has not

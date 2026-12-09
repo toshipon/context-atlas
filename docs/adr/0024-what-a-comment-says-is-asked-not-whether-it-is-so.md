@@ -1,3 +1,8 @@
+---
+id: adr-0024
+date: 2026-11-28
+---
+
 # ADR 0024: Learning asks what a comment says, never whether it is so
 
 - Status: proposed. It is implemented; the owner has not reviewed it. It makes an exception to

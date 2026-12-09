@@ -1,3 +1,8 @@
+---
+id: adr-0094
+date: 2026-11-30
+---
+
 # ADR 0094: What changed is said by document, and a path names an entity
 
 - Status: proposed. Asked for by the owner after the fourth interviews (2026-11-30, Y4); not yet

@@ -1,3 +1,8 @@
+---
+id: adr-0011
+date: 2026-11-27
+---
+
 # ADR 0011: Agent integration
 
 - Status: proposed. Decided so that phase 6 could be built; the owner has not ruled on the points

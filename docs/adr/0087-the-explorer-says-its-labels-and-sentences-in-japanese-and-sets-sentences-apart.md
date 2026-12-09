@@ -1,3 +1,8 @@
+---
+id: adr-0087
+date: 2026-11-29
+---
+
 # ADR 0087: The explorer sets the sentences of an answer apart, and says its labels in Japanese
 
 - Status: proposed. It is implemented; the owner has not reviewed it. No core principle of

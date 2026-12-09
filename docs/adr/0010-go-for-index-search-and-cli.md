@@ -1,3 +1,8 @@
+---
+id: adr-0010
+date: 2026-11-27
+---
+
 # ADR 0010: Go for the indexer, the queries and the CLI
 
 - Status: accepted (the owner decided the move on 2026-11-27; the details below are this ADR's)

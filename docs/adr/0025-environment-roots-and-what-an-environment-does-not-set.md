@@ -1,3 +1,8 @@
+---
+id: adr-0025
+date: 2026-11-28
+---
+
 # ADR 0025: Environment roots, and what an environment does not set
 
 - Status: proposed. It is implemented; the owner has not reviewed it. "Open to revisit" lists

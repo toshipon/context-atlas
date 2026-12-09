@@ -1,3 +1,8 @@
+---
+id: adr-0175
+date: 2026-12-03
+---
+
 # ADR 0175: The details of the seventh interviews: drawings, pages and features
 
 - Status: proposed. The owner asked for these after the seventh interviews of 2026-12-02 (W4) and

@@ -1,3 +1,8 @@
+---
+id: adr-0008
+date: 2026-11-27
+---
+
 # ADR 0008: The index pipeline and the decisions of phase 2
 
 - Status: proposed. It is implemented, because phase 2 could not proceed without these

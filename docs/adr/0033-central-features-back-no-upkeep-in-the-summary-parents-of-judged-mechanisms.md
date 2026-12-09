@@ -1,3 +1,8 @@
+---
+id: adr-0033
+date: 2026-11-28
+---
+
 # ADR 0033: Central features back on the map, no upkeep in the summary, a feature for a judged mechanism
 
 - Status: proposed. Implemented; the owner has not reviewed it. No core principle changes. It

@@ -1,3 +1,8 @@
+---
+id: adr-0172
+date: 2026-11-30
+---
+
 # ADR 0172: A value that changed is said with what it was and what it is
 
 - Status: proposed. The owner asked for it after the sixth interviews of 2026-11-30 (the second

@@ -1,3 +1,8 @@
+---
+id: adr-0059
+date: 2026-11-29
+---
+
 # ADR 0059: Risks from what documents call risks, and dependencies a model proposes
 
 - Status: accepted. The owner decided both on 2026-11-29: risks only from what a document calls a risk, never inferred; dependencies stated in prose are left to agent extraction, and no rule is added for them. No core principle of `docs/architecture.md` changes.

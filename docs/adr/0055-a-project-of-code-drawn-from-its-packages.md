@@ -1,3 +1,8 @@
+---
+id: adr-0055
+date: 2026-11-29
+---
+
 # ADR 0055: A project of code drawn from its packages, its commands as features, decisions said in a sentence
 
 - Status: proposed. Implemented; the owner has not reviewed it. No core principle of

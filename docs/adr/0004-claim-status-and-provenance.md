@@ -1,3 +1,8 @@
+---
+id: adr-0004
+date: 2026-11-27
+---
+
 # ADR 0004: Record model, claim status and provenance
 
 - Status: accepted

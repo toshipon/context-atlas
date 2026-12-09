@@ -1,3 +1,8 @@
+---
+id: adr-0112
+date: 2026-11-30
+---
+
 # ADR 0112: What is open, counted as the page lists it and said once
 
 - Status: proposed. The owner asked for the change on 2026-11-30 (the fifth interview) and has not

@@ -1,3 +1,8 @@
+---
+id: adr-0098
+date: 2026-11-30
+---
+
 # ADR 0098: What is said first is what the records and the lines say
 
 - Status: proposed. The owner asked for it after the fourth interviews of 2026-11-30 (Y1: "agent

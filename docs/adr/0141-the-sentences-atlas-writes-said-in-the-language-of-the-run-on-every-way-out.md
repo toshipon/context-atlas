@@ -1,3 +1,8 @@
+---
+id: adr-0141
+date: 2026-11-30
+---
+
 # ADR 0141: The sentences Atlas writes, said in the language of the run on every way out
 
 - Status: proposed. The owner asked for it (V4 of the interviews of 2026-11-30) and has not

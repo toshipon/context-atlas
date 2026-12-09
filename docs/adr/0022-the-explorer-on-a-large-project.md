@@ -1,3 +1,8 @@
+---
+id: adr-0022
+date: 2026-11-27
+---
+
 # ADR 0022: The explorer on a large project in several environments
 
 - Status: proposed. It is implemented; the owner has not reviewed it. "Open to revisit" lists

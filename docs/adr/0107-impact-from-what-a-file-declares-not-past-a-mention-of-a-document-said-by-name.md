@@ -1,3 +1,8 @@
+---
+id: adr-0107
+date: 2026-11-30
+---
+
 # ADR 0107: Impact from what a file declares, not past a mention of a document, said by name
 
 - Status: proposed. The owner asked for the change on 2026-11-30 (the fifth interview) and has not

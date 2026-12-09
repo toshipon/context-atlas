@@ -1,3 +1,8 @@
+---
+id: adr-0015
+date: 2026-11-27
+---
+
 # ADR 0015: Terraform across directories, variable files, comments, and an Azure vocabulary
 
 - Status: proposed. It is implemented, because the experiment it serves could not be run again

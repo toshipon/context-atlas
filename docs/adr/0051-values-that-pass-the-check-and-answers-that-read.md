@@ -1,3 +1,8 @@
+---
+id: adr-0051
+date: 2026-11-28
+---
+
 # ADR 0051: A value that passes the check, an answer of which nothing passed, and prose
 
 - Status: proposed. The owner ran the five questions again with `claude -p` after ADR 0050 and

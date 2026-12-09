@@ -1,3 +1,8 @@
+---
+id: adr-0018
+date: 2026-11-27
+---
+
 # ADR 0018: Library sources: Confluence and Google Drive
 
 - Status: proposed. It is implemented, because the adapters could not be built without these

@@ -1,3 +1,8 @@
+---
+id: adr-0027
+date: 2026-11-28
+---
+
 # ADR 0027: Generated explanations, with citations, and a diagram of components
 
 - Status: proposed. The owner asked for both parts; this ADR is how they were built, and it

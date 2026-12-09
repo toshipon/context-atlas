@@ -1,3 +1,8 @@
+---
+id: adr-0072
+date: 2026-11-29
+---
+
 # ADR 0072: A sheet of what would be sent, and the evidence of a build
 
 - Status: accepted. The owner asked for it after the interviews of 2026-11-29. No core principle of `docs/architecture.md` changes.

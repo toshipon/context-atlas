@@ -1,3 +1,8 @@
+---
+id: adr-0003
+date: 2026-11-27
+---
+
 # ADR 0003: JSON storage as a single canonical file
 
 - Status: accepted. ADR 0028 writes each record on a line of its own instead of indenting it,

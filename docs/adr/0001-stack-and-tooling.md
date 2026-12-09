@@ -1,3 +1,8 @@
+---
+id: adr-0001
+date: 2026-11-27
+---
+
 # ADR 0001: Stack and tooling
 
 - Status: accepted. ADR 0010 supersedes it for everything except the explorer: the index, search

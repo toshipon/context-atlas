@@ -1,3 +1,8 @@
+---
+id: adr-0171
+date: 2026-11-30
+---
+
 # ADR 0171: Whether a reason is recorded is decided in one place
 
 - Status: proposed. The owner asked for it after the sixth interviews of 2026-11-30 (the first

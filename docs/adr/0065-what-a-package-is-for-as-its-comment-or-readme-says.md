@@ -1,3 +1,8 @@
+---
+id: adr-0065
+date: 2026-11-29
+---
+
 # ADR 0065: What a package is for, as its comment or its README says
 
 - Status: proposed. The index of a project of code changes (a claim per directory that says

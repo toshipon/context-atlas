@@ -1,3 +1,8 @@
+---
+id: adr-0016
+date: 2026-11-27
+---
+
 # ADR 0016: A run does not write an index that lost what it could not read
 
 - Status: sections 2 and 3 are the owner's decision of 2026-11-27, section 9 the owner's

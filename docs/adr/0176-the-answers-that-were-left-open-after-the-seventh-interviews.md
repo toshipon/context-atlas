@@ -1,3 +1,8 @@
+---
+id: adr-0176
+date: 2026-12-03
+---
+
 # ADR 0176: The answers that were left open after the seventh interviews
 
 - Status: proposed. The owner asked for it after the seventh interviews of 2026-12-03 (W2: 中村,

@@ -1,3 +1,8 @@
+---
+id: adr-0036
+date: 2026-11-28
+---
+
 # ADR 0036: What a limit left for the next run is said once, near the end
 
 - Status: proposed. Implemented; the owner has not reviewed it. No core principle changes. It

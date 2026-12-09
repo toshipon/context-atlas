@@ -1,3 +1,8 @@
+---
+id: adr-0050
+date: 2026-11-28
+---
+
 # ADR 0050: Answers that are not fragments, the lines that set a value, and studies told apart
 
 - Status: proposed. The owner tried `atlas ask` and `atlas serve` (ADR 0048) on a real project and

@@ -1,3 +1,8 @@
+---
+id: adr-0026
+date: 2026-11-28
+---
+
 # ADR 0026: What a project is for and can do, in workspaces, Japanese READMEs and infrastructure
 
 - Status: proposed. It is implemented. The owner has not reviewed it; "Open to revisit" lists

@@ -1,3 +1,8 @@
+---
+id: adr-0184
+date: 2026-12-03
+---
+
 # ADR 0184: A ticket is not untied silently, and a value is said in each environment
 
 - Status: proposed. The owner asked for it after the ninth interviews of 2026-12-03 (B1: 田中,

@@ -1,3 +1,8 @@
+---
+id: adr-0042
+date: 2026-11-28
+---
+
 # ADR 0042: Parts named by what they are, only what people use is a user, each layer written by a model
 
 - Status: proposed. Implemented; the owner has not reviewed it. No core principle changes. It

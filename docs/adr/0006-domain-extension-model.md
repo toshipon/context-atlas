@@ -1,3 +1,8 @@
+---
+id: adr-0006
+date: 2026-11-27
+---
+
 # ADR 0006: Domain extension model
 
 - Status: accepted

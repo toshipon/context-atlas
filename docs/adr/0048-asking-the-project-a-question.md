@@ -1,3 +1,8 @@
+---
+id: adr-0048
+date: 2026-11-28
+---
+
 # ADR 0048: Asking the project a question, in the explorer and on the command line
 
 - Status: proposed. The owner asked for it and decided where it is used and which model answers;

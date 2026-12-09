@@ -1,3 +1,8 @@
+---
+id: adr-0057
+date: 2026-11-29
+---
+
 # ADR 0057: Decisions, requirements, issues and conflicts tied to the settings they are about
 
 - Status: proposed. Implemented; the owner decided the direction ("決定・要件・矛盾をつなぐ") and has not reviewed this record. No core principle of `docs/architecture.md` changes: every record below has evidence, a status and a confidence, and none states a reason a source does not state.

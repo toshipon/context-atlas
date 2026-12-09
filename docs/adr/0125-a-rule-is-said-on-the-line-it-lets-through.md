@@ -1,3 +1,8 @@
+---
+id: adr-0125
+date: 2026-11-30
+---
+
 # ADR 0125: A rule is said on the line it lets through, and a line says one kind of relationship
 
 - Status: proposed. The owner asked for this (V5 of the interviews of 2026-11-30, the sixth round)

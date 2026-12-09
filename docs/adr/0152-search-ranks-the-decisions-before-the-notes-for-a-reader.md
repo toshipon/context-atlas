@@ -1,3 +1,8 @@
+---
+id: adr-0152
+date: 2026-11-30
+---
+
 # ADR 0152: Search ranks the decisions before the notes for a reader, without the generic words of a query
 
 - Status: proposed. The owner asked for it after the sixth interviews of 2026-11-30 (V3: "検索の

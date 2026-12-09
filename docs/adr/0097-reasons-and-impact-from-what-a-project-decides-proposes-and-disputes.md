@@ -1,3 +1,8 @@
+---
+id: adr-0097
+date: 2026-11-30
+---
+
 # ADR 0097: Learning asks why from what a project decides, proposes and disputes
 
 - Status: proposed. Asked for after the fourth interview of 2026-11-30 (Y5); the owner has not

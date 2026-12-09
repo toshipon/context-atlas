@@ -1,3 +1,8 @@
+---
+id: adr-0023
+date: 2026-11-27
+---
+
 # ADR 0023: Search finds a concept where it is set, and says why
 
 - Status: proposed. It is implemented; the owner has not reviewed it. "Open to revisit" lists

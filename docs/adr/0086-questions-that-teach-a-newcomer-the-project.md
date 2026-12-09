@@ -1,3 +1,8 @@
+---
+id: adr-0086
+date: 2026-11-29
+---
+
 # ADR 0086: Questions that teach a newcomer the project, with an objective and a gate
 
 - Status: proposed. The owner asked for it after reading a question of a real project in the

@@ -1,3 +1,8 @@
+---
+id: adr-0091
+date: 2026-11-30
+---
+
 # ADR 0091: One way lines, a line read from the name of a variable, the environments and their modules
 
 - Status: proposed. The owner asked for each item (Y3 of the interviews of 2026-11-30) and has not

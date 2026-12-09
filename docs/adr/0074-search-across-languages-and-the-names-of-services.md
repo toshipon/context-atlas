@@ -1,3 +1,8 @@
+---
+id: adr-0074
+date: 2026-11-29
+---
+
 # ADR 0074: Search across the two languages and the names of services, and leave out weak hits
 
 - Status: proposed. It is implemented; the owner has not reviewed it. No core principle of

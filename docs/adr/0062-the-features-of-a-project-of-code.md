@@ -1,3 +1,8 @@
+---
+id: adr-0062
+date: 2026-11-29
+---
+
 # ADR 0062: The features of a project of code
 
 - Status: proposed. No core principle of `docs/architecture.md` changes.

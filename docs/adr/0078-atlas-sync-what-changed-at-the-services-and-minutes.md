@@ -1,3 +1,8 @@
+---
+id: adr-0078
+date: 2026-11-29
+---
+
 # ADR 0078: `atlas sync`, what changed at the services since, and the minutes of meetings
 
 - Status: proposed. The owner decided the direction: the remote sources (Confluence, the minutes

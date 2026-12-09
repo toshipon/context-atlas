@@ -1,3 +1,8 @@
+---
+id: adr-0017
+date: 2026-11-27
+---
+
 # ADR 0017: CloudFormation templates, and one AWS vocabulary for them and for Terraform
 
 - Status: proposed. It is implemented; the owner has not reviewed it. "Open to revisit" lists

@@ -1,3 +1,8 @@
+---
+id: adr-0030
+date: 2026-11-28
+---
+
 # ADR 0030: The Overview says how the system is built before the map, and what a user reaches first
 
 - Status: proposed. Implemented; the owner has not reviewed it. No core principle changes. It

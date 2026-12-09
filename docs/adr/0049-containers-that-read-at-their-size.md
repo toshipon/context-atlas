@@ -1,3 +1,8 @@
+---
+id: adr-0049
+date: 2026-11-28
+---
+
 # ADR 0049: Containers drawn at their size, lines kept short, words kept clear
 
 - Status: proposed. Implemented; the owner has not reviewed it. No core principle changes. It keeps

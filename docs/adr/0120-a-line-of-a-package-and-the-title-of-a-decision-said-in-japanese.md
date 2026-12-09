@@ -1,3 +1,8 @@
+---
+id: adr-0120
+date: 2026-11-30
+---
+
 # ADR 0120: A line of what a package is for and the title of a decision record, said in Japanese
 
 - Status: proposed. The owner asked for it (Z5 of the interviews of 2026-11-30) and has not

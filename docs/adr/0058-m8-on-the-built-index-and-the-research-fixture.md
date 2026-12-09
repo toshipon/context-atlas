@@ -1,3 +1,8 @@
+---
+id: adr-0058
+date: 2026-11-29
+---
+
 # ADR 0058: M8 on the built index, and the research fixture without an extractor
 
 - Status: accepted. The owner decided on 2026-11-29: no extractor of a research domain; that the pipeline depends on no domain is shown with the code fixture. Implemented as a measurement only; no code of a domain is added. No core principle of `docs/architecture.md` changes.

@@ -1,3 +1,8 @@
+---
+id: adr-0090
+date: 2026-11-29
+---
+
 # ADR 0090: Learning asks the map first, with short options and no name that gives an answer away
 
 - Status: proposed. The owner asked for it after reading the first twenty questions of ADR 0086

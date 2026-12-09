@@ -1,3 +1,8 @@
+---
+id: adr-0045
+date: 2026-11-28
+---
+
 # ADR 0045: The system drawn as C4, a context and its containers
 
 - Status: proposed. Implemented; the owner has not reviewed it. No core principle changes. It

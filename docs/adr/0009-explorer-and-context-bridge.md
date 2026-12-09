@@ -1,3 +1,8 @@
+---
+id: adr-0009
+date: 2026-11-27
+---
+
 # ADR 0009: The explorer, the Context Bridge and the decisions of phase 3
 
 - Status: proposed. It is implemented, because phase 3 could not proceed without these

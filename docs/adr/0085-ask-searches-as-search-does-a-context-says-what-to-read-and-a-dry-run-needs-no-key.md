@@ -1,3 +1,8 @@
+---
+id: adr-0085
+date: 2026-11-29
+---
+
 # ADR 0085: Ask searches as search does, a context says what to read, and a dry run needs no key
 
 - Status: proposed. It is implemented; the owner has not reviewed it. The default of

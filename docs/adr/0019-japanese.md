@@ -1,3 +1,8 @@
+---
+id: adr-0019
+date: 2026-11-27
+---
+
 # ADR 0019: Japanese
 
 - Status: proposed. Sections 1 to 5 are implemented.

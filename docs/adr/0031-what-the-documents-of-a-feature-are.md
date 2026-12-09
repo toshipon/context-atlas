@@ -1,3 +1,8 @@
+---
+id: adr-0031
+date: 2026-11-28
+---
+
 # ADR 0031: What the documents of a feature are, and a map of only the features a user reaches
 
 - Status: proposed. Implemented; the owner has not reviewed it. No core principle changes. It

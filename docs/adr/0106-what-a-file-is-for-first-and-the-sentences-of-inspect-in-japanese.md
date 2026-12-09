@@ -1,3 +1,8 @@
+---
+id: adr-0106
+date: 2026-11-30
+---
+
 # ADR 0106: What a file is for, first; its commits as its history; the sentences of inspect in Japanese
 
 - Status: proposed. The owner asked for it after the fifth interviews of 2026-11-30 (Z1, items 4

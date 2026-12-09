@@ -1,3 +1,8 @@
+---
+id: adr-0052
+date: 2026-11-28
+---
+
 # ADR 0052: Threads, a panel of its own width, and answers shown as they are written
 
 - Status: proposed. The owner asked for the three changes; this ADR is how they were built and

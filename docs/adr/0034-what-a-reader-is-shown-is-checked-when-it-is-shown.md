@@ -1,3 +1,8 @@
+---
+id: adr-0034
+date: 2026-11-28
+---
+
 # ADR 0034: What a reader is shown is checked when it is shown; restrictions are rules; a feature before its documents
 
 - Status: proposed. Implemented; the owner has not reviewed it. No core principle changes.

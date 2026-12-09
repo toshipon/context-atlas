@@ -1,3 +1,8 @@
+---
+id: adr-0096
+date: 2026-11-30
+---
+
 # ADR 0096: One table of the words of a record in Japanese, and a quote in English said to be one
 
 - Status: proposed. It is implemented; the owner has not reviewed it. No core principle of

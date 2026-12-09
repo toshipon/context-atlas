@@ -1,3 +1,8 @@
+---
+id: adr-0108
+date: 2026-11-30
+---
+
 # ADR 0108: doctor grades its lines, says what each assures, and where a prompt goes
 
 - Status: proposed. The owner asked for the change on 2026-11-30 and has not reviewed this record.

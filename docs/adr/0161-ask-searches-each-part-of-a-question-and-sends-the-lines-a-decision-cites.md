@@ -1,3 +1,8 @@
+---
+id: adr-0161
+date: 2026-11-30
+---
+
 # ADR 0161: Ask searches each part of a question, and sends the lines a decision cites
 
 - Status: proposed. The owner asked for it after the sixth interviews of 2026-11-30 (V3: "ask が

@@ -1,3 +1,8 @@
+---
+id: adr-0183
+date: 2026-12-03
+---
+
 # ADR 0183: The eighth interviews: a decision said once, one reading of a setting, and what may be out of date
 
 - Status: proposed. The owner asked for it (A3 of the eighth interviews, 2026-12-03: 小林, 田中,

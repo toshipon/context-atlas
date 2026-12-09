@@ -1,3 +1,8 @@
+---
+id: adr-0021
+date: 2026-11-27
+---
+
 # ADR 0021: Indexing a repository like this one: Go imports, the project, fixtures
 
 - Status: proposed. It is implemented. The owner has not reviewed it; "Open to revisit" lists

@@ -1,3 +1,8 @@
+---
+id: adr-0037
+date: 2026-11-28
+---
+
 # ADR 0037: The main flows, the decisions about the service, the terms, and the records folded
 
 - Status: proposed. Implemented; the owner has not reviewed it. No core principle changes. It
