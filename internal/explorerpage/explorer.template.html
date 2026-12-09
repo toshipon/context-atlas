@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p/8E7fB6UedGD0j9VaexS2EHEykOBUPqeIo1ihkq9uo='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j0oeZaJ5bN8NkbMwmXyRqz/OqAkRTNYRSX1W8aasAzM='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Context Atlas</title>
@@ -4122,6 +4122,11 @@ footer {
 	const entityOf = (...coreTypes) => (record) => record.record === "entity" && coreTypes.includes(record.coreType ?? record.type);
 	const claimAbout = (...coreTypes) => (record) => record.record === "claim" && coreTypes.includes(record.coreType ?? record.type);
 	const claimOf = (prefix) => (record) => record.record === "claim" && record.id.startsWith(prefix);
+	const RELATION_IN_JAPANESE = {
+		supersedes: "を置き換える",
+		"is superseded by": "に置き換えられた",
+		"relates to": "に関連する"
+	};
 	const KINDS_OF_DOCUMENTS = {
 		"a technical or non-functional document": "技術または非機能の文書",
 		"a feature of operators": "運用者向けの機能",
@@ -4448,6 +4453,30 @@ footer {
 			of: claimAbout("decision"),
 			english: /^Recorded status: (.+)\.$/,
 			japanese: (status) => `記録された状態：${status}。`
+		},
+		{
+			id: "decision-date",
+			of: claimAbout("decision"),
+			english: /^Recorded date: (\S+)\.$/,
+			japanese: (date) => `記録された日付：${date}。`
+		},
+		{
+			id: "decision-tags",
+			of: claimAbout("decision"),
+			english: /^Tags: (.+)\.$/,
+			japanese: (tags) => `タグ：${tags}。`
+		},
+		{
+			id: "decision-relation",
+			of: claimAbout("decision"),
+			english: /^The record says it (supersedes|is superseded by|relates to) (\S+)\.$/,
+			japanese: (relation, other) => `この記録は ${other} ${RELATION_IN_JAPANESE[relation] ?? ""}としています。`
+		},
+		{
+			id: "decision-relation-unresolved",
+			of: claimAbout("decision"),
+			english: /^The record says it (supersedes|is superseded by|relates to) (\S+), and no decision record of that ID was indexed\.$/,
+			japanese: (relation, other) => `この記録は ${other} ${RELATION_IN_JAPANESE[relation] ?? ""}としていますが、その ID の決定記録は索引にありません。`
 		},
 		{
 			id: "command-of",

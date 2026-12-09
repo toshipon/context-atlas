@@ -248,6 +248,29 @@ export ATLAS_GDRIVE_TOKEN=...   # or GOOGLE_OAUTH_ACCESS_TOKEN, or application d
 # gcloud auth application-default login --scopes=https://www.googleapis.com/auth/drive.readonly,https://www.googleapis.com/auth/cloud-platform
 ```
 
+A decision record in Markdown may start with front matter (ADR 0186). The file stays the source
+of truth; the index only reads it:
+
+```markdown
+---
+id: adr-0042
+status: accepted
+date: 2026-03-04
+tags: [storage, backups]
+supersedes: [adr-0003] # or, in ADR 0003: superseded_by: [adr-0042]; either side is enough
+relates: [adr-0007]
+---
+
+# ADR 0042: Keep backups for 14 days
+```
+
+Every key is optional, and a record without front matter is read by its status line and its
+sections as before. A list may also be written as lines of `- item`, and a number alone (`0003`)
+takes the prefix of the record's own ID. A value that cannot be read is ignored, and a record
+named that is not indexed is a gap (an `unknown` claim), not an error.
+`scripts/adr-front-matter.py` writes what can be derived mechanically into the records of this
+repository.
+
 A page filed among decision records (under a page called Decisions or ADR), labelled `adr`, or
 titled `ADR 7: ...` is read as a decision record, as a file in `docs/adr/` is. Of a drive, Docs,
 Sheets (the first sheet), Slides and text files are read; anything else is listed and says that

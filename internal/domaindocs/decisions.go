@@ -127,7 +127,6 @@ func stemOf(path string) string {
 // number is unique only within one set, and a repository can hold several (one per service, or
 // one in a fixture), so a set that is not at the top of the source is named by where it is.
 func keyOf(path, title string, hasTitle bool) string {
-	segments := strings.Split(path, "/")
 	stem := stemOf(path)
 	name := stem
 	if found := numberedStem.FindStringSubmatch(stem); found != nil {
@@ -137,6 +136,13 @@ func keyOf(path, title string, hasTitle bool) string {
 			name = "adr-" + found[1]
 		}
 	}
+	return pipeline.RecordKey(scopeOf(path) + name)
+}
+
+// scopeOf is where a set of records is, as the start of the key of each: empty for the set at
+// the top of a source.
+func scopeOf(path string) string {
+	segments := strings.Split(path, "/")
 	// Above the directory of the records, without a directory that is only "docs".
 	var above []string
 	if len(segments) > 2 {
@@ -145,11 +151,19 @@ func keyOf(path, title string, hasTitle bool) string {
 	if len(above) > 0 && documentationDirectory.MatchString(above[len(above)-1]) {
 		above = above[:len(above)-1]
 	}
-	scope := ""
-	if len(above) > 0 {
-		scope = strings.Join(above, "/") + "/"
+	if len(above) == 0 {
+		return ""
 	}
-	return pipeline.RecordKey(scope + name)
+	return strings.Join(above, "/") + "/"
+}
+
+// prefixOf is what the name of a numbered record starts with: `adr` for `adr-0003`.
+func prefixOf(key string) string {
+	name := key[strings.LastIndexByte(key, '/')+1:]
+	if found := recordNumber.FindStringSubmatch(name); found != nil && found[1] != "" {
+		return jstext.ToLower(found[1])
+	}
+	return "adr"
 }
 
 // DecisionRecordExtractor reads decision records: Markdown files in a directory named for them
@@ -215,23 +229,38 @@ func (DecisionRecordExtractor) Extract(item core.SourceItem, untrusted core.Untr
 		// The key is the library's, so the record cannot be taken for one of a repository.
 		id := "decision:" + pipeline.RecordKey(strings.ReplaceAll(parsed.Key, "#", "/"))
 		title := pipeline.SafeText(parsed.Title, 200, parsed.Key)
-		return readRecord(item, content, parsed.BodyLine, func(string, bool) string { return id }, title, "Decision record "+title+"."), nil
+		return readRecord(item, content, parsed.BodyLine, nil, func(string, bool) string { return id }, title, "Decision record "+title+"."), nil
 	}
 	path := item.Locator.Path
-	return readRecord(item, content, 1, func(title string, hasTitle bool) string { return "decision:" + keyOf(path, title, hasTitle) },
-		pipeline.SafeText(stemOf(path), 200), "Decision record "+pipeline.SafeText(path, 300)+"."), nil
+	var front *frontMatter
+	if found, ok := parseFrontMatter(strings.Split(content, "\n")); ok {
+		front = &found
+	}
+	idOf := func(title string, hasTitle bool) string {
+		if front != nil {
+			if name, ok := recordName(front.id.value, "adr"); ok {
+				return "decision:" + pipeline.RecordKey(scopeOf(path)+name)
+			}
+		}
+		return "decision:" + keyOf(path, title, hasTitle)
+	}
+	return readRecord(item, content, 1, front, idOf, pipeline.SafeText(stemOf(path), 200), "Decision record "+pipeline.SafeText(path, 300)+"."), nil
 }
 
 // readRecord reads a decision record whose text starts at a line: what is above it is not the
-// record's. idOf gives the ID from the title, and the name and the description are those of a
-// record that says neither.
-func readRecord(item core.SourceItem, content string, start int, idOf func(title string, hasTitle bool) string, unnamed, undescribed string) core.ExtractionResult {
+// record's. front is its front matter, or nil. idOf gives the ID from the title, and the name
+// and the description are those of a record that says neither.
+func readRecord(item core.SourceItem, content string, start int, front *frontMatter, idOf func(title string, hasTitle bool) string, unnamed, undescribed string) core.ExtractionResult {
 	records := pipeline.NewRecordBuilder(decisionExtractorID, item, content)
 	outline := pipeline.ParseOutline(content)
 	// A record that starts below a header is backed by its own lines; a file, by all of it.
 	var backing *core.Lines
 	if start > 1 {
 		backing = &core.Lines{Start: start, End: strings.Count(strings.TrimSuffix(content, "\n"), "\n") + 1}
+	}
+	// The text of a record with front matter starts below it.
+	if front != nil {
+		start = front.end + 1
 	}
 	var title *pipeline.Heading
 	var sections []pipeline.Heading
@@ -270,6 +299,9 @@ func readRecord(item core.SourceItem, content string, start int, idOf func(title
 	}
 	id := idOf(titleText, title != nil)
 	status := findStatus(outline, start, sections)
+	if front != nil && front.status.value != "" {
+		status = &foundStatus{text: front.status.value, lines: core.Lines{Start: front.status.line, End: front.status.line}}
+	}
 	statusText := ""
 	if status != nil {
 		statusText = status.text
@@ -317,6 +349,10 @@ func readRecord(item core.SourceItem, content string, start int, idOf func(title
 				Status:     standing,
 				Confidence: confidence,
 			})
+	}
+
+	if front != nil {
+		frontMatterRecords(records, id, *front)
 	}
 
 	context := sectionMatching(contextSection)

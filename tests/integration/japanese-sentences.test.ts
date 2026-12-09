@@ -166,6 +166,16 @@ describe('the sentences of the command line in Japanese', () => {
       ],
       'decision-context': ['internal/domaindocs/decisions.go', '"Context: "+stated'],
       'decision-status': ['internal/domaindocs/decisions.go', '"Recorded status: "'],
+      'decision-date': ['internal/domaindocs/frontmatter.go', '"Recorded date: "'],
+      'decision-tags': ['internal/domaindocs/frontmatter.go', '"Tags: "'],
+      'decision-relation': [
+        'internal/domaindocs/frontmatter.go',
+        '"The record says it "+relation.Says',
+      ],
+      'decision-relation-unresolved': [
+        'internal/domaindocs/relations.go',
+        '", and no decision record of that ID was indexed."',
+      ],
       'command-of': [
         'internal/domaindocs/project.go',
         '"A command of "+strings.TrimSpace(chosen+" "+through)+", as the README shows it."',

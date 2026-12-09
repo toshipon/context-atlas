@@ -54,6 +54,13 @@ func claimOf(prefix string) func(SentenceOf) bool {
 	return func(s SentenceOf) bool { return s.Record == "claim" && strings.HasPrefix(s.ID, prefix) }
 }
 
+// What the front matter of a decision record says of another, in Japanese (ADR 0186).
+var relationInJapanese = map[string]string{
+	"supersedes":       "を置き換える",
+	"is superseded by": "に置き換えられた",
+	"relates to":       "に関連する",
+}
+
 // said is a pattern that always says what it took.
 // commentNameJa is the name a comment is on, in Japanese: where it is first (the ninth
 // interviews).
@@ -298,6 +305,18 @@ var sentencePatterns = []sentencePattern{
 		japanese: said(func(p []string) string { return "背景：" + p[0] })},
 	{id: "decision-status", of: claimAbout("decision"), english: regexp.MustCompile(`^Recorded status: (.+)\.$`),
 		japanese: said(func(p []string) string { return "記録された状態：" + p[0] + "。" })},
+	{id: "decision-date", of: claimAbout("decision"), english: regexp.MustCompile(`^Recorded date: (\S+)\.$`),
+		japanese: said(func(p []string) string { return "記録された日付：" + p[0] + "。" })},
+	{id: "decision-tags", of: claimAbout("decision"), english: regexp.MustCompile(`^Tags: (.+)\.$`),
+		japanese: said(func(p []string) string { return "タグ：" + p[0] + "。" })},
+	{id: "decision-relation", of: claimAbout("decision"), english: regexp.MustCompile(`^The record says it (supersedes|is superseded by|relates to) (\S+)\.$`),
+		japanese: said(func(p []string) string {
+			return "この記録は " + p[1] + " " + relationInJapanese[p[0]] + "としています。"
+		})},
+	{id: "decision-relation-unresolved", of: claimAbout("decision"), english: regexp.MustCompile(`^The record says it (supersedes|is superseded by|relates to) (\S+), and no decision record of that ID was indexed\.$`),
+		japanese: said(func(p []string) string {
+			return "この記録は " + p[1] + " " + relationInJapanese[p[0]] + "としていますが、その ID の決定記録は索引にありません。"
+		})},
 	{id: "command-of", of: entityOf("capability"), english: regexp.MustCompile(`^A command of (.+), as the README shows it\.$`),
 		japanese: said(func(p []string) string {
 			return p[0] + " のコマンド。README に使い方が書かれています。"

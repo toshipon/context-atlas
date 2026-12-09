@@ -99,7 +99,7 @@ func (e *evolving) change() string {
 		}
 	}
 	other := e.corpus[e.random.Intn(len(e.corpus))]
-	switch choice := e.random.Intn(19); choice {
+	switch choice := e.random.Intn(20); choice {
 	case 0:
 		return "nothing"
 	case 1, 2:
@@ -204,6 +204,21 @@ func (e *evolving) change() string {
 				return "a letter changed, the size the same"
 			}
 		}
+	case 19:
+		// A decision record whose front matter names others, some of them not there (ADR 0186).
+		number := 1 + e.random.Intn(4)
+		names := func() string {
+			var out []string
+			for n := e.random.Intn(3); n > 0; n-- {
+				out = append(out, fmt.Sprintf("adr-%04d", 1+e.random.Intn(6)))
+			}
+			return "[" + strings.Join(out, ", ") + "]"
+		}
+		path := fmt.Sprintf("docs/adr/%04d-front.md", number)
+		e.files[path] = fmt.Sprintf("---\nstatus: %s\ndate: 2026-0%d-01\ntags: [t%d]\nsupersedes: %s\nsuperseded_by: %s\nrelates: %s\n---\n\n# Record %d\n\nAbout %s.\n",
+			[]string{"accepted", "proposed", "superseded"}[e.random.Intn(3)], 1+e.random.Intn(9), e.random.Intn(3), names(), names(), names(), number, e.mention())
+		delete(e.media, path)
+		return "a decision record with front matter written"
 	case 15:
 		if paths := e.itemPaths(); len(paths) > 0 {
 			path := paths[e.random.Intn(len(paths))]

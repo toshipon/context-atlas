@@ -227,6 +227,13 @@ const claimOf =
   (record: SentenceOf): boolean =>
     record.record === 'claim' && record.id.startsWith(prefix);
 
+/** What the front matter of a decision record says of another (ADR 0186). */
+const RELATION_IN_JAPANESE: Readonly<Record<string, string>> = {
+  supersedes: 'を置き換える',
+  'is superseded by': 'に置き換えられた',
+  'relates to': 'に関連する',
+};
+
 const KINDS_OF_DOCUMENTS: Readonly<Record<string, string>> = {
   'a technical or non-functional document': '技術または非機能の文書',
   'a feature of operators': '運用者向けの機能',
@@ -627,6 +634,33 @@ export const JAPANESE_PATTERNS: readonly SentencePattern[] = [
     of: claimAbout('decision'),
     english: /^Recorded status: (.+)\.$/,
     japanese: (status) => `記録された状態：${status}。`,
+  },
+  {
+    id: 'decision-date',
+    of: claimAbout('decision'),
+    english: /^Recorded date: (\S+)\.$/,
+    japanese: (date) => `記録された日付：${date}。`,
+  },
+  {
+    id: 'decision-tags',
+    of: claimAbout('decision'),
+    english: /^Tags: (.+)\.$/,
+    japanese: (tags) => `タグ：${tags}。`,
+  },
+  {
+    id: 'decision-relation',
+    of: claimAbout('decision'),
+    english: /^The record says it (supersedes|is superseded by|relates to) (\S+)\.$/,
+    japanese: (relation, other) =>
+      `この記録は ${other} ${RELATION_IN_JAPANESE[relation] ?? ''}としています。`,
+  },
+  {
+    id: 'decision-relation-unresolved',
+    of: claimAbout('decision'),
+    english:
+      /^The record says it (supersedes|is superseded by|relates to) (\S+), and no decision record of that ID was indexed\.$/,
+    japanese: (relation, other) =>
+      `この記録は ${other} ${RELATION_IN_JAPANESE[relation] ?? ''}としていますが、その ID の決定記録は索引にありません。`,
   },
   {
     id: 'command-of',

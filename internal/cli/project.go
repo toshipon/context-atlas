@@ -840,6 +840,9 @@ func openProject(directory string, io IO) (*project, *core.Failure) {
 			return workitem.MessageLabel(item)
 		},
 	}))
+	// What the front matter of decision records says of each other, after the reference linker,
+	// whose references it does not make twice (ADR 0186).
+	out.linkers = append(out.linkers, domaindocs.NewDecisionRelationsLinker())
 	return out, nil
 }
 

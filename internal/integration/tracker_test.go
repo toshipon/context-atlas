@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/toshipon/context-atlas/internal/core"
+	"github.com/toshipon/context-atlas/internal/domaindocs"
 	"github.com/toshipon/context-atlas/internal/domaintracker"
 	"github.com/toshipon/context-atlas/internal/fakeapi"
 	"github.com/toshipon/context-atlas/internal/injectiontest"
@@ -126,7 +127,9 @@ func withTracker() ([]core.DomainAdapter, []pipeline.Linker) {
 	domains, linkers := builtIn(workitem.MessageLabel)
 	tracker, trackerLinker := domaintracker.New()
 	// The reference linker stays last.
-	return append(domains, tracker), append(append(append([]pipeline.Linker{}, linkers[:len(linkers)-1]...), trackerLinker), linkers[len(linkers)-1])
+	// The reference linker stays last but for what the front matter of decision records says of
+	// each other, which comes after it, as the command line wires it.
+	return append(domains, tracker), append(append(append([]pipeline.Linker{}, linkers[:len(linkers)-1]...), trackerLinker), linkers[len(linkers)-1], domaindocs.NewDecisionRelationsLinker())
 }
 
 func (p *trackers) index(t *testing.T, allowNetwork bool) (*core.Index, *pipeline.Report) {
