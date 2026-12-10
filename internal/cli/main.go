@@ -89,7 +89,7 @@ type command struct {
 	run        func(input) (*output, *core.Failure)
 }
 
-var commands = []command{initCommand, indexCommand, syncCommand, statusCommand, searchCommand, decisionsCommand, inspectCommand, contextCommand, impactCommand, exploreCommand, exportCommand, featuresCommand, summarizeCommand, askCommand, serveCommand, hooksCommand, quizCommand, mcpCommand, projectsCommand, doctorCommand, diffCommand}
+var commands = []command{initCommand, indexCommand, syncCommand, statusCommand, searchCommand, decisionsCommand, embedCommand, inspectCommand, contextCommand, impactCommand, exploreCommand, exportCommand, featuresCommand, summarizeCommand, askCommand, serveCommand, hooksCommand, quizCommand, mcpCommand, projectsCommand, doctorCommand, diffCommand}
 
 func findCommand(name string) (command, bool) {
 	for _, candidate := range commands {

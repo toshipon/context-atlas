@@ -457,7 +457,8 @@ ADR 0048 (`atlas ask`, `atlas serve`).
 ## What is deliberately absent
 
 A model provider that runs by itself: the binary asks a model only in `atlas summarize`, `atlas
-ask` and `atlas serve` (ADR 0048), and only the provider that command or the environment of whoever runs it gives (a program on the machine, the Messages API with a key from
+ask` and `atlas serve` (ADR 0048), and a program that computes vectors only in `atlas embed` and
+`atlas search --semantic` (ADR 0188, flagged for the owner), and only the provider that command or the environment of whoever runs it gives (a program on the machine, the Messages API with a key from
 the environment, or the fake); the network must be allowed for the first two (ADR 0027, flagged
 for the owner). No test reaches a model.
 The Jira adapter was never run against Jira, only against a local stand-in, and the GitHub

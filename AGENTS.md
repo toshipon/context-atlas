@@ -114,7 +114,9 @@ CI runs the Go commands and `pnpm check`. Both must be green before a commit.
   server gets no tool that writes.
 - Nothing calls a model unless `atlas summarize`, `atlas ask` or `atlas serve` is run (ADR 0027,
   0048; `ask` and `serve` use `claude -p` when nothing names a model, and need `--allow-network`
-  for it), with the provider its command line or the environment (`ATLAS_MODEL_PROVIDER`,
+  for it), or `atlas embed` or `atlas search --semantic` with a program that computes vectors
+  (ADR 0188, proposed and flagged for the owner; refused without `--allow-network` unless
+  `ATLAS_EMBED_LOCAL=1`), with the provider its command line or the environment (`ATLAS_MODEL_PROVIDER`,
   `ATLAS_MODEL_COMMAND`, `ATLAS_MODEL_LOCAL`), never `.atlas/config.json`, names (proposed and
   flagged for the owner). `internal/agent` is the only place that decides what a model is asked
   and what is kept, through a provider it is handed. The providers are a program of this machine

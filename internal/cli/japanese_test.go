@@ -311,7 +311,8 @@ func TestJapaneseChangesOnlyTheTextForAPerson(t *testing.T) {
 	// 6795 and 6406 before the ninth interviews: impact names the nearest tests to look at first,
 	// each with why, two more lines, both said in Japanese.
 	// 6797 and 6408 before ADR 0187: the help lists atlas decisions, in four runs, said in Japanese.
-	if want := (struct{ Lines, Said int }{6801, 6412}); same != want {
+	// 6801 and 6412 before ADR 0188: the help lists atlas embed, in four runs, said in Japanese.
+	if want := (struct{ Lines, Said int }{6805, 6416}); same != want {
 		t.Errorf("lines of text, and those said in Japanese: %+v, want %+v", same, want)
 	}
 }
