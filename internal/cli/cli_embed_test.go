@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/toshipon/context-atlas/internal/agent"
+	"github.com/toshipon/context-atlas/internal/core"
 )
 
 // A stand-in for a multilingual model: each word of a few concepts counts in the dimension of
@@ -111,5 +112,39 @@ func TestSemanticSearchInJapanese(t *testing.T) {
 	_, text = p.withText(fake, "search", "秘密の値を伏せる決定", "--semantic", "--lang", "ja")
 	if !strings.HasPrefix(text, "decision:adr-0004  decision  ADR 0004: Withhold secret values  [確定した決定]  （語と意味）\n") {
 		t.Errorf("search:\n%s", text)
+	}
+}
+
+// A claim about a record of a source that opted in is sent only when its own evidence is all of
+// sources that opted in: another source may say something of the record (the review of ADR 0188).
+func TestOnlyClaimsOfSourcesThatOptedInAreEmbedded(t *testing.T) {
+	stamp := "2026-01-01T00:00:00Z"
+	ev := func(id, source string) core.Evidence {
+		return core.Evidence{ID: id, Locator: core.Locator{SourceID: source, Path: "a.md"}, Revision: "r1", ContentHash: "sha256:" + strings.Repeat("0", 64), CapturedAt: stamp, Availability: "available"}
+	}
+	asserted := func(status string, evidence ...string) core.Assertion {
+		if evidence == nil {
+			evidence = []string{}
+		}
+		return core.Assertion{Status: status, EvidenceIDs: evidence, Confidence: 1, AssertedBy: core.Asserter{Kind: "extractor", ID: "x"}, CreatedAt: stamp, UpdatedAt: stamp}
+	}
+	index := &core.Index{
+		Sources:  []core.Source{{ID: "src:open", Adapter: "filesystem", Description: "o", Availability: "available"}, {ID: "src:closed", Adapter: "filesystem", Description: "c", Availability: "available"}},
+		Evidence: []core.Evidence{ev("ev:open", "src:open"), ev("ev:closed", "src:closed")},
+		Entities: []core.Entity{{ID: "decision:a", Type: "decision", Name: "A", Assertion: asserted(core.ConfirmedDecision, "ev:open")}},
+		Claims: []core.Claim{
+			{ID: "claim:open", SubjectIDs: []string{"decision:a"}, Statement: "From the open source.", Assertion: asserted(core.ConfirmedFact, "ev:open")},
+			{ID: "claim:closed", SubjectIDs: []string{"decision:a"}, Statement: "From the closed source.", Assertion: asserted(core.ConfirmedFact, "ev:closed")},
+			{ID: "claim:none", SubjectIDs: []string{"decision:a"}, Statement: "Of no source.", Assertion: asserted(core.Inference)},
+		},
+	}
+	registry, _ := core.NewTypeRegistry(nil)
+	graph, issues := core.BuildGraph(index, registry)
+	if issues != nil {
+		t.Fatal(issues)
+	}
+	text := agent.EmbeddingText(graph.Entity("decision:a"), graph.ClaimsAbout("decision:a"), notToBeSent(graph, map[string]bool{"src:open": true}))
+	if text != "A\nFrom the open source." {
+		t.Errorf("%q", text)
 	}
 }

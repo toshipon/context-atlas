@@ -65,6 +65,31 @@ func embedderFor(in input) (agent.Provider, *core.Failure) {
 	return provider, nil
 }
 
+// notToBeSent says which claims about a record are left out of what is embedded of it: a claim
+// whose lines are withheld (ADR 0099), a claim with no evidence, and a claim with evidence of a
+// source that did not opt in, even about a record of one that did (ADR 0188).
+func notToBeSent(graph *core.Graph, mayBeSent map[string]bool) func(claimID string) bool {
+	withheld := withholdsIn(graph)
+	claims := map[string]*core.Claim{}
+	for _, entity := range graph.Entities() {
+		for _, claim := range graph.ClaimsAbout(entity.ID) {
+			claims[claim.ID] = claim
+		}
+	}
+	return func(id string) bool {
+		claim := claims[id]
+		if claim == nil || len(claim.EvidenceIDs) == 0 || withheld(claim) {
+			return true
+		}
+		for _, evidenceID := range claim.EvidenceIDs {
+			if cited := graph.Evidence(evidenceID); cited == nil || !mayBeSent[cited.Record.Locator.SourceID] {
+				return true
+			}
+		}
+		return false
+	}
+}
+
 // embeddings is the file of vectors: the provider that computed them and, for each record, the
 // hash of the text embedded and its vector.
 type embeddings struct {
@@ -160,13 +185,6 @@ var embedCommand = command{
 		if types == nil {
 			types = embeddedTypes
 		}
-		withheld := withholdsIn(opened.graph)
-		claims := map[string]*core.Claim{}
-		for _, entity := range opened.graph.Entities() {
-			for _, claim := range opened.graph.ClaimsAbout(entity.ID) {
-				claims[claim.ID] = claim
-			}
-		}
 		// Only the records of sources whose text may be sent to a model (agentExtraction).
 		mayBeSent := map[string]bool{}
 		for _, source := range in.project.agentExtraction {
@@ -183,6 +201,7 @@ var embedCommand = command{
 			}
 			return true
 		}
+		leftOut := notToBeSent(opened.graph, mayBeSent)
 		before, _ := loadEmbeddings(in.project.atlasDirectory)
 		after := embeddings{provider: provider.ProviderID(), items: map[string]embedded{}}
 		var ids, texts []string
@@ -195,7 +214,7 @@ var embedCommand = command{
 				notSent++
 				continue
 			}
-			text := agent.EmbeddingText(entity, opened.graph.ClaimsAbout(entity.ID), func(id string) bool { return claims[id] != nil && withheld(claims[id]) })
+			text := agent.EmbeddingText(entity, opened.graph.ClaimsAbout(entity.ID), leftOut)
 			hash := core.ContentHashOf(text)
 			if kept, found := before.items[entity.ID]; found && kept.hash == hash && before.provider == after.provider {
 				after.items[entity.ID] = kept

@@ -36,7 +36,8 @@ pure Go and knows Japanese and English weighs hundreds of megabytes: it cannot b
    the vectors here; `ATLAS_OFFLINE=1` refuses it whatever is given.
 3. **What is embedded is what the index says of a record, never a document**: its name, its
    description and the statements of its claims, without a claim of the status unknown and
-   without a claim whose lines are withheld (ADR 0099), and only of the records whose evidence
+   without a claim whose lines are withheld (ADR 0099), without a claim that has no evidence
+   or evidence of a source without `agentExtraction`, and only of the records whose evidence
    all comes from sources with `agentExtraction` (the sources whose text may be sent to a model,
    as for `atlas ask`). Decisions, requirements, constraints, risks, issues and capabilities
    unless `--type` names others.
