@@ -130,6 +130,9 @@ go build -o atlas ./cmd/atlas               # one file, about 11 MB
 ./atlas status --changes --dir /path/to/project  # what changed in the sources since
 ./atlas status --verify --dir /path/to/project   # reads every cited line again
 ./atlas search "backup retention" --dir /path/to/project
+./atlas search "retention" --tag storage --dir /path/to/project   # only records tagged storage
+./atlas decisions --dir /path/to/project    # decisions newest first, their tags, what replaced each
+./atlas decisions --tag storage --since 2026-01-01 --dir /path/to/project
 ./atlas inspect <entity-id or path> --dir /path/to/project
 ./atlas context "why is retention 14 days" --dir /path/to/project
 ./atlas impact <entity-id or path> --dir /path/to/project
@@ -270,6 +273,13 @@ takes the prefix of the record's own ID. A value that cannot be read is ignored,
 named that is not indexed is a gap (an `unknown` claim), not an error.
 `scripts/adr-front-matter.py` writes what can be derived mechanically into the records of this
 repository.
+
+`atlas decisions` (and the tool `decisions` of `atlas mcp`) lists the decisions newest first, with
+their tags and what replaced each; `--tag` and `--since` narrow it, and `atlas search --tag` does
+the same for a search. A decision another supersedes is never given as the rule now: a context
+lists it under `replaced` with the decision that is, an impact says it apart from what was
+decided, `ask` tells the model, and the decision log of the explorer says it with a link
+(ADR 0187).
 
 A page filed among decision records (under a page called Decisions or ADR), labelled `adr`, or
 titled `ADR 7: ...` is read as a decision record, as a file in `docs/adr/` is. Of a drive, Docs,

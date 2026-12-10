@@ -25,6 +25,8 @@ export { JAPANESE_PATTERNS, JAPANESE_SENTENCES } from './i18n/sentences.ts';
 export type { Language, LanguageRequest, Words } from './i18n/index.ts';
 export type { EntityTypeInfo, EvidenceRef, Lookup } from './lookup.ts';
 export { contextFor, DEFAULT_LIMITS } from './context.ts';
+export { decisionFacts, newestFirst, REPLACED_RULE, replacedIn } from './decisions.ts';
+export type { DecisionFacts } from './decisions.ts';
 export type {
   AtlasContext,
   ContextRequest,

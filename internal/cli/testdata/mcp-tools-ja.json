@@ -3,7 +3,7 @@
     {
       "name": "search",
       "title": "インデックスを検索する",
-      "description": "プロジェクトのエンティティを、名前・ID・説明・設定のパス・それについての主張から探します。最初に使い、ほかの tool に渡す ID を得てください。引数：`query`（語）、`limit`（返す件数。既定は 10）、`types`（この型のエンティティだけ）。一致したものを良い順に、それぞれの status とともに返し、全部で何件一致したかも返します。ソースを読まず、モデルも使いません。",
+      "description": "プロジェクトのエンティティを、名前・ID・説明・設定のパス・それについての主張から探します。最初に使い、ほかの tool に渡す ID を得てください。引数：`query`（語）、`limit`（返す件数。既定は 10）、`types`（この型のエンティティだけ）、`tags`（front matter がこのタグをすべて与える記録だけ）。一致したものを良い順に、それぞれの status とともに返し、全部で何件一致したかも返します。ソースを読まず、モデルも使いません。",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -26,11 +26,50 @@
               "maxLength": 100,
               "pattern": "^(?:[a-z][a-z0-9-]*:)?[a-z][a-z0-9_]*$"
             }
+          },
+          "tags": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
           }
         },
         "required": [
           "query"
         ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "decisions",
+      "title": "決定を新しい順に",
+      "description": "プロジェクトの決定の記録を新しい順に返します。それぞれに日付、タグ、それが置き換えた決定、それを置き換えた決定、置き換えられたときは今の決定がつきます。引数：`tags`（このタグをすべて持つ記録だけ）、`since`（この日（YYYY-MM-DD）以降の日付の記録だけ）。ソースを読まず、モデルも使いません。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tags": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          },
+          "since": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
         "additionalProperties": false
       },
       "annotations": {

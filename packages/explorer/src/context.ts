@@ -8,6 +8,7 @@ import type {
   RelationshipRecord,
 } from './data.ts';
 import type { EvidenceRef, Lookup } from './lookup.ts';
+import { REPLACED_RULE, replacedIn } from './decisions.ts';
 
 export interface WalkLimits {
   /** How many edges away from a seed the walk may go. */
@@ -80,6 +81,8 @@ export interface AtlasContext {
     readonly evidence: number;
     readonly estimatedTokens: number;
   };
+  /** The decisions of the context another supersedes (ADR 0187); only when there is one. */
+  readonly replaced?: readonly ReplacedDecision[];
   readonly answeringRules: readonly string[];
   /** Only when evidence text was asked for. */
   readonly evidenceText?: EvidenceText;
@@ -329,6 +332,43 @@ export function contextFor(lookup: Lookup, request: ContextRequest): AtlasContex
       evidence: evidence.length,
       estimatedTokens,
     },
-    answeringRules: lookup.data.answeringRules,
+    ...replacedOf(lookup, [...entities.keys()]),
+  };
+}
+
+/** A decision of a context that another supersedes, as `atlas context --json` writes it. */
+export interface ReplacedDecision {
+  readonly id: string;
+  readonly name: string;
+  readonly status: string;
+  readonly date: string | null;
+  readonly tags: readonly string[];
+  readonly supersedes: readonly string[];
+  readonly supersededBy: readonly string[];
+  readonly current: string | null;
+}
+
+/** The replaced decisions of a context and its rules, the first only when there is one. */
+function replacedOf(
+  lookup: Lookup,
+  ids: readonly string[],
+): { replaced?: readonly ReplacedDecision[]; answeringRules: readonly string[] } {
+  const replaced = replacedIn(lookup, ids);
+  if (replaced.length === 0) return { answeringRules: lookup.data.answeringRules };
+  return {
+    replaced: replaced.map((facts) => {
+      const entity = lookup.entity(facts.id);
+      return {
+        id: facts.id,
+        name: entity?.name ?? facts.id,
+        status: entity?.status ?? '',
+        date: facts.date === '' ? null : facts.date,
+        tags: facts.tags,
+        supersedes: facts.supersedes,
+        supersededBy: facts.supersededBy,
+        current: facts.current === '' ? null : facts.current,
+      };
+    }),
+    answeringRules: [...lookup.data.answeringRules, REPLACED_RULE],
   };
 }

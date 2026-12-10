@@ -12,14 +12,15 @@ answer.
 Use the `context-atlas` MCP tools when they are available. Otherwise run the commands; they
 print the same documents.
 
-| To                                                    | Tool            | Command                             |
-| ----------------------------------------------------- | --------------- | ----------------------------------- |
-| find entities, and the IDs everything else takes      | `search`        | `atlas search "<words>" --json`     |
-| see one entity, its claims, its edges and its sources | `inspect`       | `atlas inspect <entity-id> --json`  |
-| get context for a question                            | `context`       | `atlas context "<question>" --json` |
-| see what depends on an entity                         | `impact`        | `atlas impact <entity-id> --json`   |
-| get the records a quiz question may rest on           | `quiz_material` | no command                          |
-| see what the system does, feature by feature          | `features`      | `atlas features --json`             |
+| To                                                              | Tool            | Command                             |
+| --------------------------------------------------------------- | --------------- | ----------------------------------- |
+| find entities, and the IDs everything else takes                | `search`        | `atlas search "<words>" --json`     |
+| see one entity, its claims, its edges and its sources           | `inspect`       | `atlas inspect <entity-id> --json`  |
+| get context for a question                                      | `context`       | `atlas context "<question>" --json` |
+| see what depends on an entity                                   | `impact`        | `atlas impact <entity-id> --json`   |
+| get the records a quiz question may rest on                     | `quiz_material` | no command                          |
+| see what the system does, feature by feature                    | `features`      | `atlas features --json`             |
+| list the decisions newest first, by tag, and what replaced them | `decisions`     | `atlas decisions --json`            |
 
 ## Order of work
 

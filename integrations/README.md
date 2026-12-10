@@ -26,6 +26,7 @@ you work on.
 | `impact`        | `atlas impact`     | What depends on an entity, and what makes that list incomplete               |
 | `quiz_material` | none               | The confirmed, checkable records a question about the project may rest on    |
 | `features`      | `atlas features`   | The features the documents name: entry points, parts, documents, components  |
+| `decisions`     | `atlas decisions`  | The decision records newest first, their tags, and what replaced each        |
 
 The data of a tool is the document its command prints with `--json`. `go test ./internal/cli`
 compares them on the three fixtures.

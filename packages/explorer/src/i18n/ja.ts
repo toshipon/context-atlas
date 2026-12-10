@@ -38,6 +38,14 @@ const DECISION_STATES: Readonly<Record<string, string>> = {
 };
 
 export const ja: Words = {
+  decisionLog: {
+    byTag: 'タグ：',
+    all: 'すべて',
+    undated: '日付の記録なし',
+    tags: (tags: string): string => `タグ：${tags}`,
+    replacedBy: '置き換え済み：置き換えた決定は ',
+    ruleNow: '置き換え済み：今の決定は ',
+  },
   languageName: '日本語',
 
   status: TERMS.statuses,

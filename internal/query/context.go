@@ -24,6 +24,10 @@ var AnsweringRules = []string{
 	"Before recommending a change, read the original through the locator of the evidence.",
 }
 
+// ReplacedRule travels with a context that holds a decision another supersedes, after the rules
+// above (ADR 0187).
+const ReplacedRule = "A decision listed in replaced is superseded and is no longer the rule: do not present it as the rule, and name the decision that replaced it (current, or supersededBy)."
+
 // ContextRequestSchema is what a context may be asked for.
 var ContextRequestSchema = schema.Object(
 	schema.Field{Key: "question", Schema: schema.String().Trim().Min(1).Max(500)},
@@ -82,6 +86,8 @@ type GroundedContext struct {
 	// Of a question about the structure: every directory a claim says what it is for, whatever
 	// the budget cut (ADR 0115).
 	Parts []Part
+	// The decisions of the context that another supersedes, with what replaced them (ADR 0187).
+	Replaced []DecisionEntry
 }
 
 // GroundContext returns context for a question: seeds found by search (or given), a bounded
@@ -167,7 +173,17 @@ func GroundContext(index *core.Index, graph *core.Graph, request ContextRequest)
 	if failure != nil {
 		return nil, failure
 	}
+	ids := make([]string, len(bundle.Entities))
+	for i, entity := range bundle.Entities {
+		ids[i] = entity.ID
+	}
+	replaced := Replaced(graph, ids)
+	rules := AnsweringRules
+	if len(replaced) > 0 {
+		rules = append(append([]string{}, AnsweringRules...), ReplacedRule)
+	}
 	return &GroundedContext{
+		Replaced:       replaced,
 		Question:       question,
 		Seeds:          seeds,
 		Limits:         bundle.Limits,
@@ -179,7 +195,7 @@ func GroundContext(index *core.Index, graph *core.Graph, request ContextRequest)
 		Gaps:           bundle.Gaps,
 		Truncation:     bundle.Truncation,
 		Usage:          bundle.Usage,
-		AnsweringRules: AnsweringRules,
+		AnsweringRules: rules,
 		Parts:          parts,
 	}, nil
 }
@@ -393,7 +409,7 @@ func (c *GroundedContext) JSON() any {
 		}
 		out = append(out, jsonx.Member{Key: "parts", Value: parts})
 	}
-	return append(out, jsonx.Object{
+	out = append(out, jsonx.Object{
 		{Key: "limits", Value: c.Limits},
 		{Key: "direction", Value: c.Direction},
 		{Key: "entities", Value: entities},
@@ -403,6 +419,20 @@ func (c *GroundedContext) JSON() any {
 		{Key: "gaps", Value: gaps},
 		{Key: "truncation", Value: truncation},
 		{Key: "usage", Value: c.Usage},
-		{Key: "answeringRules", Value: c.AnsweringRules},
 	}...)
+	return append(out, c.replacedJSON()...)
+}
+
+// replacedJSON is the replaced decisions of a context and the rules, the first only when there
+// is one: a context without one is written as before.
+func (c *GroundedContext) replacedJSON() jsonx.Object {
+	out := jsonx.Object{}
+	if len(c.Replaced) > 0 {
+		replaced := make([]any, len(c.Replaced))
+		for i, entry := range c.Replaced {
+			replaced[i] = entry.JSON()
+		}
+		out = append(out, jsonx.Member{Key: "replaced", Value: replaced})
+	}
+	return append(out, jsonx.Member{Key: "answeringRules", Value: c.AnsweringRules})
 }

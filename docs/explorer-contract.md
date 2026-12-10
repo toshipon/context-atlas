@@ -622,6 +622,16 @@ its document is of (`features:specified_in`, `features:designed_in`, `part_of` o
 and by words of its name, and works out a flow from `features:uses` when the documents give too
 few.
 
+### Decision records: their date, their tags and what replaced them
+
+What the front matter of a decision record gives (ADR 0186) is in the index as records: the
+claims `claim:<id>/date` (`Recorded date: YYYY-MM-DD.`) and `claim:<id>/tags` (`Tags: a, b.`),
+and an edge `supersedes` from the record that replaced to the one replaced. The page of the
+decision log (`#/decisions`, `#/decisions/tag/<tag>`) lists the decisions newest first, those
+without a date last, filters them by a tag, and says of a replaced decision which one is the rule
+now, with a link (`packages/explorer/src/decisions.ts`, the same rules as
+`internal/query/decisions.go`; ADR 0187).
+
 ### `icons`: the icons of a local pack
 
 Written by `internal/svgicon` from SVG files a person downloaded and listed in the pack's
@@ -760,6 +770,10 @@ the evidence that was left out is listed in `omittedEvidenceIds`. The token esti
 is its serialized JSON length divided by four, rounded up. An evidence record is costed as the
 index stores it, so the length of the missing `contentHash` field (88 characters) is added back.
 Limits outside their range are brought into it; seeds the index does not hold are dropped.
+When an entity of the context is a decision another supersedes, `replaced` lists each such
+decision (`id`, `name`, `status`, `date`, `tags`, `supersedes`, `supersededBy`, `current`) before
+`answeringRules`, and the rules end with `query.ReplacedRule`; a context without one has neither
+(ADR 0187).
 
 Held by `tests/integration/explorer-conformance.test.ts`: equal to what the Go read path
 answers (`query.GroundContext`, asked through `internal/tools/readpath`) for every entity of the

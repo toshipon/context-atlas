@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { JAPANESE_PATTERNS, JAPANESE_SENTENCES } from '@context-atlas/explorer';
+import { JAPANESE_PATTERNS, JAPANESE_SENTENCES, REPLACED_RULE } from '@context-atlas/explorer';
 
 /**
  * The sentences the command line writes in its own voice are said in Japanese on both sides:
@@ -40,8 +40,17 @@ describe('the sentences of the command line in Japanese', () => {
     const rules = literals(block);
     expect(rules.length).toBe(7);
     for (const rule of rules) expect(JAPANESE_SENTENCES[rule], rule).toBeDefined();
+    // The rule of a context that holds a replaced decision (ADR 0187), the same on both sides.
+    const replaced = literals(
+      go.slice(
+        go.indexOf('const ReplacedRule = '),
+        go.indexOf('\n', go.indexOf('const ReplacedRule = ')),
+      ),
+    );
+    expect(replaced).toEqual([REPLACED_RULE]);
+    expect(JAPANESE_SENTENCES[REPLACED_RULE], REPLACED_RULE).toBeDefined();
     // Nothing else is in the table: a sentence no side writes any more is taken out.
-    expect(Object.keys(JAPANESE_SENTENCES).length).toBe(75 + rules.length);
+    expect(Object.keys(JAPANESE_SENTENCES).length).toBe(75 + rules.length + 1);
   });
 
   it('of a record are said by the Go code that writes them (ADR 0037)', async () => {

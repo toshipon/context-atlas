@@ -102,7 +102,7 @@ var agentTools = []agentTool{
 		document: "the document `atlas search --json` prints for this request.",
 		title:    "Search the index",
 		description: "Find entities of the project by name, ID, description, configuration path or the claims about them. " +
-			"Use it first, to get the IDs the other tools take. Arguments: `query` (words), `limit` (hits to return, 10 by default), `types` (only entities of these types). " +
+			"Use it first, to get the IDs the other tools take. Arguments: `query` (words), `limit` (hits to return, 10 by default), `types` (only entities of these types), `tags` (only records whose front matter gives every one of these tags). " +
 			"Returns the hits, best first, each with its status, and how many entities matched in all. It reads no source and uses no model.",
 		arguments: query.SearchRequestSchema,
 		run: func(p *project, opened *openedIndex, arguments jsonx.Object) (jsonx.Object, []string, *core.Failure) {
@@ -110,6 +110,7 @@ var agentTools = []agentTool{
 				Query: textOf(arguments, "query"),
 				Limit: numberOf(arguments, "limit"),
 				Types: textsOf(arguments, "types"),
+				Tags:  textsOf(arguments, "tags"),
 				Words: wordsForAgents(p, opened),
 				// An agent chooses from these (ADR 0152).
 				ForReader: true,
@@ -120,6 +121,24 @@ var agentTools = []agentTool{
 			return result.JSON().(jsonx.Object), []string{
 				"`hits` are entities, best match first; `matched` says where the words were found, and `total` how many entities matched before the limit. A score compares hits of one search only.",
 				"No hit means that nothing in the index matches these words. It does not mean that the project holds nothing of the kind.",
+			}, nil
+		},
+	},
+	{
+		name:     "decisions",
+		document: "the document `atlas decisions --json` prints for this request.",
+		title:    "The decisions, newest first",
+		description: "The decision records of the project, newest first, each with its date, its tags, the decisions it supersedes and those that supersede it, and the decision that is the rule now when it was replaced. " +
+			"Arguments: `tags` (only records that carry every one of these tags), `since` (only records dated on or after this day, YYYY-MM-DD). It reads no source and uses no model.",
+		arguments: query.DecisionsRequestSchema,
+		run: func(_ *project, opened *openedIndex, arguments jsonx.Object) (jsonx.Object, []string, *core.Failure) {
+			data, _, failure := decisionsOf(opened.graph, query.DecisionsRequest{Tags: textsOf(arguments, "tags"), Since: textOf(arguments, "since")})
+			if failure != nil {
+				return nil, nil, failure
+			}
+			return data, []string{
+				"`decisions` are the decision records, newest first; a record without a date comes last, with `date` null. `status` is how it stands; `tags`, `supersedes` and `supersededBy` come from the front matter of the record.",
+				"A record with `supersededBy` is replaced and is not the rule now: `current` names the decision that is, or is null when the replacements fork or turn in a circle. Never present a replaced decision as the rule.",
 			}, nil
 		},
 	},

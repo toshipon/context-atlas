@@ -28,7 +28,7 @@ that is when the entry has no `cwd`, so in `~/.codex/config.toml` name the proje
 project, under a name of its own (`context-atlas-<directory>`, or `--name`), so that the entries
 of several projects can stand in `~/.codex/config.toml` side by side.
 
-The tools are `search`, `inspect`, `context`, `impact`, `quiz_material` and `features`. All six
+The tools are `search`, `decisions`, `inspect`, `context`, `impact`, `quiz_material` and `features`. All seven
 declare that they only read.
 
 For several projects, one server can serve every project registered with `atlas projects add`

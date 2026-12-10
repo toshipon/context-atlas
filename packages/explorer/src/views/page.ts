@@ -151,7 +151,7 @@ function main(lookup: Lookup, route: Route, learner: Learner): Child {
   if (route.page === 'learn') return learnView(lookup, learner);
   if (route.page === 'question') return questionView(lookup, learner, route.id);
   if (route.page === 'structure') return structureView(lookup);
-  if (route.page === 'decisions') return decisionsView(lookup, route.from);
+  if (route.page === 'decisions') return decisionsView(lookup, route.from, route.tag);
   if (route.page === 'gaps') return gapsPageView(lookup, route.kind, route.from);
   if (route.page === 'audit') return auditView(lookup, route.section);
   if (route.page === 'compare') return compareView(lookup, route.id);

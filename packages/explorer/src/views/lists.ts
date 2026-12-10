@@ -1,5 +1,6 @@
 import type { EntityRecord, GapKind } from '../data.ts';
 import type { Lookup } from '../lookup.ts';
+import { decisionFacts, newestFirst, type DecisionFacts } from '../decisions.ts';
 import { containmentRoots, linksOf, partsOf } from '../model.ts';
 import { placesOf, type Place } from '../places.ts';
 import { hrefOf } from '../routes.ts';
@@ -163,13 +164,54 @@ function rootsIn(lookup: Lookup, placeId: string): Child {
   );
 }
 
-export function decisionsView(lookup: Lookup, from: number): VElement {
-  const decisions = lookup.entitiesOfCoreType('decision');
+/** The day, the tags and what replaced a decision, on a line of its own (ADR 0187). */
+function timelineLine(lookup: Lookup, facts: DecisionFacts): Child {
+  const { words } = lookup;
+  const link = (id: string): VElement =>
+    h('a', { href: hrefOf({ page: 'entity', id }) }, lookup.entity(id)?.name ?? id);
+  const parts: Child[] = [
+    h('span', { class: 'date' }, facts.date === '' ? words.decisionLog.undated : facts.date),
+  ];
+  if (facts.tags.length > 0) parts.push(' · ', words.decisionLog.tags(facts.tags.join(', ')));
+  const line = h('p', { class: 'meaning timeline' }, ...parts);
+  if (facts.supersededBy.length === 0) return line;
+  const now = facts.current === '' ? facts.supersededBy : [facts.current];
+  return [
+    line,
+    h(
+      'p',
+      { class: 'notice replaced' },
+      facts.current === '' ? words.decisionLog.replacedBy : words.decisionLog.ruleNow,
+      ...now.flatMap((id, at) => (at === 0 ? [link(id)] : [', ', link(id)])),
+    ),
+  ];
+}
+
+export function decisionsView(lookup: Lookup, from: number, tag?: string): VElement {
+  const every = newestFirst(
+    lookup.entitiesOfCoreType('decision').map((decision) => decisionFacts(lookup, decision.id)),
+  );
+  const facts = tag === undefined ? every : every.filter((one) => one.tags.includes(tag));
+  const decisions = facts.flatMap((one) => lookup.entity(one.id) ?? []);
+  const factsOf = new Map(facts.map((one) => [one.id, one]));
+  const tags = [...new Set(every.flatMap((one) => one.tags))].sort();
   const { words } = lookup;
   return headView(
     'decisions',
     words.overview.decisions,
     h('p', { class: 'meaning' }, words.overview.decisionsMeaning),
+    tags.length > 0 &&
+      h(
+        'p',
+        { class: 'tags' },
+        words.decisionLog.byTag,
+        ' ',
+        h('a', { href: hrefOf({ page: 'decisions', from: 0 }) }, words.decisionLog.all),
+        ...tags.flatMap((one) => [
+          ' · ',
+          h('a', { href: hrefOf({ page: 'decisions', from: 0, tag: one }) }, one),
+        ]),
+      ),
     decisions.length === 0 && h('p', { class: 'notice' }, words.overview.noDecision),
     pagedList(
       words,
@@ -179,6 +221,7 @@ export function decisionsView(lookup: Lookup, from: number): VElement {
           'article',
           { class: 'decision', 'data-decision': decision.id },
           entityLine(lookup, decision),
+          timelineLine(lookup, factsOf.get(decision.id) ?? decisionFacts(lookup, decision.id)),
           boundedList(
             words,
             linksOf(lookup, decision.id),
@@ -193,7 +236,12 @@ export function decisionsView(lookup: Lookup, from: number): VElement {
           ),
         ),
       from,
-      (at) => hrefOf({ page: 'decisions', from: at }),
+      (at) =>
+        hrefOf(
+          tag === undefined
+            ? { page: 'decisions', from: at }
+            : { page: 'decisions', from: at, tag },
+        ),
       DECISIONS_PER_PAGE,
     ),
   );

@@ -641,8 +641,8 @@ func (checked verification) JSON() jsonx.Object {
 var searchCommand = command{
 	name:    "search",
 	summary: "Find entities by name, description, configuration path or claim",
-	usage:   "atlas search <query> [--limit <n>] [--type <type>]...",
-	options: map[string]option{"limit": {takesValue: true}, "type": {takesValue: true, multiple: true}},
+	usage:   "atlas search <query> [--limit <n>] [--type <type>]... [--tag <tag>]...",
+	options: map[string]option{"limit": {takesValue: true}, "type": {takesValue: true, multiple: true}, "tag": {takesValue: true, multiple: true}},
 	run: func(in input) (*output, *core.Failure) {
 		limit, valid := integerOption(in.arguments, "limit")
 		if len(in.positionals) == 0 {
@@ -659,6 +659,7 @@ var searchCommand = command{
 			Query: strings.Join(in.positionals, " "),
 			Limit: limit,
 			Types: in.arguments.lists["type"],
+			Tags:  in.arguments.lists["tag"],
 			Words: opened.words,
 			// A reader chooses from these (ADR 0152).
 			ForReader: true,

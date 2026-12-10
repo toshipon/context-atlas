@@ -49,6 +49,16 @@ func summarizeContext(p *project, graph *core.Graph, words recordWords, found *q
 	for _, entity := range entities {
 		lines = append(lines, "  "+entity.ID+"  "+entity.Name+"  ["+entity.Status+"]")
 	}
+	if len(found.Replaced) > 0 {
+		lines = append(lines, "Replaced, not the rule now ("+number(len(found.Replaced))+"):")
+		for _, entry := range found.Replaced {
+			line := "  " + entry.Entity.ID + " is replaced by " + strings.Join(entry.SupersededBy, ", ")
+			if entry.Current != "" {
+				line += "; the rule now is " + entry.Current
+			}
+			lines = append(lines, line)
+		}
+	}
 	lines = append(lines, "Relationships ("+number(len(found.Relationships))+"):")
 	for _, edge := range found.Relationships {
 		lines = append(lines, "  "+edge.From+" -"+edge.Type+"-> "+edge.To+"  ["+edge.Status+"]")
@@ -1132,6 +1142,8 @@ type bearing struct {
 	tickets   []string
 	proposals []string
 	conflicts []string
+	// The decisions another supersedes, with what replaced them (ADR 0187).
+	replaced []query.DecisionEntry
 	// The way to what bears on the change only through what depends on it: the dependents between
 	// the target and it, nearest first (the ninth interviews).
 	through map[string][]string
@@ -1245,6 +1257,15 @@ func bearingOf(impact *query.Impact, index *core.Index, graph *core.Graph, full 
 		switch graph.CoreTypeOf(entity.Type) {
 		case "decision":
 			shown := bears(id) || reached[id]
+			// A decision another supersedes is not the rule now: it bears on the change as
+			// replaced, with what replaced it (ADR 0187).
+			if entry := query.DecisionOf(graph, entity); len(entry.SupersededBy) > 0 {
+				if shown && (full || len(out.replaced) < maxDecisionsShown) {
+					out.replaced = append(out.replaced, entry)
+					mark(id)
+				}
+				continue
+			}
 			switch entity.Status {
 			case core.ConfirmedDecision:
 				out.decisions++
@@ -1323,6 +1344,13 @@ func (b bearing) JSON() jsonx.Object {
 		{Key: "proposals", Value: append([]string{}, b.proposals...)},
 		{Key: "conflicts", Value: append([]string{}, b.conflicts...)},
 	}
+	if len(b.replaced) > 0 {
+		replaced := make([]any, len(b.replaced))
+		for i, entry := range b.replaced {
+			replaced[i] = entry.JSON()
+		}
+		out = append(out, jsonx.Member{Key: "replaced", Value: replaced})
+	}
 	if through := b.throughJSON(); len(through) > 0 {
 		out = append(out, jsonx.Member{Key: "through", Value: through})
 	}
@@ -1333,7 +1361,11 @@ func (b bearing) JSON() jsonx.Object {
 // by the record, in the order the lists name them.
 func (b bearing) throughJSON() jsonx.Object {
 	out := jsonx.Object{}
-	for _, list := range [][]string{b.decided, b.proposedDecisions, b.tickets, b.proposals, b.conflicts} {
+	var replaced []string
+	for _, entry := range b.replaced {
+		replaced = append(replaced, entry.Entity.ID)
+	}
+	for _, list := range [][]string{b.decided, b.proposedDecisions, replaced, b.tickets, b.proposals, b.conflicts} {
 		for _, id := range list {
 			if path, found := b.through[id]; found {
 				out = append(out, jsonx.Member{Key: id, Value: append([]string{}, path...)})
@@ -1370,6 +1402,13 @@ func bearingOnTheChange(impact *query.Impact, index *core.Index, graph *core.Gra
 	}
 	for _, id := range found.proposedDecisions {
 		lines = append(lines, decision("Proposed in", id))
+	}
+	for _, entry := range found.replaced {
+		line := "  " + found.throughLead(graph, entry.Entity.ID) + "Replaced “" + impactLabel(graph, entry.Entity.ID) + "”"
+		if entry.Current != "" {
+			line += ": the rule now is “" + impactLabel(graph, entry.Current) + "”"
+		}
+		lines = append(lines, line+linesOf(graph, entry.Entity.EvidenceIDs))
 	}
 	for _, id := range found.tickets {
 		entity := graph.Entity(id)

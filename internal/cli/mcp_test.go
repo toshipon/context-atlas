@@ -182,7 +182,7 @@ func without(object jsonx.Object, key string) jsonx.Object {
 
 var fixtureNames = []string{"synthetic-aws-project", "synthetic-code-project", "synthetic-research-project"}
 
-var toolNames = []string{"search", "inspect", "context", "impact", "quiz_material", "features"}
+var toolNames = []string{"search", "decisions", "inspect", "context", "impact", "quiz_material", "features"}
 
 // ---------------------------------------------------------------------------------------------
 // The contract of the server
@@ -496,7 +496,7 @@ func minimal(tool, words, entityID string) jsonx.Object {
 		return jsonx.Object{{Key: "question", Value: words}}
 	case "quiz_material":
 		return jsonx.Object{{Key: "entityIds", Value: []any{entityID}}}
-	case "features":
+	case "features", "decisions":
 		return jsonx.Object{}
 	}
 	return jsonx.Object{{Key: "entityId", Value: entityID}}

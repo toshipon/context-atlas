@@ -256,6 +256,13 @@ var japaneseLines = []lineRule{
 
 	// search, inspect, context and impact.
 	rule(`(\d+) of (\d+) matching entities`, "一致した ${2} 件のうち ${1} 件"),
+	rule(`(\d+) decision records, (\d+) replaced`, "決定の記録 ${1} 件、うち置き換え済み ${2} 件"),
+	rule(`No decision record matches\.`, "一致する決定の記録はありません。"),
+	rule(`Replaced, not the rule now \((\d+)\):`, "置き換え済みで、今の決定ではないもの（${1}）："),
+	rule(`  (\S+) is replaced by (\S+(?:, \S+)*); the rule now is (\S+)`, "  ${1} は ${2} に置き換え済み。今の決定は ${3}"),
+	rule(`  (\S+) is replaced by (\S+(?:, \S+)*)`, "  ${1} は ${2} に置き換え済み"),
+	rule(`(\s+)Replaced “(.*?)”: the rule now is “(.*?)”(.*)`, "${1}置き換え済み「${2}」：今の決定は「${3}」${4}"),
+	rule(`(\s+)Replaced “(.*?)”(.*)`, "${1}置き換え済み「${2}」${3}"),
 	rule(`Found through the vocabulary: (.*)`, "語彙の対応で見つけた語：${1}"),
 	rule(`No entity matches\.`, "一致するエンティティはありません。"),
 	rule(`Evidence:`, "根拠："),
@@ -694,6 +701,7 @@ var japaneseSummaries = map[string]string{
 	"Summarize the index; --changes says what changed in the sources since, --verify checks every evidence hash":                  "インデックスの概要。--changes はその後のソースの変更を、--verify はすべての根拠のハッシュを確かめる",
 	"Find entities by name, description, configuration path or claim":                                                             "名前・説明・設定のパス・主張からエンティティを探す",
 	"Show one entity: its provenance, its claims and what it is connected to":                                                     "1 つのエンティティを、出所・主張・つながりとともに示す",
+	"List the decision records newest first, with their tags and what replaced them":                                              "決定の記録を新しい順に、タグと置き換えた決定つきで一覧する",
 	"Bounded, evidence-backed context for a question, with its gaps and answering rules":                                          "質問のための、範囲を限った根拠つきの文脈（ギャップと回答の規則つき）",
 	"What depends on an entity, transitively, and what makes that answer incomplete":                                              "エンティティに（間接的にも）依存するものと、その答えが不完全になる理由",
 	"Write the explorer for this project: Overview, Deep Dive, search and prompts":                                                "このプロジェクトの explorer を書き出す（概要・深掘り・検索・プロンプト）",
@@ -781,6 +789,25 @@ var labelLines = []struct {
 	shape *regexp.Regexp
 	say   func(found []string) string
 }{
+	// A decision of the timeline (ADR 0187): its day, ID, status and name as they are, then its
+	// tags and what replaced it.
+	{regexp.MustCompile(`^(\d{4}-\d{2}-\d{2}|\(no date\))  (\S+)  \[(\S+)\]  (.*?)(  tags: .*?)?(  replaced by (\S+(?:, \S+)*)(; the rule now is (\S+))?)?$`), func(f []string) string {
+		day := f[1]
+		if day == "(no date)" {
+			day = "（日付なし）"
+		}
+		said := day + "  " + f[2] + "  [" + terms.Status(f[3]) + "]  " + f[4]
+		if f[5] != "" {
+			said += "  タグ：" + strings.TrimPrefix(f[5], "  tags: ")
+		}
+		if f[6] != "" {
+			said += "  " + strings.ReplaceAll(f[7], ", ", "・") + " に置き換え済み"
+			if f[9] != "" {
+				said += "。今の決定は " + f[9]
+			}
+		}
+		return said
+	}},
 	// The environments that use the source of a module called with git:: (the eighth interviews).
 	{regexp.MustCompile(`^Environments that use the same source: (.*)$`), func(f []string) string {
 		parts := strings.Split(f[1], "; ")

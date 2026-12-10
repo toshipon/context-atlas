@@ -221,6 +221,7 @@ func (a *asker) askTelling(question string, history []agent.Turn, written func(s
 	var wanted []agent.Wanted
 	valueCount := 0
 	facts := []any{}
+	anyReplaced := false
 	var impactFact any
 	// What the question names comes first, then what its words find (ADR 0098).
 	subjects := a.subjectsOf(question)
@@ -323,7 +324,16 @@ func (a *asker) askTelling(question string, history []agent.Turn, written func(s
 			for _, entity := range entities {
 				label := a.nameOf(entity)
 				if len(facts) < askFacts && label != "" {
-					facts = append(facts, jsonx.Object{{Key: "id", Value: entity.ID}, {Key: "type", Value: entity.Type}, {Key: "name", Value: entity.Name}, {Key: "status", Value: entity.Status}})
+					fact := jsonx.Object{{Key: "id", Value: entity.ID}, {Key: "type", Value: entity.Type}, {Key: "name", Value: entity.Name}, {Key: "status", Value: entity.Status}}
+					// A decision another supersedes says so, and what is the rule now (ADR 0187).
+					if replaced := query.Replaced(graph, []string{entity.ID}); len(replaced) > 0 {
+						fact = append(fact, jsonx.Member{Key: "replacedBy", Value: replaced[0].SupersededBy})
+						if replaced[0].Current != "" {
+							fact = append(fact, jsonx.Member{Key: "current", Value: replaced[0].Current})
+						}
+						anyReplaced = true
+					}
+					facts = append(facts, fact)
 				}
 				// What a decision decided, by the lines it cites, before the whole text the record
 				// is drawn from (ADR 0161): the lines of the decision, not the first lines of its
@@ -443,7 +453,7 @@ func (a *asker) askTelling(question string, history []agent.Turn, written func(s
 	if impactFact != nil {
 		given = append(given, jsonx.Member{Key: "impact", Value: impactFact})
 	}
-	reply, outcome := agent.Answer(context.Background(), a.provider, agent.Asked{Text: question, History: history, Facts: given, Subjects: subjectTexts(subjects)}, out.excerpts, options)
+	reply, outcome := agent.Answer(context.Background(), a.provider, agent.Asked{Text: question, History: history, Facts: given, Subjects: subjectTexts(subjects), Replaced: anyReplaced}, out.excerpts, options)
 	if reply == nil {
 		// The provider failed, or what it answered could not be read: nothing is shown.
 		reply = &agent.Reply{Question: question, Language: a.language, Provider: a.provider.ProviderID(), Sentences: []agent.Sentence{}, Dropped: map[string]int{}}

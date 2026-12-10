@@ -52,7 +52,14 @@ type Asked struct {
 	// The names of records the question holds whole (ADR 0098): an answer is shown only when
 	// what it cites names every one of them.
 	Subjects []string
+	// Whether a record of the facts is a decision another supersedes (`replacedBy`): the model
+	// is then told that it is not the rule now (ADR 0187).
+	Replaced bool
 }
+
+// ReplacedRule is the rule a prompt holds when a record of its facts is a decision another
+// supersedes (ADR 0187).
+const ReplacedRule = "A record of `facts` with `replacedBy` is a decision that another supersedes: it is not the rule now. Do not answer with what it decided as the rule; say that it was replaced, and by which record (`current`)."
 
 // Reply is what became of a question after the check.
 type Reply struct {
@@ -109,7 +116,11 @@ func answerPrompt(asked Asked, excerpts []Excerpt, language string, dropped [][2
 		"",
 		"Rules:",
 	}
-	parts = append(parts, numbered(append(append([]string{}, answerRules...), explanationRules[1:]...))...)
+	rules := append(append([]string{}, answerRules...), explanationRules[1:]...)
+	if asked.Replaced {
+		rules = append(rules, ReplacedRule)
+	}
+	parts = append(parts, numbered(rules)...)
 	history := asked.History[max(0, len(asked.History)-MaxAnswerTurns):]
 	conversation := make([]any, len(history))
 	for i, turn := range history {

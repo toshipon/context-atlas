@@ -53,6 +53,15 @@ const EN_RELATIONS: Readonly<Record<string, string>> = {
  * sentence its own way.
  */
 export const en = {
+  /** The decision log: newest first, by tag, what replaced what (ADR 0187). */
+  decisionLog: {
+    byTag: 'By tag:',
+    all: 'All',
+    undated: 'No date recorded',
+    tags: (tags: string): string => `Tags: ${tags}`,
+    replacedBy: 'Replaced by ',
+    ruleNow: 'Replaced: the rule now is ',
+  },
   /** The name of the language, written in it. */
   languageName: 'English',
 

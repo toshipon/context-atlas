@@ -19,7 +19,7 @@
     {
       "name": "search",
       "title": "Search the index",
-      "description": "Reads one project: `project` is its ID, as `list_projects` names it. Find entities of the project by name, ID, description, configuration path or the claims about them. Use it first, to get the IDs the other tools take. Arguments: `query` (words), `limit` (hits to return, 10 by default), `types` (only entities of these types). Returns the hits, best first, each with its status, and how many entities matched in all. It reads no source and uses no model.",
+      "description": "Reads one project: `project` is its ID, as `list_projects` names it. Find entities of the project by name, ID, description, configuration path or the claims about them. Use it first, to get the IDs the other tools take. Arguments: `query` (words), `limit` (hits to return, 10 by default), `types` (only entities of these types), `tags` (only records whose front matter gives every one of these tags). Returns the hits, best first, each with its status, and how many entities matched in all. It reads no source and uses no model.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -48,11 +48,59 @@
               "maxLength": 100,
               "pattern": "^(?:[a-z][a-z0-9-]*:)?[a-z][a-z0-9_]*$"
             }
+          },
+          "tags": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
           }
         },
         "required": [
           "project",
           "query"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "decisions",
+      "title": "The decisions, newest first",
+      "description": "Reads one project: `project` is its ID, as `list_projects` names it. The decision records of the project, newest first, each with its date, its tags, the decisions it supersedes and those that supersede it, and the decision that is the rule now when it was replaced. Arguments: `tags` (only records that carry every one of these tags), `since` (only records dated on or after this day, YYYY-MM-DD). It reads no source and uses no model.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9_-]*$"
+          },
+          "tags": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          },
+          "since": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "project"
         ],
         "additionalProperties": false
       },

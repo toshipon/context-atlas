@@ -14,8 +14,8 @@ export type Route =
   | { readonly page: 'question'; readonly id: string }
   /** Everything that contains something, by place, a page at a time. */
   | { readonly page: 'structure' }
-  /** Every decision, a page at a time. */
-  | { readonly page: 'decisions'; readonly from: number }
+  /** Every decision, newest first, a page at a time; or those of one tag (ADR 0187). */
+  | { readonly page: 'decisions'; readonly from: number; readonly tag?: string }
   /** What is open, with what bears on each: all of it, or one section (ADR 0077). */
   | { readonly page: 'audit'; readonly section?: AuditSection }
   /** The gaps of one kind, a page at a time. */
@@ -58,6 +58,18 @@ export function parseRoute(hash: string): Route {
   }
   const decisions = /^#\/decisions(?:\/(\d{1,7}))?$/.exec(hash);
   if (decisions) return { page: 'decisions', from: Number(decisions[1] ?? 0) };
+  const tagged = /^#\/decisions\/tag\/([^/]+)(?:\/(\d{1,7}))?$/.exec(hash);
+  if (tagged) {
+    try {
+      return {
+        page: 'decisions',
+        from: Number(tagged[2] ?? 0),
+        tag: decodeURIComponent(tagged[1] ?? ''),
+      };
+    } catch {
+      return HOME;
+    }
+  }
   const gaps = /^#\/gaps\/([a-z_]+)(?:\/(\d{1,7}))?$/.exec(hash);
   if (gaps) {
     const kind = gaps[1] ?? '';
@@ -94,7 +106,10 @@ export function hrefOf(route: Route): string {
   if (route.page === 'learn') return '#/learn';
   if (route.page === 'question') return `#/learn/${encodeURIComponent(route.id)}`;
   if (route.page === 'structure') return '#/structure';
-  if (route.page === 'decisions') return `#/decisions/${String(route.from)}`;
+  if (route.page === 'decisions')
+    return route.tag === undefined
+      ? `#/decisions/${String(route.from)}`
+      : `#/decisions/tag/${encodeURIComponent(route.tag)}/${String(route.from)}`;
   if (route.page === 'audit')
     return route.section === undefined ? '#/gaps' : `#/audit/${route.section}`;
   if (route.page === 'gaps') return `#/gaps/${route.kind}/${String(route.from)}`;

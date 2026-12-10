@@ -20,6 +20,8 @@ var SearchRequestSchema = schema.Object(
 	schema.Field{Key: "limit", Schema: schema.Default(schema.Int().Min(1).Max(100), 10.0)},
 	// Only entities of these types.
 	schema.Field{Key: "types", Schema: schema.Optional(schema.Array(core.TypeNameSchema).Max(20))},
+	// Only entities whose front matter gives every one of these tags (ADR 0187).
+	schema.Field{Key: "tags", Schema: schema.Optional(schema.Array(schema.String().Trim().Min(1).Max(40)).Max(10))},
 )
 
 // SearchRequest asks for entities by what the index says about them.
@@ -29,6 +31,9 @@ type SearchRequest struct {
 	Limit *float64
 	// Nil means every type.
 	Types []string
+	// Only entities whose front matter gives every one of these tags (ADR 0187). Nil means
+	// every entity.
+	Tags []string
 	// The words of the texts behind the evidence (ADR 0102); nil when they are not known.
 	Words Words
 	// The hits are ranked for a reader to choose from: a part of a document, a test, a script
@@ -387,10 +392,17 @@ func SearchIndex(index *core.Index, request SearchRequest) (*SearchResult, *core
 			hashes[index.Evidence[i].ID] = index.Evidence[i].ContentHash
 		}
 	}
+	var tagged map[string]bool
+	if len(request.Tags) > 0 {
+		tagged = taggedWithEvery(index, request.Tags)
+	}
 	indexed := make([]indexedEntity, 0, len(index.Entities))
 	for i := range index.Entities {
 		entity := &index.Entities[i]
 		if types != nil && !types[entity.Type] {
+			continue
+		}
+		if tagged != nil && !tagged[entity.ID] {
 			continue
 		}
 		indexed = append(indexed, indexedEntity{
