@@ -340,3 +340,77 @@ func TestFilesOfOtherRulesAreWrittenAgain(t *testing.T) {
 		t.Error("the version of the rules is the one whose index holds hashes of secrets")
 	}
 }
+
+// A secret of letters alone is one wherever its document says it again, with no word near it and no
+// sign in it to tell it by: in prose, in backticks, in a list, and in a heading, whose words the
+// index would hold as they are. Nothing of it is in any file under .atlas.
+func TestASecretOfLettersAloneSaidAgainLeavesNothing(t *testing.T) {
+	letters, digits, joined := "correct"+"horse", "c0rrect"+"horse", "correct_"+"horse"
+	for name, again := range map[string]string{
+		"prose": "Then say %s to the guard, as ADR 1 says.", "backticks": "Use `%s` when asked.", "a list": "- %s",
+		"a heading": "## %s\n\nText under it.", "words in a heading": "## Say %s twice\n\nText.", "a table": "| word | use |\n| --- | --- |\n| %s | gate |",
+		"a line of code": "```sh\nopen --with %s\n```",
+	} {
+		for _, secret := range []string{letters, digits, joined} {
+			for _, given := range []string{"password: " + secret, "The password is " + secret + ".", "api_token = \"" + secret + "\"", "login password " + secret} {
+				// No rule takes words joined by `_` for a value after a word alone: they name code (ADR
+				// 0099, decision 8). Such a secret is not found, so it is not found again.
+				if secret == joined && strings.HasPrefix(given, "login") {
+					continue
+				}
+				for _, said := range []string{secret, strings.ToUpper(secret[:1]) + secret[1:]} {
+					t.Run(name+", "+given+", "+said, func(t *testing.T) {
+						text := "# Setup\n\n" + given + "\n\n" + strings.ReplaceAll(again, "%s", said) + "\n\nMore of it.\n"
+						p := newProject(t, hashesConfig, "docs/a.md", text, "docs/adr/0001-gate.md", "# ADR 0001: Gate\n\n- Status: accepted\n\n## Decision\n\nAsk.\n")
+						p.catalog = BuiltInDomains
+						p.settle()
+						p.index()
+						p.atlas("explore", "--evidence-text")
+						p.holdsNoHashOf([]string{secret, said}, map[string]string{"docs/a.md": text})
+						if !strings.Contains(p.read(".atlas/atlas-index.json"), "docs/a.md") {
+							t.Error("the index holds nothing of the document: the test sees nothing")
+						}
+						first := p.read(".atlas/atlas-index.json")
+						p.index()
+						expect(t, "the index after an update", p.read(".atlas/atlas-index.json") == first, true)
+						if _, output := p.json("doctor"); at(checkNamed(output, "index-secrets"), "status") != "ok" {
+							t.Errorf("index-secrets: %v", checkNamed(output, "index-secrets"))
+						}
+					})
+				}
+			}
+		}
+	}
+}
+
+// The same where a linker reads the document itself, as a file of values and the arguments of a module,
+// and where the heading that says the secret again holds the word for it too.
+func TestASecretOfLettersAloneSaidAgainElsewhereLeavesNothing(t *testing.T) {
+	secret := "correct" + "horse"
+	declared := "variable \"db_password\" {\n  type = string\n}\n\nvariable \"stable_name\" {\n  type = string\n}\n"
+	for name, texts := range map[string]map[string]string{
+		"a file of values": {"infra/variables.tf": declared, "infra/terraform.tfvars": "db_password = \"" + secret + "\"\nstable_name = \"" + secret + "\"\n"},
+		"a module":         {"modules/db/variables.tf": declared, "infra/main.tf": "module \"db\" {\n  source      = \"../modules/db\"\n  db_password = \"" + secret + "\"\n  stable_name = \"" + secret + "\"\n}\n"},
+		"a resource":       {"infra/main.tf": "resource \"aws_db_instance\" \"orders\" {\n  password   = \"" + secret + "\"\n  identifier = \"" + secret + "\"\n}\n"},
+		"a default":        {"infra/main.tf": "variable \"db_password\" {\n  default = \"" + secret + "\"\n}\n\nvariable \"stable_name\" {\n  default = \"" + secret + "\"\n}\n"},
+		"a heading":        {"docs/a.md": "# Setup\n\npassword: " + secret + "\n\n## Password " + secret + "\n\nText.\n\n## " + secret + " token\n\nText.\n"},
+		"code":             {"src/a.ts": "const password = '" + secret + "';\nexport const " + secret + " = 1;\n// Opens " + secret + ".\nexport const shown = '" + secret + "';\n"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			files := []string{"README.md", "# Tool\n\nA tool.\n"}
+			for path, text := range texts {
+				files = append(files, path, text)
+			}
+			p := newProject(t, hashesConfig, files...)
+			p.catalog = BuiltInDomains
+			p.settle()
+			p.index()
+			p.atlas("explore", "--evidence-text")
+			p.holdsNoHashOf([]string{secret}, texts)
+			first := p.read(".atlas/atlas-index.json")
+			p.index()
+			expect(t, "the index after an update", p.read(".atlas/atlas-index.json") == first, true)
+			p.holdsNoHashOf([]string{secret}, texts)
+		})
+	}
+}

@@ -2,6 +2,7 @@ package pipeline
 
 import (
 	"context"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -678,7 +679,12 @@ func Run(input Input) (*core.Index, *Report, *core.Failure, error) {
 	// ------------------------------------------------------------------------------------------
 	// Validate: nothing an extractor or a linker returns is used before it passes here
 	// ------------------------------------------------------------------------------------------
-	validate := func(raw core.ExtractionResult, origin Diagnostic, hashOf func(core.Locator) (string, bool), emit func(Diagnostic)) core.ExtractionResult {
+	validate := func(raw core.ExtractionResult, origin Diagnostic, hashOf func(core.Locator) (string, bool), behind func(evidenceIDs []string) givenSecrets, emit func(Diagnostic)) core.ExtractionResult {
+		raw = withoutGivenSecrets(raw, behind, func() {
+			diagnostic := origin
+			diagnostic.Code = "secret_unredactable"
+			emit(diagnostic)
+		})
 		var accepted core.ExtractionResult
 		from := func(id string) Diagnostic {
 			diagnostic := origin
@@ -906,6 +912,7 @@ func Run(input Input) (*core.Index, *Report, *core.Failure, error) {
 
 		secret := secretOf(item.Locator, text)
 		outcome.kept.secret, outcome.kept.written = secret != nil, item.LastWritten()
+		behind := func([]string) givenSecrets { return givenSecrets{secret} }
 		// An extractor may cite only the document it was given.
 		hashOf := func(cited core.Locator) (string, bool) {
 			if cited.SourceID != item.Locator.SourceID || cited.Path != item.Locator.Path {
@@ -921,7 +928,7 @@ func Run(input Input) (*core.Index, *Report, *core.Failure, error) {
 			}
 			id := extractor.ExtractorID()
 			origin := Diagnostic{ExtractorID: &id, Locator: locator}
-			outcome.results = append(outcome.results, validate(raw, origin, hashOf, func(diagnostic Diagnostic) {
+			outcome.results = append(outcome.results, validate(raw, origin, hashOf, behind, func(diagnostic Diagnostic) {
 				outcome.diagnostics = append(outcome.diagnostics, diagnostic)
 			}))
 		}
@@ -1133,7 +1140,9 @@ func Run(input Input) (*core.Index, *Report, *core.Failure, error) {
 		if !known.read(core.ContentHashOf(text)) {
 			staleMemory = true
 		}
-		if !known.secret && secretOf(locator, text) != nil {
+		// Looked at also when a secret is known to be there: what a linker makes of the text that it
+		// read is rid of it (secretsBehind).
+		if secretOf(locator, text) != nil && !known.secret {
 			known.secret, known.written = true, item.LastWritten()
 		}
 		return text, known, true
@@ -1215,7 +1224,7 @@ func Run(input Input) (*core.Index, *Report, *core.Failure, error) {
 			}
 			if secret := secretOf(locator, text); secret != nil {
 				ofMasked, _ := guarded(func() (any, error) { return scan(core.UntrustedText(secret.masked(text))), nil })
-				worked = withoutHashesOfSecrets(worked, ofMasked)
+				worked = secret.withoutHashesOfSecrets(worked, ofMasked)
 			}
 			// What a linker gets is what would be stored, so that it works the same from what
 			// it just worked out as from what it kept.
@@ -1232,6 +1241,27 @@ func Run(input Input) (*core.Index, *Report, *core.Failure, error) {
 				known.facts[linkerID] = stored
 			}
 			return value, true
+		}
+	}
+	// secretsBehind says what the documents a record of a linker cites give as secrets, of those whose
+	// text was read in this run. What a linker kept of any other is rid of them already (Facts).
+	secretsBehind := func(made []core.Evidence) func([]string) givenSecrets {
+		locators := make(map[string]core.Locator, len(made))
+		for _, record := range made {
+			locators[record.ID] = record.Locator
+		}
+		return func(evidenceIDs []string) givenSecrets {
+			var out givenSecrets
+			for _, id := range evidenceIDs {
+				at, known := locators[id]
+				if !known && evidence.has(id) {
+					at = evidence.records[id].Locator
+				}
+				if found, read := judged.Load(itemKey(at.SourceID, at.Path)); read && found.(*secretText) != nil && !slices.Contains(out, found.(*secretText)) {
+					out = append(out, found.(*secretText))
+				}
+			}
+			return out
 		}
 	}
 	for _, linker := range input.Linkers {
@@ -1252,7 +1282,7 @@ func Run(input Input) (*core.Index, *Report, *core.Failure, error) {
 			})
 		})
 		if ok {
-			merge(validate(raw, origin, hashListed, emit))
+			merge(validate(raw, origin, hashListed, secretsBehind(raw.Evidence), emit))
 		} else {
 			origin.Code = "linker_error"
 			emit(origin)

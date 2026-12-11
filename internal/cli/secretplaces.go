@@ -20,7 +20,10 @@ const placesShown = 5
 // secret (ADR 0099, decisions 6 and 7): the index, what the run remembers, the explorer file and the
 // explanations kept. `.atlas/atlas-index.json: entity config:… (description)`, `.atlas/explorer.html:
 // config:… (description)`, `.atlas/atlas-state.jsonl: line 4`; the text is never said. It returns
-// the places by file, how many there are in all, and the files it read.
+// the places by file, how many there are in all, and the files it read. The words kept for search
+// (atlas-words.json) and the sync file are not looked at: they hold hashes, revisions and the paths of
+// items and no text of a source, so nothing in them could read as a secret. That they hold no hash of
+// one is for the run that writes them (ADR 0189), and secret-rules says which rules that run had.
 func secretPlaces(index *core.Index, directory string) (places []string, count int, read []string) {
 	var inIndex []string
 	for _, finding := range pipeline.ScanForSecrets(index) {

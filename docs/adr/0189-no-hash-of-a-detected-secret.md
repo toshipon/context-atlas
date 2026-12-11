@@ -34,8 +34,8 @@ such as `key`, and took the hash for one.
    record is absent then. The text of each document that is read is looked through, whole and line
    by line, by the judgment a record is (`pipeline.ReadsAsSecret`), and for the default of a
    variable or a parameter whose name suggests a secret, which stands on another line than the name
-   (`internal/pipeline/namedblock.go`). A value found so, if it holds a digit or a sign, is one
-   wherever the document says it again, in any case and with no word near it.
+   (`internal/pipeline/namedblock.go`). A value found so is one wherever the document says it again,
+   in any case and with no word near it (decision 7).
    A range has no hash when such a value stands on one of its lines, and neither has the whole
    document.
 2. **What cannot be checked by a hash is said to be that.** Reading such evidence again has an
@@ -74,12 +74,40 @@ such as `key`, and took the hash for one.
    until then `atlas doctor` fails `secret-rules` and says what to run. An index with every hash is
    still read. A build before this one does not read an index in which a hash is absent: it says
    that the index is not valid.
+7. **A value the document gives as a secret is one wherever the same document says it again**
+   (amended after the first version looked for values with a digit or a sign only, so that
+   `password: correcthorse` left the hash of "Then say correcthorse to the guard"). One of letters
+   alone is looked for as a whole word, and only when the text gives it: right after a strong word
+   of a login, assigned with `=` or `:` to a name with a word of `pipeline.SecretWords`, or in a
+   known form. A word that only follows a weak one ("the token is written"), a word of code or of a
+   sentence (`string`, `required`, `without`), what is called (`append(`) and a user name are not.
+   The hash of any value that was found is emptied in what a linker keeps, also where the masked
+   text gives it.
+8. **The records do not hold such a value either.** ADR 0099 accepted that a record repeats a secret
+   in words that do not read as one, as the heading `## Correcthorse` does. Within one document the
+   run knows the value, so it is taken out of the texts of every record made of that document. A
+   record that has it in its ID, however the ID joins its words, or whose ID holds a fingerprint of
+   a name with it, is left out (`secret_unredactable`). For this the text must be surer of it than
+   for a hash: something joins a strong word and the value, or the value ends what is said, or a
+   name with a word of `pipeline.SecretWords` is given it (with `=` or `:`, and in a sentence only
+   when it holds a digit or a sign). In a file of code a name without quotes (`token: accessToken`)
+   stays in the records, which hold the name itself. So does a value that only follows a weak word
+   (`key: …`, `login …`): taken out there too, 9 entities of this repository, two of them files, and
+   26 edges went with it.
 
 ## Consequences
 
 - On this repository, at c528db1, 690 of 14,343 evidence records have no hash. Most of them hold no
   secret: the rules take a line for one that only reads like it, as the owner chose (ADR 0099). There
   `status --verify` says "Evidence verified: 13653 of 14343".
+- Decisions 7 and 8, measured on this repository at 929e369: 713 of 14,400 evidence records have no
+  hash where 707 had none, all 15,998 edges stay, and no text of a record changes. Looked for with
+  no condition, the words `number`, `withheld` and `nothing` alone are on 473 more lines.
+- `atlas doctor` does not look at `.atlas/atlas-words.json` or `.atlas/atlas-sync.json`. They hold
+  hashes, revisions and paths and no text, so there is nothing in them that could read as a secret;
+  a hash does not say what it is of. The run that writes them keeps none of a text with a secret, a
+  test looks for such hashes in every file under `.atlas`, and `secret-rules` fails while the files
+  are of a run with earlier rules.
 - A word of a detected secret links nothing. On this repository 7 of 15,953 edges are gone: in a
   Japanese listing of one evaluation, `decision:adr-0020（ADR …` reads as a name and a password. The
   edges of every fixture are the same.
@@ -99,11 +127,12 @@ such as `key`, and took the hash for one.
   every text is looked through. An update looks only through what it reads and took what it took.
 - Not changed: a value that is withheld for a declaration alone (`sensitive`, `NoEcho`), under a
   name and in a form that suggest no secret, was not detected, and the hash of its line is kept (ADR
-  0015, open). So is the hash of a line with a secret no rule finds. A record that repeats a secret
-  in words that do not read as one is stored, as ADR 0099 decided for free text: this record is
-  about hashes. The ID of a commit is kept, which is a hash of its message among other things: it is
-  the name of the commit. A snapshot holds keyed hashes, and the key is in `.atlas`: one written
-  there is next to its key.
+  0015, open). So is the hash of a line with a secret no rule finds. A record of another document
+  that repeats the secret in words that do not read as one is stored, as ADR 0099 decided for free
+  text: an update does not read the documents that did not change, so it cannot look for the values
+  of one in another. The ID of a commit is kept, which is a hash of its message among other things:
+  it is the name of the commit. A snapshot holds keyed hashes, and the key is in `.atlas`: one
+  written there is next to its key.
 - Tests that fail without these decisions: `internal/cli/cli_secret_hashes_test.go`,
   `internal/pipeline/secrettext_test.go`, `TestEvidenceWithoutAHashIsNotVerified` and `TestKeptTag`
   of `internal/core`, `TestAskSendsNoLineThatOnlyItsDocumentShowsToHoldASecret`, and

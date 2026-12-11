@@ -503,9 +503,9 @@ func SecretRuleNames() []string {
 }
 
 // secretRulesRevision is raised when what a rule finds changes in code, not in its pattern, or when
-// what is kept of a text with a secret does (10: no hash of it, ADR 0189): the version of the rules
+// what is kept of a text with a secret does (10, 11: no hash of it, ADR 0189): the version of the rules
 // is made of both.
-const secretRulesRevision = 10
+const secretRulesRevision = 11
 
 // SecretRulesVersion names the rules the scan has: it changes whenever a rule, a word or the
 // revision does. An index written by other rules is written again by the next full run, and doctor
@@ -798,13 +798,31 @@ func ReadsAsSecret(text string) bool {
 	return len(findSecrets(text)) > 0 || len(wordedSecrets(text)) > 0
 }
 
-// secretValues is where ReadsAsSecret finds secrets in a text: the values alone.
-func secretValues(text string) [][2]int {
-	spans := wordedSecrets(text)
-	for _, found := range findSecrets(text) {
-		spans = append(spans, [2]int{found.start, found.end})
+// secretValues is where ReadsAsSecret finds secrets in a text: the values alone. One of a known form
+// is given as a secret; one that goes by a word near it when surenessOf says so.
+func secretValues(text, path string) []foundValue {
+	var out []foundValue
+	for _, span := range wordedSecrets(text) {
+		out = append(out, foundValue{span, surenessOf(text, path, span)})
 	}
-	return spans
+	for _, match := range ruleMatches(text) {
+		span := [2]int{match.start, match.end}
+		switch {
+		case match.rule.prose:
+			out = append(out, foundValue{span, surenessOf(text, path, span)})
+		case match.rule.id == "env-secret":
+			// `PASSWORD=…` without quotes: in a file of code what follows may be a name.
+			out = append(out, foundValue{span, surenessOfForm(text, path, span)})
+		default:
+			// An address, a header, a token or a literal in quotes: no name of code.
+			sure := surenessOfForm(text, "", span)
+			if sure == givenSurely {
+				sure = givenByForm
+			}
+			out = append(out, foundValue{span, sure})
+		}
+	}
+	return out
 }
 
 // wordedSecrets is where a value stands after a word of SecretWords (ReadsAsSecret).
