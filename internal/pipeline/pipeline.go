@@ -1378,9 +1378,10 @@ func Run(input Input) (*core.Index, *Report, *core.Failure, error) {
 				if NameHoldsSecret(known.path) {
 					continue
 				}
-				// One that could not be read this time is still the one a secret was found in.
+				// One whose text was not read this time, whatever the reason, is still the one a
+				// secret was found in.
 				earlier := lastKnown[key]
-				if known.holdsSecret() || !known.settled && earlier != nil && earlier.withheld {
+				if known.holdsSecret() || known.hash == "" && earlier != nil && earlier.withheld {
 					known = withholding(itemsByKey[key])
 				}
 			}

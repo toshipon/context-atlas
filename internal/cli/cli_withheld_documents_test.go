@@ -261,3 +261,34 @@ func TestASyncThatListsAllDoesNotEndForADocumentWithASecretThatIsGone(t *testing
 		t.Error("what was made of the issue is still there")
 	}
 }
+
+// No extractor reads a comment, only a linker does. One that is gone is listed as it was and nothing
+// of it is read, and it stays withheld: what decides is whether its text was read in this run.
+func TestACommentWithASecretThatIsGoneStaysWithheld(t *testing.T) {
+	p := newRemoteProject(t)
+	issue := &p.github.Issues[0]
+	comments := issue.Comments
+	issue.Comments = append(comments[:len(comments):len(comments)], fakeapi.Comment{ID: 102, Body: "Use " + withheldSecret + " as ADR 1 says", Updated: "2026-02-12T09:00:00Z"})
+	entry := func() string {
+		_, rest, _ := strings.Cut(p.read2(".atlas/atlas-state.jsonl"), `"path":"issues/1/comments/102.md"`)
+		kept, _, _ := strings.Cut(rest, `"path":`)
+		return kept
+	}
+	if code, data := p.json("sync", "--allow-network"); code != 0 {
+		t.Fatal(data)
+	}
+	if !strings.Contains(entry(), `"withheld":"2026-02-12T09:00:00Z"`) {
+		t.Fatalf("the comment is not withheld: the test sees nothing: %s", entry())
+	}
+	issue.Comments = comments
+	for range 2 {
+		code, data := p.json("sync", "--allow-network")
+		if code != 0 {
+			t.Fatal(data)
+		}
+		same(t, "listed", listedAs(t, data)[0], "src:github changes")
+		if !strings.Contains(entry(), `"withheld":"2026-02-12T09:00:00Z"`) || strings.Contains(entry(), "sha256:") {
+			t.Errorf("the state holds more than that the comment was there: %s", entry())
+		}
+	}
+}
