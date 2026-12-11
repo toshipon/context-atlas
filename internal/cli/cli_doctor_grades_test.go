@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -183,4 +184,27 @@ func TestDoctorChecksABuildAgainstASHA256SUMS(t *testing.T) {
 	}
 	_, output, _ = doctorIn(t, p, nil, "en", "--verify-build", filepath.Join(t.TempDir(), "none"))
 	expect(t, "no such file", at(checkNamed(output, "build"), "status"), "failed")
+}
+
+// The state holds the name of a constant next to the line and the hash of it: that is no secret, and
+// doctor does not take it for one. A value in the place of the hash is.
+func TestDoctorDoesNotTakeAHashForASecret(t *testing.T) {
+	p := newProject(t, `{"version":1,"sources":[{"id":"src:repo","adapter":"filesystem","root":".","description":"Test project"}]}`, "src/chat.ts", "export const KEY_HEADER = 'x-console';\nexport const PASSWORD_FIELD = 'field';\n")
+	p.catalog = BuiltInDomains
+	p.settle()
+	p.index()
+	state := p.read(".atlas/atlas-state.jsonl")
+	if !strings.Contains(state, `KEY_HEADER\",1,\"sha256:`) || !strings.Contains(state, `PASSWORD_FIELD\",2,\"sha256:`) {
+		t.Fatal("the state holds no constant: the test sees nothing")
+	}
+	_, output := p.json("doctor")
+	if got := checkNamed(output, "index-secrets"); at(got, "status") != "ok" {
+		t.Errorf("index-secrets: %v", got)
+	}
+	planted := regexp.MustCompile(`(KEY_HEADER\\",1,\\")sha256:[0-9a-f]{64}`).ReplaceAllString(state, "${1}Qz7"+"-mango-41")
+	p.write(".atlas/atlas-state.jsonl", planted)
+	_, output = p.json("doctor")
+	if got := checkNamed(output, "index-secrets"); at(got, "status") != "failed" {
+		t.Errorf("a value in the place of the hash: %v", got)
+	}
 }

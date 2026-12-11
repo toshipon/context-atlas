@@ -413,3 +413,27 @@ func TestAWordWithDigitsJoinedIsNoNameOfCode(t *testing.T) {
 		}
 	}
 }
+
+// The hash of a text next to a name is no value of it, as a run keeps a constant, its line and the
+// hash of that, and as an image is named; a value in that place is, and so is a hash a password is
+// kept as.
+func TestTheHashOfATextIsNotAValue(t *testing.T) {
+	invented := "Qz7" + "-mango-41"
+	hash := core.ContentHashOf("export const a = 1;")
+	for _, text := range []string{
+		`["KEY_HEADER",16,"` + hash + `"]`, `["PASSWORD_FIELD",16,"` + hash + `"]`, "key " + hash, "image id: " + hash,
+	} {
+		if ReadsAsSecret(text) {
+			t.Errorf("taken for a secret: %s", text)
+		}
+	}
+	for _, text := range []string{
+		`["KEY_HEADER",16,"` + invented + `"]`, `["PASSWORD_FIELD",16,"` + invented + `"]`, "key " + invented, "id: " + invented,
+		`["KEY_HEADER",16,"` + hash[7:] + `"]`, `["KEY_HEADER",16,"` + hash[:40] + `"]`, `["KEY_HEADER","` + hash + `0 ` + invented + `"]`,
+		"password " + hash, "password: " + hash, `"password": "` + hash + `"`, "api_key: " + hash, "pw " + hash,
+	} {
+		if !ReadsAsSecret(text) {
+			t.Errorf("not taken for a secret: %s", text)
+		}
+	}
+}

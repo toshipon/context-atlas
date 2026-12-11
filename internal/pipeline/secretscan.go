@@ -241,6 +241,13 @@ func wordedValues(text string) [][4]int {
 	if start >= 0 {
 		tokens = append(tokens, token{start, len(text)})
 	}
+	// `sha256:` and what follows it are one word: a hash.
+	for i := len(tokens) - 2; i >= 0; i-- {
+		if tokens[i+1].start == tokens[i].end+1 && contentHash.MatchString(text[tokens[i].start:tokens[i+1].end]) {
+			tokens[i].end = tokens[i+1].end
+			tokens = slices.Delete(tokens, i+1, i+2)
+		}
+	}
 	// What is neither a word nor a value: a sign alone, such as the `/` between a user and a password.
 	tokens = slices.DeleteFunc(tokens, func(t token) bool {
 		return !strings.ContainsFunc(text[t.start:t.end], func(r rune) bool { return unicode.IsLetter(r) || unicode.IsDigit(r) })
@@ -271,7 +278,11 @@ func wordedValues(text string) [][4]int {
 			value = strings.TrimRight(value, "\"'`).,;!?」）。]}")
 			quoted := strings.Trim(raw, "\"'`.,;!?()")
 			if !placeholder.MatchString(raw) && !placeholder.MatchString(quoted) && !placeholder.MatchString(value) && jstext.Len16(value) >= 6 && !inARN(text, tokens[j].start) &&
-				!notAValue.MatchString(value) && (strength == 2 || valueLike(value)) {
+				!notAValue.MatchString(value) && (strength == 2 || valueLike(value)) &&
+				// The hash of a text names the text and is no password, but right after a strong word
+				// it may be what a password is kept as. `["KEY_HEADER",16,"sha256:…"]` is how a run
+				// keeps the name of a constant, its line and the hash of it.
+				(!contentHash.MatchString(value) || strength == 2 && j == i+1) {
 				found = append(found, [4]int{valueStart, valueStart + len(value), word.start, valueStart + len(value)})
 			}
 			if strings.HasSuffix(raw, ".") || strings.HasSuffix(raw, ";") || strings.HasSuffix(raw, "。") {
@@ -281,6 +292,9 @@ func wordedValues(text string) [][4]int {
 	}
 	return found
 }
+
+// contentHash is the hash of a text as atlas writes it, and as images and lock files name one.
+var contentHash = regexp.MustCompile("^[\"'`]?sha256:[0-9a-f]{64}\\b")
 
 // The words of credentialWeak that name a person, not what lets one in: a line that holds one is
 // not taken for one to look at (HeldLines).
@@ -490,7 +504,7 @@ func SecretRuleNames() []string {
 
 // secretRulesRevision is raised when what a rule finds changes in code, not in its pattern: the
 // version of the rules is made of both.
-const secretRulesRevision = 8
+const secretRulesRevision = 9
 
 // SecretRulesVersion names the rules the scan has: it changes whenever a rule, a word or the
 // revision does. An index written by other rules is written again by the next full run, and doctor
