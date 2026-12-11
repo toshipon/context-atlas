@@ -543,13 +543,26 @@ func changesSince(in input, opened *openedIndex, allowNetwork bool) (jsonx.Objec
 				continue
 			}
 			seen[key] = true
-			listed++
 			ref := documentRef{id, item.Locator.Path}
 			known, remembered := before[key]
+			// The index holds nothing of a document whose name holds a secret, and its name is
+			// kept nowhere: there is nothing to compare, and it is not named here either.
+			if !remembered && pipeline.NameHoldsSecret(item.Locator.Path) {
+				continue
+			}
+			listed++
 			sameItem := known.MediaType == item.MediaType && known.SizeBytes == item.SizeBytes
 			switch {
 			case !remembered:
 				added = append(added, ref)
+			case known.Withheld:
+				// Neither its text nor a hash of it was kept, so reading it would tell nothing.
+				if known.Unchanged(item) {
+					unchanged++
+				} else {
+					changed = append(changed, ref)
+					changedDocuments[key] = true
+				}
 			case sameItem && item.ContentTag != "" && item.ContentTag == known.ContentTag:
 				unchanged++
 			case known.ContentHash == "":

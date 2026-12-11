@@ -13,8 +13,9 @@ import (
 // leave alone a document that did not change: what the extractors made of it, what each linker
 // worked out from it, and the hashes of the lines that were cited.
 //
-// It holds records and hashes, and whatever a linker chose to keep; it holds no document. A
-// document in which a secret was detected is not remembered.
+// It holds records and hashes, and whatever a linker chose to keep; it holds no document. Of a
+// document in which a secret was detected it holds only that it was there and when it was last
+// written: nothing made of it, and no hash, so it is worked through in every run.
 //
 // A run gives the same index with a memory as without one. What it rests on:
 //
@@ -50,6 +51,13 @@ type remembered struct {
 	results     []core.ExtractionResult
 	diagnostics []Diagnostic
 
+	// Something that would be kept holds a detected secret, so nothing is but the place, the
+	// size, the media type and when the document was last written (core.SourceItem.LastWritten).
+	// The hash of its text is not, nor its tag, which may be one: whoever knows the rest of the
+	// text could try values for the secret until one hashes to it.
+	withheld bool
+	written  string
+
 	// Hashes of line ranges of the text, each checked against the text: `start-end`.
 	lines map[string]string
 	// What each linker kept, as JSON text, by the ID of the linker.
@@ -70,8 +78,16 @@ type remembered struct {
 // and fills it.
 func NewMemory() *Memory { return &Memory{items: map[string]*remembered{}} }
 
-// Documents returns how many documents are remembered.
-func (m *Memory) Documents() int { return len(m.items) }
+// Documents returns how many documents are remembered, so that a run can leave them alone.
+func (m *Memory) Documents() int {
+	count := 0
+	for _, kept := range m.items {
+		if !kept.withheld {
+			count++
+		}
+	}
+	return count
+}
 
 // Item is what a memory says of one document: enough to tell whether it changed.
 type Item struct {
@@ -81,6 +97,16 @@ type Item struct {
 	ContentTag string
 	// Of the whole text; empty when the text was never read.
 	ContentHash string
+	// A secret was detected in the document: it has no tag and no hash, and Written, when it
+	// was last written, is all there is to tell whether it changed.
+	Withheld bool
+	Written  string
+}
+
+// Unchanged reports whether a document with a secret is, by its size and the time it was last
+// written, the one that was indexed.
+func (i Item) Unchanged(item core.SourceItem) bool {
+	return i.MediaType == item.MediaType && i.SizeBytes == item.SizeBytes && i.Written == item.LastWritten()
 }
 
 // Items returns the documents a memory holds, ordered by source and path.
@@ -96,6 +122,7 @@ func (m *Memory) Items() []Item {
 		out[i] = Item{
 			Locator: core.Locator{SourceID: kept.sourceID, Path: kept.path}, MediaType: kept.mediaType,
 			SizeBytes: kept.size, ContentTag: kept.tag, ContentHash: kept.hash,
+			Withheld: kept.withheld, Written: kept.written,
 		}
 	}
 	return out
@@ -215,12 +242,9 @@ func rangeKey(lines *core.Lines) string {
 const maxFactsBytes = 256 * 1024
 
 // holdsSecret reports whether something that would be kept of a document holds a detected
-// secret. Such a document is not remembered: what is written next to the index holds none,
-// like the index.
+// secret. What was made of such a document is not remembered: what is written next to the index
+// holds none, like the index.
 func (r *remembered) holdsSecret() bool {
-	if text, _ := RedactIdentifier(r.path); text != r.path {
-		return true
-	}
 	for _, result := range r.results {
 		if _, findings := RedactSecrets(&core.Index{Evidence: result.Evidence, Entities: result.Entities, Relationships: result.Relationships, Claims: result.Claims}); len(findings) > 0 {
 			return true
@@ -242,6 +266,22 @@ func (r *remembered) holdsSecret() bool {
 		}
 	}
 	return false
+}
+
+// NameHoldsSecret reports whether the path of a document holds a detected secret. Such a
+// document is remembered in no way. Nothing of it is in the index either: evidence names the
+// path it points into, so every record of it is dropped.
+func NameHoldsSecret(path string) bool {
+	text, _ := RedactIdentifier(path)
+	return text != path
+}
+
+// withholding is what is kept of a document with a secret.
+func withholding(item core.SourceItem) *remembered {
+	return &remembered{
+		sourceID: item.Locator.SourceID, path: item.Locator.Path, mediaType: item.MediaType, size: item.SizeBytes,
+		withheld: true, written: item.LastWritten(),
+	}
 }
 
 // holdsSecretText reports whether any text in a JSON value, a key included, holds a detected
@@ -315,7 +355,7 @@ func (m *Memory) Serialize() string {
 		for position, diagnostic := range kept.diagnostics {
 			diagnostics[position] = diagnostic.JSON()
 		}
-		items[i] = jsonx.Object{
+		object := jsonx.Object{
 			{Key: "sourceId", Value: kept.sourceID},
 			{Key: "path", Value: kept.path},
 			{Key: "mediaType", Value: kept.mediaType},
@@ -330,6 +370,10 @@ func (m *Memory) Serialize() string {
 			{Key: "lines", Value: mapJSON(kept.lines)},
 			{Key: "facts", Value: mapJSON(kept.facts)},
 		}
+		if kept.withheld {
+			object = append(object, jsonx.Member{Key: "withheld", Value: kept.written})
+		}
+		items[i] = object
 	}
 	return jsonx.Stringify(jsonx.Object{
 		{Key: "version", Value: memoryVersion},
@@ -435,6 +479,11 @@ func ParseMemory(text string) (*Memory, bool) {
 		kept.facts, valid[8] = memberMap(item, "facts")
 		for _, passed := range valid {
 			if !passed {
+				return nil, false
+			}
+		}
+		if _, present := item.Get("withheld"); present {
+			if kept.written, kept.withheld = memberText(item, "withheld"); !kept.withheld {
 				return nil, false
 			}
 		}

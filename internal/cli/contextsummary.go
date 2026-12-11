@@ -37,7 +37,10 @@ func sourceTokensOf(p *project) (int, bool) {
 	}
 	var bytes int64
 	for _, item := range memory.Items() {
-		bytes += item.SizeBytes
+		// As wholeDocuments: no one is sent to read a document with a secret whole.
+		if !item.Withheld {
+			bytes += item.SizeBytes
+		}
 	}
 	return int((bytes + 3) / 4), true
 }
@@ -87,7 +90,8 @@ func withholdsIn(graph *core.Graph) func(*core.Claim) bool {
 }
 
 // wholeDocuments are the documents the index was built from, as the state of the last run that
-// wrote it remembers them, each with what reading it costs; nil when that is not known.
+// wrote it remembers them, each with what reading it costs; nil when that is not known. One in
+// which a secret was detected is not among them: the context to read instead has it redacted.
 func wholeDocuments(p *project) []any {
 	text, found := storage.LoadState(p.atlasDirectory)
 	if !found {
@@ -103,6 +107,9 @@ func wholeDocuments(p *project) []any {
 	}
 	out := []any{}
 	for _, item := range memory.Items() {
+		if item.Withheld {
+			continue
+		}
 		out = append(out, jsonx.Object{
 			{Key: "sourceId", Value: item.Locator.SourceID}, {Key: "path", Value: item.Locator.Path},
 			{Key: "estimatedTokens", Value: int((item.SizeBytes + 3) / 4)},

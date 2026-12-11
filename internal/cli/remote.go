@@ -168,9 +168,10 @@ func (r *remoteSource) Discover(ctx context.Context, yield func(core.SourceItem)
 	// A document the last run knew that the source lists no more was deleted, or may not be
 	// seen any more: the service answers the same for both. What was made of it is kept, its
 	// evidence inaccessible (ADR 0078). A gap is not a document: one that is gone was put right.
+	// Of one with a secret nothing was remembered that could be kept.
 	for _, item := range r.remembered() {
 		path := item.Locator.Path
-		if item.Locator.SourceID != r.config.id || seen[path] || item.MediaType == workitem.GapMediaType {
+		if item.Locator.SourceID != r.config.id || seen[path] || item.MediaType == workitem.GapMediaType || item.Withheld {
 			continue
 		}
 		beneath := false

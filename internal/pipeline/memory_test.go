@@ -1,6 +1,7 @@
 package pipeline
 
 import (
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -290,7 +291,14 @@ func TestADocumentThatCouldNotBeReadIsNotRemembered(t *testing.T) {
 	same(t, "entities", idsOf(w.index).entities, []string{"component:a", "component:b", "component:c"})
 }
 
-func TestADocumentThatHoldsADetectedSecretIsNotRemembered(t *testing.T) {
+// heldOfASecret is all the memory holds of a document with a detected secret: where it is, its
+// size and when it was last written. No hash is among it, and no tag, which may be a hash.
+func heldOfASecret(path string, size int) string {
+	return `{"sourceId":"src:repo","path":"` + path + `","mediaType":"","size":` + strconv.Itoa(size) +
+		`,"tag":"","hash":"","settled":false,"extractors":[],"skipped":"","results":[],"diagnostics":[],"lines":{},"facts":{},"withheld":"r1"}`
+}
+
+func TestNothingMadeOfADocumentWithADetectedSecretIsRemembered(t *testing.T) {
 	secret := "ghp_" + strings.Repeat("a1B2", 9)
 	w := newWorld(t,
 		"a.notes", "entity component:a Alpha",
@@ -302,7 +310,7 @@ func TestADocumentThatHoldsADetectedSecretIsNotRemembered(t *testing.T) {
 	if strings.Contains(w.memory.Serialize(), secret) || strings.Contains(w.memory.Serialize(), secret[:12]) {
 		t.Fatal("the memory holds a detected secret")
 	}
-	if !strings.Contains(w.memory.Serialize(), `"path":"a.notes"`) || strings.Contains(w.memory.Serialize(), `"path":"s.notes"`) {
+	if !strings.Contains(w.memory.Serialize(), `"path":"a.notes"`) || !strings.Contains(w.memory.Serialize(), heldOfASecret("s.notes", len(w.files["s.notes"]))) || w.memory.Documents() != 2 {
 		t.Errorf("remembered: %s", w.memory.Serialize())
 	}
 	// It is worked through in every run, and the index is still that of a full rebuild.
@@ -316,16 +324,17 @@ func TestTextThatIsNotAMemoryIsNotOne(t *testing.T) {
 	w.run("2026-06-01T00:00:00Z")
 	text := w.memory.Serialize()
 	for name, broken := range map[string]string{
-		"nothing":               "",
-		"not JSON":              "{",
-		"another version":       strings.Replace(text, `"version":1`, `"version":2`, 1),
-		"cut short":             text[:len(text)/2],
-		"a list":                "[]",
-		"an item that is text":  strings.Replace(text, `"items":[{`, `"items":["x",{`, 1),
-		"a size that is text":   strings.Replace(text, `"size":`, `"size":"big","was":`, 1),
-		"a path that climbs":    strings.Replace(text, `"path":"a.notes"`, `"path":"../a.notes"`, 1),
-		"a document twice":      strings.Replace(text, `"path":"c.notes"`, `"path":"a.notes"`, 1),
-		"results that are text": strings.Replace(text, `"results":[`, `"results":["x",`, 1),
+		"nothing":                "",
+		"not JSON":               "{",
+		"another version":        strings.Replace(text, `"version":1`, `"version":2`, 1),
+		"cut short":              text[:len(text)/2],
+		"a list":                 "[]",
+		"an item that is text":   strings.Replace(text, `"items":[{`, `"items":["x",{`, 1),
+		"a size that is text":    strings.Replace(text, `"size":`, `"size":"big","was":`, 1),
+		"a path that climbs":     strings.Replace(text, `"path":"a.notes"`, `"path":"../a.notes"`, 1),
+		"a document twice":       strings.Replace(text, `"path":"c.notes"`, `"path":"a.notes"`, 1),
+		"a time that is no text": strings.Replace(text, `"facts":{}`, `"facts":{},"withheld":1`, 1),
+		"results that are text":  strings.Replace(text, `"results":[`, `"results":["x",`, 1),
 	} {
 		if _, ok := ParseMemory(broken); ok {
 			t.Errorf("%s is read as a memory", name)
@@ -371,8 +380,8 @@ func TestWhatALinkerKeepsIsLookedAtForSecretsAsTextNotAsItIsWritten(t *testing.T
 		if !strings.Contains(text, `"path":"plain.txt"`) || !strings.Contains(text, "nothing to see") {
 			t.Fatalf("%s: the plain document is not remembered: %s", name, text)
 		}
-		if strings.Contains(text, `"path":"secret.txt"`) || strings.Contains(text, "hunter2") || strings.Contains(text, "battery-staple") || strings.Contains(text, "a1B2a1B2") {
-			t.Errorf("%s: the document with the secret is remembered: %s", name, text)
+		if !strings.Contains(text, heldOfASecret("secret.txt", len(line+"\nmore\n"))) || strings.Contains(text, "hunter2") || strings.Contains(text, "battery-staple") || strings.Contains(text, "a1B2a1B2") {
+			t.Errorf("%s: more than the place of the document with the secret is remembered: %s", name, text)
 		}
 	}
 }

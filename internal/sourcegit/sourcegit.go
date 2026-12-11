@@ -430,7 +430,7 @@ func (a *Adapter) Discover(ctx context.Context, yield func(core.SourceItem) bool
 		}
 		// The revision of a file is the commit of HEAD and moves with every commit. Its tag is
 		// that of the file in the working tree, and stays while the file does.
-		if !yield(core.SourceItem{Locator: locator, Revision: current.revisionOf(path), SizeBytes: info.Size(), ContentTag: sourcefs.TagOf(info, a.now())}) {
+		if !yield(core.SourceItem{Locator: locator, Revision: current.revisionOf(path), SizeBytes: info.Size(), ContentTag: sourcefs.TagOf(info, a.now()), Written: sourcefs.WrittenOf(info)}) {
 			return nil
 		}
 	}

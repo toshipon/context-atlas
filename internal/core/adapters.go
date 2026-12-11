@@ -39,11 +39,24 @@ type SourceItem struct {
 	// when it is not empty, have the same text. Empty when the adapter cannot tell. It lets a
 	// run leave a document unread that it has worked through before. Never stored in an index.
 	ContentTag string
+	// Says when the item was last written, as finely as the source knows it, and nothing of what
+	// the item holds: unlike ContentTag it is no hash of a text, and it is given even when it
+	// is too fresh to vouch for the text. Empty when Revision says the same. It is all a run
+	// remembers of a document with a detected secret. Never stored in an index.
+	Written string
 	// Set for what is not a document: the adapter could not list what is beneath Locator.Path
 	// in this run, and this is the reason code. It says so instead of leaving the documents
 	// out, because a document that is left out is taken for one that is gone: what a run
 	// before knew of the documents beneath that path stays as it was.
 	Unlisted string
+}
+
+// LastWritten is when the item was last written, as its source says it.
+func (i SourceItem) LastWritten() string {
+	if i.Written != "" {
+		return i.Written
+	}
+	return i.Revision
 }
 
 // Reasons an adapter may give for what it could not read.

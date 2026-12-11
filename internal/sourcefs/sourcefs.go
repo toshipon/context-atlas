@@ -76,7 +76,12 @@ func TagOf(info fs.FileInfo, now time.Time) string {
 	if written.After(now.Add(-settleTime)) {
 		return ""
 	}
-	return strconv.FormatInt(info.Size(), 10) + "-" + strconv.FormatInt(written.UnixNano(), 10)
+	return strconv.FormatInt(info.Size(), 10) + "-" + WrittenOf(info)
+}
+
+// WrittenOf is the time a file was last written, however recently (core.SourceItem.Written).
+func WrittenOf(info fs.FileInfo) string {
+	return strconv.FormatInt(info.ModTime().UnixNano(), 10)
 }
 
 // Adapter is read-only access to one directory tree.
@@ -268,7 +273,7 @@ func (a *Adapter) walk(ctx context.Context, base, directory string, yield func(c
 		if err != nil {
 			return err
 		}
-		if !yield(core.SourceItem{Locator: locator, Revision: a.revision, SizeBytes: info.Size(), ContentTag: TagOf(info, a.now())}) {
+		if !yield(core.SourceItem{Locator: locator, Revision: a.revision, SizeBytes: info.Size(), ContentTag: TagOf(info, a.now()), Written: WrittenOf(info)}) {
 			return errStopped
 		}
 	}

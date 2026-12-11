@@ -134,7 +134,8 @@ What it holds: the records made of each document as the extractors returned them
 facts of section 3, tags and sizes. It holds no document. A document of which a secret was
 detected in anything that would be kept is not remembered, and is worked through in every run;
 what a linker kept is looked at as the text it is, not as JSON writes it, because a secret between
-quotes written as JSON may no longer look like one. The state is as sensitive as the index: it
+quotes written as JSON may no longer look like one. (Since ADR 0188 the state holds that such a
+document was there and when it was last written, so that `status --changes` can tell.) The state is as sensitive as the index: it
 is in the same directory, which ignores itself in Git.
 
 ### 5. The run states the revision of evidence

@@ -268,7 +268,7 @@ type syncDocuments struct {
 type syncFailure struct{ sourceID, reason string }
 
 // rememberedOfDocuments is what the last run remembered of each document, by source and path: its hash, or
-// its tag when it was not read. Nil when nothing usable was remembered.
+// its tag when it was not read, or when it was last written when it holds a secret. Nil when nothing usable was remembered.
 func rememberedOfDocuments(p *project, build string) map[string]string {
 	_, kept, reason := remembered(p, build)
 	if reason != "" {
@@ -281,7 +281,9 @@ func rememberedOfDocuments(p *project, build string) map[string]string {
 	out := map[string]string{}
 	for _, item := range memory.Items() {
 		said := item.ContentHash
-		if said == "" {
+		if item.Withheld {
+			said = "written:" + item.Written
+		} else if said == "" {
 			said = "tag:" + item.ContentTag
 		}
 		out[item.Locator.SourceID+"\n"+item.Locator.Path] = said

@@ -1374,8 +1374,13 @@ func Run(input Input) (*core.Index, *Report, *core.Failure, error) {
 		remembered := make(map[string]*remembered, len(kept))
 		for key, known := range kept {
 			// What was carried over held no secret when it was kept; what is new is looked at.
-			if !known.carried && known.holdsSecret() {
-				continue
+			if !known.carried {
+				if NameHoldsSecret(known.path) {
+					continue
+				}
+				if known.holdsSecret() {
+					known = withholding(itemsByKey[key])
+				}
 			}
 			known.carried, known.confirmed, known.prior = false, false, nil
 			remembered[key] = known
