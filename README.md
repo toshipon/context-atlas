@@ -133,6 +133,8 @@ go build -o atlas ./cmd/atlas               # one file, about 11 MB
 ./atlas search "retention" --tag storage --dir /path/to/project   # only records tagged storage
 ./atlas decisions --dir /path/to/project    # decisions newest first, their tags, what replaced each
 ./atlas decisions --tag storage --since 2026-01-01 --dir /path/to/project
+ATLAS_EMBED_LOCAL=1 ./atlas embed --command ./my-local-embedder --dir /path/to/project  # vectors, on this machine
+ATLAS_EMBED_LOCAL=1 ./atlas search "秘密の値を伏せる決定" --semantic --command ./my-local-embedder --dir /path/to/project
 ./atlas inspect <entity-id or path> --dir /path/to/project
 ./atlas context "why is retention 14 days" --dir /path/to/project
 ./atlas impact <entity-id or path> --dir /path/to/project
@@ -276,7 +278,13 @@ repository.
 
 `atlas decisions` (and the tool `decisions` of `atlas mcp`) lists the decisions newest first, with
 their tags and what replaced each; `--tag` and `--since` narrow it, and `atlas search --tag` does
-the same for a search. A decision another supersedes is never given as the rule now: a context
+the same for a search. `atlas search --semantic` also finds a record by its meaning, in another
+language than the question (ADR 0188), from vectors that `atlas embed --command <program>` had a
+program of this machine compute; keyword search stays the default and needs none. The program
+reads `{"task":"embed","texts":[...]}` and prints `{"vectors":[[...],...]}`; it is refused
+without `--allow-network` unless `ATLAS_EMBED_LOCAL=1` says it sends nothing off the machine, and
+only the records of sources with `agentExtraction` are sent. A decision another supersedes is
+never given as the rule now: a context
 lists it under `replaced` with the decision that is, an impact says it apart from what was
 decided, `ask` tells the model, and the decision log of the explorer says it with a link
 (ADR 0187).

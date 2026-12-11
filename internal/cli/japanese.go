@@ -258,6 +258,10 @@ var japaneseLines = []lineRule{
 	rule(`(\d+) of (\d+) matching entities`, "一致した ${2} 件のうち ${1} 件"),
 	rule(`(\d+) decision records, (\d+) replaced`, "決定の記録 ${1} 件、うち置き換え済み ${2} 件"),
 	rule(`No decision record matches\.`, "一致する決定の記録はありません。"),
+	rule(`Wrote \.atlas/atlas-embeddings\.json: (\d+) records, (\d+) computed by (\S+)`, ".atlas/atlas-embeddings.json を書きました：レコード ${1} 件、うち ${2} 件を ${3} で計算"),
+	rule(`Not sent, their source did not opt in: (\d+) records`, "ソースが許可していないので送らなかったもの：レコード ${1} 件"),
+	rule(`(\d+) entities, by their words and their meaning \((\d+) records have vectors\)`, "語と意味で見つけたエンティティ ${1} 件（ベクトルのあるレコード ${2} 件）"),
+
 	rule(`Replaced, not the rule now \((\d+)\):`, "置き換え済みで、今の決定ではないもの（${1}）："),
 	rule(`  (\S+) is replaced by (\S+(?:, \S+)*); the rule now is (\S+)`, "  ${1} は ${2} に置き換え済み。今の決定は ${3}"),
 	rule(`  (\S+) is replaced by (\S+(?:, \S+)*)`, "  ${1} は ${2} に置き換え済み"),
@@ -701,6 +705,7 @@ var japaneseSummaries = map[string]string{
 	"Summarize the index; --changes says what changed in the sources since, --verify checks every evidence hash":                  "インデックスの概要。--changes はその後のソースの変更を、--verify はすべての根拠のハッシュを確かめる",
 	"Find entities by name, description, configuration path or claim":                                                             "名前・説明・設定のパス・主張からエンティティを探す",
 	"Show one entity: its provenance, its claims and what it is connected to":                                                     "1 つのエンティティを、出所・主張・つながりとともに示す",
+	"Compute the vectors of records with a program of this machine, for search --semantic":                                        "このマシンのプログラムでレコードのベクトルを計算する（search --semantic 用）",
 	"List the decision records newest first, with their tags and what replaced them":                                              "決定の記録を新しい順に、タグと置き換えた決定つきで一覧する",
 	"Bounded, evidence-backed context for a question, with its gaps and answering rules":                                          "質問のための、範囲を限った根拠つきの文脈（ギャップと回答の規則つき）",
 	"What depends on an entity, transitively, and what makes that answer incomplete":                                              "エンティティに（間接的にも）依存するものと、その答えが不完全になる理由",
@@ -789,6 +794,11 @@ var labelLines = []struct {
 	shape *regexp.Regexp
 	say   func(found []string) string
 }{
+	// A hit of a semantic search (ADR 0188): found by its words, its meaning or both.
+	{regexp.MustCompile(`^(\S+)  (\S+)  (.*)  \[(\S+)\]  \((words and meaning|meaning|words)\)$`), func(f []string) string {
+		how := map[string]string{"words and meaning": "語と意味", "meaning": "意味", "words": "語"}[f[5]]
+		return f[1] + "  " + f[2] + "  " + f[3] + "  [" + terms.Status(f[4]) + "]  （" + how + "）"
+	}},
 	// A decision of the timeline (ADR 0187): its day, ID, status and name as they are, then its
 	// tags and what replaced it.
 	{regexp.MustCompile(`^(\d{4}-\d{2}-\d{2}|\(no date\))  (\S+)  \[(\S+)\]  (.*?)(  tags: .*?)?(  replaced by (\S+(?:, \S+)*)(; the rule now is (\S+))?)?$`), func(f []string) string {

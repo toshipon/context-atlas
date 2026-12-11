@@ -641,8 +641,8 @@ func (checked verification) JSON() jsonx.Object {
 var searchCommand = command{
 	name:    "search",
 	summary: "Find entities by name, description, configuration path or claim",
-	usage:   "atlas search <query> [--limit <n>] [--type <type>]... [--tag <tag>]...",
-	options: map[string]option{"limit": {takesValue: true}, "type": {takesValue: true, multiple: true}, "tag": {takesValue: true, multiple: true}},
+	usage:   "atlas search <query> [--limit <n>] [--type <type>]... [--tag <tag>]... [--semantic [--command <program>] [--allow-network]]",
+	options: map[string]option{"limit": {takesValue: true}, "type": {takesValue: true, multiple: true}, "tag": {takesValue: true, multiple: true}, "semantic": {}, "command": {takesValue: true}, "allow-network": {}},
 	run: func(in input) (*output, *core.Failure) {
 		limit, valid := integerOption(in.arguments, "limit")
 		if len(in.positionals) == 0 {
@@ -655,9 +655,15 @@ var searchCommand = command{
 		if failure != nil {
 			return nil, failure
 		}
+		keywordLimit := limit
+		if in.arguments.flags["semantic"] {
+			// The keyword hits a semantic search fuses with the nearest vectors (ADR 0188).
+			candidates := 50.0
+			keywordLimit = &candidates
+		}
 		result, failure := query.SearchIndex(opened.index, query.SearchRequest{
 			Query: strings.Join(in.positionals, " "),
-			Limit: limit,
+			Limit: keywordLimit,
 			Types: in.arguments.lists["type"],
 			Tags:  in.arguments.lists["tag"],
 			Words: opened.words,
@@ -666,6 +672,9 @@ var searchCommand = command{
 		})
 		if failure != nil {
 			return nil, failure
+		}
+		if in.arguments.flags["semantic"] {
+			return semanticSearch(in, opened, result, limit)
 		}
 		text := []string{}
 		for _, hit := range result.Hits {
