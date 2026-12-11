@@ -39,7 +39,8 @@ was gone from the index after the second run.
    kept holds a detected secret, it holds the source, the path, the media type, the size and when the
    document was last written (`withheld`). It holds no hash, no tag, no record, no line and nothing a
    linker kept. The document is worked through in every run, as before, and is not counted as
-   remembered.
+   remembered. One that cannot be read in a later run stays what it was found to be: its tag is not
+   kept then either.
 2. **When it was last written is said by its source** (`core.SourceItem.Written`): the time of the
    file for `filesystem` and `git`, given also when the file is too fresh for a tag. Where an adapter
    gives none, its revision is that: the ID of a commit, the time a tracker, a wiki or a drive says an
@@ -68,7 +69,8 @@ was gone from the index after the second run.
 - Tests that fail without these decisions: `internal/cli` (`TestADocumentWithASecretIsNotNewWhenNothingChanged`,
   `TestADocumentWithASecretInItsNameIsNotNewAndNotNamed`, `TestADocumentOfATrackerWithASecretIsNotNewWhenNothingChanged`,
   `TestAnUpdateKeepsTheCommitOfAMergedPullRequestWhoseMessageHoldsASecret`,
-  `TestASyncDoesNotEndForADocumentWithASecretThatIsGone`) and `internal/pipeline`
+  `TestASyncDoesNotEndForADocumentWithASecretThatIsGone`,
+  `TestASyncThatListsAllDoesNotEndForADocumentWithASecretThatIsGone`) and `internal/pipeline`
   (`TestNothingMadeOfADocumentWithADetectedSecretIsRemembered`).
 - Two recorded outputs of the command line are written again: the explorer of a project with a secret
   counted one document as added.

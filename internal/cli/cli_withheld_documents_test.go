@@ -194,20 +194,70 @@ func TestAnUpdateKeepsTheCommitOfAMergedPullRequestWhoseMessageHoldsASecret(t *t
 	}
 }
 
-// A document with a secret that its source lists no more is gone with what was made of it: it
-// cannot be kept as it was, for nothing of it was remembered, and a run does not end for it.
+// A document with a secret that is gone at its source goes with what was made of it: it cannot be
+// kept as it was, for nothing of it was remembered, and a run does not end for it. While its source
+// is asked only for what changed, it is listed as it was and cannot be read: its tag, the hash of
+// its text, is not kept then either.
 func TestASyncDoesNotEndForADocumentWithASecretThatIsGone(t *testing.T) {
 	p := newRemoteProject(t)
-	issue := &p.github.Issues[0]
-	issue.Comments = append(issue.Comments, fakeapi.Comment{ID: 102, Body: "Use " + withheldSecret, Updated: "2026-02-05T09:00:00Z"})
+	issues := p.github.Issues
+	p.github.Issues = append(issues[:len(issues):len(issues)], fakeapi.Issue{Number: 5, Title: "Rotate " + withheldSecret, State: "open", Updated: "2026-02-12T09:00:00Z", Body: "See ADR 1.\n"})
+	sync := func(listed string, taken ...string) {
+		t.Helper()
+		code, data := p.json("sync", "--allow-network")
+		if code != 0 {
+			t.Fatal(data)
+		}
+		same(t, "listed", listedAs(t, data)[0], "src:github "+listed)
+		same(t, "taken in", takenIn(t, data), append([]string{}, taken...))
+	}
+	entry := func() string {
+		_, rest, _ := strings.Cut(p.read2(".atlas/atlas-state.jsonl"), `"path":"issues/5.md"`)
+		kept, _, _ := strings.Cut(rest, "}]}")
+		kept, _, _ = strings.Cut(kept, `"path":`)
+		return kept
+	}
+	sync("whole", "src:repo 1 0 0", "src:github 5 0 0", "src:jira 2 0 0")
+	if !strings.Contains(p.read2(".atlas/atlas-index.json"), "issues/5.md") || !strings.Contains(entry(), `"withheld":"2026-02-12T09:00:00Z"`) {
+		t.Fatalf("the issue is not in the index, or not withheld: the test sees nothing: %s", entry())
+	}
+
+	p.github.Issues = issues
+	sync("changes")
+	if strings.Contains(p.read2(".atlas/atlas-index.json"), "issues/5.md") {
+		t.Error("what was made of the issue is still there")
+	}
+	if strings.Contains(entry(), "sha256:") {
+		t.Errorf("the state holds the hash of a text with a secret: %s", entry())
+	}
+	_, data := p.json("status", "--changes", "--allow-network")
+	same(t, "the issue is gone", changesOf(t, data), []any{0.0, 0.0, 1.0, false})
+
+	// Listed whole, it is seen to be gone.
+	if err := os.Remove(filepath.Join(p.directory, ".atlas", "atlas-sync.json")); err != nil {
+		t.Fatal(err)
+	}
+	sync("whole", "src:github 0 0 1")
+}
+
+// Listed whole while the index still holds what was made of it, it goes at once.
+func TestASyncThatListsAllDoesNotEndForADocumentWithASecretThatIsGone(t *testing.T) {
+	p := newRemoteProject(t)
+	issues := p.github.Issues
+	p.github.Issues = append(issues[:len(issues):len(issues)], fakeapi.Issue{Number: 5, Title: "Rotate " + withheldSecret, State: "open", Updated: "2026-02-12T09:00:00Z", Body: "See ADR 1.\n"})
 	if code, data := p.json("sync", "--allow-network"); code != 0 {
 		t.Fatal(data)
 	}
-	issue.Comments = issue.Comments[:1]
-	if code, data := p.json("sync", "--allow-network"); code != 0 {
+	p.github.Issues = issues
+	if err := os.Remove(filepath.Join(p.directory, ".atlas", "atlas-sync.json")); err != nil {
+		t.Fatal(err)
+	}
+	code, data := p.json("sync", "--allow-network")
+	if code != 0 {
 		t.Fatal(data)
 	}
-	if strings.Contains(p.read2(".atlas/atlas-index.json"), "issues/1/comments/102.md") {
-		t.Error("what was made of the comment is still there")
+	same(t, "taken in", takenIn(t, data), []string{"src:github 0 0 1"})
+	if strings.Contains(p.read2(".atlas/atlas-index.json"), "issues/5.md") {
+		t.Error("what was made of the issue is still there")
 	}
 }
