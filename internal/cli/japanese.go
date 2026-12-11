@@ -509,6 +509,7 @@ var japaneseLines = []lineRule{
 	// (japanese_scan_test.go) finds a line of the command line's own words that has none here.
 	// status --changes.
 	rule(`Since the index was built: (\d+) documents? changed, (\d+) added, (\d+) removed`, "インデックスを作ってからの変更：変更 ${1} 件、追加 ${2} 件、削除 ${3} 件"),
+	rule(`(  )changed  (\S+) (.+)  \(evidence: (\d+) of (\d+) stale, (\d+) cannot be verified by hash\)`, "${1}変更     ${2} ${3}（根拠 ${5} 件のうち ${4} 件が変わった、${6} 件はハッシュで確かめられない）"),
 	rule(`(  )changed  (\S+) (.+)  \(evidence: (\d+) of (\d+) stale\)`, "${1}変更     ${2} ${3}（根拠 ${5} 件のうち ${4} 件が変わった）"),
 	rule(`(  )removed  (\S+) (.+)  \(evidence: (\d+) gone\)`, "${1}削除     ${2} ${3}（根拠 ${4} 件が消えた）"),
 	rule(`(  )changed  (\S+) (.+)`, "${1}変更     ${2} ${3}"),
@@ -517,6 +518,8 @@ var japaneseLines = []lineRule{
 	rule(`(  )and (\d+) more`, "${1}ほか ${2} 件"),
 	rule(`(\d+) documents? of sources that were not asked: a source that is read over the network needs --allow-network, and a source that cannot be listed says nothing`,
 		"問い合わせなかったソースの文書 ${1} 件：ネットワーク越しに読むソースには --allow-network が必要で、一覧できないソースからは何も分かりません"),
+	rule(`(  ev:\S+  .+  \[\w+\]) \(cannot be verified by hash\)`, "${1}（ハッシュで確かめられない）"),
+	rule(`(\d+) evidence records? cannot be verified by hash: a secret was detected in the lines, so no hash of them is kept`, "根拠 ${1} 件はハッシュで確かめられない：行に秘密の値が検出されたため、ハッシュを持たない"),
 	rule(`Evidence, by the documents above: (\d+) stale, (\d+) gone\. (\d+) records? rests? on it`, "根拠（上の文書ごとの合計）：変更あり ${1} 件、消えたもの ${2} 件。これに拠るレコードが ${3} 件あります"),
 	rule(`Run "atlas index" to bring the index up to date\.`, `"atlas index" を実行してインデックスを最新にしてください。`),
 	rule(`What changed since the index was built cannot be told: (.+)\. Run "atlas index"\.`, `インデックスを作ってから何が変わったかが分かりません（${1}）。"atlas index" を実行してください。`),

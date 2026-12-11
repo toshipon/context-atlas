@@ -27,11 +27,12 @@ import (
 // section above, with 121 evidence more for their lines. Since ADR 0091 the relationship the
 // Terraform linker reads from the name of a variable of the AWS fixture, an inference, and the
 // line it cites. Since ADR 0095, decision 6, atlas init turns features on: 8 relationships more,
-// each an inference that packages/cli/bin/atlas.js implements a command its README shows.
+// each an inference that packages/cli/bin/atlas.js implements a command its README shows. Since ADR
+// 0189, 47 of its 992 evidence have no hash, for what reads as a secret on their lines.
 const (
 	referenceCommit     = "0bfaffe0faf5f0ec89eaa1efc2234fafd310809a"
-	referenceFilesIndex = "5ef37709707b1d63cde54530fa24ead21560323237433f17cb3d7af767383b2f"
-	referenceGitIndex   = "de24f559c1ffe01cc919a8747f8114586077a7a6e3d04a5390ac409681fb1faf"
+	referenceFilesIndex = "61c92fff2f3f33d47342fa6d9a23c25039ecc14820639c2205645ea017eaefc1"
+	referenceGitIndex   = "a25cad3042d8fc66d24bc2d15a291bd7c90f30c3e849fb45cf30de9b42483430"
 )
 
 func run(t *testing.T, directory, name string, args ...string) {

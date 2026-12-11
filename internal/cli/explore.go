@@ -157,6 +157,9 @@ func quoteEvidence(p *project, graph *core.Graph, evidence []cited, limits quote
 		for _, outcome := range fetched {
 			quoted := query.QuotedEvidence{EvidenceID: outcome.EvidenceID, Outcome: outcome.Outcome}
 			switch {
+			case outcome.Outcome == core.OutcomeUnverifiable:
+				// A secret was detected in it when it was indexed (ADR 0189).
+				quoted.Outcome, quoted.Reason = "withheld", secretLikeWord
 			case !quoted.HoldsText():
 				quoted.Reason = outcome.Reason
 			case heldText(string(outcome.Text)):

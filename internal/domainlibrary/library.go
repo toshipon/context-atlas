@@ -267,7 +267,9 @@ func keptFrom(value any) (out kept, ok bool) {
 			})
 		}
 	}
-	return out, out.hash != ""
+	// The hash is there, and empty of a text with a secret.
+	_, hashed := object.Get("hash")
+	return out, hashed
 }
 
 // placeOf is how what a document lies in is named: the title the source gives it, or its key.

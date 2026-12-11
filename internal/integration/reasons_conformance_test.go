@@ -62,12 +62,11 @@ func graphOfDocument(t *testing.T, file string) *core.Graph {
 	}
 	document := parsed.(jsonx.Object)
 	indexValue, _ := document.Get("index")
-	// A data document holds no hash of a text (docs/explorer-contract.md); the graph needs none.
+	// A data document holds no hash of a text (docs/explorer-contract.md), and the graph needs none.
+	// That the index held none of some lines either (ADR 0189) is no field of the index.
 	evidence, _ := indexValue.(jsonx.Object).Get("evidence")
 	for i, item := range evidence.([]any) {
-		if _, hashed := item.(jsonx.Object).Get("contentHash"); !hashed {
-			evidence.([]any)[i] = append(item.(jsonx.Object), jsonx.Member{Key: "contentHash", Value: "sha256:" + strings.Repeat("0", 64)})
-		}
+		evidence.([]any)[i] = slices.DeleteFunc(item.(jsonx.Object), func(member jsonx.Member) bool { return member.Key == "unverifiable" })
 	}
 	index, failure := core.ParseIndex(jsonx.Stringify(indexValue, 0))
 	if failure != nil {

@@ -4160,7 +4160,8 @@
         },
         "revision": "unversioned",
         "capturedAt": "2026-11-27T00:00:00Z",
-        "availability": "available"
+        "availability": "available",
+        "unverifiable": true
       },
       {
         "id": "ev:mirai-docs/03___/_/_______.mmd@9a43c7c8b8cb8e80#L1-125",
@@ -4175,7 +4176,8 @@
         "revision": "unversioned",
         "capturedAt": "2026-11-27T00:00:00Z",
         "summary": "システム構成図",
-        "availability": "available"
+        "availability": "available",
+        "unverifiable": true
       },
       {
         "id": "ev:mirai-docs/03___/_/_______.mmd@9a43c7c8b8cb8e80#L10",
@@ -4370,7 +4372,8 @@
         "revision": "unversioned",
         "capturedAt": "2026-11-27T00:00:00Z",
         "summary": "システム構成図",
-        "availability": "available"
+        "availability": "available",
+        "unverifiable": true
       },
       {
         "id": "ev:mirai-docs/03___/_/_______.mmd@9a43c7c8b8cb8e80#L111",

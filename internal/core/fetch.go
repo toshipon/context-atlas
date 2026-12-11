@@ -34,6 +34,9 @@ const (
 	OutcomeFetched = "fetched"
 	// The text has changed since the evidence was indexed.
 	OutcomeStale = "stale"
+	// The index holds no hash of the text, because a secret was detected in it: the text is given
+	// as it is now, and whether it changed cannot be told (ADR 0189).
+	OutcomeUnverifiable = "unverifiable"
 	// A reason code only. Adapter error text may hold paths or tokens and is never passed on.
 	OutcomeInaccessible = "inaccessible"
 	OutcomeSkipped      = "skipped"
@@ -43,7 +46,7 @@ const (
 type EvidenceFetchOutcome struct {
 	EvidenceID string
 	Outcome    string
-	// Set for fetched and stale.
+	// Set for fetched, stale and unverifiable.
 	Text     UntrustedText
 	Revision string
 	// Set for inaccessible (unknown_evidence, no_adapter, network_not_authorized, not_found,
@@ -52,11 +55,13 @@ type EvidenceFetchOutcome struct {
 	Reason string
 }
 
+const hashPrefix = "sha256:"
+
 // ContentHashOf is `sha256:<hex>` of the UTF-8 encoding. The one hash function for evidence
 // text.
 func ContentHashOf(text string) string {
 	digest := sha256.Sum256([]byte(text))
-	return "sha256:" + hex.EncodeToString(digest[:])
+	return hashPrefix + hex.EncodeToString(digest[:])
 }
 
 // MapWithConcurrency runs task over items with a bounded number of workers. Results keep the
@@ -183,7 +188,10 @@ func FetchEvidence(ctx context.Context, graph *Graph, evidenceIDs []string, adap
 		}
 		// Core hashes the text itself; an adapter's word for it is not enough.
 		outcome := OutcomeStale
-		if ContentHashOf(result.Text) == evidence.Record.ContentHash {
+		switch evidence.Record.ContentHash {
+		case "":
+			outcome = OutcomeUnverifiable
+		case ContentHashOf(result.Text):
 			outcome = OutcomeFetched
 		}
 		return EvidenceFetchOutcome{EvidenceID: r.evidenceID, Outcome: outcome, Text: UntrustedText(result.Text), Revision: result.Revision}

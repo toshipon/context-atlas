@@ -123,7 +123,7 @@ func fileText(p *project, graph *core.Graph, fileID string) (string, bool) {
 	fetched, failure := core.FetchEvidence(context.Background(), graph, file.EvidenceIDs[:1], p.adapters, core.FetchOptions{
 		Limits: jsonx.Object{{Key: "maxDocuments", Value: 1.0}, readAgain},
 	})
-	if failure != nil || len(fetched) == 0 || fetched[0].Outcome != core.OutcomeFetched {
+	if failure != nil || len(fetched) == 0 || fetched[0].Outcome != core.OutcomeFetched && fetched[0].Outcome != core.OutcomeUnverifiable {
 		return "", false
 	}
 	return string(fetched[0].Text), true

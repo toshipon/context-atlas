@@ -65,7 +65,7 @@ was gone from the index after the second run.
 - `atlas sync` counts a document with a secret that changed among those it took in.
 - Not changed here: the index keeps the hash of the lines each evidence record cites, also of a line
   with a secret in it, and `.atlas/atlas-sync.json` keeps the tag of every item a remote source
-  listed, which for the trackers and the wiki is the hash of its text.
+  listed, which for the trackers and the wiki is the hash of its text. (ADR 0189 changes both.)
 - Tests that fail without these decisions: `internal/cli` (`TestADocumentWithASecretIsNotNewWhenNothingChanged`,
   `TestADocumentWithASecretInItsNameIsNotNewAndNotNamed`, `TestADocumentOfATrackerWithASecretIsNotNewWhenNothingChanged`,
   `TestAnUpdateKeepsTheCommitOfAMergedPullRequestWhoseMessageHoldsASecret`,

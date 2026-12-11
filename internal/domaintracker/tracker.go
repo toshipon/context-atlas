@@ -253,7 +253,9 @@ func keptFrom(value any) (out kept, ok bool) {
 			out.links = append(out.links, keptLink{relation: fields[0].(string), key: fields[1].(string), line: int(fields[2].(float64)), hash: fields[3].(string)})
 		}
 	}
-	return out, out.hash != ""
+	// The hash is there, and empty of a text with a secret.
+	_, hashed := object.Get("hash")
+	return out, hashed
 }
 
 type foundItem struct {

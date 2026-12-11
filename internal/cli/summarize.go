@@ -356,10 +356,16 @@ func runSummarize(in input) (*output, *core.Failure) {
 				// Text that changed since the index was written is not what the records point at.
 				// Nor is a text that holds a word that suggests a secret sent (ADR 0099, amended),
 				// or one that reads as an instruction to a model (ADR 0109, decision 6).
-				if outcome.Outcome != core.OutcomeFetched {
+				unverifiable := outcome.Outcome == core.OutcomeUnverifiable
+				if outcome.Outcome != core.OutcomeFetched && !unverifiable {
 					continue
 				}
-				if why := notToSend(string(outcome.Text)); why != "" {
+				why := notToSend(string(outcome.Text))
+				if why == "" && unverifiable {
+					// A secret was detected in its document that its lines alone do not show.
+					why = leftOutSecretWord
+				}
+				if why != "" {
 					if resolved := graph.Evidence(outcome.EvidenceID); resolved != nil {
 						leftOut = append(leftOut, leftOutOf(resolved.Record.Locator, why))
 					}

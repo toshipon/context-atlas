@@ -125,8 +125,9 @@ var EvidenceSchema = schema.Object(
 	schema.Field{Key: "id", Schema: IDSchema},
 	schema.Field{Key: "locator", Schema: LocatorSchema},
 	schema.Field{Key: "revision", Schema: Text(200)},
-	// SHA-256 of the text the locator resolved to when it was captured.
-	schema.Field{Key: "contentHash", Schema: ContentHashSchema},
+	// SHA-256 of the text the locator resolved to when it was captured. Absent when a secret was
+	// detected in that text: it could be tried until one hashes to it (ADR 0189).
+	schema.Field{Key: "contentHash", Schema: schema.Optional(ContentHashSchema)},
 	schema.Field{Key: "capturedAt", Schema: timestampSchema},
 	// A short pointer for humans. The original text is fetched on demand, never stored.
 	schema.Field{Key: "summary", Schema: schema.Optional(Text(300))},

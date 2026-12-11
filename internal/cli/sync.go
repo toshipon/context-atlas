@@ -179,6 +179,46 @@ func (s *syncState) save(p *project) {
 	_ = storage.SaveSync(p.atlasDirectory, s.text())
 }
 
+// withoutTagsOfSecrets takes from the listings the tag of every item that is the hash of a text a
+// secret may stand in: only one the state next to the index keeps is of a text that was read and
+// held none. The others stand at their revision, as in the state (core.SourceItem.KeptTag), so an
+// item that did not change is known again. An item whose path holds a secret is not listed (ADR 0189).
+func (s *syncState) withoutTagsOfSecrets(remembered []pipeline.Item) {
+	kept := map[string]string{}
+	for _, item := range remembered {
+		kept[item.Locator.SourceID+"\n"+item.Locator.Path] = item.ContentTag
+	}
+	for _, source := range s.sources {
+		if source.listing == nil {
+			continue
+		}
+		items := make([]core.SourceItem, 0, len(source.listing.Items))
+		for _, item := range source.listing.Items {
+			if pipeline.NameHoldsSecret(item.Locator.Path) {
+				continue
+			}
+			if kept[item.Locator.SourceID+"\n"+item.Locator.Path] != item.ContentTag {
+				item.ContentTag = item.KeptTag()
+			}
+			items = append(items, item)
+		}
+		source.listing = &core.Listing{Mark: source.listing.Mark, Items: items}
+	}
+}
+
+// forgetTagsOfSecrets is withoutTagsOfSecrets for the file an earlier sync wrote, after an index
+// was built: a version before ADR 0189 kept every tag.
+func forgetTagsOfSecrets(p *project, remembered []pipeline.Item) {
+	if _, found := storage.LoadSync(p.atlasDirectory); !found {
+		return
+	}
+	state := loadSyncState(p)
+	before := state.text()
+	if state.withoutTagsOfSecrets(remembered); state.text() != before {
+		state.save(p)
+	}
+}
+
 // recordFetched says of every remote source that it was read to the end now, by a run that was
 // allowed the network and succeeded.
 func recordFetched(p *project, now string) {
@@ -267,9 +307,8 @@ type syncDocuments struct {
 
 type syncFailure struct{ sourceID, reason string }
 
-// rememberedOfDocuments is what the last run remembered of each document, by source and path: its hash, or
-// its tag when it was not read, or when it was last written when it holds a secret. Nil when nothing usable was remembered.
-func rememberedOfDocuments(p *project, build string) map[string]string {
+// itemsRemembered is what the last run remembered of each document, nil when nothing usable was.
+func itemsRemembered(p *project, build string) []pipeline.Item {
 	_, kept, reason := remembered(p, build)
 	if reason != "" {
 		return nil
@@ -278,10 +317,16 @@ func rememberedOfDocuments(p *project, build string) map[string]string {
 	if !ok {
 		return nil
 	}
+	return memory.Items()
+}
+
+// rememberedOfDocuments says of each document, by source and path, what it held: its hash, or
+// its tag when it was not read, or when it was last written when it holds a secret.
+func rememberedOfDocuments(items []pipeline.Item) map[string]string {
 	out := map[string]string{}
-	for _, item := range memory.Items() {
+	for _, item := range items {
 		said := item.ContentHash
-		if item.Withheld {
+		if item.Withheld || item.Secret {
 			said = "written:" + item.Written
 		} else if said == "" {
 			said = "tag:" + item.ContentTag
@@ -298,7 +343,7 @@ func syncIndex(in input, full bool) *syncResult {
 	build := in.io.build()
 	result := &syncResult{listed: map[string]string{}}
 	previous, _, _ := storage.LoadIndex(p.atlasDirectory)
-	before := rememberedOfDocuments(p, build)
+	before := rememberedOfDocuments(itemsRemembered(p, build))
 	state := loadSyncState(p)
 	hash, hashed := hashOfIndexFile(p)
 	now := in.io.Now()
@@ -357,9 +402,11 @@ func syncIndex(in input, full bool) *syncResult {
 			gone[remote.config.id+"\n"+path] = true
 		}
 	}
+	items := itemsRemembered(p, build)
+	state.withoutTagsOfSecrets(items)
 	state.save(p)
 
-	after := rememberedOfDocuments(p, build)
+	after := rememberedOfDocuments(items)
 	for _, source := range p.config.sources {
 		counted := syncDocuments{sourceID: source.id}
 		prefix := source.id + "\n"

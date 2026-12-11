@@ -51,7 +51,9 @@ var askCommand = command{
 
 // asker answers the questions of one project, with one provider.
 type asker struct {
-	project      *project
+	project *project
+	// The build that asks: what an index run remembered is of one build (remembered).
+	build        string
 	opened       *openedIndex
 	provider     agent.Provider
 	allowNetwork bool
@@ -117,7 +119,7 @@ func newAsker(in input) (*asker, *core.Failure) {
 		language = languageNamed(lang, "en")
 	}
 	return &asker{
-		project: in.project, opened: opened, provider: provider, allowNetwork: in.arguments.flags["allow-network"],
+		project: in.project, build: in.io.build(), opened: opened, provider: provider, allowNetwork: in.arguments.flags["allow-network"],
 		timeout: time.Duration(timeout) * time.Second, language: language, allowed: allowed,
 	}, nil
 }
@@ -389,23 +391,40 @@ func (a *asker) askTelling(question string, history []agent.Turn, written func(s
 		fetched, _ := core.FetchEvidence(context.Background(), graph, ids, a.project.adapters, core.FetchOptions{
 			Limits: jsonx.Object{{Key: "maxDocuments", Value: float64(quoteBatch)}, readAgain},
 		})
+		var unchanged func(core.Locator) bool
 		for _, outcome := range fetched {
 			// Text that changed since the index was written is not what the records point at.
 			// Nor is a text that reads as an instruction to a model sent (ADR 0109, decision 6).
-			if outcome.Outcome != core.OutcomeFetched {
+			if outcome.Outcome != core.OutcomeFetched && outcome.Outcome != core.OutcomeUnverifiable {
 				continue
 			}
 			resolved := graph.Evidence(outcome.EvidenceID)
 			if resolved == nil {
 				continue
 			}
-			if agent.ReadsAsInstruction(string(outcome.Text)) {
+			// Of a text with a detected secret no hash says whether it changed: the size and the time
+			// its document was last written do, and it is sent without the lines of its secrets (ADR
+			// 0189).
+			read, secret := string(outcome.Text), map[int]bool(nil)
+			if outcome.Outcome == core.OutcomeUnverifiable {
+				if unchanged == nil {
+					unchanged = unchangedSince(a.project, a.build)
+				}
+				if !unchanged(resolved.Record.Locator) {
+					continue
+				}
+				if read, secret = secretLinesNow(a.project, resolved.Record.Locator); secret == nil {
+					out.leftOut = append(out.leftOut, leftOutOf(resolved.Record.Locator, leftOutSecretWord))
+					continue
+				}
+			}
+			if agent.ReadsAsInstruction(read) {
 				out.leftOut = append(out.leftOut, leftOutOf(resolved.Record.Locator, leftOutInstruction))
 				continue
 			}
 			// A line that suggests a secret is left out, and the rest is sent, each line in its
 			// place (ADR 0099, ADR 0161).
-			text, held := withoutHeldLines(string(outcome.Text))
+			text, held := withoutHeldLines(read, secret)
 			first := 1
 			if resolved.Record.Locator.Lines != nil {
 				first = resolved.Record.Locator.Lines.Start
@@ -990,11 +1009,47 @@ func withoutRemarks(text string) (string, []int) {
 	return strings.Join(lines, "\n"), left
 }
 
+// secretLinesNow is the text behind evidence the index holds no hash of, as it reads now, and the
+// lines of it, from 1, that a secret stands on. They are found in the whole document, as they were
+// when it was indexed: the cited lines alone may not show that they are of a key, or that a value is
+// the password another line names. Nil when the document cannot be read again, or when nothing is
+// found on the lines now: what was detected there is then not known, and the text is not sent.
+func secretLinesNow(p *project, locator core.Locator) (string, map[int]bool) {
+	adapter, known := p.adapters[locator.SourceID]
+	if !known {
+		return "", nil
+	}
+	whole, reason := core.FetchWithin(context.Background(), adapter, core.Locator{SourceID: locator.SourceID, Path: locator.Path}, pipeline.MaxBytesPerDocument, changesTimeout)
+	if reason != "" {
+		return "", nil
+	}
+	first, last := 1, strings.Count(whole.Text, "\n")+1
+	if locator.Lines != nil {
+		first, last = locator.Lines.Start, min(last, locator.Lines.End)
+	}
+	var out map[int]bool
+	for line := range pipeline.SecretLines(whole.Text, locator.Path) {
+		if line >= first && line <= last {
+			if out == nil {
+				out = map[int]bool{}
+			}
+			out[line-first+1] = true
+		}
+	}
+	return core.SelectLines(whole.Text, locator.Lines), out
+}
+
 // withoutHeldLines is a text with every line made empty that pipeline.HeldLines holds, the one
 // judgment every output that quotes a text asks (ADR 0099, decision 9), and those lines: the line,
-// not the whole text, is left out (ADR 0161).
-func withoutHeldLines(text string) (string, []pipeline.HeldLine) {
+// not the whole text, is left out (ADR 0161). secret are lines of it, from 1, that are held besides.
+func withoutHeldLines(text string, secret map[int]bool) (string, []pipeline.HeldLine) {
 	held := pipeline.HeldLines(text)
+	for line := range secret {
+		if !slices.ContainsFunc(held, func(known pipeline.HeldLine) bool { return known.Line == line }) {
+			held = append(held, pipeline.HeldLine{Line: line})
+		}
+	}
+	slices.SortFunc(held, func(x, y pipeline.HeldLine) int { return x.Line - y.Line })
 	if held == nil {
 		return text, nil
 	}

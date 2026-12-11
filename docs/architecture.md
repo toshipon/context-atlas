@@ -85,7 +85,8 @@ Source 1---* Evidence *---* Entity
 
 - Entities, relationships and claims each carry `status`, `evidenceIds`, `confidence` and
   `assertedBy`. `EVIDENCE_RULES` defines how much evidence each status needs.
-- Evidence carries the locator, revision and content hash. Nothing else does.
+- Evidence carries the locator, revision and content hash. Nothing else does. Evidence whose lines
+  hold a detected secret carries no hash (ADR 0189).
 - Types are strings. Core types are unprefixed; domain types are `domain:name` and must be
   registered through a `DomainDefinition` (ADR 0006). `capability`, what a project can do as
   its documentation says, is a core type since ADR 0021.

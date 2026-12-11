@@ -502,9 +502,10 @@ func SecretRuleNames() []string {
 	return append(names, secretLikeRule)
 }
 
-// secretRulesRevision is raised when what a rule finds changes in code, not in its pattern: the
-// version of the rules is made of both.
-const secretRulesRevision = 9
+// secretRulesRevision is raised when what a rule finds changes in code, not in its pattern, or when
+// what is kept of a text with a secret does (10: no hash of it, ADR 0189): the version of the rules
+// is made of both.
+const secretRulesRevision = 10
 
 // SecretRulesVersion names the rules the scan has: it changes whenever a rule, a word or the
 // revision does. An index written by other rules is written again by the next full run, and doctor
@@ -794,12 +795,24 @@ var wordedSecret = jstext.MustCompile(`(?:`+SecretWordsPattern+`)[\w-]*["'`+"`"+
 //   - A reference, a placeholder or the marker of the scan is no value, and neither is an ARN,
 //     which names a secret and does not give it.
 func ReadsAsSecret(text string) bool {
-	if len(findSecrets(text)) > 0 {
-		return true
+	return len(findSecrets(text)) > 0 || len(wordedSecrets(text)) > 0
+}
+
+// secretValues is where ReadsAsSecret finds secrets in a text: the values alone.
+func secretValues(text string) [][2]int {
+	spans := wordedSecrets(text)
+	for _, found := range findSecrets(text) {
+		spans = append(spans, [2]int{found.start, found.end})
 	}
+	return spans
+}
+
+// wordedSecrets is where a value stands after a word of SecretWords (ReadsAsSecret).
+func wordedSecrets(text string) [][2]int {
 	if !SecretWord.MatchString(text) {
-		return false
+		return nil
 	}
+	var spans [][2]int
 	for _, found := range wordedSecret.FindAllStringSubmatchIndex(text, -1) {
 		value := strings.TrimRight(text[found[4]:found[5]], ".!?")
 		connector := text[found[2]:found[3]]
@@ -810,10 +823,10 @@ func ReadsAsSecret(text string) bool {
 		assigned := strings.Contains(connector, "=") || strings.Contains(connector, ":") && strings.TrimRight(connector, " \t") != connector ||
 			trimmed != "" && trimmed != ":"
 		if (assigned && jstext.Len16(value) >= 6 || valueLike(value)) && !placeholder.MatchString(value) && !inARN(text, found[0]) {
-			return true
+			spans = append(spans, [2]int{found[4], found[4] + len(value)})
 		}
 	}
-	return false
+	return spans
 }
 
 // SuggestsSecret is the judgment of what a model wrote, a sentence or a quote of it: it holds a word

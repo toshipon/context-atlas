@@ -14,8 +14,10 @@ import (
 // worked out from it, and the hashes of the lines that were cited.
 //
 // It holds records and hashes, and whatever a linker chose to keep; it holds no document. Of a
-// document in which a secret was detected it holds only that it was there and when it was last
-// written: nothing made of it, and no hash, so it is worked through in every run.
+// document of which a record holds a detected secret it holds only that it was there and when it
+// was last written: nothing made of it, and no hash, so it is worked through in every run. Of one
+// whose text alone holds a secret it holds what was made of it, and no hash the secret could be
+// tried by (ADR 0189).
 //
 // A run gives the same index with a memory as without one. What it rests on:
 //
@@ -57,6 +59,9 @@ type remembered struct {
 	// text could try values for the secret until one hashes to it.
 	withheld bool
 	written  string
+	// The text holds a detected secret, and what is kept of it does not: no hash of the text is
+	// kept, nor a tag that may be one, and the hash of a range of lines with a secret is empty.
+	secret bool
 
 	// Hashes of line ranges of the text, each checked against the text: `start-end`.
 	lines map[string]string
@@ -97,10 +102,13 @@ type Item struct {
 	ContentTag string
 	// Of the whole text; empty when the text was never read.
 	ContentHash string
-	// A secret was detected in the document: it has no tag and no hash, and Written, when it
-	// was last written, is all there is to tell whether it changed.
+	// A secret was detected in what was made of the document: it has no tag and no hash, nothing
+	// made of it is kept, and Written, when it was last written, is all there is to tell whether
+	// it changed.
 	Withheld bool
-	Written  string
+	// A secret was detected in its text alone: it has no hash, and a tag only when that is none.
+	Secret  bool
+	Written string
 }
 
 // Unchanged reports whether a document with a secret is, by its size and the time it was last
@@ -122,7 +130,7 @@ func (m *Memory) Items() []Item {
 		out[i] = Item{
 			Locator: core.Locator{SourceID: kept.sourceID, Path: kept.path}, MediaType: kept.mediaType,
 			SizeBytes: kept.size, ContentTag: kept.tag, ContentHash: kept.hash,
-			Withheld: kept.withheld, Written: kept.written,
+			Withheld: kept.withheld, Secret: kept.secret, Written: kept.written,
 		}
 	}
 	return out
@@ -154,6 +162,9 @@ func (r *remembered) settledFor(extractors []string) bool {
 func (r *remembered) carry(item core.SourceItem) *remembered {
 	out := *r
 	out.tag, out.confirmed, out.carried, out.prior = item.ContentTag, true, true, r
+	if r.secret {
+		out.written = item.LastWritten()
+	}
 	out.lines, out.facts = map[string]string{}, map[string]string{}
 	return &out
 }
@@ -284,6 +295,18 @@ func withholding(item core.SourceItem) *remembered {
 	}
 }
 
+// withoutHash takes from what is kept of a document the hash of its text and the tag that may be
+// one. secret says that a secret was detected in the text; otherwise nobody read it.
+func (r *remembered) withoutHash(item core.SourceItem, secret bool) {
+	r.hash = ""
+	if r.tag != "" {
+		r.tag = item.KeptTag()
+	}
+	if secret && !r.secret {
+		r.secret, r.written = true, item.LastWritten()
+	}
+}
+
 // holdsSecretText reports whether any text in a JSON value, a key included, holds a detected
 // secret. A value nested deeper than anything a linker keeps counts as holding one.
 func holdsSecretText(value any, depth int) bool {
@@ -372,6 +395,9 @@ func (m *Memory) Serialize() string {
 		}
 		if kept.withheld {
 			object = append(object, jsonx.Member{Key: "withheld", Value: kept.written})
+		}
+		if kept.secret {
+			object = append(object, jsonx.Member{Key: "secret", Value: kept.written})
 		}
 		items[i] = object
 	}
@@ -484,6 +510,11 @@ func ParseMemory(text string) (*Memory, bool) {
 		}
 		if _, present := item.Get("withheld"); present {
 			if kept.written, kept.withheld = memberText(item, "withheld"); !kept.withheld {
+				return nil, false
+			}
+		}
+		if _, present := item.Get("secret"); present {
+			if kept.written, kept.secret = memberText(item, "secret"); !kept.secret {
 				return nil, false
 			}
 		}

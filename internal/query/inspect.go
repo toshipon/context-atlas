@@ -16,6 +16,9 @@ type EvidenceReference struct {
 	Summary string
 	// Inaccessible when the source is; otherwise the evidence's own state.
 	Availability string
+	// A secret was detected in the lines, so the index holds no hash of them: whether they changed
+	// since they were indexed cannot be told by one (ADR 0189).
+	Unverifiable bool
 }
 
 // ReferenceOf returns the reference to a piece of evidence.
@@ -26,6 +29,7 @@ func ReferenceOf(resolved *core.ResolvedEvidence) EvidenceReference {
 		Revision:     resolved.Record.Revision,
 		Summary:      resolved.Record.Summary,
 		Availability: resolved.Availability,
+		Unverifiable: resolved.Record.ContentHash == "",
 	}
 }
 
@@ -39,7 +43,11 @@ func (r EvidenceReference) JSON() any {
 	if r.Summary != "" {
 		out = append(out, jsonx.Member{Key: "summary", Value: r.Summary})
 	}
-	return append(out, jsonx.Member{Key: "availability", Value: r.Availability})
+	out = append(out, jsonx.Member{Key: "availability", Value: r.Availability})
+	if r.Unverifiable {
+		out = append(out, jsonx.Member{Key: "unverifiable", Value: true})
+	}
+	return out
 }
 
 func references(evidence []*core.ResolvedEvidence) []EvidenceReference {

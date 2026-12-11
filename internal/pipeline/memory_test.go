@@ -173,7 +173,9 @@ func TestAnUnchangedProjectIsNotWorkedThroughAgain(t *testing.T) {
 
 	w.run("2026-07-01T00:00:00Z")
 	same(t, "the second run reads nothing", w.read, []string{})
-	same(t, "the second run", []int{w.extract, w.scans, w.last.Documents.Listed, w.last.Documents.Read, w.last.Documents.Extracted, w.last.Documents.Reused}, []int{2, 1, 4, 0, 0, 4})
+	// The document nobody reads is settled again: its tag, a hash of a text that was never looked at
+	// for secrets, is not kept (ADR 0189).
+	same(t, "the second run", []int{w.extract, w.scans, w.last.Documents.Listed, w.last.Documents.Read, w.last.Documents.Extracted, w.last.Documents.Reused}, []int{2, 1, 4, 0, 0, 3})
 }
 
 func TestOnlyWhatChangedIsWorkedThrough(t *testing.T) {

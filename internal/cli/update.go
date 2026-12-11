@@ -346,6 +346,7 @@ var indexCommand = command{
 		if !hashed || build == "" || storage.SaveState(in.project.atlasDirectory, header.text()+"\n"+memory.Serialize()) != nil {
 			storage.RemoveState(in.project.atlasDirectory)
 		}
+		forgetTagsOfSecrets(in.project, memory.Items())
 		// Every remote source was read to the end (ADR 0078).
 		if in.arguments.flags["allow-network"] {
 			recordFetched(in.project, now)
@@ -451,8 +452,9 @@ func refsJSON(list []documentRef) []any {
 	return refsCounted(list, nil)
 }
 
-// evidenceIn is how much evidence points into a document, and how much of it is stale or gone.
-type evidenceIn struct{ evidence, stale int }
+// evidenceIn is how much evidence points into a document, how much of it is stale or gone, and of
+// how much that cannot be told by a hash.
+type evidenceIn struct{ evidence, stale, unverifiable int }
 
 // refsCounted is the documents with the evidence that points into each, when counts are given.
 func refsCounted(list []documentRef, counts map[string]evidenceIn) []any {
@@ -462,6 +464,9 @@ func refsCounted(list []documentRef, counts map[string]evidenceIn) []any {
 		if counts != nil {
 			in := counts[ref.sourceID+"\n"+ref.path]
 			entry = append(entry, jsonx.Member{Key: "evidence", Value: in.evidence}, jsonx.Member{Key: "stale", Value: in.stale})
+			if in.unverifiable > 0 {
+				entry = append(entry, jsonx.Member{Key: "unverifiable", Value: in.unverifiable})
+			}
 		}
 		out = append(out, entry)
 	}
@@ -555,8 +560,8 @@ func changesSince(in input, opened *openedIndex, allowNetwork bool) (jsonx.Objec
 			switch {
 			case !remembered:
 				added = append(added, ref)
-			case known.Withheld:
-				// Neither its text nor a hash of it was kept, so reading it would tell nothing.
+			case known.Withheld || known.Secret:
+				// No hash of its text was kept, so reading it would tell nothing.
 				if known.Unchanged(item) {
 					unchanged++
 				} else {
@@ -615,7 +620,7 @@ func changesSince(in input, opened *openedIndex, allowNetwork bool) (jsonx.Objec
 		case goneDocuments[key]:
 			stale[evidence.ID] = true
 			gone++
-			byDocument[key] = evidenceIn{byDocument[key].evidence + 1, byDocument[key].stale + 1}
+			byDocument[key] = evidenceIn{evidence: byDocument[key].evidence + 1, stale: byDocument[key].stale + 1}
 		case changedDocuments[key]:
 			toCheck = append(toCheck, evidence.ID)
 			documentOf[evidence.ID] = key
@@ -625,7 +630,7 @@ func changesSince(in input, opened *openedIndex, allowNetwork bool) (jsonx.Objec
 		}
 	}
 	inChanged := len(toCheck) + gone
-	staleCount := 0
+	staleCount, unverifiable := 0, 0
 	for start := 0; start < len(toCheck); start += verifyBatch {
 		batch := toCheck[start:min(start+verifyBatch, len(toCheck))]
 		fetched, failure := core.FetchEvidence(context.Background(), opened.graph, batch, p.adapters, core.FetchOptions{
@@ -636,7 +641,16 @@ func changesSince(in input, opened *openedIndex, allowNetwork bool) (jsonx.Objec
 			return nil, nil, failure
 		}
 		for _, outcome := range fetched {
-			if outcome.Outcome != core.OutcomeFetched {
+			if outcome.Outcome == core.OutcomeUnverifiable {
+				// Its document changed, and whether its lines did cannot be told: what rests on
+				// it is not said to stand.
+				stale[outcome.EvidenceID] = true
+				unverifiable++
+				key := documentOf[outcome.EvidenceID]
+				in := byDocument[key]
+				in.unverifiable++
+				byDocument[key] = in
+			} else if outcome.Outcome != core.OutcomeFetched {
 				stale[outcome.EvidenceID] = true
 				staleCount++
 				key := documentOf[outcome.EvidenceID]
@@ -667,6 +681,11 @@ func changesSince(in input, opened *openedIndex, allowNetwork bool) (jsonx.Objec
 	}
 
 	upToDate := len(changed)+len(added)+len(removed) == 0 && notAsked == 0
+	evidence := jsonx.Object{{Key: "inChangedDocuments", Value: inChanged}, {Key: "stale", Value: staleCount}, {Key: "gone", Value: gone}}
+	// Said only when there is some.
+	if unverifiable > 0 {
+		evidence = append(evidence, jsonx.Member{Key: "unverifiable", Value: unverifiable})
+	}
 	data := jsonx.Object{
 		{Key: "documents", Value: jsonx.Object{
 			{Key: "listed", Value: listed}, {Key: "unchanged", Value: unchanged}, {Key: "changed", Value: len(changed)},
@@ -675,7 +694,7 @@ func changesSince(in input, opened *openedIndex, allowNetwork bool) (jsonx.Objec
 		{Key: "changed", Value: refsCounted(changed, byDocument)},
 		{Key: "added", Value: refsJSON(added)},
 		{Key: "removed", Value: refsCounted(removed, byDocument)},
-		{Key: "evidence", Value: jsonx.Object{{Key: "inChangedDocuments", Value: inChanged}, {Key: "stale", Value: staleCount}, {Key: "gone", Value: gone}}},
+		{Key: "evidence", Value: evidence},
 		{Key: "records", Value: jsonx.Object{{Key: "onStaleEvidence", Value: len(resting)}, {Key: "ids", Value: anyStrings(resting[:min(len(resting), maxListedIDs)])}}},
 		{Key: "upToDate", Value: upToDate},
 	}
@@ -688,6 +707,8 @@ func changesSince(in input, opened *openedIndex, allowNetwork bool) (jsonx.Objec
 			case in.evidence == 0:
 			case label == "removed":
 				line += "  (evidence: " + number(in.evidence) + " gone)"
+			case in.unverifiable > 0:
+				line += "  (evidence: " + number(in.stale) + " of " + number(in.evidence) + " stale, " + number(in.unverifiable) + " cannot be verified by hash)"
 			default:
 				line += "  (evidence: " + number(in.stale) + " of " + number(in.evidence) + " stale)"
 			}
@@ -706,12 +727,45 @@ func changesSince(in input, opened *openedIndex, allowNetwork bool) (jsonx.Objec
 	if inChanged > 0 {
 		text = append(text, "Evidence, by the documents above: "+number(staleCount)+" stale, "+number(gone)+" gone. "+countOf(len(resting), "record rests", "records rest")+" on it")
 	}
+	if unverifiable > 0 {
+		text = append(text, unverifiableLine(unverifiable))
+	}
 	if upToDate {
 		text = append(text, "The index is up to date with its sources.")
 	} else if len(changed)+len(added)+len(removed) > 0 {
 		text = append(text, `Run "atlas index" to bring the index up to date.`)
 	}
 	return data, text, nil
+}
+
+// unchangedSince says of a document whether it is the one that was indexed, by what its source says
+// of it without its text being read: its tag, or its size and when it was last written. False when
+// that is not known. It is for a text the index holds no hash of (ADR 0189).
+func unchangedSince(p *project, build string) func(core.Locator) bool {
+	before := map[string]pipeline.Item{}
+	for _, item := range itemsRemembered(p, build) {
+		before[item.Locator.SourceID+"\n"+item.Locator.Path] = item
+	}
+	listed := map[string]map[string]core.SourceItem{}
+	return func(locator core.Locator) bool {
+		known, remembered := before[locator.SourceID+"\n"+locator.Path]
+		adapter := p.adapters[locator.SourceID]
+		if !remembered || adapter == nil || adapter.Capabilities().Network {
+			return false
+		}
+		if listed[locator.SourceID] == nil {
+			items := map[string]core.SourceItem{}
+			listed[locator.SourceID] = items
+			_ = adapter.Discover(context.Background(), func(item core.SourceItem) bool {
+				if item.Unlisted == "" {
+					items[item.Locator.Path] = item
+				}
+				return true
+			})
+		}
+		item, there := listed[locator.SourceID][locator.Path]
+		return there && known.Unchanged(item)
+	}
 }
 
 func anyStrings(values []string) []any {

@@ -26,6 +26,8 @@ export interface EvidenceRef {
   readonly summary?: string;
   /** Inaccessible when the source is; otherwise the evidence's own state. */
   readonly availability: Availability;
+  /** A secret was detected in the lines: no hash says whether they changed (ADR 0189). */
+  readonly unverifiable?: true;
 }
 
 export type EntityTypeInfo = DomainJson['entityTypes'][number];
@@ -131,6 +133,7 @@ export function createLookup(data: ExplorerData, language: Language = 'en'): Loo
         revision,
         ...(summary === undefined ? {} : { summary }),
         availability: lost ? 'inaccessible' : record.availability,
+        ...(record.unverifiable ? { unverifiable: true as const } : {}),
       };
     },
     relationshipsOf: (entityId) => relationshipsByEntity.get(entityId) ?? [],

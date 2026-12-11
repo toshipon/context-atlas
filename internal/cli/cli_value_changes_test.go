@@ -92,8 +92,13 @@ func TestAWithheldValueIsSaidToHaveChangedAndNotSaid(t *testing.T) {
 		t.Errorf("diff: %s", got)
 	}
 	_, text, _ := p.atlas("diff", ".atlas/a.json", ".atlas/b.json")
-	if !strings.Contains(text, "db_admin_password changed (the value is withheld)") || !strings.Contains(indexed, "db_admin_password changed (the value is withheld)") {
+	if !strings.Contains(text, "db_admin_password changed (the value is withheld)") {
 		t.Errorf("diff:\n%s\nindex:\n%s", text, indexed)
+	}
+	// The index holds no hash of a line with a secret, so the run that wrote it cannot tell: it says
+	// nothing of the value, and the snapshots do (ADR 0189).
+	if strings.Contains(indexed, "db_admin_password") {
+		t.Errorf("index: %s", indexed)
 	}
 	// The hash that stands for it is keyed with a key of the project that is never exported: the
 	// value cannot be guessed from a snapshot by whoever lacks the key.

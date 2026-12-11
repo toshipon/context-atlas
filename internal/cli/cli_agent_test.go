@@ -44,6 +44,7 @@ func (p *testProject) with(provider agent.Provider, argv ...string) (int, jsonx.
 		Catalog:  BuiltInDomains,
 		Provider: provider,
 		Getenv:   p.getenv,
+		Build:    func() string { return p.build },
 	})
 	value, err := jsonx.Parse(stdout.String())
 	if err != nil {
@@ -58,7 +59,7 @@ func (p *testProject) withText(provider agent.Provider, argv ...string) (int, st
 	var stdout strings.Builder
 	code := Main(argv, IO{
 		Cwd: p.directory, Stdout: func(text string) { stdout.WriteString(text) }, Stderr: func(string) {},
-		Now: func() string { return p.now }, Catalog: BuiltInDomains, Provider: provider,
+		Now: func() string { return p.now }, Catalog: BuiltInDomains, Provider: provider, Build: func() string { return p.build },
 	})
 	return code, stdout.String()
 }

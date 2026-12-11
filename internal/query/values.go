@@ -43,6 +43,20 @@ type ValueChange struct {
 // infra/envs/prod/terraform.tfvars." and `false` of "var.enable_overseer defaults to false.".
 var valueStated = regexp.MustCompile(`^\S+ (?:is|defaults to) (.+?)(?: in \S+)?\.$`)
 
+// KeyedHash is the hash of the lines of some evidence, keyed (HMAC-SHA-256), so that two of them
+// tell that the lines changed and neither tells what they are. Empty when one of them has no hash,
+// because a secret was detected in its lines (ADR 0189): whether they changed cannot be told.
+func KeyedHash(key []byte, hashes map[string]string, evidenceIDs []string) string {
+	digest := hmac.New(sha256.New, key)
+	for _, id := range evidenceIDs {
+		if hashes[id] == "" {
+			return ""
+		}
+		digest.Write([]byte(hashes[id] + "\n"))
+	}
+	return "hmac-sha256:" + hex.EncodeToString(digest.Sum(nil))
+}
+
 // SettingValues are the values the claims of an index say of its settings, by claim: a claim
 // about a configuration whose statement states a value, or that stands for a value that is
 // withheld. withholds says whether a claim stands in place of a value its lines hold; key is what
@@ -76,24 +90,18 @@ func SettingValues(index *core.Index, graph *core.Graph, withholds func(*core.Cl
 		if stated == nil && !withheld {
 			continue
 		}
-		digest := hmac.New(sha256.New, key)
 		at := ""
 		for _, id := range claim.EvidenceIDs {
-			digest.Write([]byte(hashes[id] + "\n"))
 			if at == "" {
 				at = places[id]
 			}
 		}
-		value := SettingValue{ClaimID: claim.ID, At: at, Setting: subject.Name, Withheld: withheld, Hash: "hmac-sha256:" + hex.EncodeToString(digest.Sum(nil))}
+		value := SettingValue{ClaimID: claim.ID, At: at, Setting: subject.Name, Withheld: withheld, Hash: KeyedHash(key, hashes, claim.EvidenceIDs)}
 		for _, comment := range graph.ClaimsAbout(subject.ID) {
 			if !strings.HasPrefix(comment.Statement, core.CommentOpening) {
 				continue
 			}
-			said := hmac.New(sha256.New, key)
-			for _, id := range comment.EvidenceIDs {
-				said.Write([]byte(hashes[id] + "\n"))
-			}
-			value.Comment, value.CommentHash = comment.ID, "hmac-sha256:"+hex.EncodeToString(said.Sum(nil))
+			value.Comment, value.CommentHash = comment.ID, KeyedHash(key, hashes, comment.EvidenceIDs)
 			break
 		}
 		if !withheld {
@@ -106,7 +114,7 @@ func SettingValues(index *core.Index, graph *core.Graph, withholds func(*core.Cl
 
 // ValueChanges are the values of settings that changed from before to after, by claim, in the
 // order of their IDs: a value said differently, or, when either withholds it, lines that hash
-// differently. A value whose claim is new or gone is a record added or removed, not a change.
+// differently. Of lines one side has no hash of nothing is said (KeyedHash). A value whose claim is new or gone is a record added or removed, not a change.
 func ValueChanges(before, after map[string]SettingValue) []ValueChange {
 	var ids []string
 	for id := range after {
@@ -120,7 +128,7 @@ func ValueChanges(before, after map[string]SettingValue) []ValueChange {
 		old, now := before[id], after[id]
 		switch {
 		case old.Withheld || now.Withheld:
-			if old.Hash != now.Hash {
+			if old.Hash != now.Hash && old.Hash != "" && now.Hash != "" {
 				out = append(out, ValueChange{ClaimID: id, At: now.At, Setting: now.Setting, Withheld: true})
 			}
 		case old.Value != now.Value:

@@ -152,6 +152,7 @@ export const en = {
     none: 'no evidence recorded',
     more: (count: number): string => `${n(count)} more`,
     insufficient: 'cannot be checked now',
+    unverifiable: 'cannot be verified by hash: a secret was detected here',
   },
   entityTitle: (type: string, status: string): string => `${type}, ${status}`,
   about: 'about ',

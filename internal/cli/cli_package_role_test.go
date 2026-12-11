@@ -133,7 +133,8 @@ func TestAQuestionAboutThePackagesListsTheirRolesFirst(t *testing.T) {
 			t.Errorf("what else the context holds is counted, %v:\n%s", budget, text)
 		}
 	}
-	_, data, _ := p.with(nil, "context", "どのパッケージが何をしているか")
+	// The project is so small that reading it whole costs less: --full asks for the records (ADR 0085).
+	_, data, _ := p.with(nil, "context", "どのパッケージが何をしているか", "--full")
 	if roles := jsonx.Stringify(at(data, "summary.roles"), 0); roles != `["claim:dir:internal/core/role","claim:dir:internal/api/role","claim:dir:internal/stock/role"]` {
 		t.Errorf("the summary names the roles, the most depended on first: %s", roles)
 	}
@@ -141,7 +142,7 @@ func TestAQuestionAboutThePackagesListsTheirRolesFirst(t *testing.T) {
 	if len(parts) != 3 || at(parts[0], "id") != "dir:internal/core" || at(parts[0], "dependents") != 2.0 || at(parts[0], "role") != "claim:dir:internal/core/role" {
 		t.Errorf("the JSON lists every part: %s", jsonx.Stringify(parts, 0))
 	}
-	_, cut, _ := p.with(nil, "context", "どのパッケージが何をしているか", "--max-tokens", "600")
+	_, cut, _ := p.with(nil, "context", "どのパッケージが何をしているか", "--full", "--max-tokens", "600")
 	if parts, _ := at(cut, "parts").([]any); len(parts) != 3 {
 		t.Errorf("a budget does not cut the parts: %s", jsonx.Stringify(at(cut, "parts"), 0))
 	}

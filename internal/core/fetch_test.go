@@ -272,3 +272,23 @@ func TestReasonOf(t *testing.T) {
 		t.Errorf("the text of the error repeats what it was given: %s", text)
 	}
 }
+
+// Evidence the index holds no hash of is read, and is said neither to be as it was nor to have
+// changed.
+func TestEvidenceWithoutAHashIsNotVerified(t *testing.T) {
+	graph := graphOfFiles(t)
+	record := graph.Evidence("ev:a.md").Record
+	record.ContentHash = ""
+	outcomes, failure := FetchEvidence(context.Background(), graph, []string{record.ID}, map[string]SourceAdapter{record.Locator.SourceID: &fakeAdapter{}}, FetchOptions{AllowNetwork: true})
+	if failure != nil || len(outcomes) != 1 {
+		t.Fatal(failure, outcomes)
+	}
+	same(t, "outcome", outcomes[0].Outcome, OutcomeUnverifiable)
+}
+
+// The tag that is kept of an item whose text may hold a secret is no hash of it.
+func TestKeptTag(t *testing.T) {
+	same(t, "a hash", SourceItem{Revision: "2026-02-12T09:00:00Z", ContentTag: ContentHashOf("text")}.KeptTag(), "as-of:2026-02-12T09:00:00Z")
+	same(t, "a size and a time", SourceItem{Revision: "r1", ContentTag: "12-1796950669"}.KeptTag(), "12-1796950669")
+	same(t, "none", SourceItem{Revision: "r1"}.KeptTag(), "")
+}

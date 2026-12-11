@@ -2088,7 +2088,8 @@
         },
         "revision": "unversioned",
         "capturedAt": "2026-11-27T00:00:00Z",
-        "availability": "available"
+        "availability": "available",
+        "unverifiable": true
       },
       {
         "id": "ev:env/prod/terraform.tfvars#L10",
@@ -2433,7 +2434,8 @@
         "revision": "unversioned",
         "capturedAt": "2026-11-27T00:00:00Z",
         "summary": "deploy_client_secret in env/prod/terraform.tfvars",
-        "availability": "available"
+        "availability": "available",
+        "unverifiable": true
       },
       {
         "id": "ev:env/prod/terraform.tfvars#L4",

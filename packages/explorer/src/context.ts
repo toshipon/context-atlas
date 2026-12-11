@@ -96,10 +96,14 @@ function estimateTokens(serializedLength: number): number {
 const costOf = (record: AssertionRecord): number => estimateTokens(JSON.stringify(record).length);
 
 // An evidence record is costed as the index stores it. The document leaves the content hash
-// out, so its length is added back: the field name, `sha256:` and 64 hex digits.
+// out, so its length is added back: the field name, `sha256:` and 64 hex digits. One without a
+// hash says so in the document and not in the index.
 const CONTENT_HASH_LENGTH = ',"contentHash":"sha256:"'.length + 64;
+const NO_HASH_LENGTH = ',"unverifiable":true'.length;
 const costOfEvidence = (record: EvidenceRecord): number =>
-  estimateTokens(JSON.stringify(record).length + CONTENT_HASH_LENGTH);
+  estimateTokens(
+    JSON.stringify(record).length + (record.unverifiable ? -NO_HASH_LENGTH : CONTENT_HASH_LENGTH),
+  );
 
 function withinRange(limits: Partial<WalkLimits> = {}): WalkLimits {
   const bounded = (name: LimitName): number => {

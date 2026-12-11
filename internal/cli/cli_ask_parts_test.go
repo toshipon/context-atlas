@@ -1,10 +1,12 @@
 package cli
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
 	"github.com/toshipon/context-atlas/internal/agent"
+	"github.com/toshipon/context-atlas/internal/jsonx"
 )
 
 // A question that asks two things is searched for each (ADR 0161), and a decision is sent by the
@@ -67,5 +69,39 @@ func TestAskSendsATextWithoutTheLinesThatReadAsASecret(t *testing.T) {
 	_, text := p.withText(agent.NewFakeExplainer(), "--lang", "ja", "ask", "ask のタイムアウトは何秒ですか", "--dry-run")
 	if !strings.Contains(text, "internal/cli/ask.go") || !strings.Contains(text, "49") || !strings.Contains(text, "secret らしい") {
 		t.Errorf("the dry run does not name the line it left out:\n%s", text)
+	}
+}
+
+// Of a text with a detected secret a line is left out also when only the rest of the document says
+// that the secret is on it: a value given before with its word and then again with none, the default
+// of a variable named for it, a line of a key whose first line is elsewhere (ADR 0189).
+func TestAskSendsNoLineThatOnlyItsDocumentShowsToHoldASecret(t *testing.T) {
+	p := newProject(t, `{"version":1,"sources":[
+  {"id":"src:code","adapter":"filesystem","root":".","description":"Code","sections":true,"agentExtraction":true}]}`,
+		"README.md", "# Tool\n\n## Console\n\nThe console password is "+shortSecret+" today.\n\n"+strings.Repeat("Filler.\n\n", 5)+
+			"## Reaching the gateway\n\nThe gateway is reached on port 8443.\n\nThen type "+shortSecret+" and wait.\n",
+		"docs/keys.md", "# Signing\n\nHow the gateway signs.\n\n-----BEGIN ENCRYPTED KEY-----\n"+keyLineOfPEM+"\n\n## Gateway rotation\n\n"+keyLineOfPEM+"\n-----END ENCRYPTED KEY-----\n",
+	)
+	p.with(nil, "index")
+	for _, question := range []string{"How is the gateway reached?", "gateway rotation"} {
+		provider := agent.NewFakeExplainer()
+		_, data, _ := p.with(provider, "ask", question, "--dry-run")
+		shown := jsonx.Stringify(data, 0)
+		p.with(provider, "ask", question)
+		shown += fmt.Sprint(provider.Requests)
+		if strings.Contains(shown, shortSecret) || strings.Contains(shown, keyLineOfPEM) {
+			t.Errorf("%s: a secret is sent: %s", question, shown)
+		}
+		if question == "How is the gateway reached?" && !strings.Contains(shown, "port 8443") {
+			t.Errorf("the rest of the text is not sent: %s", shown)
+		}
+	}
+
+	// Once the document changed nothing of such a text is sent, as of any that changed.
+	p.write("README.md", strings.Replace(p.read("README.md"), "port 8443", "port 9999", 1))
+	provider := agent.NewFakeExplainer()
+	p.with(provider, "ask", "How is the gateway reached?")
+	if strings.Contains(fmt.Sprint(provider.Requests), "port 9999") {
+		t.Error("a text that changed is sent")
 	}
 }

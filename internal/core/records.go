@@ -29,9 +29,11 @@ type Source struct {
 
 // Evidence is a pointer to original material. It holds no document body.
 type Evidence struct {
-	ID          string
-	Locator     Locator
-	Revision    string
+	ID       string
+	Locator  Locator
+	Revision string
+	// Empty when a secret was detected in the text: no hash of it is kept, and whether it changed
+	// cannot be told by one (ADR 0189).
 	ContentHash string
 	CapturedAt  string
 	// Empty when there is none.
@@ -149,9 +151,11 @@ func (e Evidence) JSON() any {
 		{Key: "id", Value: e.ID},
 		{Key: "locator", Value: e.Locator.JSON()},
 		{Key: "revision", Value: e.Revision},
-		{Key: "contentHash", Value: e.ContentHash},
-		{Key: "capturedAt", Value: e.CapturedAt},
 	}
+	if e.ContentHash != "" {
+		out = append(out, jsonx.Member{Key: "contentHash", Value: e.ContentHash})
+	}
+	out = append(out, jsonx.Member{Key: "capturedAt", Value: e.CapturedAt})
 	if e.Summary != "" {
 		out = append(out, jsonx.Member{Key: "summary", Value: e.Summary})
 	}

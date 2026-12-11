@@ -118,7 +118,6 @@
           "id",
           "locator",
           "revision",
-          "contentHash",
           "capturedAt",
           "availability"
         ],

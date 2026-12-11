@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-V31byEElk25EjllfUWKoHmIlLC90ED7uhc3GQcR6LkI='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VaeGx8V6XRJz7cpkIVdhUc+Yv4T601Oad7YVpxL8AqQ='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Context Atlas</title>
@@ -2995,7 +2995,8 @@ footer {
 			noneUnknown: "not recorded: no evidence",
 			none: "no evidence recorded",
 			more: (count) => `${n$1(count)} more`,
-			insufficient: "cannot be checked now"
+			insufficient: "cannot be checked now",
+			unverifiable: "cannot be verified by hash: a secret was detected here"
 		},
 		entityTitle: (type, status) => `${type}, ${status}`,
 		about: "about ",
@@ -4801,7 +4802,8 @@ footer {
 			noneUnknown: "記録なし：根拠がありません",
 			none: "根拠の記録なし",
 			more: (count) => `ほか ${n(count)} 件`,
-			insufficient: "今は確かめられない"
+			insufficient: "今は確かめられない",
+			unverifiable: "ハッシュで確かめられない：秘密の値を検出した行"
 		},
 		entityTitle: (type, status) => `${type}、${status}`,
 		about: "対象：",
@@ -6289,7 +6291,8 @@ footer {
 					locator,
 					revision,
 					...summary === void 0 ? {} : { summary },
-					availability: lost ? "inaccessible" : record.availability
+					availability: lost ? "inaccessible" : record.availability,
+					...record.unverifiable ? { unverifiable: true } : {}
 				};
 			},
 			relationshipsOf: (entityId) => relationshipsByEntity.get(entityId) ?? [],
@@ -6532,7 +6535,7 @@ footer {
 	}
 	const costOf = (record) => estimateTokens(JSON.stringify(record).length);
 	const CONTENT_HASH_LENGTH = 88;
-	const costOfEvidence = (record) => estimateTokens(JSON.stringify(record).length + CONTENT_HASH_LENGTH);
+	const costOfEvidence = (record) => estimateTokens(JSON.stringify(record).length + (record.unverifiable ? -20 : CONTENT_HASH_LENGTH));
 	function withinRange(limits = {}) {
 		const bounded = (name) => {
 			const [min, max] = LIMIT_RANGE[name];
@@ -7668,7 +7671,10 @@ footer {
 		const quoted = lookup.quoted(evidence.id);
 		const { words } = lookup;
 		const english = (quoted?.outcome === "fetched" || quoted?.outcome === "stale") && words.sourceText(quoted.untrustedText) !== quoted.untrustedText;
-		return h("span", { class: "evidence-item" }, pointer, evidence.availability !== "available" && h("span", { class: `availability availability--${evidence.availability}` }, words.availability[evidence.availability]), quoted !== void 0 && (quoted.outcome === "fetched" || quoted.outcome === "stale") && h("details", { class: "quote" }, h("summary", {}, quoted.outcome === "stale" ? words.evidence.quotedChanged : words.evidence.quoted, english && ` ${words.englishQuote}`), h("pre", {
+		return h("span", { class: "evidence-item" }, pointer, evidence.availability !== "available" && h("span", { class: `availability availability--${evidence.availability}` }, words.availability[evidence.availability]), evidence.unverifiable === true && h("span", {
+			class: "availability availability--insufficient",
+			"data-unverifiable": evidence.id
+		}, words.evidence.unverifiable), quoted !== void 0 && (quoted.outcome === "fetched" || quoted.outcome === "stale") && h("details", { class: "quote" }, h("summary", {}, quoted.outcome === "stale" ? words.evidence.quotedChanged : words.evidence.quoted, english && ` ${words.englishQuote}`), h("pre", {
 			"data-quoted": evidence.id,
 			lang: english ? "en" : void 0
 		}, quoted.untrustedText)));

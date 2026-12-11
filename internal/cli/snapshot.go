@@ -1,8 +1,6 @@
 package cli
 
 import (
-	"crypto/hmac"
-	"crypto/sha256"
 	"encoding/hex"
 	"os"
 	"path/filepath"
@@ -48,6 +46,15 @@ func writeSnapshot(in input, file, shown string, confirmedOnly bool) (*output, *
 	if failure != nil {
 		return nil, failure
 	}
+	// Of lines with a secret the index holds no hash. The keyed hash that tells by a later snapshot
+	// that they changed is made of them as they were read now (ADR 0172, ADR 0189).
+	hashed := *index
+	hashed.Evidence = slices.Clone(index.Evidence)
+	for i := range hashed.Evidence {
+		if now, read := checked.hashes[hashed.Evidence[i].ID]; read {
+			hashed.Evidence[i].ContentHash = now
+		}
+	}
 	statuses := map[string]int{}
 	var ids []string
 	for _, record := range assertionsOf(index) {
@@ -84,7 +91,7 @@ func writeSnapshot(in input, file, shown string, confirmedOnly bool) (*output, *
 			{Key: "byStatus", Value: byStatus},
 		}},
 		{Key: "verification", Value: checked.JSON()},
-		{Key: "list", Value: snapshotList(index, checked.states, withheldValues(index, query.SettingValues(index, graph, withholdsIn(graph), key), checked.held, key))},
+		{Key: "list", Value: snapshotList(index, checked.states, withheldValues(&hashed, query.SettingValues(&hashed, graph, withholdsIn(graph), key), checked.held, key))},
 	}
 	if confirmedOnly {
 		sort.Slice(ids, func(i, j int) bool { return jstext.Less(ids[i], ids[j]) })
@@ -94,6 +101,14 @@ func writeSnapshot(in input, file, shown string, confirmedOnly bool) (*output, *
 	if err := writeWhole(file, text); err != nil {
 		return nil, fail("write_failed", "Could not write "+shown+": the target must be a file")
 	}
+	said := []string{
+		"Wrote " + shown,
+		"Index " + indexFile + " " + hash,
+		"Evidence verified: " + number(checked.fetched) + " of " + number(len(index.Evidence)) + " (" + number(checked.stale) + " stale, " + number(checked.inaccessible) + " inaccessible)",
+	}
+	if checked.unverifiable > 0 {
+		said = append(said, unverifiableLine(checked.unverifiable))
+	}
 	return &output{
 		data: jsonx.Object{
 			{Key: "file", Value: shown},
@@ -102,12 +117,7 @@ func writeSnapshot(in input, file, shown string, confirmedOnly bool) (*output, *
 			{Key: "index", Value: hash},
 			{Key: "verification", Value: checked.JSON()},
 		},
-		text: []string{
-			"Wrote " + shown,
-			"Index " + indexFile + " " + hash,
-			"Evidence verified: " + number(checked.fetched) + " of " + number(len(index.Evidence)) + " (" + number(checked.stale) + " stale, " + number(checked.inaccessible) + " inaccessible)",
-			"It holds counts, hashes and record IDs, and no text of your documents.",
-		},
+		text: append(said, "It holds counts, hashes and record IDs, and no text of your documents."),
 	}, nil
 }
 
@@ -168,7 +178,9 @@ func snapshotList(index *core.Index, states map[string]string, values map[string
 	for i, record := range records {
 		ids := append([]string{}, record.evidence...)
 		listed := jsonx.Object{{Key: "id", Value: record.id}, {Key: "kind", Value: record.kind}, {Key: "status", Value: record.status}, {Key: "evidenceIds", Value: anyStrings(ids)}}
-		if value, says := values[record.id]; says && value.Setting == "" {
+		if value, says := values[record.id]; says && value.Withheld && value.Hash == "" {
+			// Its lines could not be read, and the index holds no hash of them: nothing to compare.
+		} else if says && value.Setting == "" {
 			// A record whose text was withheld: its hash alone (ADR 0099, decision 9).
 			listed = append(listed, jsonx.Member{Key: "withheldHash", Value: value.Hash})
 		} else if says {
@@ -261,12 +273,10 @@ func withheldValues(index *core.Index, values map[string]query.SettingValue, hel
 	}
 	sort.Slice(records, func(i, j int) bool { return jstext.Less(records[i].id, records[j].id) })
 	add := func(r record) {
-		digest := hmac.New(sha256.New, key)
 		for _, id := range r.evidence {
-			digest.Write([]byte(hashes[id] + "\n"))
 			covered[id] = true
 		}
-		values[r.id] = query.SettingValue{ClaimID: r.id, Withheld: true, Hash: "hmac-sha256:" + hex.EncodeToString(digest.Sum(nil))}
+		values[r.id] = query.SettingValue{ClaimID: r.id, Withheld: true, Hash: query.KeyedHash(key, hashes, r.evidence)}
 	}
 	for _, r := range records {
 		if _, says := values[r.id]; !says && slices.ContainsFunc(r.texts, pipeline.WithheldInIndex) {

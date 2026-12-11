@@ -105,6 +105,12 @@ export function locatorView(lookup: Lookup, evidence: EvidenceRef): VElement {
         { class: `availability availability--${evidence.availability}` },
         words.availability[evidence.availability],
       ),
+    evidence.unverifiable === true &&
+      h(
+        'span',
+        { class: 'availability availability--insufficient', 'data-unverifiable': evidence.id },
+        words.evidence.unverifiable,
+      ),
     quoted !== undefined &&
       (quoted.outcome === 'fetched' || quoted.outcome === 'stale') &&
       h(

@@ -444,10 +444,16 @@ func notCheckedOf(index *core.Index, graph *core.Graph) ([]any, string) {
 
 type verification struct {
 	fetched, stale, inaccessible int
-	confirmed, unverified        int
-	staleIDs, inaccessibleIDs    []string
-	// What checking each evidence found: fetched, stale or inaccessible.
+	// The evidence the index holds no hash of, because a secret was detected in its lines: it is
+	// read, and never said to be verified (ADR 0189).
+	unverifiable              int
+	confirmed, unverified     int
+	staleIDs, inaccessibleIDs []string
+	// What checking each evidence found: fetched, stale, unverifiable or inaccessible.
 	states map[string]string
+	// With judged, the hash of the text of each evidence the index holds none of, as it reads now.
+	// For what is written with a key and outside .atlas alone (ADR 0172).
+	hashes map[string]string
 	// With judged, the evidence of lines whose text has a line pipeline.HeldLines holds: a value
 	// that is never quoted (ADR 0099, decision 9).
 	held map[string]bool
@@ -457,7 +463,7 @@ type verification struct {
 // judged, it also says which evidence of lines holds text that is never quoted.
 func verify(index *core.Index, graph *core.Graph, adapters map[string]core.SourceAdapter, allowNetwork, judged bool) (verification, *core.Failure) {
 	outcomes := map[string]string{}
-	result := verification{staleIDs: []string{}, inaccessibleIDs: []string{}, held: map[string]bool{}}
+	result := verification{staleIDs: []string{}, inaccessibleIDs: []string{}, held: map[string]bool{}, hashes: map[string]string{}}
 	evidenceIDs := make([]string, len(index.Evidence))
 	for i := range index.Evidence {
 		evidenceIDs[i] = index.Evidence[i].ID
@@ -474,13 +480,16 @@ func verify(index *core.Index, graph *core.Graph, adapters map[string]core.Sourc
 		}
 		for _, outcome := range fetched {
 			state := "inaccessible"
-			if outcome.Outcome == core.OutcomeFetched || outcome.Outcome == core.OutcomeStale {
+			if outcome.Outcome == core.OutcomeFetched || outcome.Outcome == core.OutcomeStale || outcome.Outcome == core.OutcomeUnverifiable {
 				state = outcome.Outcome
+			}
+			if judged && outcome.Outcome == core.OutcomeUnverifiable {
+				result.hashes[outcome.EvidenceID] = core.ContentHashOf(string(outcome.Text))
 			}
 			if _, seen := outcomes[outcome.EvidenceID]; !seen {
 				order = append(order, outcome.EvidenceID)
 			}
-			if judged && outcome.Outcome == core.OutcomeFetched && heldText(string(outcome.Text)) {
+			if judged && (outcome.Outcome == core.OutcomeFetched || outcome.Outcome == core.OutcomeUnverifiable) && heldText(string(outcome.Text)) {
 				if resolved := graph.Evidence(outcome.EvidenceID); resolved != nil && resolved.Record.Locator.Lines != nil {
 					result.held[outcome.EvidenceID] = true
 				}
@@ -498,6 +507,8 @@ func verify(index *core.Index, graph *core.Graph, adapters map[string]core.Sourc
 			if len(result.staleIDs) < maxListedIDs {
 				result.staleIDs = append(result.staleIDs, id)
 			}
+		case core.OutcomeUnverifiable:
+			result.unverifiable++
 		default:
 			result.inaccessible++
 			if len(result.inaccessibleIDs) < maxListedIDs {
@@ -610,9 +621,17 @@ var statusCommand = command{
 		text = append(text,
 			"Evidence verified: "+number(checked.fetched)+" of "+number(len(index.Evidence))+" ("+number(checked.stale)+" stale, "+number(checked.inaccessible)+" inaccessible)",
 			"Confirmed records with unverified evidence: "+number(checked.unverified)+" of "+number(checked.confirmed))
+		if checked.unverifiable > 0 {
+			text = append(text, unverifiableLine(checked.unverifiable))
+		}
 		data = append(data, jsonx.Member{Key: "verification", Value: checked.JSON()})
 		return &output{data: data, text: text}, nil
 	},
+}
+
+// unverifiableLine says how much evidence no hash can be checked for, and why.
+func unverifiableLine(count int) string {
+	return countOf(count, "evidence record", "evidence records") + " cannot be verified by hash: a secret was detected in the lines, so no hash of them is kept"
 }
 
 // JSON is what a verification found, as `atlas status --verify` and a snapshot (ADR 0077) say it.
@@ -621,10 +640,13 @@ func (checked verification) JSON() jsonx.Object {
 	if checked.confirmed > 0 {
 		share = float64(checked.unverified) / float64(checked.confirmed)
 	}
+	evidence := jsonx.Object{{Key: "fetched", Value: checked.fetched}, {Key: "stale", Value: checked.stale}, {Key: "inaccessible", Value: checked.inaccessible}}
+	// Said only when there is some.
+	if checked.unverifiable > 0 {
+		evidence = append(evidence, jsonx.Member{Key: "unverifiable", Value: checked.unverifiable})
+	}
 	return jsonx.Object{
-		{Key: "evidence", Value: jsonx.Object{
-			{Key: "fetched", Value: checked.fetched}, {Key: "stale", Value: checked.stale}, {Key: "inaccessible", Value: checked.inaccessible},
-		}},
+		{Key: "evidence", Value: evidence},
 		// Confirmed records with any cited evidence that did not verify.
 		{Key: "confirmed", Value: jsonx.Object{
 			{Key: "total", Value: checked.confirmed}, {Key: "unverified", Value: checked.unverified}, {Key: "share", Value: share},
@@ -767,7 +789,11 @@ var inspectCommand = command{
 			"Evidence:",
 		}
 		for _, evidence := range provenance.Evidence {
-			text = append(text, "  "+evidence.ID+"  "+describeLocator(evidence.Locator)+"  ["+evidence.Availability+"]")
+			line := "  " + evidence.ID + "  " + describeLocator(evidence.Locator) + "  [" + evidence.Availability + "]"
+			if evidence.Unverifiable {
+				line += " (cannot be verified by hash)"
+			}
+			text = append(text, line)
 		}
 		text = append(text, "Claims:")
 		for _, claim := range result.Claims {

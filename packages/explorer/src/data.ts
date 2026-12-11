@@ -57,6 +57,8 @@ export interface EvidenceRecord {
   readonly capturedAt: string;
   readonly summary?: string;
   readonly availability: Availability;
+  /** The index holds no hash of the lines: a secret was detected in them (ADR 0189). */
+  readonly unverifiable?: true;
 }
 
 interface AssertionFields {

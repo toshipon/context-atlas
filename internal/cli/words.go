@@ -58,13 +58,14 @@ func writeWords(p *project, index *core.Index) {
 	withholds := withheldText(graph)
 	withheld := map[string]bool{}
 	for i := range index.Evidence {
-		if withholds(index.Evidence[i].ID) {
+		if withholds(index.Evidence[i].ID) && index.Evidence[i].ContentHash != "" {
 			withheld[index.Evidence[i].ContentHash] = true
 		}
 	}
 	for i := range index.Evidence {
 		evidence := &index.Evidence[i]
-		if !isProseDocument(evidence.Locator.Path) || asked[evidence.ContentHash] || withheld[evidence.ContentHash] {
+		// Words are kept by the hash of their text; one with a detected secret has none (ADR 0189).
+		if evidence.ContentHash == "" || !isProseDocument(evidence.Locator.Path) || asked[evidence.ContentHash] || withheld[evidence.ContentHash] {
 			continue
 		}
 		asked[evidence.ContentHash] = true

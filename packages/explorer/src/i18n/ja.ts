@@ -119,6 +119,7 @@ export const ja: Words = {
     none: '根拠の記録なし',
     more: (count: number): string => `ほか ${n(count)} 件`,
     insufficient: '今は確かめられない',
+    unverifiable: 'ハッシュで確かめられない：秘密の値を検出した行',
   },
   entityTitle: (type: string, status: string): string => `${type}、${status}`,
   about: '対象：',

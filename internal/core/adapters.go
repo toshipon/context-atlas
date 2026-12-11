@@ -38,6 +38,8 @@ type SourceItem struct {
 	// Says what the item holds without reading it: two items of one locator with the same tag,
 	// when it is not empty, have the same text. Empty when the adapter cannot tell. It lets a
 	// run leave a document unread that it has worked through before. Never stored in an index.
+	// One made of the text is written as ContentHashOf writes it: of a text with a secret, or one
+	// nobody read, such a tag is not kept (KeptTag).
 	ContentTag string
 	// Says when the item was last written, as finely as the source knows it, and nothing of what
 	// the item holds: unlike ContentTag it is no hash of a text, and it is given even when it
@@ -57,6 +59,17 @@ func (i SourceItem) LastWritten() string {
 		return i.Written
 	}
 	return i.Revision
+}
+
+// KeptTag is the tag that is kept between runs of an item whose text holds a detected secret, or
+// was not read: its own, but for one that is a hash, which would let the secret be tried. In its
+// place stands the revision. An item that a source lists from what was kept, because it did not
+// change, then still has the tag it had; one it lists anew has another (ADR 0189).
+func (i SourceItem) KeptTag() string {
+	if strings.HasPrefix(i.ContentTag, hashPrefix) {
+		return "as-of:" + i.Revision
+	}
+	return i.ContentTag
 }
 
 // Reasons an adapter may give for what it could not read.

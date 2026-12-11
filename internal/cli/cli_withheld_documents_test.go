@@ -107,7 +107,9 @@ func TestADocumentWithASecretIsNotNewWhenNothingChanged(t *testing.T) {
 				_, data = p.json("status", "--changes")
 				same(t, "an edit of the secret", changesOf(t, data), []any{1.0, 0.0, 0.0, false})
 				expect(t, "which", at(data, "changes.changed.0.path"), "s.notes")
-				expect(t, "its stale evidence", at(data, "changes.changed.0.stale"), 1.0)
+				// No hash of its line was kept, so it is not said to be stale, nor to be as it was.
+				expect(t, "its stale evidence", at(data, "changes.changed.0.stale"), 0.0)
+				expect(t, "its evidence that cannot be verified", at(data, "changes.changed.0.unverifiable"), 1.0)
 				p.index()
 				_, data = p.json("status", "--changes")
 				same(t, "after it was indexed", changesOf(t, data), nothingChanged)

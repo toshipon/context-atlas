@@ -55,6 +55,10 @@ type LinkInput struct {
 	// What scan returns must depend on the text alone, and must be JSON: objects, lists,
 	// strings, numbers, booleans and nil. It comes back as JSON holds it, in this run and in
 	// later ones alike. The second result is false when the document cannot be read.
+	//
+	// Of a document with a detected secret every hash in it that tells of the secret is empty: of
+	// a word of it, of a line or a range it stands on and of the whole (ADR 0189). Evidence is
+	// made with it all the same (RecordBuilder.EvidenceAt).
 	Facts func(locator core.Locator, scan func(text core.UntrustedText) any) (any, bool)
 }
 
@@ -694,10 +698,13 @@ func Run(input Input) (*core.Index, *Report, *core.Failure, error) {
 				continue
 			}
 			hash, found := hashOf(record.Locator)
-			if !found || hash != record.ContentHash {
+			// No hash is stated of lines with a secret, by whoever made the record or by the run,
+			// and a linker has none of what it kept of such a document (Facts): the run's stands.
+			if !found || hash != record.ContentHash && hash != "" && record.ContentHash != "" {
 				reject("evidence_mismatch", record.ID)
 				continue
 			}
+			record.ContentHash = hash
 			// The run, not the extractor, says when a record was made, and at which revision the
 			// document was that it points into.
 			record.CapturedAt = now
@@ -783,6 +790,18 @@ func Run(input Input) (*core.Index, *Report, *core.Failure, error) {
 			out[position] = stamped
 		}
 		return out
+	}
+	// What was found of secrets in each text that was read in this run, so that a text is looked
+	// through once.
+	var judged sync.Map
+	secretOf := func(at core.Locator, text string) *secretText {
+		key := itemKey(at.SourceID, at.Path)
+		if found, known := judged.Load(key); known {
+			return found.(*secretText)
+		}
+		found := secretIn(text, at.Path)
+		judged.Store(key, found)
+		return found
 	}
 	extractItem := func(item core.SourceItem) itemOutcome {
 		var outcome itemOutcome
@@ -885,12 +904,14 @@ func Run(input Input) (*core.Index, *Report, *core.Failure, error) {
 			}
 		}
 
+		secret := secretOf(item.Locator, text)
+		outcome.kept.secret, outcome.kept.written = secret != nil, item.LastWritten()
 		// An extractor may cite only the document it was given.
 		hashOf := func(cited core.Locator) (string, bool) {
 			if cited.SourceID != item.Locator.SourceID || cited.Path != item.Locator.Path {
 				return "", false
 			}
-			return core.ContentHashOf(core.SelectLines(text, cited.Lines)), true
+			return secret.hashOf(text, cited.Lines), true
 		}
 		for _, extractor := range applicable {
 			raw, ok := guarded(func() (core.ExtractionResult, error) { return extractor.Extract(item, core.UntrustedText(text)) })
@@ -1112,13 +1133,17 @@ func Run(input Input) (*core.Index, *Report, *core.Failure, error) {
 		if !known.read(core.ContentHashOf(text)) {
 			staleMemory = true
 		}
+		if !known.secret && secretOf(locator, text) != nil {
+			known.secret, known.written = true, item.LastWritten()
+		}
 		return text, known, true
 	}
 	readListed := func(locator core.Locator) (string, bool) {
 		text, _, found := textOf(locator)
 		return text, found
 	}
-	// hashListed is the hash of a listed document or of lines of it, as evidence states it.
+	// hashListed is the hash of a listed document or of lines of it, as evidence states it: empty
+	// when a secret stands in them.
 	// For a document that did not change, a hash that was checked before is taken as it is.
 	hashListed := func(locator core.Locator) (string, bool) {
 		known := kept[itemKey(locator.SourceID, locator.Path)]
@@ -1135,6 +1160,9 @@ func Run(input Input) (*core.Index, *Report, *core.Failure, error) {
 				return "", false
 			}
 		}
+		if locator.Lines == nil && known.secret {
+			return "", true
+		}
 		if locator.Lines == nil && known.hash != "" {
 			return known.hash, true
 		}
@@ -1148,10 +1176,10 @@ func Run(input Input) (*core.Index, *Report, *core.Failure, error) {
 				return "", false
 			}
 		}
+		hash := secretOf(locator, text).hashOf(text, locator.Lines)
 		if locator.Lines == nil {
-			return known.hash, true
+			return hash, true
 		}
-		hash := core.ContentHashOf(core.SelectLines(text, locator.Lines))
 		known.lines[rangeKey(locator.Lines)] = hash
 		return hash, true
 	}
@@ -1184,6 +1212,10 @@ func Run(input Input) (*core.Index, *Report, *core.Failure, error) {
 			worked, ok := guarded(func() (any, error) { return scan(core.UntrustedText(text)), nil })
 			if !ok {
 				return nil, false
+			}
+			if secret := secretOf(locator, text); secret != nil {
+				ofMasked, _ := guarded(func() (any, error) { return scan(core.UntrustedText(secret.masked(text))), nil })
+				worked = withoutHashesOfSecrets(worked, ofMasked)
 			}
 			// What a linker gets is what would be stored, so that it works the same from what
 			// it just worked out as from what it kept.
@@ -1383,6 +1415,14 @@ func Run(input Input) (*core.Index, *Report, *core.Failure, error) {
 				earlier := lastKnown[key]
 				if known.holdsSecret() || known.hash == "" && earlier != nil && earlier.withheld {
 					known = withholding(itemsByKey[key])
+				}
+			}
+			// No hash is kept of a text with a secret, and none of one nobody read: what it holds
+			// is not known.
+			if !known.withheld {
+				earlier := lastKnown[key]
+				if secret := known.secret || known.hash == "" && earlier != nil && earlier.secret; secret || known.hash == "" {
+					known.withoutHash(itemsByKey[key], secret)
 				}
 			}
 			known.carried, known.confirmed, known.prior = false, false, nil

@@ -142,12 +142,16 @@ func jsonOf[T any](records []*T, convert func(*T) any) []any {
 	return out
 }
 
+// withoutContentHash is an evidence record without its hash, and with the word that it has none.
 func withoutContentHash(record *core.Evidence) any {
 	out := jsonx.Object{}
 	for _, member := range record.JSON().(jsonx.Object) {
 		if member.Key != "contentHash" {
 			out = append(out, member)
 		}
+	}
+	if record.ContentHash == "" {
+		out = append(out, jsonx.Member{Key: "unverifiable", Value: true})
 	}
 	return out
 }
