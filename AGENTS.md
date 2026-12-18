@@ -272,12 +272,14 @@ internal/serve              the server of `atlas serve`: the explorer page and a
 internal/components         the components of each environment and the flows between them (pure)
 internal/wiki               the pages of the wiki, the drawing of the system by its parts, the diagram of each flow, as Markdown (pure)
 internal/evaluation         the harness that compares ways to an answer (pure); fixtures/ loads one
+internal/designreview       an exploratory design model and the HTML view of it (issue 22, pure); not the index and not the command line
 internal/injectiontest      the injection attempts every path is tested with
 internal/schema, jsonx, jstext, jsmath   validation, JSON, text and numbers as JavaScript treats them
 internal/archtest           what each package may import and name
 internal/integration        the fixtures against their ground truth, and the index built from their files (ADR 0056; M1, M2, M4, M6, M8, M9, M13, M14, the Azure, AWS Terraform, CloudFormation, workspace and module-instances fixtures)
 internal/tools/readpath     a program the explorer's tests run: what the Go read path answers
 internal/tools/evaluate     a program that prints the evaluation report of a fixture
+internal/tools/designreview a program that writes the exploratory HTML view of a design model; not part of the atlas binary
 internal/tools/bigpicture   a program that scores the explanations of a project against a rubric of the big picture
 internal/largeproject       a large synthetic project in several environments, and the queries search is measured with on it (pure)
 internal/tools/largeproject a program that writes it into a directory, for the explorer's budgets and for measuring by hand
