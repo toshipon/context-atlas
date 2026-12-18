@@ -1,0 +1,1338 @@
+{
+  "schemaVersion": "1",
+  "id": "pr20-adr0189",
+  "title": "No hash of a detected secret",
+  "exploratory": true,
+  "tiedTo": {
+    "repository": "toshipon/context-atlas",
+    "sha": "b44842c60add32676489d710e7662ead3ec66f06",
+    "subject": "A secret of letters alone leaves nothing where its document says it again"
+  },
+  "approval": {
+    "state": "human_required",
+    "note": "ADR 0189 is proposed. The owner has not reviewed it. This view cannot record that review."
+  },
+  "sourcesOfTruth": ["src-model", "src-pr-20"],
+  "readFirst": [
+    "c-amendment-scope",
+    "c-human-approval",
+    "c-sources-of-truth",
+    "c-quiz-not-proof",
+    "req-no-trial"
+  ],
+  "sources": [
+    {
+      "id": "src-model",
+      "kind": "model",
+      "label": "Canonical model for this view",
+      "path": "internal/designreview/cases/pr20-adr0189.json"
+    },
+    {
+      "id": "src-pr-20",
+      "kind": "pull_request",
+      "label": "Pull request 20",
+      "url": "https://github.com/toshipon/context-atlas/pull/20",
+      "commit": "929e3690bd071b70920a2e071d4fdb1c7bc001fc"
+    },
+    {
+      "id": "src-pr-19",
+      "kind": "pull_request",
+      "label": "Pull request 19, cited and not restated",
+      "url": "https://github.com/toshipon/context-atlas/pull/19"
+    },
+    {
+      "id": "src-issue-22",
+      "kind": "issue",
+      "label": "Issue 22, the exploratory question",
+      "url": "https://github.com/toshipon/context-atlas/issues/22"
+    },
+    {
+      "id": "src-adr-pr",
+      "kind": "adr",
+      "label": "ADR 0189 as merged",
+      "path": "docs/adr/0189-no-hash-of-a-detected-secret.md",
+      "url": "https://github.com/toshipon/context-atlas/blob/929e3690bd071b70920a2e071d4fdb1c7bc001fc/docs/adr/0189-no-hash-of-a-detected-secret.md",
+      "locator": "Decisions 1 to 6",
+      "commit": "929e3690bd071b70920a2e071d4fdb1c7bc001fc"
+    },
+    {
+      "id": "src-adr-head",
+      "kind": "adr",
+      "label": "ADR 0189 including the later amendment",
+      "path": "docs/adr/0189-no-hash-of-a-detected-secret.md",
+      "url": "https://github.com/toshipon/context-atlas/blob/b44842c60add32676489d710e7662ead3ec66f06/docs/adr/0189-no-hash-of-a-detected-secret.md",
+      "locator": "Decisions 7 and 8",
+      "commit": "b44842c60add32676489d710e7662ead3ec66f06"
+    },
+    {
+      "id": "src-arch",
+      "kind": "file",
+      "label": "Architecture, evidence sentence",
+      "path": "docs/architecture.md",
+      "url": "https://github.com/toshipon/context-atlas/blob/929e3690bd071b70920a2e071d4fdb1c7bc001fc/docs/architecture.md",
+      "locator": "evidence bullet",
+      "commit": "929e3690bd071b70920a2e071d4fdb1c7bc001fc"
+    },
+    {
+      "id": "src-schema",
+      "kind": "file",
+      "label": "Index schema, evidence required properties",
+      "path": "schema/atlas-index.schema.json",
+      "url": "https://github.com/toshipon/context-atlas/blob/929e3690bd071b70920a2e071d4fdb1c7bc001fc/schema/atlas-index.schema.json",
+      "commit": "929e3690bd071b70920a2e071d4fdb1c7bc001fc"
+    },
+    {
+      "id": "src-security",
+      "kind": "file",
+      "label": "Security notes at the merge",
+      "path": "docs/security.md",
+      "url": "https://github.com/toshipon/context-atlas/blob/929e3690bd071b70920a2e071d4fdb1c7bc001fc/docs/security.md",
+      "commit": "929e3690bd071b70920a2e071d4fdb1c7bc001fc"
+    },
+    {
+      "id": "src-fetch",
+      "kind": "file",
+      "label": "Empty content hash is unverifiable",
+      "path": "internal/core/fetch.go",
+      "url": "https://github.com/toshipon/context-atlas/blob/929e3690bd071b70920a2e071d4fdb1c7bc001fc/internal/core/fetch.go",
+      "commit": "929e3690bd071b70920a2e071d4fdb1c7bc001fc"
+    },
+    {
+      "id": "src-kept",
+      "kind": "file",
+      "label": "Kept tag is the revision",
+      "path": "internal/core/adapters.go",
+      "url": "https://github.com/toshipon/context-atlas/blob/929e3690bd071b70920a2e071d4fdb1c7bc001fc/internal/core/adapters.go",
+      "locator": "KeptTag",
+      "commit": "929e3690bd071b70920a2e071d4fdb1c7bc001fc"
+    },
+    {
+      "id": "src-worded",
+      "kind": "commit",
+      "label": "A digest next to a word such as key is not a value",
+      "url": "https://github.com/toshipon/context-atlas/commit/982cc00bf24e8065d33a9337cbf2ebeb0b6e10ca",
+      "commit": "982cc00bf24e8065d33a9337cbf2ebeb0b6e10ca"
+    },
+    {
+      "id": "src-merge",
+      "kind": "commit",
+      "label": "Merge commit of pull request 20",
+      "url": "https://github.com/toshipon/context-atlas/commit/929e3690bd071b70920a2e071d4fdb1c7bc001fc",
+      "commit": "929e3690bd071b70920a2e071d4fdb1c7bc001fc"
+    },
+    {
+      "id": "src-amend",
+      "kind": "commit",
+      "label": "Later amendment of ADR 0189",
+      "url": "https://github.com/toshipon/context-atlas/commit/b44842c60add32676489d710e7662ead3ec66f06",
+      "commit": "b44842c60add32676489d710e7662ead3ec66f06"
+    },
+    {
+      "id": "src-base",
+      "kind": "commit",
+      "label": "Base of pull request 20",
+      "url": "https://github.com/toshipon/context-atlas/commit/c528db1d649c50dda8edffb83fafe89e0b87f176",
+      "commit": "c528db1d649c50dda8edffb83fafe89e0b87f176"
+    },
+    {
+      "id": "src-0014",
+      "kind": "adr",
+      "label": "ADR 0014, the state of the last run",
+      "path": "docs/adr/0014-incremental-index.md",
+      "url": "https://github.com/toshipon/context-atlas/blob/b44842c60add32676489d710e7662ead3ec66f06/docs/adr/0014-incremental-index.md"
+    },
+    {
+      "id": "src-0015",
+      "kind": "adr",
+      "label": "ADR 0015, cited as open",
+      "path": "docs/adr/0015-terraform-across-directories-and-azure.md",
+      "url": "https://github.com/toshipon/context-atlas/blob/b44842c60add32676489d710e7662ead3ec66f06/docs/adr/0015-terraform-across-directories-and-azure.md"
+    },
+    {
+      "id": "src-0078",
+      "kind": "adr",
+      "label": "ADR 0078, what a remote source lists",
+      "path": "docs/adr/0078-atlas-sync-what-changed-at-the-services-and-minutes.md",
+      "url": "https://github.com/toshipon/context-atlas/blob/b44842c60add32676489d710e7662ead3ec66f06/docs/adr/0078-atlas-sync-what-changed-at-the-services-and-minutes.md"
+    },
+    {
+      "id": "src-0099",
+      "kind": "adr",
+      "label": "ADR 0099, what is withheld",
+      "path": "docs/adr/0099-what-a-declaration-withholds-is-never-quoted.md",
+      "url": "https://github.com/toshipon/context-atlas/blob/b44842c60add32676489d710e7662ead3ec66f06/docs/adr/0099-what-a-declaration-withholds-is-never-quoted.md"
+    },
+    {
+      "id": "src-0161",
+      "kind": "adr",
+      "label": "ADR 0161, what ask sends",
+      "path": "docs/adr/0161-ask-searches-each-part-of-a-question-and-sends-the-lines-a-decision-cites.md",
+      "url": "https://github.com/toshipon/context-atlas/blob/b44842c60add32676489d710e7662ead3ec66f06/docs/adr/0161-ask-searches-each-part-of-a-question-and-sends-the-lines-a-decision-cites.md"
+    },
+    {
+      "id": "src-0172",
+      "kind": "adr",
+      "label": "ADR 0172, a value that changed",
+      "path": "docs/adr/0172-a-value-that-changed-is-said-with-what-it-was.md",
+      "url": "https://github.com/toshipon/context-atlas/blob/b44842c60add32676489d710e7662ead3ec66f06/docs/adr/0172-a-value-that-changed-is-said-with-what-it-was.md"
+    },
+    {
+      "id": "src-0188",
+      "kind": "adr",
+      "label": "ADR 0188, a document with a secret in the state",
+      "path": "docs/adr/0188-a-document-with-a-secret-is-not-new-in-every-run.md",
+      "url": "https://github.com/toshipon/context-atlas/blob/b44842c60add32676489d710e7662ead3ec66f06/docs/adr/0188-a-document-with-a-secret-is-not-new-in-every-run.md"
+    }
+  ],
+  "records": [
+    {
+      "id": "req-no-trial",
+      "kind": "requirement",
+      "version": 1,
+      "standing": "proposed",
+      "title": "Do not keep a hash a secret can be tried against",
+      "statement": "A hash kept of text a detected secret stands in must not be something a reader can test candidates against. The secret itself stays unwritten.",
+      "sourceIds": ["src-adr-pr", "src-issue-22"]
+    },
+    {
+      "id": "c-index-no-hash",
+      "kind": "constraint",
+      "version": 1,
+      "standing": "proposed",
+      "title": "The index stores no content hash of those lines",
+      "statement": "Evidence whose lines hold a detected secret has no content hash. A range that meets such a value has none, and neither has the whole document.",
+      "material": true,
+      "surfaces": ["index"],
+      "sourceIds": ["src-adr-pr", "src-schema"],
+      "evidenceIds": ["e-verified-schema", "e-verified-architecture"]
+    },
+    {
+      "id": "c-unverifiable",
+      "kind": "constraint",
+      "version": 1,
+      "standing": "proposed",
+      "title": "No hash means unverifiable, not verified and not stale",
+      "statement": "Reading that evidence again has the outcome unverifiable. It is neither fetched nor stale. status --verify and a snapshot count it apart, and a confirmed record that rests on it is not counted as verified.",
+      "material": true,
+      "surfaces": ["verify"],
+      "sourceIds": ["src-adr-pr", "src-fetch"],
+      "evidenceIds": ["e-verified-outcome"]
+    },
+    {
+      "id": "c-state-no-hash",
+      "kind": "constraint",
+      "version": 1,
+      "standing": "proposed",
+      "title": "The state keeps the work and drops the hashes",
+      "statement": "The state keeps what a linker made of the document, and keeps no hash of that text, of a line or range with the secret, or of a tag that is a hash. A linker hash that is not also obtained after the secret's letters and digits are replaced is dropped, and so is a number that may be the secret.",
+      "material": true,
+      "surfaces": ["state"],
+      "sourceIds": ["src-adr-pr"]
+    },
+    {
+      "id": "c-sync-tag",
+      "kind": "constraint",
+      "version": 1,
+      "standing": "proposed",
+      "title": "A hash tag is kept only when the text was read and was clean",
+      "statement": "A tag that is a hash is kept only of text that was read and held no secret. Otherwise the state and the sync file keep the revision, written as as-of:<revision>. A listing that still has that tag does not read the item and does not treat it as new.",
+      "material": true,
+      "surfaces": ["sync"],
+      "sourceIds": ["src-adr-pr", "src-kept"],
+      "evidenceIds": ["e-verified-outcome"]
+    },
+    {
+      "id": "c-hash-not-value",
+      "kind": "constraint",
+      "version": 1,
+      "standing": "proposed",
+      "title": "A digest of 64 hex digits is not a value",
+      "statement": "worded-value does not take a sha256 digest of 64 hexadecimal digits as a value, except immediately after a strong word such as password. A real value in that place is still found, as are 64 hexadecimal digits with no prefix. No path is exempt.",
+      "material": true,
+      "surfaces": ["rules"],
+      "sourceIds": ["src-adr-pr", "src-worded"]
+    },
+    {
+      "id": "c-full-reindex",
+      "kind": "constraint",
+      "version": 1,
+      "standing": "proposed",
+      "title": "The next index is a full one",
+      "statement": "The revision of the secret rules is raised, so the next atlas index is a full one and says the rules changed. Until then atlas doctor fails secret-rules and says what to run.",
+      "material": true,
+      "surfaces": ["migration"],
+      "sourceIds": ["src-adr-pr", "src-pr-20"]
+    },
+    {
+      "id": "c-old-index-reads",
+      "kind": "constraint",
+      "version": 1,
+      "standing": "proposed",
+      "title": "An old index is still read",
+      "statement": "An index that still has every content hash is read. The hashes of detected secrets stay in that file until the next full index.",
+      "material": true,
+      "surfaces": ["migration"],
+      "sourceIds": ["src-adr-pr"]
+    },
+    {
+      "id": "c-old-build-rejects",
+      "kind": "constraint",
+      "version": 1,
+      "standing": "proposed",
+      "title": "A build from before this change rejects an absent hash",
+      "statement": "A build from before this change does not read an index in which a content hash is absent. It says the index is not valid.",
+      "material": true,
+      "surfaces": ["migration"],
+      "sourceIds": ["src-adr-pr"]
+    },
+    {
+      "id": "c-declaration-open",
+      "kind": "constraint",
+      "version": 1,
+      "standing": "open",
+      "title": "A declaration-only withhold can still be hashed",
+      "statement": "A value withheld only by a declaration such as sensitive or NoEcho, under a name and in a form that suggest no secret, was not detected. The hash of its line is kept. ADR 0015 is cited as open.",
+      "material": true,
+      "surfaces": ["index"],
+      "sourceIds": ["src-adr-pr", "src-0015", "src-security"]
+    },
+    {
+      "id": "c-undetected-open",
+      "kind": "constraint",
+      "version": 1,
+      "standing": "open",
+      "title": "A secret no rule finds keeps its hash",
+      "statement": "The hash of a line that holds a secret no rule finds is still kept. This view does not claim the rules are complete.",
+      "material": true,
+      "surfaces": ["index"],
+      "sourceIds": ["src-adr-pr", "src-security"]
+    },
+    {
+      "id": "c-other-document-open",
+      "kind": "constraint",
+      "version": 1,
+      "standing": "open",
+      "title": "Another document can still repeat the value",
+      "statement": "A record of another document that repeats a secret in words that do not read as one is still stored. An update does not re-read a document that did not change, so it cannot look for one document's values in another. At the merge the ADR said this record is about hashes; the amendment states the cross-document limit.",
+      "material": true,
+      "surfaces": ["records"],
+      "sourceIds": ["src-adr-pr", "src-adr-head", "src-0099"]
+    },
+    {
+      "id": "c-commit-id-kept",
+      "kind": "constraint",
+      "version": 1,
+      "standing": "recorded",
+      "title": "A commit id stays, because it names the commit",
+      "statement": "The id of a commit is kept. It is a hash of the message among other things, and it is the name of the commit. This view's commit pins are those names, not content hashes of secrets.",
+      "material": true,
+      "surfaces": ["records"],
+      "sourceIds": ["src-adr-pr"]
+    },
+    {
+      "id": "c-snapshot-kept",
+      "kind": "constraint",
+      "version": 1,
+      "standing": "recorded",
+      "title": "Snapshots still compare, outside the index",
+      "statement": "Two snapshots still say that a withheld value changed. Their keyed hash is made of the lines as read when the snapshot is written, outside the index. The key sits in .atlas.",
+      "material": true,
+      "surfaces": ["verify"],
+      "sourceIds": ["src-adr-pr", "src-0172"]
+    },
+    {
+      "id": "c-withheld-text",
+      "kind": "constraint",
+      "version": 1,
+      "standing": "proposed",
+      "title": "The text stays withheld",
+      "statement": "Text of a detected secret stays withheld wherever it would be quoted. atlas summarize does not send it. This view does not quote such a line.",
+      "material": true,
+      "surfaces": ["ask"],
+      "sourceIds": ["src-adr-pr", "src-0099"]
+    },
+    {
+      "id": "c-human-approval",
+      "kind": "constraint",
+      "version": 1,
+      "standing": "recorded",
+      "title": "A person still has to approve the design",
+      "statement": "Approval stays with a person, on the pull request and the ADR. This view's approval state is human_required. ADR 0189 is proposed, and the owner has not reviewed the record.",
+      "material": true,
+      "surfaces": ["records"],
+      "sourceIds": ["src-adr-head", "src-issue-22", "src-pr-20"]
+    },
+    {
+      "id": "c-sources-of-truth",
+      "kind": "constraint",
+      "version": 1,
+      "standing": "recorded",
+      "title": "The model and the pull request are the sources of truth",
+      "statement": "The canonical model and pull request 20 remain the sources of truth. This HTML file is disposable and is written again from the model and the commit it names.",
+      "material": true,
+      "surfaces": ["records"],
+      "sourceIds": ["src-model", "src-pr-20", "src-issue-22"]
+    },
+    {
+      "id": "c-no-secret-artifact",
+      "kind": "constraint",
+      "version": 1,
+      "standing": "recorded",
+      "title": "The view holds no secret and no content hash",
+      "statement": "A generated view must not contain a secret or a content hash of one. A git commit name of 40 hex digits is not such a hash and may be shown.",
+      "material": true,
+      "surfaces": ["records"],
+      "sourceIds": ["src-issue-22", "src-security"]
+    },
+    {
+      "id": "c-quiz-not-proof",
+      "kind": "constraint",
+      "version": 1,
+      "standing": "recorded",
+      "title": "A quiz score is not proof",
+      "statement": "A generated explanation and a quiz score are not proof that the design is correct, that a test passed, or that the owner agreed.",
+      "material": true,
+      "surfaces": ["records"],
+      "sourceIds": ["src-issue-22"]
+    },
+    {
+      "id": "c-amendment-scope",
+      "kind": "constraint",
+      "version": 1,
+      "standing": "recorded",
+      "title": "Decisions 7 and 8 are not in pull request 20",
+      "statement": "Decisions 7 and 8 are in ADR 0189 at commit b44842c, which this view is tied to. They are not in the diff of pull request 20, whose merge is 929e369.",
+      "material": true,
+      "surfaces": ["records"],
+      "sourceIds": ["src-adr-pr", "src-adr-head", "src-amend", "src-pr-20"],
+      "evidenceIds": ["e-verified-adr-split"]
+    },
+    {
+      "id": "dec-index",
+      "kind": "decision",
+      "version": 1,
+      "standing": "proposed",
+      "title": "Decision 1. No content hash on those lines",
+      "statement": "The index holds no content hash of lines a secret was detected on. The document is judged whole and line by line, including a default on another line whose name suggests a secret. At the merge, a value counted again elsewhere in the document only when it held a digit or a sign.",
+      "dependsOn": ["req-no-trial"],
+      "sourceIds": ["src-adr-pr"],
+      "evidenceIds": ["e-verified-adr-split"]
+    },
+    {
+      "id": "dec-unverifiable",
+      "kind": "decision",
+      "version": 1,
+      "standing": "proposed",
+      "title": "Decision 2. Say that a hash cannot check it",
+      "statement": "The outcome is unverifiable. status --changes uses size and time, and says how much evidence no hash can tell. inspect, context and the explorer mark it. impact shows no evidence. Ask sends the rest of the text only when size and time say the document is the indexed one, and drops lines a secret is on.",
+      "dependsOn": ["dec-index"],
+      "sourceIds": ["src-adr-pr", "src-0161"]
+    },
+    {
+      "id": "dec-state",
+      "kind": "decision",
+      "version": 1,
+      "standing": "proposed",
+      "title": "Decision 3. The state holds no such hash",
+      "statement": "What was made of the document stays. The hash of the text does not, nor of a line or range with the secret, nor a tag that is a hash. Linker output loses a hash that does not survive redacting the secret, and loses a number that may be the secret. The run may state a line hash itself.",
+      "dependsOn": ["dec-index"],
+      "sourceIds": ["src-adr-pr"]
+    },
+    {
+      "id": "dec-sync",
+      "kind": "decision",
+      "version": 1,
+      "standing": "proposed",
+      "title": "Decision 4. A clean, read text keeps a hash tag",
+      "statement": "A hash tag is kept only of text that was read and held no secret. In its place stands as-of:<revision>, in the state and in the sync file. atlas index removes such tags from a file an earlier version wrote.",
+      "dependsOn": ["dec-state"],
+      "sourceIds": ["src-adr-pr", "src-0078"]
+    },
+    {
+      "id": "dec-not-a-value",
+      "kind": "decision",
+      "version": 1,
+      "standing": "proposed",
+      "title": "Decision 5. A hash is not a value",
+      "statement": "A sha256 digest of 64 hexadecimal digits is not a value for worded-value, except immediately after a strong word such as password, where a password may be stored as its digest. No path is exempt.",
+      "sourceIds": ["src-adr-pr", "src-worded"]
+    },
+    {
+      "id": "dec-rules",
+      "kind": "decision",
+      "version": 1,
+      "standing": "proposed",
+      "title": "Decision 6. Old rules are indexed again",
+      "statement": "Raising the rules revision makes the next atlas index a full one. An old index is still read. A build from before this change rejects an index with a hash absent.",
+      "sourceIds": ["src-adr-pr"]
+    },
+    {
+      "id": "dec-repeat",
+      "kind": "decision",
+      "version": 1,
+      "standing": "proposed",
+      "title": "Decision 7. The same document says the value again",
+      "statement": "Not in pull request 20. A value the document gives as a secret is one wherever that document says it again, including letters alone, matched as a whole word and only in the forms the amendment names. A word that only follows a weak cue is not.",
+      "dependsOn": ["dec-index", "alt-digit"],
+      "sourceIds": ["src-adr-head", "src-amend"],
+      "evidenceIds": ["e-verified-adr-split"]
+    },
+    {
+      "id": "dec-redact",
+      "kind": "decision",
+      "version": 1,
+      "standing": "proposed",
+      "title": "Decision 8. Records of that document drop the value",
+      "statement": "Not in pull request 20. The value is taken out of the texts of records made of that document. A record whose id cannot be written without it is left out. A bare name in code, and a value that only follows a weak word, stay.",
+      "dependsOn": ["dec-repeat"],
+      "sourceIds": ["src-adr-head", "src-amend"]
+    },
+    {
+      "id": "dec-architecture",
+      "kind": "decision",
+      "version": 1,
+      "standing": "proposed",
+      "title": "The architecture sentence is flagged for the owner",
+      "statement": "The ADR changes one sentence of docs/architecture.md and flags that change for the owner. The status line still says proposed, and that the owner has not reviewed the record. This view does not take the flag down.",
+      "sourceIds": ["src-adr-pr", "src-arch"],
+      "evidenceIds": ["e-verified-architecture"]
+    },
+    {
+      "id": "alt-previous",
+      "kind": "alternative",
+      "version": 1,
+      "standing": "recorded",
+      "title": "Keep the hashes, which is what the code did",
+      "statement": "Before pull request 20 the index, the state and the sync file kept hashes of text a detected secret stood in. The ADR proposes to stop. It does not record a bake-off against other designs.",
+      "sourceIds": ["src-adr-pr"]
+    },
+    {
+      "id": "alt-keyed",
+      "kind": "alternative",
+      "version": 1,
+      "standing": "open",
+      "title": "A keyed hash, left open elsewhere",
+      "statement": "docs/security.md says a keyed hash would close guessing of a short line, and that it would change the index format. It cites ADR 0015 as open. ADR 0189 does not adopt a keyed hash.",
+      "sourceIds": ["src-security", "src-0015"]
+    },
+    {
+      "id": "alt-exempt",
+      "kind": "alternative",
+      "version": 1,
+      "standing": "rejected",
+      "title": "Exempt a path from the digest rule",
+      "statement": "Decision 5 refuses to exempt a path, or the state file, from the rule that a digest is not a value. The refusal is part of an ADR that is still proposed.",
+      "dependsOn": ["dec-not-a-value"],
+      "sourceIds": ["src-adr-pr"]
+    },
+    {
+      "id": "alt-digit",
+      "kind": "alternative",
+      "version": 1,
+      "standing": "superseded",
+      "title": "Repeat a value only when it has a digit or a sign",
+      "statement": "Pull request 20 repeated a detected value through the document only when the value held a digit or a sign. Commit b44842c supersedes that limit for a value the document gives as a secret. The ADR is still proposed.",
+      "dependsOn": ["dec-index"],
+      "sourceIds": ["src-adr-pr", "src-amend"],
+      "evidenceIds": ["e-verified-adr-split"]
+    },
+    {
+      "id": "rat-trial",
+      "kind": "rationale",
+      "version": 1,
+      "standing": "recorded",
+      "title": "Why the hashes had to go",
+      "statement": "Whoever knows the rest of a line can try values for a short secret until one matches the stored digest. A word that is the secret does not need the rest of the line. ADR 0188 had left the index hash and the sync tag open.",
+      "sourceIds": ["src-adr-pr", "src-0188"]
+    },
+    {
+      "id": "rat-doctor",
+      "kind": "rationale",
+      "version": 1,
+      "standing": "recorded",
+      "title": "Why no path is exempt",
+      "statement": "atlas doctor failed index-secrets on this repository, which had no secret in it. The state keeps a linker note as a name, a line and a digest, and the rule for a value near a word such as key took the digest for a value.",
+      "sourceIds": ["src-adr-pr", "src-worded"]
+    },
+    {
+      "id": "rat-keep",
+      "kind": "rationale",
+      "version": 1,
+      "standing": "recorded",
+      "title": "Why the linker output stays",
+      "statement": "The state still keeps what was made of the document, so a later run does not work through it again and still has it when the file cannot be read. The hashes that would let a secret be tried are the part that goes.",
+      "sourceIds": ["src-adr-pr", "src-0014"]
+    },
+    {
+      "id": "rat-letters",
+      "kind": "rationale",
+      "version": 1,
+      "standing": "recorded",
+      "title": "Why the later commit exists",
+      "statement": "Under the merge, a letter-only secret could be hidden on the line that introduced it and still be hashed where the same document said it again, including in a record. The later commit closes that hole inside the same proposed ADR.",
+      "sourceIds": ["src-amend", "src-adr-head"]
+    },
+    {
+      "id": "dep-0014",
+      "kind": "dependency",
+      "version": 1,
+      "standing": "recorded",
+      "title": "ADR 0014",
+      "statement": "The state of the last run. A file written less than 3 seconds before a run has no tag yet. ADR 0189 builds on that.",
+      "sourceIds": ["src-0014", "src-adr-pr"]
+    },
+    {
+      "id": "dep-0078",
+      "kind": "dependency",
+      "version": 1,
+      "standing": "recorded",
+      "title": "ADR 0078",
+      "statement": "What a remote source lists, and the sync file those listings are remembered in.",
+      "sourceIds": ["src-0078", "src-adr-pr"]
+    },
+    {
+      "id": "dep-0099",
+      "kind": "dependency",
+      "version": 1,
+      "standing": "recorded",
+      "title": "ADR 0099",
+      "statement": "The scan and what is withheld. The rules over-match on purpose. A declaration withhold is not the same thing as a detected secret.",
+      "sourceIds": ["src-0099", "src-adr-pr"]
+    },
+    {
+      "id": "dep-0172",
+      "kind": "dependency",
+      "version": 1,
+      "standing": "recorded",
+      "title": "ADR 0172",
+      "statement": "A value that changed is said with what it was. Snapshots still do that from keyed hashes made outside the index.",
+      "sourceIds": ["src-0172", "src-adr-pr"]
+    },
+    {
+      "id": "dep-0188",
+      "kind": "dependency",
+      "version": 1,
+      "standing": "recorded",
+      "title": "ADR 0188",
+      "statement": "A document with a secret in the state is not new on every run. It left the index hash and the sync tag open. Pull request 20 is the follow-up of pull request 19 for what 19 listed as left unchanged; this model does not restate 19.",
+      "sourceIds": ["src-0188", "src-pr-20", "src-pr-19"]
+    },
+    {
+      "id": "dep-0161",
+      "kind": "dependency",
+      "version": 1,
+      "standing": "recorded",
+      "title": "ADR 0161",
+      "statement": "Ask sends lines a decision cites. Decision 2 keeps that, then drops lines a secret is on.",
+      "sourceIds": ["src-0161", "src-adr-pr"]
+    },
+    {
+      "id": "inv-derived",
+      "kind": "invariant",
+      "version": 1,
+      "standing": "proposed",
+      "title": "Skipping a document does not require a hash of its secret",
+      "statement": "A later run can skip a document because the state kept what was made of it, not because it kept a hash of a secret. When the file cannot be read, that kept work remains.",
+      "sourceIds": ["src-adr-pr", "src-0014"]
+    },
+    {
+      "id": "ch-index",
+      "kind": "change",
+      "version": 1,
+      "standing": "proposed",
+      "title": "Index",
+      "statement": "Content hashes leave the index where a detected secret stands on the cited lines.",
+      "surfaces": ["index"],
+      "before": "Evidence stored a content hash of the cited lines, including a line a detected secret stands on.",
+      "after": "That content hash is absent for the evidence, for a range that meets the secret, and for the whole document.",
+      "sourceIds": ["src-adr-pr", "src-pr-20"]
+    },
+    {
+      "id": "ch-state",
+      "kind": "change",
+      "version": 1,
+      "standing": "proposed",
+      "title": "State",
+      "statement": "The state stops keeping hashes that a secret could be tried against, and keeps the linker output.",
+      "surfaces": ["state"],
+      "before": "The state stored a hash of the document, of its lines, and 64 bits of a hash of every name and word, the secret included.",
+      "after": "Those hashes are not kept. Linker output stays. A hash that does not survive redacting the secret is dropped, and so is a number that may be the secret.",
+      "sourceIds": ["src-adr-pr"]
+    },
+    {
+      "id": "ch-sync",
+      "kind": "change",
+      "version": 1,
+      "standing": "proposed",
+      "title": "Sync",
+      "statement": "The sync file keeps a revision instead of a hash when the text held a detected secret or was not read.",
+      "surfaces": ["sync"],
+      "before": "The sync file stored the tag of every remote item. For the trackers and the wiki that tag is a hash of the text.",
+      "after": "A hash tag is kept only for text that was read and held no secret. Otherwise the tag is as-of:<revision>, and a matching later listing is not new and is not read.",
+      "sourceIds": ["src-adr-pr", "src-kept"]
+    },
+    {
+      "id": "ch-rules",
+      "kind": "change",
+      "version": 1,
+      "standing": "proposed",
+      "title": "The worded-value rule",
+      "statement": "A digest next to a word such as key is no longer taken for a secret value.",
+      "surfaces": ["rules"],
+      "before": "Doctor failed index-secrets on this repository. A linker note of a name, a line and a digest was taken as a value near a word such as key.",
+      "after": "A digest of 64 hex digits is not a value, except immediately after a strong word such as password. No path is exempt.",
+      "sourceIds": ["src-worded", "src-adr-pr"]
+    },
+    {
+      "id": "ch-verify",
+      "kind": "change",
+      "version": 1,
+      "standing": "proposed",
+      "title": "Verify, inspect, impact",
+      "statement": "Commands stop treating missing hashes as ordinary verified or stale evidence.",
+      "surfaces": ["verify"],
+      "before": "Verify compared the content hash and could count the evidence as verified.",
+      "after": "The outcome is unverifiable. A confirmed record on it is not counted as verified. Impact shows no evidence and claims no check.",
+      "sourceIds": ["src-adr-pr", "src-fetch"]
+    },
+    {
+      "id": "ch-ask",
+      "kind": "change",
+      "version": 1,
+      "standing": "proposed",
+      "title": "Ask",
+      "statement": "Ask may send the rest of such a text, never the lines a secret is on, and nothing at all when the state cannot vouch for the document.",
+      "surfaces": ["ask"],
+      "before": "The pull request does not describe a separate earlier ask path. Quoted secrets were already withheld, and summarize does not send them.",
+      "after": "Ask sends the rest only when size and time match the indexed document, after dropping lines a secret is on. A missing state, or a state from another build, sends nothing of that text.",
+      "sourceIds": ["src-adr-pr", "src-0161"]
+    },
+    {
+      "id": "ch-architecture",
+      "kind": "change",
+      "version": 1,
+      "standing": "proposed",
+      "title": "Architecture document",
+      "statement": "One sentence of the architecture document gains an exception and is flagged for the owner.",
+      "surfaces": ["records"],
+      "before": "The architecture document said evidence carries the locator, the revision and the content hash.",
+      "after": "That sentence remains, and a following sentence says evidence whose lines hold a detected secret carries no hash. The ADR flags the edit for the owner.",
+      "sourceIds": ["src-arch", "src-adr-pr"],
+      "evidenceIds": ["e-verified-architecture"]
+    },
+    {
+      "id": "ch-amendment",
+      "kind": "change",
+      "version": 1,
+      "standing": "proposed",
+      "title": "Later amendment, not in the pull request",
+      "statement": "Commit b44842c repeats a letter-only secret through the same document and removes it from that document's records.",
+      "surfaces": ["records"],
+      "before": "At the merge, a detected value was repeated through the document only when it held a digit or a sign. A letter-only secret could keep a hash on a later sentence, and could remain in a record.",
+      "after": "The later commit treats a value the document gives as a secret as one wherever that document says it again, and takes it out of records of that document. This is not in the pull request diff.",
+      "sourceIds": ["src-amend", "src-adr-head", "src-adr-pr"],
+      "evidenceIds": ["e-verified-adr-split", "e-reported-713"]
+    },
+    {
+      "id": "sc-try",
+      "kind": "scenario",
+      "version": 1,
+      "standing": "recorded",
+      "title": "Trying values against a stored digest",
+      "statement": "Someone who knows the rest of a line could try values for a short secret. A word that is the secret needs less context than that.",
+      "surfaces": ["index"],
+      "before": "The index, the state and the sync file kept digests of that text.",
+      "after": "Those digests are not kept where a rule flagged the text. A secret no rule finds, and a line withheld only by a declaration, still have a digest.",
+      "sourceIds": ["src-adr-pr"],
+      "evidenceIds": ["e-verified-adr-split"]
+    },
+    {
+      "id": "sc-doctor",
+      "kind": "scenario",
+      "version": 1,
+      "standing": "recorded",
+      "title": "Doctor flags a digest as a secret",
+      "statement": "A linker note that is a name, a line and a digest can look like a value beside a word such as key.",
+      "surfaces": ["rules"],
+      "before": "index-secrets failed on this repository, which had no secret in it.",
+      "after": "A digest of that shape is not a value, unless it stands immediately after a strong word such as password.",
+      "sourceIds": ["src-adr-pr", "src-worded"]
+    },
+    {
+      "id": "sc-verify",
+      "kind": "scenario",
+      "version": 1,
+      "standing": "recorded",
+      "title": "Verify counts evidence it cannot check",
+      "statement": "Without a content hash there is nothing to compare, so a match must not be reported.",
+      "surfaces": ["verify"],
+      "before": "A matching hash could be counted as verified.",
+      "after": "The outcome is unverifiable, and a confirmed record on it is not counted as verified.",
+      "sourceIds": ["src-adr-pr", "src-fetch"]
+    },
+    {
+      "id": "sc-sync",
+      "kind": "scenario",
+      "version": 1,
+      "standing": "recorded",
+      "title": "A remote item is new whenever its hash tag is dropped",
+      "statement": "If the only tag is a hash, dropping the hash makes the item look new. Keeping the revision instead stops that, and also stops publishing the hash.",
+      "surfaces": ["sync"],
+      "before": "The sync file kept a hash of the text as the tag.",
+      "after": "The kept tag is the revision. While the source lists that same tag, the item is not read and is not new.",
+      "sourceIds": ["src-adr-pr", "src-0188"]
+    },
+    {
+      "id": "sc-downgrade",
+      "kind": "scenario",
+      "version": 1,
+      "standing": "recorded",
+      "title": "An older binary opens a newer index",
+      "statement": "Readers from before the change treat a missing content hash as an invalid index. Newer readers still open an old index, and doctor asks for a full index.",
+      "surfaces": ["migration"],
+      "before": "Every evidence record carried a content hash, which an older build could read.",
+      "after": "A new file may omit the hash and an older build rejects it. Until reindex, an old file still holds the hashes and secret-rules fails.",
+      "sourceIds": ["src-adr-pr"]
+    },
+    {
+      "id": "sc-letters",
+      "kind": "scenario",
+      "version": 1,
+      "standing": "recorded",
+      "title": "A letter-only secret survives in a later sentence",
+      "statement": "Hiding the introducing line is not enough when a later sentence of the same document repeats a letter-only secret and keeps a hash.",
+      "surfaces": ["records"],
+      "before": "The merge repeated a value only when it held a digit or a sign.",
+      "after": "The later commit repeats a value the document gives as a secret, including letters alone, and removes it from records of that document.",
+      "sourceIds": ["src-amend", "src-adr-head"]
+    },
+    {
+      "id": "r-overmatch",
+      "kind": "risk",
+      "version": 1,
+      "standing": "recorded",
+      "title": "Lines that only look like secrets lose their hashes",
+      "statement": "Most evidence that loses its hash holds no secret. The rules over-match on purpose, as ADR 0099 chose. The merge ADR reports 690 of 14,343 such records at c528db1.",
+      "surfaces": ["index"],
+      "sourceIds": ["src-adr-pr", "src-0099"],
+      "evidenceIds": ["e-reported-690"]
+    },
+    {
+      "id": "r-until-reindex",
+      "kind": "risk",
+      "version": 1,
+      "standing": "recorded",
+      "title": "Old hashes remain until the next full index",
+      "statement": "Until atlas index runs under the new rules, files from the old rules still hold the hashes. Doctor fails secret-rules and names the command.",
+      "surfaces": ["migration"],
+      "sourceIds": ["src-adr-pr", "src-pr-20"]
+    },
+    {
+      "id": "r-downgrade",
+      "kind": "risk",
+      "version": 1,
+      "standing": "recorded",
+      "title": "An older build cannot open the new index",
+      "statement": "A binary from before the change says an index with an absent content hash is not valid. That is a migration break, not a silent read.",
+      "surfaces": ["migration"],
+      "sourceIds": ["src-adr-pr"]
+    },
+    {
+      "id": "r-undetected",
+      "kind": "risk",
+      "version": 1,
+      "standing": "open",
+      "title": "A missed secret keeps a hash",
+      "statement": "Anything the rules do not flag keeps the hash of its line. The residual is the coverage of the rules, which this view does not measure.",
+      "surfaces": ["index"],
+      "sourceIds": ["src-adr-pr", "src-security"]
+    },
+    {
+      "id": "r-declaration",
+      "kind": "risk",
+      "version": 1,
+      "standing": "open",
+      "title": "Declaration-only withholds stay hashed",
+      "statement": "sensitive and NoEcho, when the name and the form suggest no secret, do not by themselves remove a hash. ADR 0015 is the open record for that.",
+      "surfaces": ["index"],
+      "sourceIds": ["src-adr-pr", "src-0015"]
+    },
+    {
+      "id": "r-other-doc",
+      "kind": "risk",
+      "version": 1,
+      "standing": "open",
+      "title": "A second document is out of reach of an update",
+      "statement": "The value can remain in a record of a different document when the words do not read as a secret. An incremental update never opens the unchanged document to look.",
+      "surfaces": ["records"],
+      "sourceIds": ["src-adr-head", "src-0099"]
+    },
+    {
+      "id": "r-fresh",
+      "kind": "risk",
+      "version": 1,
+      "standing": "recorded",
+      "title": "A file written in the last three seconds is done twice",
+      "statement": "A file with a detected secret that was written less than 3 seconds before a run has no tag yet and no hash to compare. The next run works it through again. The ADR reports 532 documents on the second run of a fresh clone.",
+      "surfaces": ["state"],
+      "sourceIds": ["src-adr-pr", "src-0014"],
+      "evidenceIds": ["e-reported-clone"]
+    },
+    {
+      "id": "r-ask-state",
+      "kind": "risk",
+      "version": 1,
+      "standing": "recorded",
+      "title": "Ask goes silent without a matching state",
+      "statement": "If the state next to the index is missing or from another build, ask sends nothing of a text whose evidence has no hash, because it cannot tell whether the document changed.",
+      "surfaces": ["ask"],
+      "sourceIds": ["src-adr-pr"]
+    },
+    {
+      "id": "r-remote",
+      "kind": "risk",
+      "version": 1,
+      "standing": "recorded",
+      "title": "Some remote items are fetched again on a full list",
+      "statement": "A drive document with a detected secret is downloaded again when the drive is listed whole. Commits of a merged pull request whose text holds one are asked for again. A document nobody reads is settled again when its source is listed whole, and nothing is read for it.",
+      "surfaces": ["sync"],
+      "sourceIds": ["src-adr-pr"]
+    },
+    {
+      "id": "r-timing",
+      "kind": "risk",
+      "version": 1,
+      "standing": "recorded",
+      "title": "A full run reads every text",
+      "statement": "The ADR reports one full run at 51 s where an earlier one took 45 s, on one machine. An update looks only at what it reads. One pair of runs is not a measured regression.",
+      "surfaces": ["index"],
+      "sourceIds": ["src-adr-pr"],
+      "evidenceIds": ["e-reported-timing"]
+    },
+    {
+      "id": "r-no-diff",
+      "kind": "risk",
+      "version": 1,
+      "standing": "recorded",
+      "title": "The index can no longer say a withheld value changed",
+      "statement": "When a secret was detected on a line, the index has nothing left to compare, so it no longer reports that the withheld value changed. Snapshots still compare.",
+      "surfaces": ["verify"],
+      "sourceIds": ["src-adr-pr", "src-0172"]
+    },
+    {
+      "id": "r-numbers",
+      "kind": "risk",
+      "version": 1,
+      "standing": "recorded",
+      "title": "A number in linker output is dropped",
+      "statement": "A number a linker kept is removed because it may be the secret. The amendment reports that no record text changed in its measurement. This page did not count records.",
+      "surfaces": ["state"],
+      "sourceIds": ["src-adr-pr", "src-amend"],
+      "evidenceIds": ["e-reported-713"]
+    },
+    {
+      "id": "r-edges",
+      "kind": "risk",
+      "version": 1,
+      "standing": "recorded",
+      "title": "Edge counts are not one baseline",
+      "statement": "The pull request reports edges lost. The amendment reports edges kept. The texts do not tie the two counts to one baseline, so a reviewer cannot tell from the prose alone whether the lost edges came back.",
+      "surfaces": ["records"],
+      "sourceIds": ["src-pr-20", "src-amend"],
+      "evidenceIds": ["e-conflicting-edges"]
+    },
+    {
+      "id": "e-verified-architecture",
+      "kind": "evidence",
+      "version": 1,
+      "standing": "recorded",
+      "title": "The architecture sentence was read at the merge",
+      "statement": "Read at commit 929e369: docs/architecture.md says evidence carries the locator, the revision and the content hash, and that evidence whose lines hold a detected secret carries no hash.",
+      "surfaces": ["records"],
+      "evidenceState": "independently_verified",
+      "sourceIds": ["src-arch"]
+    },
+    {
+      "id": "e-verified-schema",
+      "kind": "evidence",
+      "version": 1,
+      "standing": "recorded",
+      "title": "contentHash is no longer required",
+      "statement": "Read at commit 929e369: the evidence object in schema/atlas-index.schema.json no longer lists contentHash among its required properties.",
+      "surfaces": ["index"],
+      "evidenceState": "independently_verified",
+      "sourceIds": ["src-schema"]
+    },
+    {
+      "id": "e-verified-outcome",
+      "kind": "evidence",
+      "version": 1,
+      "standing": "recorded",
+      "title": "The outcome and the kept tag were read at the merge",
+      "statement": "Read at commit 929e369: an empty content hash selects the outcome unverifiable, and a content tag with the hash prefix is kept as as-of: followed by the revision.",
+      "surfaces": ["verify", "sync"],
+      "evidenceState": "independently_verified",
+      "sourceIds": ["src-fetch", "src-kept"]
+    },
+    {
+      "id": "e-verified-adr-split",
+      "kind": "evidence",
+      "version": 1,
+      "standing": "recorded",
+      "title": "The two commits of the ADR were read apart",
+      "statement": "Read from git: commit 929e369 contains ADR 0189 decisions 1 to 6, and repeats a value only when it holds a digit or a sign. Decisions 7 and 8 are in commit b44842c and are not in the pull request diff.",
+      "surfaces": ["records"],
+      "evidenceState": "independently_verified",
+      "sourceIds": ["src-adr-pr", "src-adr-head", "src-merge", "src-amend"]
+    },
+    {
+      "id": "e-reported-go",
+      "kind": "evidence",
+      "version": 1,
+      "standing": "recorded",
+      "title": "Go checks reported on the pull request",
+      "statement": "The pull request reports, at 929e369: gofmt printed nothing, go vet and staticcheck were ok, and go test ./... passed for 42 of 42 packages with tests. The cli package took 275.356s. core, integration, pipeline and query were cached.",
+      "surfaces": ["records"],
+      "evidenceState": "historically_reported",
+      "sourceIds": ["src-pr-20"]
+    },
+    {
+      "id": "e-reported-pnpm",
+      "kind": "evidence",
+      "version": 1,
+      "standing": "recorded",
+      "title": "pnpm results reported for the parent of the last amendment",
+      "statement": "The pull request reports pnpm check as 50 files and 541 tests passed, and pnpm e2e as 11 files and 178 tests passed, both exit 0. It says they ran on the commit before the last amendment, which changed only internal/cli/cli_package_role_test.go.",
+      "surfaces": ["records"],
+      "evidenceState": "historically_reported",
+      "sourceIds": ["src-pr-20"]
+    },
+    {
+      "id": "e-missing-pnpm-merge",
+      "kind": "evidence",
+      "version": 1,
+      "standing": "recorded",
+      "title": "No pnpm result is reported for the merge commit",
+      "statement": "The pull request does not report pnpm check or pnpm e2e for the merge commit 929e369. This page does not supply one.",
+      "surfaces": ["records"],
+      "evidenceState": "missing",
+      "sourceIds": ["src-pr-20", "src-merge"]
+    },
+    {
+      "id": "e-missing-rerun",
+      "kind": "evidence",
+      "version": 1,
+      "standing": "recorded",
+      "title": "This page did not re-run the suite or the index",
+      "statement": "This page did not run the test suite, pnpm, atlas index, atlas status, or atlas doctor. Figures quoted from the pull request and the ADR stay historically reported.",
+      "surfaces": ["records"],
+      "evidenceState": "missing",
+      "sourceIds": ["src-issue-22", "src-pr-20"]
+    },
+    {
+      "id": "e-reported-690",
+      "kind": "evidence",
+      "version": 1,
+      "standing": "recorded",
+      "title": "690 records at the pull request base",
+      "statement": "The ADR at the merge reports that on this repository at c528db1, 690 of 14,343 evidence records have no hash, and status --verify says Evidence verified: 13653 of 14343.",
+      "surfaces": ["index"],
+      "evidenceState": "historically_reported",
+      "sourceIds": ["src-adr-pr", "src-base"]
+    },
+    {
+      "id": "e-reported-707",
+      "kind": "evidence",
+      "version": 1,
+      "standing": "recorded",
+      "title": "707 unverifiable records reported for the merge",
+      "statement": "The pull request reports, after indexing a clean clone at 929e369: Evidence verified: 13693 of 14400 (0 stale, 0 inaccessible). Confirmed records with unverified evidence: 1478 of 28775. 707 evidence records cannot be verified by hash.",
+      "surfaces": ["verify"],
+      "evidenceState": "historically_reported",
+      "sourceIds": ["src-pr-20"]
+    },
+    {
+      "id": "e-reported-713",
+      "kind": "evidence",
+      "version": 1,
+      "standing": "recorded",
+      "title": "713 records in the later amendment",
+      "statement": "Commit b44842c reports 713 of 14,400 evidence records with no hash, where 707 had none. The ADR places that measurement on the repository at 929e369. It was not run again for this page.",
+      "surfaces": ["index"],
+      "evidenceState": "historically_reported",
+      "sourceIds": ["src-amend", "src-adr-head"]
+    },
+    {
+      "id": "e-reported-counts-order",
+      "kind": "evidence",
+      "version": 1,
+      "standing": "recorded",
+      "title": "707 and 713 are successive reports",
+      "statement": "Read in commit order, 707 is the count pull request 20 reported and 713 is the later rule, counted from a baseline of 707. They are not two runs of one ruleset, and neither was repeated for this page.",
+      "surfaces": ["verify"],
+      "evidenceState": "historically_reported",
+      "sourceIds": ["src-pr-20", "src-amend"],
+      "evidenceIds": ["e-reported-707", "e-reported-713"]
+    },
+    {
+      "id": "e-conflicting-edges",
+      "kind": "evidence",
+      "version": 1,
+      "standing": "recorded",
+      "title": "Edge counts have no shared baseline",
+      "statement": "Pull request 20 reports that 7 of 15,953 edges are gone. The later amendment reports that all 15,998 edges stay and that no edge is lost. The texts do not say these share a baseline, and this page does not pick a count.",
+      "surfaces": ["records"],
+      "evidenceState": "conflicting",
+      "sourceIds": ["src-pr-20", "src-adr-pr", "src-amend", "src-adr-head"]
+    },
+    {
+      "id": "e-reported-clone",
+      "kind": "evidence",
+      "version": 1,
+      "standing": "recorded",
+      "title": "Clone runs reported on the pull request",
+      "statement": "The pull request reports a clean clone: first index 1676 listed, 1671 read, 1415 worked through; second 1676 listed, 1582 read, 532 worked through, 972 unchanged; third 1676 listed, 46 read, 9 worked through, 1667 unchanged. Doctor then exited 0. The rules fingerprint printed there is not copied into this view.",
+      "surfaces": ["state"],
+      "evidenceState": "historically_reported",
+      "sourceIds": ["src-pr-20"]
+    },
+    {
+      "id": "e-reported-timing",
+      "kind": "evidence",
+      "version": 1,
+      "standing": "recorded",
+      "title": "One pair of full-run timings",
+      "statement": "The ADR reports a full run of 51 s where an earlier one took 45 s, one run of each, on one machine. This page did not time a run.",
+      "surfaces": ["index"],
+      "evidenceState": "historically_reported",
+      "sourceIds": ["src-adr-pr"]
+    },
+    {
+      "id": "e-unverifiable-lines",
+      "kind": "evidence",
+      "version": 1,
+      "standing": "recorded",
+      "title": "Lines with no hash cannot be checked by this page",
+      "statement": "Where a content hash was omitted because a secret was detected, a later reader cannot show that those lines still match by comparing a hash. This page does not invent a substitute check, and it does not show any such line.",
+      "surfaces": ["verify"],
+      "evidenceState": "unverifiable",
+      "sourceIds": ["src-adr-pr", "src-fetch"]
+    }
+  ],
+  "flows": [
+    {
+      "id": "flow-index",
+      "title": "Index",
+      "surface": "index",
+      "before": [
+        { "text": "A document is read." },
+        { "text": "A detected secret is not copied into a record." },
+        { "text": "Evidence still stores a content hash of the cited lines." },
+        { "text": "Verify can treat a matching hash as fetched." }
+      ],
+      "after": [
+        {
+          "text": "The text is judged whole and line by line, and so is a default whose name suggests a secret."
+        },
+        {
+          "text": "Evidence whose lines meet a detected secret has no content hash. The range and the document have none either."
+        },
+        { "text": "Reading it again yields unverifiable." },
+        { "text": "A confirmed record that rests on it is not counted as verified." }
+      ],
+      "recordIds": ["dec-index", "c-index-no-hash"],
+      "sourceIds": ["src-adr-pr", "src-pr-20"]
+    },
+    {
+      "id": "flow-state",
+      "title": "State",
+      "surface": "state",
+      "before": [
+        {
+          "text": "The state keeps a hash of the document, of its lines, and 64 bits of a hash of each name and word."
+        },
+        { "text": "That includes a word that is the secret." },
+        { "text": "What a linker made of the document is kept, so a later run can skip the file." }
+      ],
+      "after": [
+        {
+          "text": "What the linker made is still kept, so the file is not worked through on every run."
+        },
+        {
+          "text": "No hash of the text, of a touched line or range, or of a tag that is a hash, is kept."
+        },
+        {
+          "text": "A linker hash that does not survive replacing the secret's letters and digits is dropped, and so is a number that may be the secret."
+        },
+        { "text": "The next index strips those tags from a state file an older version wrote." }
+      ],
+      "recordIds": ["dec-state", "c-state-no-hash"],
+      "sourceIds": ["src-adr-pr"]
+    },
+    {
+      "id": "flow-sync",
+      "title": "Sync",
+      "surface": "sync",
+      "before": [
+        { "text": "The sync file stores a tag for each remote item." },
+        { "text": "For the trackers and the wiki that tag is a hash of the text." }
+      ],
+      "after": [
+        { "text": "A hash tag is kept only when the text was read and held no secret." },
+        { "text": "Otherwise the kept tag is the revision, written as as-of:<revision>." },
+        {
+          "text": "A later listing that still has that tag does not read the item and does not treat it as new."
+        },
+        { "text": "An item the source lists anew gets a hash of its text and is read." }
+      ],
+      "recordIds": ["dec-sync", "c-sync-tag"],
+      "sourceIds": ["src-adr-pr", "src-kept"]
+    },
+    {
+      "id": "flow-verify",
+      "title": "Verify and impact",
+      "surface": "verify",
+      "before": [
+        { "text": "status --verify compares the stored content hash with the text." },
+        { "text": "A match is fetched. A difference is stale." }
+      ],
+      "after": [
+        { "text": "No hash means unverifiable, which is neither fetched nor stale." },
+        {
+          "text": "status --changes uses size and time, and says how much evidence no hash can tell."
+        },
+        { "text": "inspect, context and the explorer mark unverifiable beside the locator." },
+        { "text": "impact gives no evidence and does not say it was checked." }
+      ],
+      "recordIds": ["dec-unverifiable", "c-unverifiable"],
+      "sourceIds": ["src-adr-pr", "src-fetch"]
+    },
+    {
+      "id": "flow-ask",
+      "title": "Ask",
+      "surface": "ask",
+      "before": [
+        { "text": "The merge does not describe a new ask path from before this change." },
+        {
+          "text": "A detected secret was already withheld where a command would quote it, and summarize does not send it."
+        }
+      ],
+      "after": [
+        {
+          "text": "Ask sends the rest of the text only when size and time say this is the indexed document."
+        },
+        { "text": "It searches the document again and drops every line a secret is on." },
+        {
+          "text": "If none of those lines are the ones it would have sent, it sends nothing of them."
+        },
+        { "text": "If the state is missing or from another build, it sends nothing of the text." }
+      ],
+      "recordIds": ["dec-unverifiable", "ch-ask"],
+      "sourceIds": ["src-adr-pr", "src-0161"]
+    },
+    {
+      "id": "flow-amendment",
+      "title": "Same document, after the later commit",
+      "surface": "records",
+      "before": [
+        {
+          "text": "A detected value is repeated through the document only when it holds a digit or a sign."
+        },
+        { "text": "A letter-only secret can keep a hash on a later sentence." },
+        { "text": "A record of that document can still carry the value." }
+      ],
+      "after": [
+        {
+          "text": "A value the document gives as a secret is one wherever that document says it again."
+        },
+        {
+          "text": "Letters alone are matched as a whole word, and only in the forms the amendment names."
+        },
+        { "text": "The value is removed from records of that document." },
+        { "text": "This after is commit b44842c, not pull request 20." }
+      ],
+      "recordIds": ["dec-repeat", "dec-redact", "c-amendment-scope"],
+      "sourceIds": ["src-amend", "src-adr-head"]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q-hash",
+      "prompt": "After pull request 20, what content hash does the index keep for evidence whose lines hold a detected secret?",
+      "choices": [
+        "The digest of those lines, the same as any other evidence",
+        "None. The content hash is absent",
+        "A shortened digest, short enough to publish",
+        "The secret itself, so a reviewer can check it"
+      ],
+      "answer": 1,
+      "because": "Decision 1 leaves the content hash out. A shortened digest is still something to try values against, and the secret is not written.",
+      "recordIds": ["dec-index", "c-index-no-hash"]
+    },
+    {
+      "id": "q-outcome",
+      "prompt": "How does status --verify classify evidence that has no content hash for this reason?",
+      "choices": [
+        "fetched, because the file is still on disk",
+        "stale, because a missing hash means the text changed",
+        "unverifiable, and a confirmed record on it is not counted as verified",
+        "inaccessible, because the file can no longer be opened"
+      ],
+      "answer": 2,
+      "because": "Decision 2 gives that evidence an outcome of its own. It is not fetched, not stale, and not a failed read.",
+      "recordIds": ["dec-unverifiable", "c-unverifiable"]
+    },
+    {
+      "id": "q-sync",
+      "prompt": "What does the sync file keep for an item whose text held a detected secret?",
+      "choices": [
+        "The same hash tag the trackers make of the text",
+        "The revision, in place of a hash tag, so the item is not new on every listing",
+        "No tag, so the item is fetched again on every listing",
+        "The secret, wrapped with the revision"
+      ],
+      "answer": 1,
+      "because": "Decision 4 keeps as-of:<revision> where a hash tag would have let the secret be tried. A matching later listing is not read.",
+      "recordIds": ["dec-sync", "c-sync-tag"]
+    },
+    {
+      "id": "q-residual",
+      "prompt": "Which residual does ADR 0189 leave in place on purpose?",
+      "choices": [
+        "A content hash on every line, including a line with a detected secret",
+        "A content hash on a line withheld only by a declaration, when nothing reads as a secret",
+        "A copy of the secret in the explorer page",
+        "Approval of the ADR by this review page"
+      ],
+      "answer": 1,
+      "because": "A declaration such as sensitive or NoEcho, with nothing that reads as a secret, does not remove the hash. ADR 0015 is cited as open. The page does not approve the ADR.",
+      "recordIds": ["c-declaration-open", "c-human-approval"]
+    },
+    {
+      "id": "q-counts",
+      "prompt": "The pull request reports 707 evidence records with no hash, and a later commit reports 713 where 707 had none. What are these figures?",
+      "choices": [
+        "Two runs that disagree about one index, so one of them is wrong",
+        "Successive historical reports: 713 is the later rule, from a baseline of 707",
+        "Measurements run again while building this page",
+        "A quiz score for the author of the pull request"
+      ],
+      "answer": 1,
+      "because": "The later commit says 713 where 707 had none. That is a sequence, not a contradiction. The edge counts, 7 of 15,953 against all 15,998, are the pair the texts do not tie to one baseline.",
+      "recordIds": ["e-reported-counts-order", "e-conflicting-edges"]
+    },
+    {
+      "id": "q-score",
+      "prompt": "The quiz on this page shows 6 of 6. What has that shown?",
+      "choices": [
+        "The design is correct and the owner has approved ADR 0189",
+        "The reader picked the recorded choices. The score is not proof, and this page does not approve the design",
+        "The test suite was run again against the merge commit and passed",
+        "The conflicting edge counts now have a single baseline"
+      ],
+      "answer": 1,
+      "because": "Issue 22 says a generated explanation or a quiz score is never proof of correctness. Approval stays with a person.",
+      "recordIds": ["c-quiz-not-proof", "c-human-approval", "e-missing-rerun"]
+    }
+  ]
+}

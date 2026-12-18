@@ -75,6 +75,9 @@ var pure = []string{
 	"internal/largeproject",
 	// The words of the names of a record in Japanese (ADR 0096): a table.
 	"internal/terms",
+	// Exploratory design-review pages (issue 22). A model goes in and HTML comes out.
+	// Not the index, and not a decision the architecture has accepted.
+	"internal/designreview",
 }
 
 // What a pure package may not import: the file system, processes, the network, and the ways
@@ -132,6 +135,7 @@ var mayImport = map[string][]string{
 	"internal/svgicon":              {"jsonx"},
 	"internal/largeproject":         {},
 	"internal/terms":                {"jstext"},
+	"internal/designreview":         {},
 }
 
 func TestPackagesKeepToTheirLayer(t *testing.T) {
