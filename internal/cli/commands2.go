@@ -59,6 +59,7 @@ func summarizeContext(p *project, graph *core.Graph, words recordWords, found *q
 			lines = append(lines, line)
 		}
 	}
+	lines = append(lines, foldedLines(found)...)
 	lines = append(lines, "Relationships ("+number(len(found.Relationships))+"):")
 	for _, edge := range found.Relationships {
 		lines = append(lines, "  "+edge.From+" -"+edge.Type+"-> "+edge.To+"  ["+edge.Status+"]")
@@ -98,6 +99,35 @@ func summarizeContext(p *project, graph *core.Graph, words recordWords, found *q
 
 // How many of the places a cut walk would go on from the text of a context names.
 const maxNextNamed = 5
+
+// foldedLines say what the settled records folded out of a context stand for (ADR 0190).
+func foldedLines(found *query.GroundedContext) []string {
+	if found.Folded == nil {
+		return nil
+	}
+	covered := 0
+	for _, summary := range found.Folded {
+		covered += len(summary.Covers)
+	}
+	lines := []string{"Folded, settled and reached by nothing current (" + number(covered) + " records in " + number(len(found.Folded)) + " summaries):"}
+	for _, summary := range found.Folded {
+		names := make([]string, len(summary.Settled))
+		for i, entry := range summary.Settled {
+			names[i] = entry.ID
+			if entry.Current != "" {
+				names[i] += " → " + entry.Current
+			} else if entry.State != "" {
+				names[i] += " (" + entry.State + ")"
+			}
+		}
+		line := "  " + summary.ID + " stands for " + number(len(summary.Covers)) + " records: " + strings.Join(names, ", ")
+		if summary.MoreSettled > 0 {
+			line += " and " + number(summary.MoreSettled) + " more"
+		}
+		lines = append(lines, line)
+	}
+	return lines
+}
 
 // gapsSaid are the gaps of a context, a line each: a disagreement by what its claim says, or by
 // the relationship that draws it, with its lines (the eighth interviews); any other by its kind and
@@ -226,9 +256,10 @@ func limitsFrom(arguments *parsed, options []limitOption) (jsonx.Object, string)
 var contextCommand = command{
 	name:    "context",
 	summary: "Bounded, evidence-backed context for a question, with its gaps and answering rules",
-	usage:   "atlas context <question> [--seed <id>]... [--depth <n>] [--max-entities <n>] [--max-evidence <n>] [--max-tokens <n>] [--evidence-text] [--full]",
+	usage:   "atlas context <question> [--seed <id>]... [--depth <n>] [--max-entities <n>] [--max-evidence <n>] [--max-tokens <n>] [--evidence-text] [--full] [--fold-settled]",
 	options: map[string]option{
 		"full":          {},
+		"fold-settled":  {},
 		"seed":          {takesValue: true, multiple: true},
 		"max-seeds":     {takesValue: true},
 		"depth":         {takesValue: true},
@@ -257,12 +288,13 @@ var contextCommand = command{
 			return nil, failure
 		}
 		request := query.ContextRequest{
-			Question: strings.Join(in.positionals, " "),
-			SeedIDs:  in.arguments.lists["seed"],
-			MaxSeeds: maxSeeds,
-			Limits:   limits,
-			Words:    opened.words,
-			TestText: readableText(in.project, opened.graph, nil), Declared: declaredBy(in.project, opened.graph, nil),
+			Question:    strings.Join(in.positionals, " "),
+			SeedIDs:     in.arguments.lists["seed"],
+			MaxSeeds:    maxSeeds,
+			Limits:      limits,
+			Words:       opened.words,
+			FoldSettled: in.arguments.flags["fold-settled"],
+			TestText:    readableText(in.project, opened.graph, nil), Declared: declaredBy(in.project, opened.graph, nil),
 		}
 		found, failure := query.GroundContext(opened.index, opened.graph, request)
 		if failure != nil {

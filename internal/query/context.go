@@ -37,6 +37,9 @@ var ContextRequestSchema = schema.Object(
 	// several things, and each is a place to start from.
 	schema.Field{Key: "maxSeeds", Schema: schema.Default(schema.Int().Min(1).Max(10), 5.0)},
 	schema.Field{Key: "limits", Schema: schema.Prefault(core.RetrievalLimitsSchema, jsonx.Object{})},
+	// Fold the settled records no current decision and no open work reaches into summaries
+	// (ADR 0190).
+	schema.Field{Key: "foldSettled", Schema: schema.Default(schema.Bool(), false)},
 )
 
 // ContextRequest asks for the context of a question.
@@ -48,6 +51,8 @@ type ContextRequest struct {
 	MaxSeeds *float64
 	// Any of the retrieval limits. Validated.
 	Limits jsonx.Object
+	// Fold the settled records no live record reaches into summaries (ADR 0190).
+	FoldSettled bool
 	// The words of the texts behind the evidence, which search reads too (ADR 0102).
 	Words Words
 	// The text of a test, by the ID of its file, when it can be read: the tests that name what a
@@ -88,6 +93,9 @@ type GroundedContext struct {
 	Parts []Part
 	// The decisions of the context that another supersedes, with what replaced them (ADR 0187).
 	Replaced []DecisionEntry
+	// The summaries of the settled records folded out of the context; nil when folding was not
+	// asked for (ADR 0190).
+	Folded []FoldedSettled
 }
 
 // GroundContext returns context for a question: seeds found by search (or given), a bounded
@@ -182,7 +190,7 @@ func GroundContext(index *core.Index, graph *core.Graph, request ContextRequest)
 	if len(replaced) > 0 {
 		rules = append(append([]string{}, AnsweringRules...), ReplacedRule)
 	}
-	return &GroundedContext{
+	found := &GroundedContext{
 		Replaced:       replaced,
 		Question:       question,
 		Seeds:          seeds,
@@ -197,7 +205,11 @@ func GroundContext(index *core.Index, graph *core.Graph, request ContextRequest)
 		Usage:          bundle.Usage,
 		AnsweringRules: rules,
 		Parts:          parts,
-	}, nil
+	}
+	if request.FoldSettled {
+		FoldSettled(index, graph, found)
+	}
+	return found, nil
 }
 
 // walkOrder is the order the seeds are walked in, which decides what a small budget holds (ADR
@@ -427,6 +439,13 @@ func (c *GroundedContext) JSON() any {
 // is one: a context without one is written as before.
 func (c *GroundedContext) replacedJSON() jsonx.Object {
 	out := jsonx.Object{}
+	if c.Folded != nil {
+		folded := make([]any, len(c.Folded))
+		for i, summary := range c.Folded {
+			folded[i] = summary.JSON()
+		}
+		out = append(out, jsonx.Member{Key: "folded", Value: folded})
+	}
 	if len(c.Replaced) > 0 {
 		replaced := make([]any, len(c.Replaced))
 		for i, entry := range c.Replaced {

@@ -145,7 +145,7 @@
     {
       "name": "context",
       "title": "Context for a question",
-      "description": "Reads one project: `project` is its ID, as `list_projects` names it. A bounded, evidence-backed context for a question: the records around the entities the question is about, where their evidence is, what is unknown or disputed among them, and where the context was cut. Context Atlas retrieves; you write the answer, by the rules the result states. Arguments: `question`; `seedIds` (entities to start from; the best matches for the question when empty); `maxSeeds`; `limits` (`maxDepth`, `maxEntities`, `maxEvidence`, `maxTokens`: each has a default and a hard maximum); `evidenceText` (true to quote the text behind the locators: only sources the owner authorized for agent access are quoted, the rest are listed as withheld); `full` (true for the records even when reading the indexed sources whole costs less: otherwise such a result lists the documents to read instead, under `wholeSources.documents`; `evidenceText` asks for the records too).",
+      "description": "Reads one project: `project` is its ID, as `list_projects` names it. A bounded, evidence-backed context for a question: the records around the entities the question is about, where their evidence is, what is unknown or disputed among them, and where the context was cut. Context Atlas retrieves; you write the answer, by the rules the result states. Arguments: `question`; `seedIds` (entities to start from; the best matches for the question when empty); `maxSeeds`; `limits` (`maxDepth`, `maxEntities`, `maxEvidence`, `maxTokens`: each has a default and a hard maximum); `evidenceText` (true to quote the text behind the locators: only sources the owner authorized for agent access are quoted, the rest are listed as withheld); `full` (true for the records even when reading the indexed sources whole costs less: otherwise such a result lists the documents to read instead, under `wholeSources.documents`; `evidenceText` asks for the records too); `foldSettled` (true to fold the replaced decisions and the closed work that no current decision and no open work reaches into summaries, under `folded`).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -205,6 +205,10 @@
             },
             "additionalProperties": false,
             "default": {}
+          },
+          "foldSettled": {
+            "type": "boolean",
+            "default": false
           },
           "evidenceText": {
             "type": "boolean",

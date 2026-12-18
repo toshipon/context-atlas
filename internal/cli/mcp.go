@@ -66,6 +66,11 @@ func textOf(arguments jsonx.Object, key string) string {
 	return text
 }
 
+func boolOf(arguments jsonx.Object, key string) bool {
+	value, _ := arguments.Get(key)
+	return value == true
+}
+
 func textsOf(arguments jsonx.Object, key string) []string {
 	value, present := arguments.Get(key)
 	if !present {
@@ -169,7 +174,8 @@ var agentTools = []agentTool{
 			"Arguments: `question`; `seedIds` (entities to start from; the best matches for the question when empty); `maxSeeds`; " +
 			"`limits` (`maxDepth`, `maxEntities`, `maxEvidence`, `maxTokens`: each has a default and a hard maximum); " +
 			"`evidenceText` (true to quote the text behind the locators: only sources the owner authorized for agent access are quoted, the rest are listed as withheld); " +
-			"`full` (true for the records even when reading the indexed sources whole costs less: otherwise such a result lists the documents to read instead, under `wholeSources.documents`; `evidenceText` asks for the records too).",
+			"`full` (true for the records even when reading the indexed sources whole costs less: otherwise such a result lists the documents to read instead, under `wholeSources.documents`; `evidenceText` asks for the records too); " +
+			"`foldSettled` (true to fold the replaced decisions and the closed work that no current decision and no open work reaches into summaries, under `folded`).",
 		arguments: schema.Object(append(append([]schema.Field{}, query.ContextRequestSchema.Fields()...),
 			// Whether to quote the text behind the locators. Output an agent reads is a
 			// transmission (ADR 0007, X2), so the text stays in the source unless it is asked for.
@@ -179,12 +185,13 @@ var agentTools = []agentTool{
 		)...),
 		run: func(p *project, opened *openedIndex, arguments jsonx.Object) (jsonx.Object, []string, *core.Failure) {
 			request := query.ContextRequest{
-				Question: textOf(arguments, "question"),
-				SeedIDs:  textsOf(arguments, "seedIds"),
-				MaxSeeds: numberOf(arguments, "maxSeeds"),
-				Limits:   objectOf(arguments, "limits"),
-				Words:    wordsForAgents(p, opened),
-				TestText: readableText(p, opened.graph, p.agentAccess), Declared: declaredBy(p, opened.graph, p.agentAccess),
+				Question:    textOf(arguments, "question"),
+				SeedIDs:     textsOf(arguments, "seedIds"),
+				MaxSeeds:    numberOf(arguments, "maxSeeds"),
+				Limits:      objectOf(arguments, "limits"),
+				Words:       wordsForAgents(p, opened),
+				FoldSettled: boolOf(arguments, "foldSettled"),
+				TestText:    readableText(p, opened.graph, p.agentAccess), Declared: declaredBy(p, opened.graph, p.agentAccess),
 			}
 			found, failure := query.GroundContext(opened.index, opened.graph, request)
 			if failure != nil {

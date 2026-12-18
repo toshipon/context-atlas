@@ -106,7 +106,7 @@
     {
       "name": "context",
       "title": "質問のための context",
-      "description": "質問のための、範囲を区切った根拠つきの context です。質問が指すエンティティのまわりのレコード、その根拠の所在、その中で不明なことや食い違っていること、context をどこで打ち切ったかを返します。Context Atlas は取り出すだけです。答えは、結果が示す規則に従ってあなたが書きます。引数：`question`（必須）。ほかは省略できます。`seedIds`（出発するエンティティ。空なら質問にいちばん合うもの）、`maxSeeds`、`limits`（`maxDepth`、`maxEntities`、`maxEvidence`、`maxTokens`。それぞれ既定値と上限があります）、`evidenceText`（true で所在の先の本文を引用します。持ち主が agent に許可したソースだけを引用し、残りは引用しなかったものとして挙げます）、`full`（true で、インデックスしたソースを全部読むほうが安いときもレコードを返します。そうでなければ代わりに読む文書を `wholeSources.documents` に挙げます。`evidenceText` もレコードを求めます）。",
+      "description": "質問のための、範囲を区切った根拠つきの context です。質問が指すエンティティのまわりのレコード、その根拠の所在、その中で不明なことや食い違っていること、context をどこで打ち切ったかを返します。Context Atlas は取り出すだけです。答えは、結果が示す規則に従ってあなたが書きます。引数：`question`（必須）。ほかは省略できます。`seedIds`（出発するエンティティ。空なら質問にいちばん合うもの）、`maxSeeds`、`limits`（`maxDepth`、`maxEntities`、`maxEvidence`、`maxTokens`。それぞれ既定値と上限があります）、`evidenceText`（true で所在の先の本文を引用します。持ち主が agent に許可したソースだけを引用し、残りは引用しなかったものとして挙げます）、`full`（true で、インデックスしたソースを全部読むほうが安いときもレコードを返します。そうでなければ代わりに読む文書を `wholeSources.documents` に挙げます。`evidenceText` もレコードを求めます）、`foldSettled`（true で、置き換えられた決定や閉じた作業のうち、今の決定にも進行中の作業にもつながらないものを `folded` の要約にたたみます）。",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -160,6 +160,10 @@
             },
             "additionalProperties": false,
             "default": {}
+          },
+          "foldSettled": {
+            "type": "boolean",
+            "default": false
           },
           "evidenceText": {
             "type": "boolean",
