@@ -1,0 +1,3994 @@
+{
+  "about": "Decision records and requirements rewritten as rules, by hand, for docs/measurements/rules.md. A unit is one numbered decision or subsection of the Decision section (a requirement for a document of requirements). `counted: false` marks a document read only for the conflicts. `check`: i = the current index holds the value to compare; ii-value = a value in code or configuration that no extractor states now; ii-behaviour = only running the program (a test) shows it; ii-runtime = only the running system or an outside service shows it; iii = no machine can tell. `lines` is filled by `rules.py locate --write` from `quote`.",
+  "docs": [
+    {
+      "doc": "docs/adr/0002-package-layout.md",
+      "set": "repo",
+      "kind": "layout",
+      "standing": "replaced",
+      "replacedBy": [
+        {
+          "doc": "adr-0010",
+          "recorded": "front-matter"
+        }
+      ],
+      "units": [
+        {
+          "unit": "Phase 1 has two packages",
+          "rules": [
+            {
+              "id": "0002.1",
+              "subject": "repository",
+              "attribute": "npm packages under @context-atlas",
+              "op": "=",
+              "value": ["@context-atlas/core", "@context-atlas/storage-json"],
+              "quote": "Phase 1 has two packages.",
+              "check": "i",
+              "probe": {
+                "kind": "entity-set",
+                "index": "repo",
+                "type": "code:package",
+                "prefix": "package:@context-atlas/"
+              },
+              "lines": [21, 21]
+            },
+            {
+              "id": "0002.2",
+              "subject": "packages/core",
+              "attribute": "imports of node:*",
+              "op": "must-not",
+              "quote": "Imports of `node:*` are a lint error.",
+              "check": "i",
+              "probe": {
+                "kind": "imports-any",
+                "index": "repo",
+                "from": "file:packages/core/"
+              },
+              "note": "The package is gone; the rule has no subject left.",
+              "lines": [25, 25]
+            }
+          ]
+        },
+        {
+          "unit": "the rest arrives with its first consumer",
+          "rules": [],
+          "left": {
+            "quote": "Everything else in the spec's tree is created when its first real consumer exists",
+            "why": "policy: it says when to add a package, not what a package holds",
+            "lines": [28, 28]
+          }
+        },
+        {
+          "unit": "other layout rules",
+          "rules": [
+            {
+              "id": "0002.3",
+              "subject": "examples/<name>/",
+              "attribute": "contents",
+              "op": "contains",
+              "value": ["source/", "domain.json", "ground-truth/atlas-index.json"],
+              "quote": "`examples/<name>/` holds synthetic fixtures: a `source/` tree",
+              "check": "i",
+              "probe": {
+                "kind": "entities-exist",
+                "index": "repo-full",
+                "ids": [
+                  "dir:examples/synthetic-aws-project/source",
+                  "file:examples/synthetic-aws-project/domain.json",
+                  "file:examples/synthetic-aws-project/ground-truth/atlas-index.json"
+                ]
+              },
+              "lines": [40, 40]
+            },
+            {
+              "id": "0002.4",
+              "subject": "tests/",
+              "attribute": "subdirectories",
+              "op": "contains",
+              "value": ["integration", "architecture"],
+              "quote": "`tests/` holds cross-package tests: `integration/` and `architecture/`",
+              "check": "i",
+              "probe": {
+                "kind": "entities-exist",
+                "index": "repo",
+                "ids": ["dir:tests/integration", "dir:tests/architecture"]
+              },
+              "lines": [43, 43]
+            },
+            {
+              "id": "0002.5",
+              "subject": "packages/<name>/",
+              "attribute": "unit tests in",
+              "op": "=",
+              "value": "packages/<name>/test/",
+              "quote": "Package-local unit tests live in `packages/<name>/test/`.",
+              "check": "i",
+              "probe": {
+                "kind": "entities-exist",
+                "index": "repo",
+                "ids": ["dir:packages/explorer/test"]
+              },
+              "lines": [45, 45]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "docs/adr/0003-json-storage.md",
+      "set": "repo",
+      "kind": "storage",
+      "standing": "accepted",
+      "changedBy": [
+        {
+          "doc": "adr-0028",
+          "recorded": "status-line"
+        }
+      ],
+      "units": [
+        {
+          "unit": "one file",
+          "rules": [
+            {
+              "id": "0003.1",
+              "subject": "knowledge index",
+              "attribute": "file name",
+              "op": "=",
+              "value": "atlas-index.json",
+              "quote": "The whole knowledge index is one file, `atlas-index.json`",
+              "check": "ii-value",
+              "note": "A string constant: the extractor of constants states numbers only.",
+              "lines": [19, 19]
+            }
+          ]
+        },
+        {
+          "unit": "canonical serialization",
+          "rules": [
+            {
+              "id": "0003.2",
+              "subject": "index file",
+              "attribute": "order of a collection",
+              "op": "=",
+              "value": "by-record-id",
+              "quote": "collections are sorted by record ID",
+              "check": "i",
+              "probe": {
+                "kind": "sorted-by-id",
+                "index": "repo"
+              },
+              "lines": [21, 21]
+            },
+            {
+              "id": "0003.3",
+              "subject": "index file",
+              "attribute": "layout",
+              "op": "=",
+              "value": "two-space-indent",
+              "quote": "the indent is two spaces and the file ends with a newline",
+              "check": "i",
+              "probe": {
+                "kind": "layout",
+                "index": "repo"
+              },
+              "lines": [21, 22]
+            }
+          ]
+        },
+        {
+          "unit": "no wall-clock field",
+          "rules": [
+            {
+              "id": "0003.4",
+              "subject": "index file",
+              "attribute": "top-level keys",
+              "op": "must-not",
+              "value": ["generatedAt", "generated_at"],
+              "quote": "The index holds no wall-clock \"generated at\" field",
+              "check": "i",
+              "probe": {
+                "kind": "index-keys",
+                "index": "repo",
+                "absent": ["generatedAt", "generated_at"]
+              },
+              "lines": [24, 24]
+            }
+          ]
+        },
+        {
+          "unit": "atomic write",
+          "rules": [
+            {
+              "id": "0003.5",
+              "subject": "index write",
+              "attribute": "method",
+              "op": "=",
+              "value": "temporary file in the same directory, renamed over the target",
+              "quote": "write a temporary file in the same directory and rename it over the",
+              "check": "ii-behaviour",
+              "lines": [25, 25]
+            }
+          ]
+        },
+        {
+          "unit": "reads",
+          "rules": [
+            {
+              "id": "0003.6",
+              "subject": "index load",
+              "attribute": "symbolic link",
+              "op": "must-not",
+              "value": "read",
+              "quote": "Reads refuse symbolic links",
+              "check": "ii-behaviour",
+              "lines": [28, 28]
+            },
+            {
+              "id": "0003.7",
+              "subject": "index file",
+              "attribute": "largest size a load reads",
+              "op": "<=",
+              "value": 64,
+              "unit": "MiB",
+              "quote": "files over 64 MiB",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "repo",
+                "id": "claim:const:internal/storage/storage.go/MaxIndexBytes/value",
+                "pattern": "^MaxIndexBytes is (?P<v>.+) in ",
+                "unit": "B"
+              },
+              "lines": [28, 28]
+            },
+            {
+              "id": "0003.8",
+              "subject": "index load",
+              "attribute": "returns an unvalidated index",
+              "op": "must-not",
+              "quote": "A load never returns an unvalidated index.",
+              "check": "ii-behaviour",
+              "lines": [29, 29]
+            }
+          ]
+        },
+        {
+          "unit": "no storage interface",
+          "rules": [
+            {
+              "id": "0003.9",
+              "subject": "internal/storage",
+              "attribute": "an interface type",
+              "op": "must-not",
+              "quote": "There is no storage interface.",
+              "check": "ii-value",
+              "note": "Go type declarations are not extracted.",
+              "lines": [30, 30]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "docs/adr/0028-a-real-project-in-size-components-by-family-and-the-budget-of-summarize.md",
+      "set": "repo",
+      "counted": false,
+      "kind": "storage",
+      "standing": "proposed",
+      "units": [
+        {
+          "unit": "one record to a line, 256 MiB",
+          "rules": [
+            {
+              "id": "0028.1",
+              "subject": "index file",
+              "attribute": "layout",
+              "op": "=",
+              "value": "one-record-per-line",
+              "quote": "The index is written one record to a line",
+              "check": "i",
+              "probe": {
+                "kind": "layout",
+                "index": "repo"
+              },
+              "lines": [37, 37]
+            },
+            {
+              "id": "0028.2",
+              "subject": "index file",
+              "attribute": "largest size a load reads",
+              "op": "<=",
+              "value": 256,
+              "unit": "MiB",
+              "quote": "A load refuses an index over 256 MiB, unread (it was 64 MiB).",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "repo",
+                "id": "claim:const:internal/storage/storage.go/MaxIndexBytes/value",
+                "pattern": "^MaxIndexBytes is (?P<v>.+) in ",
+                "unit": "B"
+              },
+              "lines": [63, 63]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "docs/adr/0004-claim-status-and-provenance.md",
+      "set": "repo",
+      "kind": "schema",
+      "standing": "accepted",
+      "units": [
+        {
+          "unit": "record kinds",
+          "rules": [
+            {
+              "id": "0004.1",
+              "subject": "index file",
+              "attribute": "collections",
+              "op": "=",
+              "value": ["sources", "evidence", "entities", "relationships", "claims"],
+              "quote": "The knowledge index has five record kinds.",
+              "check": "i",
+              "probe": {
+                "kind": "index-keys",
+                "index": "repo",
+                "exactly": ["claims", "entities", "evidence", "relationships", "sources"]
+              },
+              "lines": [21, 21]
+            },
+            {
+              "id": "0004.2",
+              "subject": "source record",
+              "attribute": "local path, URL credentials or tokens",
+              "op": "must-not",
+              "quote": "It never holds a local path, URL credentials or tokens",
+              "check": "ii-behaviour",
+              "lines": [25, 25]
+            },
+            {
+              "id": "0004.3",
+              "subject": "evidence record",
+              "attribute": "length of the summary",
+              "op": "<=",
+              "value": 300,
+              "unit": "characters",
+              "quote": "an optional summary of at most 300 characters",
+              "check": "i",
+              "probe": {
+                "kind": "evidence-summary-max",
+                "index": "repo",
+                "max": 300
+              },
+              "lines": [26, 26]
+            }
+          ]
+        },
+        {
+          "unit": "four fields of every assertion",
+          "rules": [
+            {
+              "id": "0004.4",
+              "subject": "entity, relationship and claim",
+              "attribute": "fields",
+              "op": "contains",
+              "value": ["status", "evidenceIds", "confidence", "assertedBy"],
+              "quote": "Each has `status`, `evidenceIds`,",
+              "check": "i",
+              "probe": {
+                "kind": "record-fields",
+                "index": "repo",
+                "fields": ["status", "evidenceIds", "confidence", "assertedBy"]
+              },
+              "lines": [35, 35]
+            }
+          ]
+        },
+        {
+          "unit": "evidence each status needs",
+          "rules": [
+            {
+              "id": "0004.5",
+              "subject": "record of status confirmed_fact",
+              "attribute": "evidence",
+              "op": ">=",
+              "value": 1,
+              "quote": "| `confirmed_fact`     | at least 1",
+              "check": "i",
+              "probe": {
+                "kind": "status-evidence",
+                "index": "repo",
+                "status": "confirmed_fact",
+                "min": 1
+              },
+              "lines": [41, 41]
+            },
+            {
+              "id": "0004.6",
+              "subject": "record of status confirmed_decision",
+              "attribute": "evidence",
+              "op": ">=",
+              "value": 1,
+              "quote": "| `confirmed_decision` | at least 1",
+              "check": "i",
+              "probe": {
+                "kind": "status-evidence",
+                "index": "repo",
+                "status": "confirmed_decision",
+                "min": 1
+              },
+              "lines": [42, 42]
+            },
+            {
+              "id": "0004.7",
+              "subject": "record of status conflict",
+              "attribute": "evidence",
+              "op": ">=",
+              "value": 2,
+              "quote": "| `conflict`           | at least 2",
+              "check": "i",
+              "probe": {
+                "kind": "status-evidence",
+                "index": "aws",
+                "status": "conflict",
+                "min": 2
+              },
+              "note": "This repository's index holds no conflict; the AWS fixture's does.",
+              "lines": [45, 45]
+            },
+            {
+              "id": "0004.8",
+              "subject": "record of status unknown",
+              "attribute": "evidence",
+              "op": "=",
+              "value": 0,
+              "quote": "| `unknown`            | exactly 0",
+              "check": "i",
+              "probe": {
+                "kind": "status-evidence",
+                "index": "repo",
+                "status": "unknown",
+                "min": 0,
+                "max": 0
+              },
+              "lines": [46, 46]
+            }
+          ]
+        },
+        {
+          "unit": "an agent cannot confirm",
+          "rules": [
+            {
+              "id": "0004.9",
+              "subject": "record asserted by an agent",
+              "attribute": "status",
+              "op": "not-in",
+              "value": ["confirmed_fact", "confirmed_decision"],
+              "quote": "A record asserted by an `agent` cannot be `confirmed_fact` or `confirmed_decision`.",
+              "check": "i",
+              "probe": {
+                "kind": "agent-not-confirmed",
+                "index": "repo"
+              },
+              "lines": [50, 50]
+            }
+          ]
+        },
+        {
+          "unit": "questions and progress apart",
+          "rules": [
+            {
+              "id": "0004.10",
+              "subject": "index file",
+              "attribute": "top-level keys",
+              "op": "must-not",
+              "value": ["questions", "learnerProgress"],
+              "quote": "Questions and learner progress are not part of this index",
+              "check": "i",
+              "probe": {
+                "kind": "index-keys",
+                "index": "repo",
+                "absent": ["questions", "learnerProgress", "learner"]
+              },
+              "lines": [31, 31]
+            }
+          ]
+        },
+        {
+          "unit": "availability",
+          "rules": [
+            {
+              "id": "0004.11",
+              "subject": "evidence record",
+              "attribute": "availability",
+              "op": "in",
+              "value": ["available", "stale", "inaccessible"],
+              "quote": "Evidence is `available`, `stale` or `inaccessible`.",
+              "check": "i",
+              "probe": {
+                "kind": "field-in",
+                "index": "repo",
+                "collection": "evidence",
+                "field": "availability",
+                "values": ["available", "stale", "inaccessible"]
+              },
+              "lines": [62, 62]
+            },
+            {
+              "id": "0004.12",
+              "subject": "source record",
+              "attribute": "availability",
+              "op": "in",
+              "value": ["available", "inaccessible"],
+              "quote": "A source is `available` or `inaccessible`.",
+              "check": "i",
+              "probe": {
+                "kind": "field-in",
+                "index": "repo",
+                "collection": "sources",
+                "field": "availability",
+                "values": ["available", "inaccessible"]
+              },
+              "lines": [62, 62]
+            },
+            {
+              "id": "0004.13",
+              "subject": "index file",
+              "attribute": "the derived availability",
+              "op": "must-not",
+              "quote": "Nothing stores the derived value.",
+              "check": "ii-behaviour",
+              "lines": [64, 64]
+            }
+          ]
+        },
+        {
+          "unit": "provenanceOf",
+          "rules": [
+            {
+              "id": "0004.14",
+              "subject": "provenanceOf",
+              "attribute": "evidenceState",
+              "op": "=",
+              "value": "sufficient when the available evidence meets the minimum of the status, otherwise insufficient",
+              "quote": "reports `evidenceState`: `sufficient` when the number of currently available evidence items meets the",
+              "check": "ii-behaviour",
+              "lines": [66, 67]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "docs/adr/0005-security-boundaries.md",
+      "set": "repo",
+      "kind": "security",
+      "standing": "accepted",
+      "units": [
+        {
+          "unit": "source content to core",
+          "rules": [
+            {
+              "id": "0005.1",
+              "subject": "text read through a source adapter",
+              "attribute": "executed or taken as instructions",
+              "op": "must-not",
+              "quote": "it is never executed or interpreted as instructions",
+              "check": "iii",
+              "note": "Whether a text was taken as an instruction is judged from what a reader or a model did with it.",
+              "lines": [22, 22]
+            },
+            {
+              "id": "0005.2",
+              "subject": "text read through a source adapter",
+              "attribute": "persisted",
+              "op": "must-not",
+              "quote": "and it is not persisted",
+              "check": "ii-behaviour",
+              "lines": [22, 23]
+            },
+            {
+              "id": "0005.3",
+              "subject": "core",
+              "attribute": "trusts a hash an adapter reports",
+              "op": "must-not",
+              "quote": "Core hashes it itself and does not trust an adapter-reported hash.",
+              "check": "ii-behaviour",
+              "lines": [23, 23]
+            }
+          ]
+        },
+        {
+          "unit": "index file to core",
+          "rules": [
+            {
+              "id": "0005.4",
+              "subject": "index load",
+              "attribute": "returns an unvalidated index",
+              "op": "must-not",
+              "quote": "Loading validates; there is no unvalidated load.",
+              "check": "ii-behaviour",
+              "lines": [24, 25]
+            }
+          ]
+        },
+        {
+          "unit": "core to an agent or the network",
+          "rules": [
+            {
+              "id": "0005.5",
+              "subject": "anything that leaves the machine",
+              "attribute": "explicit authorization",
+              "op": "must",
+              "quote": "Anything that leaves the machine needs explicit authorization.",
+              "check": "ii-behaviour",
+              "lines": [26, 27]
+            }
+          ]
+        },
+        {
+          "unit": "core to artifacts",
+          "rules": [
+            {
+              "id": "0005.6",
+              "subject": "evidence locator",
+              "attribute": "absolute path",
+              "op": "must-not",
+              "quote": "Locators are source-relative; absolute paths, drive letters, backslashes, and `.`/`..` segments",
+              "check": "i",
+              "probe": {
+                "kind": "locators-relative",
+                "index": "repo"
+              },
+              "lines": [35, 35]
+            },
+            {
+              "id": "0005.7",
+              "subject": "index, export and prompt",
+              "attribute": "credentials",
+              "op": "must-not",
+              "quote": "must not hold credentials or local absolute paths",
+              "check": "ii-behaviour",
+              "note": "Only a secret scan run over the artifact tells.",
+              "lines": [30, 30]
+            }
+          ]
+        },
+        {
+          "unit": "controls enforced by structure",
+          "rules": [
+            {
+              "id": "0005.8",
+              "subject": "source adapter interface",
+              "attribute": "a write method",
+              "op": "must-not",
+              "quote": "The source adapter interface has no write method.",
+              "check": "ii-value",
+              "note": "The methods of a Go interface are not extracted.",
+              "lines": [34, 34]
+            },
+            {
+              "id": "0005.9",
+              "subject": "text of a record",
+              "attribute": "control, format, private-use or separator characters",
+              "op": "must-not",
+              "quote": "Text fields and locator paths have length limits and reject control characters",
+              "check": "i",
+              "probe": {
+                "kind": "no-control-chars",
+                "index": "repo"
+              },
+              "lines": [37, 37]
+            },
+            {
+              "id": "0005.10",
+              "subject": "record asserted by an agent",
+              "attribute": "status",
+              "op": "not-in",
+              "value": ["confirmed_fact", "confirmed_decision"],
+              "quote": "Agent-asserted records cannot be confirmed (ADR 0004).",
+              "check": "i",
+              "probe": {
+                "kind": "agent-not-confirmed",
+                "index": "repo"
+              },
+              "lines": [40, 40]
+            },
+            {
+              "id": "0005.11",
+              "subject": "retrieval and fetch",
+              "attribute": "limits",
+              "op": "must",
+              "value": "a default and a hard maximum for each",
+              "quote": "Retrieval and fetch are bounded",
+              "check": "ii-behaviour",
+              "lines": [41, 41]
+            },
+            {
+              "id": "0005.12",
+              "subject": "a failed fetch",
+              "attribute": "reports",
+              "op": "=",
+              "value": "a reason code, never the adapter's message",
+              "quote": "Failed fetches report a reason code, never the adapter's error message",
+              "check": "ii-behaviour",
+              "lines": [43, 43]
+            },
+            {
+              "id": "0005.13",
+              "subject": "core",
+              "attribute": "network or telemetry code",
+              "op": "must-not",
+              "quote": "`core` has no Node imports and no network or telemetry code.",
+              "check": "ii-value",
+              "note": "Imports of the standard library (net, os) are not extracted; imports of the repository's own packages are.",
+              "lines": [46, 46]
+            },
+            {
+              "id": "0005.14",
+              "subject": "package.json",
+              "attribute": "private",
+              "op": "=",
+              "value": true,
+              "quote": "All packages are `private`.",
+              "check": "ii-value",
+              "note": "The manifest reader keeps names and dependencies, not the field private.",
+              "lines": [46, 46]
+            },
+            {
+              "id": "0005.15",
+              "subject": "CI",
+              "attribute": "permissions",
+              "op": "=",
+              "value": "read-only, no publish step",
+              "quote": "CI has read-only permissions and no publish step.",
+              "check": "ii-value",
+              "note": "Workflow files are not read as configuration.",
+              "lines": [47, 47]
+            }
+          ]
+        },
+        {
+          "unit": "deferred controls",
+          "rules": [],
+          "left": {
+            "quote": "Deferred, with the phase that owns them",
+            "why": "plan: which phase owns a control",
+            "lines": [49, 49]
+          }
+        }
+      ]
+    },
+    {
+      "doc": "docs/adr/0006-domain-extension-model.md",
+      "set": "repo",
+      "kind": "schema",
+      "standing": "accepted",
+      "units": [
+        {
+          "unit": "core types",
+          "rules": [
+            {
+              "id": "0006.1",
+              "subject": "entity type without a prefix",
+              "attribute": "allowed values",
+              "op": "in",
+              "value": [
+                "project",
+                "requirement",
+                "component",
+                "resource",
+                "configuration",
+                "decision",
+                "constraint",
+                "risk",
+                "issue"
+              ],
+              "quote": "Entity types: `project`, `requirement`, `component`, `resource`,",
+              "check": "i",
+              "probe": {
+                "kind": "unprefixed-types-in",
+                "index": "repo",
+                "collection": "entities",
+                "values": [
+                  "project",
+                  "requirement",
+                  "component",
+                  "resource",
+                  "configuration",
+                  "decision",
+                  "constraint",
+                  "risk",
+                  "issue"
+                ]
+              },
+              "lines": [19, 19]
+            },
+            {
+              "id": "0006.2",
+              "subject": "relationship type without a prefix",
+              "attribute": "allowed values",
+              "op": "in",
+              "value": [
+                "depends_on",
+                "implements",
+                "satisfies",
+                "constrained_by",
+                "decided_by",
+                "justified_by",
+                "supersedes",
+                "contradicts",
+                "affects",
+                "mitigates",
+                "references",
+                "part_of"
+              ],
+              "quote": "Relationship types: `depends_on`,",
+              "check": "i",
+              "probe": {
+                "kind": "unprefixed-types-in",
+                "index": "repo",
+                "collection": "relationships",
+                "values": [
+                  "depends_on",
+                  "implements",
+                  "satisfies",
+                  "constrained_by",
+                  "decided_by",
+                  "justified_by",
+                  "supersedes",
+                  "contradicts",
+                  "affects",
+                  "mitigates",
+                  "references",
+                  "part_of"
+                ]
+              },
+              "lines": [20, 20]
+            }
+          ]
+        },
+        {
+          "unit": "domain types are namespaced",
+          "rules": [
+            {
+              "id": "0006.3",
+              "subject": "type a domain defines",
+              "attribute": "name",
+              "op": "=",
+              "value": "x:<name>",
+              "quote": "A domain with ID `x` defines types named `x:<name>`.",
+              "check": "ii-behaviour",
+              "note": "The index cannot tell a domain type without a prefix from a core type; see 0006.1.",
+              "lines": [25, 25]
+            }
+          ]
+        },
+        {
+          "unit": "a definition is data",
+          "rules": [
+            {
+              "id": "0006.4",
+              "subject": "domain definition",
+              "attribute": "form",
+              "op": "=",
+              "value": "a validated JSON document",
+              "quote": "A domain definition is data.",
+              "check": "ii-behaviour",
+              "lines": [27, 27]
+            }
+          ]
+        },
+        {
+          "unit": "extends",
+          "rules": [],
+          "left": {
+            "quote": "A domain entity type may name the core type it specializes.",
+            "why": "permission: says what may be done, so nothing can break it",
+            "lines": [30, 30]
+          }
+        },
+        {
+          "unit": "the registry is the gate",
+          "rules": [
+            {
+              "id": "0006.5",
+              "subject": "buildGraph",
+              "attribute": "a record of a type no domain defines",
+              "op": "=",
+              "value": "fails",
+              "quote": "fails if a record uses a type no registered domain defines",
+              "check": "ii-behaviour",
+              "lines": [33, 34]
+            },
+            {
+              "id": "0006.6",
+              "subject": "core",
+              "attribute": "branches on a domain type name",
+              "op": "must-not",
+              "quote": "Core never branches on a domain type name.",
+              "check": "ii-behaviour",
+              "lines": [34, 34]
+            }
+          ]
+        },
+        {
+          "unit": "visualization hints",
+          "rules": [
+            {
+              "id": "0006.7",
+              "subject": "visualization hint",
+              "attribute": "fields",
+              "op": "in",
+              "value": ["group label", "shape from a fixed list", "hex colour"],
+              "quote": "restricted to a group label, a shape from a fixed list and a hex",
+              "check": "ii-value",
+              "note": "Domain definitions are JSON files whose fields are not read as configuration.",
+              "lines": [35, 35]
+            }
+          ]
+        }
+      ],
+      "changedBy": [
+        {
+          "doc": "adr-0021",
+          "recorded": "prose"
+        }
+      ]
+    },
+    {
+      "doc": "docs/adr/0021-dogfooding-go-imports-the-project-and-fixtures.md",
+      "set": "repo",
+      "counted": false,
+      "kind": "schema",
+      "standing": "proposed",
+      "units": [
+        {
+          "unit": "capability",
+          "rules": [
+            {
+              "id": "0021.1",
+              "subject": "entity type without a prefix",
+              "attribute": "allowed values",
+              "op": "contains",
+              "value": ["capability"],
+              "quote": "**`capability` is a new core entity type**",
+              "check": "i",
+              "probe": {
+                "kind": "unprefixed-types-in",
+                "index": "repo",
+                "collection": "entities",
+                "values": [
+                  "project",
+                  "requirement",
+                  "component",
+                  "resource",
+                  "configuration",
+                  "decision",
+                  "constraint",
+                  "risk",
+                  "issue",
+                  "capability"
+                ]
+              },
+              "lines": [106, 106]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "docs/adr/0010-go-for-index-search-and-cli.md",
+      "set": "repo",
+      "kind": "layout",
+      "standing": "accepted",
+      "units": [
+        {
+          "unit": "one module, internal packages",
+          "rules": [
+            {
+              "id": "0010.1",
+              "subject": "Go module",
+              "attribute": "modules required",
+              "op": "=",
+              "value": 0,
+              "quote": "with no dependency outside the standard library",
+              "check": "i",
+              "probe": {
+                "kind": "no-edge-from",
+                "index": "repo",
+                "type": "depends_on",
+                "from": "package:github.com/toshipon/context-atlas"
+              },
+              "lines": [30, 31]
+            },
+            {
+              "id": "0010.2",
+              "subject": "Go file",
+              "attribute": "directory",
+              "op": "in",
+              "value": ["internal/", "cmd/"],
+              "quote": "Everything is under `internal/`, so nothing is an API",
+              "check": "i",
+              "probe": {
+                "kind": "files-under",
+                "index": "repo",
+                "suffix": ".go",
+                "prefixes": ["internal/", "cmd/"]
+              },
+              "lines": [31, 31]
+            },
+            {
+              "id": "0010.3",
+              "subject": "internal/core",
+              "attribute": "imports of the repository",
+              "op": "in",
+              "value": ["internal/jstext", "internal/jsonx", "internal/schema"],
+              "quote": "| `internal/core`                                  | `packages/core`                               | the three above; no file, network, clock |",
+              "check": "i",
+              "probe": {
+                "kind": "imports-only",
+                "index": "repo",
+                "from": "file:internal/core/",
+                "allow": ["dir:internal/jstext", "dir:internal/jsonx", "dir:internal/schema"]
+              },
+              "lines": [39, 39]
+            },
+            {
+              "id": "0010.4",
+              "subject": "internal/query",
+              "attribute": "imports of the repository",
+              "op": "in",
+              "value": ["internal/core"],
+              "quote": "| `internal/query`                                 | `packages/query`                              | `core`                                   |",
+              "check": "i",
+              "probe": {
+                "kind": "imports-only",
+                "index": "repo",
+                "from": "file:internal/query/",
+                "allow": ["dir:internal/core"]
+              },
+              "note": "internal/archtest allows jstext, jsonx, jsmath and schema as well; the table does not say so.",
+              "lines": [43, 43]
+            },
+            {
+              "id": "0010.5",
+              "subject": "internal/storage",
+              "attribute": "imports of the repository",
+              "op": "in",
+              "value": ["internal/core"],
+              "quote": "| `internal/storage`                               | `packages/storage-json`                       | `core`, `os`                             |",
+              "check": "i",
+              "probe": {
+                "kind": "imports-only",
+                "index": "repo",
+                "from": "file:internal/storage/",
+                "allow": ["dir:internal/core"]
+              },
+              "lines": [40, 40]
+            },
+            {
+              "id": "0010.6",
+              "subject": "core, pipeline, query and the domain packages",
+              "attribute": "imports of os, net, os/exec, time, syscall",
+              "op": "must-not",
+              "quote": "domain packages import no `os`, `net`, `os/exec`, `time` or `syscall`",
+              "check": "ii-value",
+              "note": "Imports of the standard library are not extracted.",
+              "lines": [54, 54]
+            },
+            {
+              "id": "0010.7",
+              "subject": "core",
+              "attribute": "names a domain, source system, language or file format",
+              "op": "must-not",
+              "quote": "`core` and the code structure layer name no domain, source system, language or file format",
+              "check": "ii-behaviour",
+              "lines": [54, 55]
+            }
+          ]
+        },
+        {
+          "unit": "the shared contract",
+          "rules": [
+            {
+              "id": "0010.8",
+              "subject": "schema/*.schema.json",
+              "attribute": "content",
+              "op": "=",
+              "value": "what the Go schemas generate",
+              "quote": "The Go schemas generate the same documents, and a test fails when",
+              "check": "ii-behaviour",
+              "lines": [76, 76]
+            },
+            {
+              "id": "0010.9",
+              "subject": "index file",
+              "attribute": "layout",
+              "op": "=",
+              "value": "two-space-indent",
+              "quote": "The canonical serialization is unchanged (ADR 0003): collections sorted by ID in UTF-16",
+              "check": "i",
+              "probe": {
+                "kind": "layout",
+                "index": "repo"
+              },
+              "lines": [86, 86]
+            },
+            {
+              "id": "0010.10",
+              "subject": "output of --json",
+              "attribute": "order of keys",
+              "op": "=",
+              "value": "the order the TypeScript CLI wrote",
+              "quote": "One JSON document, with keys in the order the",
+              "check": "ii-behaviour",
+              "lines": [89, 89]
+            },
+            {
+              "id": "0010.11",
+              "subject": "explorer data document",
+              "attribute": "bytes",
+              "op": "=",
+              "value": "packages/explorer/test/golden/",
+              "quote": "a Go test holds the Go code to those",
+              "check": "ii-behaviour",
+              "lines": [96, 96]
+            },
+            {
+              "id": "0010.12",
+              "subject": "internal/explorerpage/explorer.template.html",
+              "attribute": "kept in Git",
+              "op": "must",
+              "quote": "The file is a build product kept in Git",
+              "check": "i",
+              "probe": {
+                "kind": "entities-exist",
+                "index": "repo",
+                "ids": ["file:internal/explorerpage/explorer.template.html"]
+              },
+              "lines": [100, 100]
+            }
+          ]
+        },
+        {
+          "unit": "parity",
+          "rules": [
+            {
+              "id": "0010.13",
+              "subject": "atlas",
+              "attribute": "output of the recorded invocations",
+              "op": "=",
+              "value": "testdata/parity/cli/",
+              "quote": "The Go test replays each script against the Go CLI and compares bytes.",
+              "check": "ii-behaviour",
+              "lines": [117, 118]
+            }
+          ]
+        },
+        {
+          "unit": "what stays TypeScript",
+          "rules": [
+            {
+              "id": "0010.14",
+              "subject": "packages/explorer/src",
+              "attribute": "imports outside itself",
+              "op": "must-not",
+              "quote": "It imports no other package of the repository and reads one JSON document.",
+              "check": "i",
+              "probe": {
+                "kind": "imports-only",
+                "index": "repo",
+                "from": "file:packages/explorer/src/",
+                "allowPrefix": "file:packages/explorer/src/"
+              },
+              "lines": [146, 147]
+            },
+            {
+              "id": "0010.15",
+              "subject": "repository",
+              "attribute": "npm packages under @context-atlas",
+              "op": "=",
+              "value": ["@context-atlas/explorer"],
+              "quote": "The TypeScript packages that the Go code replaces are removed in the same change",
+              "check": "i",
+              "probe": {
+                "kind": "entity-set",
+                "index": "repo",
+                "type": "code:package",
+                "prefix": "package:@context-atlas/"
+              },
+              "lines": [147, 148]
+            }
+          ]
+        },
+        {
+          "unit": "build and distribution",
+          "rules": [
+            {
+              "id": "0010.16",
+              "subject": "atlas binary",
+              "attribute": "build",
+              "op": "=",
+              "value": "CGO_ENABLED=0, -trimpath",
+              "quote": "gives one statically linked binary (`CGO_ENABLED=0`)",
+              "check": "ii-value",
+              "note": "Build flags live in the workflow and the documents, which are not read as configuration.",
+              "lines": [160, 160]
+            },
+            {
+              "id": "0010.17",
+              "subject": "repository",
+              "attribute": "go.sum",
+              "op": "must-not",
+              "quote": "There is no `go.sum`, because there is no dependency.",
+              "check": "i",
+              "probe": {
+                "kind": "entities-absent",
+                "index": "repo",
+                "ids": ["file:go.sum"]
+              },
+              "lines": [163, 164]
+            },
+            {
+              "id": "0010.18",
+              "subject": "atlas binary",
+              "attribute": "released",
+              "op": "must-not",
+              "quote": "Nothing is released.",
+              "check": "ii-runtime",
+              "note": "A release is a fact of the hosting service.",
+              "lines": [167, 167]
+            }
+          ]
+        },
+        {
+          "unit": "no cgo, no tree-sitter",
+          "rules": [
+            {
+              "id": "0010.19",
+              "subject": "Go file",
+              "attribute": "import \"C\"",
+              "op": "must-not",
+              "quote": "Nothing needs it today.",
+              "check": "ii-value",
+              "lines": [178, 178]
+            }
+          ],
+          "left": {
+            "quote": "the order of preference is: a parser from the standard library where one exists",
+            "why": "policy: an order to choose in, for a choice not made yet",
+            "lines": [181, 181]
+          }
+        },
+        {
+          "unit": "intentional differences",
+          "rules": [
+            {
+              "id": "0010.20",
+              "subject": "Go implementation",
+              "attribute": "behaviour where it differs from the TypeScript one",
+              "op": "=",
+              "value": "the Go column of the table",
+              "quote": "Everything else is the same bytes.",
+              "check": "ii-behaviour",
+              "note": "23 rows, each a behaviour.",
+              "lines": [188, 188]
+            }
+          ]
+        },
+        {
+          "unit": "decided by the owner on review",
+          "rules": [
+            {
+              "id": "0010.21",
+              "subject": "a source outside the project directory",
+              "attribute": "every command",
+              "op": "=",
+              "value": "refuses it",
+              "quote": "A source outside the project directory is refused.",
+              "check": "ii-behaviour",
+              "lines": [219, 219]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "docs/adr/0019-japanese.md",
+      "set": "repo",
+      "kind": "output",
+      "standing": "proposed",
+      "units": [
+        {
+          "unit": "the explorer speaks English and Japanese",
+          "rules": [
+            {
+              "id": "0019.1",
+              "subject": "explorer catalogue",
+              "attribute": "files",
+              "op": "contains",
+              "value": ["en.ts", "ja.ts"],
+              "quote": "`en.ts` holds the English words, and its type is the shape that `ja.ts` must have",
+              "check": "i",
+              "probe": {
+                "kind": "entities-exist",
+                "index": "repo",
+                "ids": [
+                  "file:packages/explorer/src/i18n/en.ts",
+                  "file:packages/explorer/src/i18n/ja.ts"
+                ]
+              },
+              "lines": [29, 29]
+            },
+            {
+              "id": "0019.2",
+              "subject": "a view of the explorer",
+              "attribute": "a sentence of its own",
+              "op": "must-not",
+              "quote": "none writes a sentence of its own",
+              "check": "ii-behaviour",
+              "lines": [32, 32]
+            },
+            {
+              "id": "0019.3",
+              "subject": "what comes from a source",
+              "attribute": "translated",
+              "op": "must-not",
+              "quote": "is shown as it was written and is",
+              "check": "ii-behaviour",
+              "lines": [33, 33]
+            },
+            {
+              "id": "0019.4",
+              "subject": "language of a page",
+              "attribute": "chosen from",
+              "op": "=",
+              "value": ["?lang", "stored choice", "browser languages", "English"],
+              "quote": "The language of a page is chosen in this order",
+              "check": "ii-behaviour",
+              "lines": [36, 36]
+            },
+            {
+              "id": "0019.5",
+              "subject": "explorer",
+              "attribute": "storage key of the language",
+              "op": "=",
+              "value": "context-atlas:language",
+              "quote": "`context-atlas:language`",
+              "check": "ii-value",
+              "note": "Constants of TypeScript are not extracted.",
+              "lines": [38, 38]
+            },
+            {
+              "id": "0019.6",
+              "subject": "explorer",
+              "attribute": "Japanese words of the six statuses",
+              "op": "=",
+              "value": ["確定した事実", "確定した決定", "提案", "推測", "矛盾", "不明"],
+              "quote": "The words of the six statuses in Japanese are 確定した事実, 確定した決定, 提案, 推測, 矛盾 and",
+              "check": "ii-value",
+              "lines": [43, 43]
+            },
+            {
+              "id": "0019.7",
+              "subject": "explorer",
+              "attribute": "fonts loaded",
+              "op": "=",
+              "value": 0,
+              "quote": "No font is loaded",
+              "check": "ii-value",
+              "lines": [53, 54]
+            }
+          ]
+        },
+        {
+          "unit": "the command line's sentences by a table",
+          "rules": [
+            {
+              "id": "0019.8",
+              "subject": "sentence the command line writes in its own voice",
+              "attribute": "said in Japanese by",
+              "op": "=",
+              "value": "a table keyed by the English sentence",
+              "quote": "The explorer says them in Japanese with a table keyed by the English sentence",
+              "check": "ii-behaviour",
+              "lines": [73, 74]
+            }
+          ]
+        },
+        {
+          "unit": "search folds widths",
+          "rules": [
+            {
+              "id": "0019.9",
+              "subject": "search",
+              "attribute": "full-width ASCII and half-width katakana",
+              "op": "=",
+              "value": "folded before words are split",
+              "quote": "search folds full-width ASCII and",
+              "check": "ii-behaviour",
+              "lines": [94, 94]
+            },
+            {
+              "id": "0019.10",
+              "subject": "index",
+              "attribute": "text",
+              "op": "=",
+              "value": "as it was written",
+              "quote": "The index keeps every text as it was written",
+              "check": "ii-behaviour",
+              "lines": [101, 101]
+            }
+          ]
+        },
+        {
+          "unit": "Japanese decision records and requirements",
+          "rules": [
+            {
+              "id": "0019.11",
+              "subject": "decision record in Japanese",
+              "attribute": "status words that adopt",
+              "op": "in",
+              "value": [
+                "承認",
+                "承認済み",
+                "採用",
+                "採択",
+                "決定",
+                "確定",
+                "実装済み",
+                "完了",
+                "廃止",
+                "非推奨",
+                "置き換え"
+              ],
+              "quote": "The status is the first word, matched whole",
+              "check": "ii-behaviour",
+              "lines": [117, 118]
+            },
+            {
+              "id": "0019.12",
+              "subject": "requirement key in full-width letters",
+              "attribute": "recorded as",
+              "op": "=",
+              "value": "ASCII",
+              "quote": "is recorded in ASCII (`requirement:REQ-001`)",
+              "check": "i",
+              "probe": {
+                "kind": "entities-exist",
+                "index": "japanese",
+                "ids": ["requirement:NFR-001"]
+              },
+              "note": "The fixture writes ＮＦＲ－００１.",
+              "lines": [139, 139]
+            }
+          ]
+        },
+        {
+          "unit": "the command line speaks Japanese",
+          "rules": [
+            {
+              "id": "0019.13",
+              "subject": "atlas",
+              "attribute": "language of text",
+              "op": "=",
+              "value": "Japanese with --lang ja or a Japanese locale",
+              "quote": "`atlas` writes its text in Japanese with `--lang ja`",
+              "check": "ii-behaviour",
+              "lines": [153, 153]
+            },
+            {
+              "id": "0019.14",
+              "subject": "output of --json and atlas mcp",
+              "attribute": "language",
+              "op": "=",
+              "value": "English",
+              "quote": "their keys and values stay English",
+              "check": "ii-behaviour",
+              "lines": [165, 165]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "docs/adr/0024-what-a-comment-says-is-asked-not-whether-it-is-so.md",
+      "set": "repo",
+      "kind": "learning",
+      "standing": "proposed",
+      "units": [
+        {
+          "unit": "a question about what a comment says",
+          "rules": [
+            {
+              "id": "0024.1",
+              "subject": "question about a comment",
+              "attribute": "rests on",
+              "op": "=",
+              "value": "that comment alone",
+              "quote": "the question rests on the",
+              "check": "ii-behaviour",
+              "note": "Questions are not in the index (ADR 0004).",
+              "lines": [42, 42]
+            },
+            {
+              "id": "0024.2",
+              "subject": "comment whose text is withheld",
+              "attribute": "asked about",
+              "op": "must-not",
+              "quote": "A comment whose text is withheld (\"is not repeated here\") is not",
+              "check": "ii-behaviour",
+              "lines": [32, 32]
+            },
+            {
+              "id": "0024.3",
+              "subject": "question about a comment",
+              "attribute": "says the comment is right",
+              "op": "must-not",
+              "quote": "Nothing in it says that what the comment says is right.",
+              "check": "ii-behaviour",
+              "lines": [44, 45]
+            }
+          ]
+        },
+        {
+          "unit": "shorter sentences",
+          "rules": [
+            {
+              "id": "0024.4",
+              "subject": "sentence of a question template",
+              "attribute": "a Japanese sentence",
+              "op": "must",
+              "quote": "so that each has its Japanese sentence",
+              "check": "ii-behaviour",
+              "lines": [58, 58]
+            }
+          ],
+          "left": {
+            "quote": "to ask one thing in plain",
+            "why": "judgment: plain words are judged by a reader",
+            "lines": [55, 55]
+          }
+        }
+      ]
+    },
+    {
+      "doc": "docs/adr/0034-what-a-reader-is-shown-is-checked-when-it-is-shown.md",
+      "set": "repo",
+      "kind": "model-output",
+      "standing": "proposed",
+      "units": [
+        {
+          "unit": "checked when shown",
+          "rules": [
+            {
+              "id": "0034.1",
+              "subject": "explanation shown to a reader",
+              "attribute": "passes agent.ForReaders",
+              "op": "must",
+              "when": {
+                "at": "written, data document, feature map, reused"
+              },
+              "quote": "It is applied when a sentence is written",
+              "check": "ii-behaviour",
+              "lines": [34, 34]
+            }
+          ]
+        },
+        {
+          "unit": "a restriction is a rule",
+          "rules": [
+            {
+              "id": "0034.2",
+              "subject": "restriction the service imposes on its users",
+              "attribute": "judged as",
+              "op": "=",
+              "value": "rule",
+              "quote": "A restriction the service imposes on its users is a rule.",
+              "check": "iii",
+              "note": "What a document's restriction is, is a model's reading of its meaning.",
+              "lines": [37, 37]
+            }
+          ]
+        },
+        {
+          "unit": "a feature, not its documents",
+          "rules": [
+            {
+              "id": "0034.3",
+              "subject": "explanation of a feature",
+              "attribute": "says that a document defines or describes something",
+              "op": "must-not",
+              "quote": "and never to write that a document defines or describes something",
+              "check": "iii",
+              "note": "The code catches a list of words; the rule is about meaning.",
+              "lines": [41, 41]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "docs/adr/0036-what-a-limit-left-out-is-said-once-near-the-end.md",
+      "set": "repo",
+      "kind": "output",
+      "standing": "proposed",
+      "units": [
+        {
+          "unit": "under the summary only the head",
+          "rules": [
+            {
+              "id": "0036.1",
+              "subject": "what a limit left out",
+              "attribute": "said under the summary",
+              "op": "must-not",
+              "when": {
+                "page": "not the summary of the project or the architecture"
+              },
+              "quote": "What could not be explained is said where the summary is",
+              "check": "ii-behaviour",
+              "lines": [22, 22]
+            }
+          ]
+        },
+        {
+          "unit": "one line near the end",
+          "rules": [
+            {
+              "id": "0036.2",
+              "subject": "what a limit left out",
+              "attribute": "where",
+              "op": "=",
+              "value": "one line beside about the index",
+              "quote": "The rest is one line near the end",
+              "check": "ii-behaviour",
+              "lines": [25, 25]
+            }
+          ]
+        },
+        {
+          "unit": "summarize says it",
+          "rules": [
+            {
+              "id": "0036.3",
+              "subject": "atlas summarize --json",
+              "attribute": "keys",
+              "op": "contains",
+              "value": ["nextRun"],
+              "quote": "its JSON has `nextRun`",
+              "check": "ii-behaviour",
+              "lines": [30, 31]
+            }
+          ]
+        },
+        {
+          "unit": "the rubric checks it",
+          "rules": [
+            {
+              "id": "0036.4",
+              "subject": "page between the summary and how the system is built",
+              "attribute": "what a limit left out",
+              "op": "must-not",
+              "quote": "nothing a limit left out is listed between the summary and how",
+              "check": "ii-behaviour",
+              "lines": [33, 33]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "docs/adr/0045-the-system-drawn-as-c4-context-and-containers.md",
+      "set": "repo",
+      "kind": "output",
+      "standing": "proposed",
+      "units": [
+        {
+          "unit": "the overview draws the context",
+          "rules": [
+            {
+              "id": "0045.1",
+              "subject": "drawing of the overview",
+              "attribute": "a line the document does not draw",
+              "op": "must-not",
+              "quote": "no line is drawn that the document does not draw",
+              "check": "ii-behaviour",
+              "lines": [43, 43]
+            },
+            {
+              "id": "0045.2",
+              "subject": "drawing of the overview",
+              "attribute": "crossings",
+              "op": "=",
+              "value": 0,
+              "quote": "so none crosses another",
+              "check": "ii-behaviour",
+              "lines": [45, 45]
+            }
+          ]
+        },
+        {
+          "unit": "the architecture draws the containers",
+          "rules": [
+            {
+              "id": "0045.3",
+              "subject": "drawing of the architecture",
+              "attribute": "order of the rows",
+              "op": "=",
+              "value": ["way in", "gateway", "apps", "messaging", "stores of data"],
+              "quote": "The rows are always in this order",
+              "check": "ii-behaviour",
+              "lines": [51, 51]
+            }
+          ]
+        },
+        {
+          "unit": "what runs the system is apart",
+          "rules": [
+            {
+              "id": "0045.4",
+              "subject": "parts of operations",
+              "attribute": "drawn",
+              "op": "must-not",
+              "quote": "are not drawn in either drawing",
+              "check": "ii-behaviour",
+              "lines": [55, 55]
+            },
+            {
+              "id": "0045.5",
+              "subject": "drawing",
+              "attribute": "boxes of the way of a request and outside",
+              "op": "<=",
+              "value": 15,
+              "quote": "The budget of boxes (15)",
+              "check": "ii-value",
+              "note": "A TypeScript constant.",
+              "lines": [56, 56]
+            }
+          ]
+        },
+        {
+          "unit": "a box of several",
+          "rules": [
+            {
+              "id": "0045.6",
+              "subject": "box that stands for several parts",
+              "attribute": "names",
+              "op": "=",
+              "value": "the parts, three then …",
+              "quote": "the parts of the drawing it stands for (three, then …)",
+              "check": "ii-behaviour",
+              "lines": [59, 59]
+            }
+          ]
+        },
+        {
+          "unit": "the drawing as the document draws it",
+          "rules": [
+            {
+              "id": "0045.7",
+              "subject": "drawing of the document",
+              "attribute": "clicks away",
+              "op": "<=",
+              "value": 1,
+              "quote": "stays one click away",
+              "check": "ii-behaviour",
+              "lines": [63, 63]
+            }
+          ]
+        },
+        {
+          "unit": "no maze, checked",
+          "rules": [
+            {
+              "id": "0045.8",
+              "subject": "drawing of the overview",
+              "attribute": "boxes",
+              "op": "<=",
+              "value": 12,
+              "quote": "the context has no crossing and at most twelve boxes",
+              "check": "ii-behaviour",
+              "lines": [65, 65]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "docs/adr/0048-asking-the-project-a-question.md",
+      "set": "repo",
+      "kind": "behaviour",
+      "standing": "proposed",
+      "units": [
+        {
+          "unit": "retrieval without a model",
+          "rules": [
+            {
+              "id": "0048.1",
+              "subject": "answer",
+              "attribute": "excerpts",
+              "op": "<=",
+              "value": 12,
+              "quote": "at most 12 excerpts of at most 40 lines",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "repo",
+                "id": "claim:const:internal/agent/reply.go/MaxAnswerExcerpts/value",
+                "pattern": "^MaxAnswerExcerpts is (?P<v>.+) in "
+              },
+              "lines": [36, 36]
+            },
+            {
+              "id": "0048.2",
+              "subject": "excerpt",
+              "attribute": "lines",
+              "op": "<=",
+              "value": 40,
+              "quote": "at most 12 excerpts of at most 40 lines",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "repo",
+                "id": "claim:const:internal/agent/explain.go/MaxExcerptLines/value",
+                "pattern": "^MaxExcerptLines is (?P<v>.+) in "
+              },
+              "lines": [36, 36]
+            },
+            {
+              "id": "0048.3",
+              "subject": "evidence read for an answer",
+              "attribute": "source",
+              "op": "=",
+              "value": "one with agentExtraction true",
+              "quote": "Only evidence of a source that opted in",
+              "check": "ii-behaviour",
+              "lines": [37, 37]
+            }
+          ]
+        },
+        {
+          "unit": "nothing to ask",
+          "rules": [
+            {
+              "id": "0048.4",
+              "subject": "question nothing matches",
+              "attribute": "model asked",
+              "op": "must-not",
+              "quote": "When nothing matches or nothing that matches may be read, no model is",
+              "check": "ii-behaviour",
+              "lines": [39, 39]
+            }
+          ]
+        },
+        {
+          "unit": "the model is shown the excerpts only",
+          "rules": [
+            {
+              "id": "0048.5",
+              "subject": "prompt of an answer",
+              "attribute": "what of the project",
+              "op": "=",
+              "value": "the excerpts in one data block",
+              "quote": "The model is shown the excerpts and nothing else of the project",
+              "check": "ii-behaviour",
+              "lines": [41, 41]
+            }
+          ]
+        },
+        {
+          "unit": "the check",
+          "rules": [
+            {
+              "id": "0048.6",
+              "subject": "sentence of an answer",
+              "attribute": "shown",
+              "op": "must",
+              "when": {
+                "check": "it cites lines it was given and its quote, terms and numbers are in them"
+              },
+              "quote": "keeps a sentence only",
+              "check": "ii-behaviour",
+              "lines": [44, 44]
+            }
+          ]
+        },
+        {
+          "unit": "an answer is an inference",
+          "rules": [
+            {
+              "id": "0048.7",
+              "subject": "answer",
+              "attribute": "kept in the index",
+              "op": "must-not",
+              "quote": "An answer is never a record, never evidence and never kept in the index.",
+              "check": "ii-behaviour",
+              "lines": [51, 52]
+            }
+          ]
+        },
+        {
+          "unit": "atlas ask",
+          "rules": [
+            {
+              "id": "0048.8",
+              "subject": "atlas ask without a question",
+              "attribute": "reads",
+              "op": "=",
+              "value": "questions from standard input, one a line",
+              "quote": "`atlas ask` with no question reads questions from standard input",
+              "check": "ii-behaviour",
+              "lines": [63, 63]
+            }
+          ]
+        },
+        {
+          "unit": "a conversation",
+          "rules": [
+            {
+              "id": "0048.9",
+              "subject": "question",
+              "attribute": "turns asked with it",
+              "op": "<=",
+              "value": 4,
+              "quote": "at most the last 4",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "repo",
+                "id": "claim:const:internal/agent/reply.go/MaxAnswerTurns/value",
+                "pattern": "^MaxAnswerTurns is (?P<v>.+) in "
+              },
+              "lines": [69, 69]
+            },
+            {
+              "id": "0048.10",
+              "subject": "question",
+              "attribute": "seeds of the question before it",
+              "op": "<=",
+              "value": 2,
+              "quote": "and then at most 2 of those the question",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "repo",
+                "id": "claim:const:internal/cli/ask.go/askEarlierSeeds/value",
+                "pattern": "^askEarlierSeeds is (?P<v>.+) in "
+              },
+              "lines": [73, 73]
+            },
+            {
+              "id": "0048.11",
+              "subject": "atlas serve",
+              "attribute": "conversations kept",
+              "op": "<=",
+              "value": 32,
+              "quote": "the server keeps at most 32 conversations",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "repo",
+                "id": "claim:const:internal/cli/serve.go/maxConversations/value",
+                "pattern": "^maxConversations is (?P<v>.+) in "
+              },
+              "lines": [78, 78]
+            },
+            {
+              "id": "0048.12",
+              "subject": "conversation",
+              "attribute": "written to disk",
+              "op": "must-not",
+              "quote": "Nothing of a conversation is written to disk.",
+              "check": "ii-behaviour",
+              "lines": [79, 79]
+            }
+          ]
+        },
+        {
+          "unit": "the model and the environment",
+          "rules": [
+            {
+              "id": "0048.13",
+              "subject": "atlas ask and atlas serve",
+              "attribute": "program when nothing names one",
+              "op": "=",
+              "value": "claude -p",
+              "quote": "`atlas ask` and `atlas serve` use `command` with `claude -p` when nothing is named.",
+              "check": "ii-value",
+              "note": "A list of strings in Go.",
+              "lines": [85, 86]
+            },
+            {
+              "id": "0048.14",
+              "subject": ".atlas/config.json",
+              "attribute": "model",
+              "op": "must-not",
+              "quote": "A configuration that names `model` is refused (`invalid_config`).",
+              "check": "ii-behaviour",
+              "lines": [107, 108]
+            }
+          ]
+        },
+        {
+          "unit": "atlas serve",
+          "rules": [
+            {
+              "id": "0048.15",
+              "subject": "atlas serve",
+              "attribute": "address it listens on",
+              "op": "=",
+              "value": "127.0.0.1",
+              "quote": "it listens, and only on the loopback address, which is fixed and not an option.",
+              "check": "ii-value",
+              "lines": [120, 121]
+            },
+            {
+              "id": "0048.16",
+              "subject": "atlas serve",
+              "attribute": "default port",
+              "op": "=",
+              "value": 7878,
+              "quote": "(7878 when no port is given)",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "repo",
+                "id": "claim:const:internal/cli/serve.go/defaultServePort/value",
+                "pattern": "^defaultServePort is (?P<v>.+) in "
+              },
+              "lines": [116, 116]
+            },
+            {
+              "id": "0048.17",
+              "subject": "atlas serve",
+              "attribute": "paths served",
+              "op": "=",
+              "value": ["/", "/api/ask"],
+              "quote": "Nothing else, and no file",
+              "check": "ii-behaviour",
+              "lines": [117, 117]
+            },
+            {
+              "id": "0048.18",
+              "subject": "request to atlas serve",
+              "attribute": "size",
+              "op": "<=",
+              "value": 16,
+              "unit": "KiB",
+              "quote": "A request is at most 16 KiB",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "repo",
+                "id": "claim:const:internal/serve/serve.go/maxRequestBytes/value",
+                "pattern": "^maxRequestBytes is (?P<v>.+) in ",
+                "unit": "B"
+              },
+              "lines": [135, 135]
+            },
+            {
+              "id": "0048.19",
+              "subject": "question to atlas serve",
+              "attribute": "length",
+              "op": "<=",
+              "value": 1000,
+              "unit": "characters",
+              "quote": "a question at most 1,000 characters",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "repo",
+                "id": "claim:const:internal/serve/serve.go/maxQuestionCharacters/value",
+                "pattern": "^maxQuestionCharacters is (?P<v>.+) in "
+              },
+              "lines": [135, 135]
+            },
+            {
+              "id": "0048.20",
+              "subject": "request to atlas serve",
+              "attribute": "refused",
+              "op": "must",
+              "when": {
+                "request": "Host not 127.0.0.1:<port> or localhost:<port>, no key of the run, or another Origin"
+              },
+              "quote": "A page on another site can reach `127.0.0.1` from the same browser.",
+              "check": "ii-behaviour",
+              "lines": [125, 125]
+            }
+          ]
+        },
+        {
+          "unit": "the panel",
+          "rules": [
+            {
+              "id": "0048.21",
+              "subject": "answer in the panel",
+              "attribute": "marked",
+              "op": "=",
+              "value": "inference, with [n] citations",
+              "quote": "Each answer is marked as an inference",
+              "check": "ii-behaviour",
+              "lines": [147, 148]
+            }
+          ]
+        }
+      ],
+      "changedBy": [
+        {
+          "doc": "adr-0052",
+          "recorded": "prose"
+        }
+      ]
+    },
+    {
+      "doc": "docs/adr/0052-threads-a-panel-of-its-own-width-and-answers-as-they-are-written.md",
+      "set": "repo",
+      "kind": "output",
+      "standing": "proposed",
+      "units": [
+        {
+          "unit": "the width of the panel",
+          "rules": [
+            {
+              "id": "0052.1",
+              "subject": "chat panel",
+              "attribute": "width",
+              "op": ">=",
+              "value": 288,
+              "unit": "px",
+              "quote": "at least 288px",
+              "check": "ii-value",
+              "note": "CHAT_WIDTH_MIN in packages/explorer/src/chatwidth.ts; constants of TypeScript are not extracted.",
+              "lines": [38, 39]
+            },
+            {
+              "id": "0052.2",
+              "subject": "chat panel",
+              "attribute": "width",
+              "op": "<=",
+              "value": 960,
+              "unit": "px",
+              "quote": "never more than 960px",
+              "check": "ii-value",
+              "lines": [40, 40]
+            },
+            {
+              "id": "0052.3",
+              "subject": "chat panel",
+              "attribute": "default width",
+              "op": "=",
+              "value": 384,
+              "unit": "px",
+              "quote": "the default (384px)",
+              "check": "ii-value",
+              "lines": [47, 47]
+            },
+            {
+              "id": "0052.4",
+              "subject": "chat panel",
+              "attribute": "storage key of the width",
+              "op": "=",
+              "value": "context-atlas:chat-width",
+              "quote": "(`context-atlas:chat-width`)",
+              "check": "ii-value",
+              "lines": [45, 45]
+            }
+          ]
+        },
+        {
+          "unit": "threads kept by the server",
+          "rules": [
+            {
+              "id": "0052.5",
+              "subject": "thread",
+              "attribute": "answers kept",
+              "op": "<=",
+              "value": 50,
+              "quote": "at most 50 a thread and 32 threads",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "repo",
+                "id": "claim:const:internal/cli/serve.go/maxThreadAnswers/value",
+                "pattern": "^maxThreadAnswers is (?P<v>.+) in "
+              },
+              "lines": [53, 54]
+            },
+            {
+              "id": "0052.6",
+              "subject": "atlas serve",
+              "attribute": "conversations kept",
+              "op": "<=",
+              "value": 32,
+              "quote": "most 50 a thread and 32 threads",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "repo",
+                "id": "claim:const:internal/cli/serve.go/maxConversations/value",
+                "pattern": "^maxConversations is (?P<v>.+) in "
+              },
+              "lines": [54, 54]
+            },
+            {
+              "id": "0052.7",
+              "subject": "atlas serve",
+              "attribute": "paths served",
+              "op": "contains",
+              "value": ["/api/threads", "/api/forget"],
+              "quote": "`GET /api/threads`: the threads",
+              "check": "ii-behaviour",
+              "lines": [58, 58]
+            },
+            {
+              "id": "0052.8",
+              "subject": "browser",
+              "attribute": "list of threads",
+              "op": "must-not",
+              "quote": "The browser keeps no list of threads.",
+              "check": "ii-behaviour",
+              "lines": [64, 64]
+            }
+          ]
+        },
+        {
+          "unit": "faster answers",
+          "rules": [
+            {
+              "id": "0052.9",
+              "subject": "claude -p run by atlas",
+              "attribute": "arguments",
+              "op": "contains",
+              "value": [
+                "--tools \"\"",
+                "--strict-mcp-config",
+                "--setting-sources \"\"",
+                "--disable-slash-commands",
+                "--no-session-persistence",
+                "--effort low"
+              ],
+              "quote": "`--no-session-persistence` and a system prompt of one line (`cli.DefaultAgentArgs`)",
+              "check": "ii-value",
+              "lines": [120, 120]
+            },
+            {
+              "id": "0052.10",
+              "subject": "sentence of an answer",
+              "attribute": "handed over",
+              "op": "=",
+              "value": "as soon as it is whole and passes the check",
+              "quote": "and handed over when it passes",
+              "check": "ii-behaviour",
+              "lines": [135, 135]
+            },
+            {
+              "id": "0052.11",
+              "subject": "answer asked again",
+              "attribute": "sentences written again",
+              "op": "=",
+              "value": "the dropped ones only",
+              "quote": "the model writes again the dropped ones only",
+              "check": "ii-behaviour",
+              "lines": [143, 143]
+            },
+            {
+              "id": "0052.12",
+              "subject": "prompt of an answer",
+              "attribute": "rules",
+              "op": "contains",
+              "value": "every number, identifier and term a sentence writes must be in the lines it cites",
+              "quote": "One rule is added to the prompt of an answer",
+              "check": "ii-behaviour",
+              "lines": [151, 151]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "docs/adr/0066-a-proposal-or-a-disagreement-asked-about-with-its-standing.md",
+      "set": "repo",
+      "kind": "learning",
+      "standing": "accepted",
+      "units": [
+        {
+          "unit": "a proposal with its standing",
+          "rules": [
+            {
+              "id": "0066.1",
+              "subject": "question about a proposal",
+              "attribute": "says",
+              "op": "contains",
+              "value": "This is still a proposal: it is not decided",
+              "quote": "says \"This is still a proposal: it is not decided\"",
+              "check": "ii-behaviour",
+              "lines": [35, 35]
+            }
+          ]
+        },
+        {
+          "unit": "a disagreement with its standing",
+          "rules": [
+            {
+              "id": "0066.2",
+              "subject": "question about a disagreement",
+              "attribute": "calls one side right",
+              "op": "must-not",
+              "quote": "Neither side is called right.",
+              "check": "ii-behaviour",
+              "lines": [42, 42]
+            }
+          ]
+        },
+        {
+          "unit": "the two records and nothing else",
+          "rules": [
+            {
+              "id": "0066.3",
+              "subject": "proposal or conflict",
+              "attribute": "a wrong answer",
+              "op": "must-not",
+              "quote": "a proposal or a conflict is never a wrong",
+              "check": "ii-behaviour",
+              "lines": [44, 44]
+            }
+          ]
+        },
+        {
+          "unit": "after the answer",
+          "rules": [
+            {
+              "id": "0066.4",
+              "subject": "explanation of the answer",
+              "attribute": "says",
+              "op": "=",
+              "value": "the proposal is not a decision, or neither side is right",
+              "quote": "The explanation says that the proposal is not",
+              "check": "ii-behaviour",
+              "lines": [48, 48]
+            }
+          ]
+        },
+        {
+          "unit": "M6 says it",
+          "rules": [
+            {
+              "id": "0066.5",
+              "subject": "TestAProposalOrAConflictIsAskedOnlyWithItsStanding",
+              "attribute": "exists",
+              "op": "must",
+              "quote": "`TestAProposalOrAConflictIsAskedOnlyWithItsStanding` fails",
+              "check": "ii-value",
+              "note": "Functions are not extracted.",
+              "lines": [54, 54]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "docs/adr/0071-offline-and-the-chat-completions-providers.md",
+      "set": "repo",
+      "kind": "security",
+      "standing": "accepted",
+      "units": [
+        {
+          "unit": "ATLAS_OFFLINE",
+          "rules": [
+            {
+              "id": "0071.1",
+              "subject": "command given --allow-network",
+              "attribute": "exit",
+              "op": "=",
+              "value": "offline, before it reads anything",
+              "when": {
+                "env": "ATLAS_OFFLINE=1"
+              },
+              "quote": "a command given `--allow-network` ends with the code `offline` before it reads anything",
+              "check": "ii-behaviour",
+              "lines": [26, 26]
+            },
+            {
+              "id": "0071.2",
+              "subject": "provider",
+              "attribute": "built",
+              "op": "in",
+              "value": ["fake"],
+              "when": {
+                "env": "ATLAS_OFFLINE=1"
+              },
+              "quote": "no provider is built but the fake",
+              "check": "ii-behaviour",
+              "lines": [30, 30]
+            },
+            {
+              "id": "0071.3",
+              "subject": "ATLAS_OFFLINE",
+              "attribute": "read from",
+              "op": "=",
+              "value": "the environment, never .atlas/config.json",
+              "quote": "never from `.atlas/config.json`",
+              "check": "ii-behaviour",
+              "lines": [24, 25]
+            }
+          ]
+        },
+        {
+          "unit": "doctor",
+          "rules": [
+            {
+              "id": "0071.4",
+              "subject": "atlas doctor",
+              "attribute": "checks",
+              "op": "contains",
+              "value": ["offline", "model"],
+              "quote": "Two checks follow `runtime`",
+              "check": "ii-behaviour",
+              "lines": [36, 36]
+            }
+          ]
+        },
+        {
+          "unit": "the Chat Completions providers",
+          "rules": [
+            {
+              "id": "0071.5",
+              "subject": "provider openai",
+              "attribute": "default address",
+              "op": "=",
+              "value": "https://api.openai.com/v1",
+              "quote": "(default `https://api.openai.com/v1`",
+              "check": "ii-value",
+              "note": "DefaultOpenAIAddress, a string constant.",
+              "lines": [45, 45]
+            },
+            {
+              "id": "0071.6",
+              "subject": "provider azure-openai",
+              "attribute": "default API version",
+              "op": "=",
+              "value": "2024-10-21",
+              "quote": "`ATLAS_AZURE_OPENAI_API_VERSION` (default",
+              "check": "ii-value",
+              "lines": [48, 48]
+            },
+            {
+              "id": "0071.7",
+              "subject": "internal/agenthttp",
+              "attribute": "requests built outside send",
+              "op": "must-not",
+              "quote": "They live in `internal/agenthttp` and ask through its one request, `send`",
+              "check": "ii-value",
+              "note": "net/http is a standard import.",
+              "lines": [51, 51]
+            },
+            {
+              "id": "0071.8",
+              "subject": "provider that reaches the network",
+              "attribute": "sends",
+              "op": "must-not",
+              "when": {
+                "flag": "no --allow-network"
+              },
+              "quote": "nothing is sent without `--allow-network`",
+              "check": "ii-behaviour",
+              "lines": [54, 55]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "docs/adr/0102-search-reads-the-words-of-the-texts-as-hashes.md",
+      "set": "repo",
+      "kind": "security",
+      "standing": "proposed",
+      "units": [
+        {
+          "unit": "the words of the texts as hashes",
+          "rules": [
+            {
+              "id": "0102.1",
+              "subject": ".atlas/atlas-words.json",
+              "attribute": "a word",
+              "op": "=",
+              "value": "the first 48 bits of its SHA-256",
+              "quote": "each as the first 48 bits of its SHA-256",
+              "check": "ii-behaviour",
+              "lines": [36, 36]
+            },
+            {
+              "id": "0102.2",
+              "subject": ".atlas/atlas-words.json",
+              "attribute": "files of code and configuration",
+              "op": "must-not",
+              "quote": "Files of code and of configuration are left out",
+              "check": "ii-behaviour",
+              "lines": [38, 38]
+            },
+            {
+              "id": "0102.3",
+              "subject": ".atlas/atlas-words.json",
+              "attribute": "detected secrets",
+              "op": "must-not",
+              "quote": "Detected secrets are redacted before the words are read.",
+              "check": "ii-behaviour",
+              "lines": [37, 37]
+            }
+          ]
+        },
+        {
+          "unit": "what search asks of them",
+          "rules": [
+            {
+              "id": "0102.4",
+              "subject": "search",
+              "attribute": "weight of the field text",
+              "op": "=",
+              "value": 1,
+              "quote": "weighed 1 (a claim 1.5, a description 2)",
+              "check": "ii-value",
+              "note": "The weights are a table in Go, not constants.",
+              "lines": [47, 47]
+            },
+            {
+              "id": "0102.5",
+              "subject": "tool of atlas mcp",
+              "attribute": "words of a text whose source lacks agentAccess",
+              "op": "must-not",
+              "quote": "reads only the words of the texts of sources that",
+              "check": "ii-behaviour",
+              "lines": [63, 63]
+            }
+          ]
+        },
+        {
+          "unit": "the panel says what ask says",
+          "rules": [
+            {
+              "id": "0102.6",
+              "subject": "panel of atlas serve",
+              "attribute": "says",
+              "op": "=",
+              "value": "which names the question names that nothing cites",
+              "quote": "the panel of `atlas serve` says which names",
+              "check": "ii-behaviour",
+              "lines": [79, 80]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "docs/adr/0116-one-mcp-server-for-every-registered-project.md",
+      "set": "repo",
+      "kind": "interface",
+      "standing": "proposed",
+      "units": [
+        {
+          "unit": "--projects serves every project",
+          "rules": [
+            {
+              "id": "0116.1",
+              "subject": "atlas mcp --projects",
+              "attribute": "--project and --dir",
+              "op": "must-not",
+              "quote": "It takes no `--project` and no `--dir`: both are refused",
+              "check": "ii-behaviour",
+              "lines": [30, 31]
+            }
+          ]
+        },
+        {
+          "unit": "every tool takes project",
+          "rules": [
+            {
+              "id": "0116.2",
+              "subject": "tool of atlas mcp --projects",
+              "attribute": "required arguments",
+              "op": "contains",
+              "value": ["project"],
+              "quote": "Every tool of that server takes `project`, and must be given it.",
+              "check": "ii-value",
+              "note": "What the server says of its tools is a JSON file in testdata, not read as configuration.",
+              "lines": [35, 35]
+            },
+            {
+              "id": "0116.3",
+              "subject": "call without project",
+              "attribute": "error",
+              "op": "=",
+              "value": "project_required",
+              "quote": "fails with `project_required`",
+              "check": "ii-behaviour",
+              "lines": [38, 38]
+            }
+          ]
+        },
+        {
+          "unit": "list_projects",
+          "rules": [
+            {
+              "id": "0116.4",
+              "subject": "list_projects",
+              "attribute": "the directory of a project",
+              "op": "must-not",
+              "quote": "It never says the directory of a project",
+              "check": "ii-behaviour",
+              "lines": [48, 49]
+            }
+          ]
+        },
+        {
+          "unit": "every result names its project",
+          "rules": [
+            {
+              "id": "0116.5",
+              "subject": "result of a tool",
+              "attribute": "data begins with",
+              "op": "=",
+              "value": "project",
+              "quote": "the data begins with",
+              "check": "ii-behaviour",
+              "lines": [52, 52]
+            }
+          ]
+        },
+        {
+          "unit": "one project per call",
+          "rules": [
+            {
+              "id": "0116.6",
+              "subject": "result of a tool",
+              "attribute": "projects whose records it holds",
+              "op": "<=",
+              "value": 1,
+              "quote": "Nothing returns records of two projects in one result",
+              "check": "ii-behaviour",
+              "lines": [62, 62]
+            }
+          ]
+        },
+        {
+          "unit": "print-config",
+          "rules": [
+            {
+              "id": "0116.7",
+              "subject": "--per-project",
+              "attribute": "accepted",
+              "op": "must-not",
+              "when": {
+                "flags": "without --print-config --projects"
+              },
+              "quote": "`--per-project` is refused without `--print-config --projects`.",
+              "check": "ii-behaviour",
+              "lines": [66, 66]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "docs/adr/0151-a-context-is-judged-before-its-budget-and-a-near-record-is-not-an-answer.md",
+      "set": "repo",
+      "kind": "behaviour",
+      "standing": "proposed",
+      "units": [
+        {
+          "unit": "judged on the walk the budget did not cut",
+          "rules": [
+            {
+              "id": "0151.1",
+              "subject": "walk of a judgment",
+              "attribute": "budget",
+              "op": "=",
+              "value": 200000,
+              "unit": "tokens",
+              "quote": "the hard maximum of the budget (200,000)",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "repo",
+                "id": "claim:const:internal/query/judge.go/wholeBudget/value",
+                "pattern": "^wholeBudget is (?P<v>.+) in "
+              },
+              "lines": [38, 39]
+            },
+            {
+              "id": "0151.2",
+              "subject": "summary of a context",
+              "attribute": "answer, value, reason and conflicts",
+              "op": "=",
+              "value": "the same at every budget",
+              "quote": "The answer, the value, the reason and the conflicts are then",
+              "check": "ii-behaviour",
+              "lines": [40, 40]
+            }
+          ]
+        },
+        {
+          "unit": "a near record is not an answer",
+          "rules": [
+            {
+              "id": "0151.3",
+              "subject": "confirmed claim about a seed",
+              "attribute": "answers",
+              "op": "must",
+              "when": {
+                "words": "it holds at least half of the words of the question and the context holds every one"
+              },
+              "quote": "holds at least half of",
+              "check": "ii-behaviour",
+              "lines": [54, 54]
+            }
+          ]
+        },
+        {
+          "unit": "a change is answered by its impact",
+          "rules": [
+            {
+              "id": "0151.4",
+              "subject": "question with 壊れ, 影響, impact, break or affect",
+              "attribute": "answered by",
+              "op": "=",
+              "value": "atlas impact",
+              "quote": "A question with 壊れ,",
+              "check": "ii-behaviour",
+              "lines": [61, 61]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "docs/adr/0172-a-value-that-changed-is-said-with-what-it-was.md",
+      "set": "repo",
+      "kind": "security",
+      "standing": "proposed",
+      "units": [
+        {
+          "unit": "one reading of a value",
+          "rules": [
+            {
+              "id": "0172.1",
+              "subject": "withheld value in a snapshot",
+              "attribute": "hash",
+              "op": "=",
+              "value": "HMAC-SHA-256 with .atlas/snapshot-key",
+              "quote": "keyed (HMAC-SHA-256) with a key of the project",
+              "check": "ii-behaviour",
+              "lines": [38, 39]
+            },
+            {
+              "id": "0172.2",
+              "subject": ".atlas/snapshot-key",
+              "attribute": "mode",
+              "op": "=",
+              "value": "0600",
+              "quote": "mode 0600",
+              "check": "ii-runtime",
+              "note": "A mode of a file on a machine.",
+              "lines": [40, 40]
+            }
+          ]
+        },
+        {
+          "unit": "a snapshot holds the values",
+          "rules": [
+            {
+              "id": "0172.3",
+              "subject": "snapshot",
+              "attribute": "version",
+              "op": "=",
+              "value": 3,
+              "quote": "A snapshot holds the values (version 3).",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "repo",
+                "id": "claim:const:internal/cli/snapshot.go/snapshotVersion/value",
+                "pattern": "^snapshotVersion is (?P<v>.+) in "
+              },
+              "lines": [46, 46]
+            },
+            {
+              "id": "0172.4",
+              "subject": "atlas diff",
+              "attribute": "snapshot versions read",
+              "op": "in",
+              "value": [2, 3],
+              "quote": "`atlas diff` reads versions 2 and 3",
+              "check": "ii-behaviour",
+              "lines": [49, 49]
+            }
+          ]
+        },
+        {
+          "unit": "the run says it",
+          "rules": [
+            {
+              "id": "0172.5",
+              "subject": "atlas index --json",
+              "attribute": "keys",
+              "op": "contains",
+              "value": ["changedValues"],
+              "quote": "`--json` has `changedValues`",
+              "check": "ii-behaviour",
+              "lines": [56, 56]
+            }
+          ]
+        },
+        {
+          "unit": "a withheld value",
+          "rules": [
+            {
+              "id": "0172.6",
+              "subject": "withheld value",
+              "attribute": "written into a snapshot, diff, index, state or page",
+              "op": "must-not",
+              "quote": "Neither value is written into a snapshot",
+              "check": "ii-behaviour",
+              "lines": [60, 61]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "docs/adr/0174-the-repository-is-public.md",
+      "set": "repo",
+      "kind": "process",
+      "standing": "accepted",
+      "units": [
+        {
+          "unit": "the repository is public",
+          "rules": [
+            {
+              "id": "0174.1",
+              "subject": "repository",
+              "attribute": "visibility",
+              "op": "=",
+              "value": "public",
+              "quote": "**The repository is public.**",
+              "check": "ii-runtime",
+              "note": "A setting of the hosting service.",
+              "lines": [29, 29]
+            }
+          ]
+        },
+        {
+          "unit": "nothing of real work",
+          "rules": [
+            {
+              "id": "0174.2",
+              "subject": "file, fixture, test, commit message, pull request or issue",
+              "attribute": "name, content, identifiers, hosts, account IDs or secrets of a real project",
+              "op": "must-not",
+              "quote": "The name, content, identifiers, hosts, account IDs and",
+              "check": "iii",
+              "note": "What is real is known outside the repository.",
+              "lines": [31, 31]
+            }
+          ]
+        },
+        {
+          "unit": "a release needs the owner",
+          "rules": [
+            {
+              "id": "0174.3",
+              "subject": "release",
+              "attribute": "authorized by the owner",
+              "op": "must",
+              "quote": "A tag, a package or a binary is published only with the owner's",
+              "check": "iii",
+              "note": "Who authorized a release is not written where a machine reads it.",
+              "lines": [35, 35]
+            },
+            {
+              "id": "0174.4",
+              "subject": "package.json",
+              "attribute": "private",
+              "op": "=",
+              "value": true,
+              "quote": "Every `package.json` stays `\"private\": true`",
+              "check": "ii-value",
+              "lines": [36, 36]
+            },
+            {
+              "id": "0174.5",
+              "subject": "Go file",
+              "attribute": "directory",
+              "op": "in",
+              "value": ["internal/", "cmd/"],
+              "quote": "every Go package stays under `internal/`",
+              "check": "i",
+              "probe": {
+                "kind": "files-under",
+                "index": "repo",
+                "suffix": ".go",
+                "prefixes": ["internal/", "cmd/"]
+              },
+              "lines": [36, 37]
+            }
+          ]
+        },
+        {
+          "unit": "noreply addresses",
+          "rules": [
+            {
+              "id": "0174.6",
+              "subject": "commit",
+              "attribute": "email of author and committer",
+              "op": "=",
+              "value": "<id>+<login>@users.noreply.github.com",
+              "quote": "The author and the committer of every commit use",
+              "check": "ii-value",
+              "note": "The Git source keeps commits but not their addresses.",
+              "lines": [38, 38]
+            }
+          ]
+        },
+        {
+          "unit": "vulnerabilities reported privately",
+          "rules": [
+            {
+              "id": "0174.7",
+              "subject": "vulnerability report",
+              "attribute": "channel",
+              "op": "=",
+              "value": "the Security tab, not a public issue",
+              "quote": "**A vulnerability is reported privately**",
+              "check": "iii",
+              "lines": [40, 40]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "docs/adr/0000-spec-critique.md",
+      "set": "repo",
+      "counted": false,
+      "kind": "process",
+      "standing": "accepted",
+      "changedBy": [
+        {
+          "doc": "adr-0174",
+          "recorded": "prose"
+        }
+      ],
+      "units": [
+        {
+          "unit": "D1",
+          "rules": [
+            {
+              "id": "0000.1",
+              "subject": "repository",
+              "attribute": "visibility",
+              "op": "=",
+              "value": "private",
+              "quote": "The repository stays private, every package stays `\"private\": true`, and nothing is published.",
+              "check": "ii-runtime",
+              "lines": [63, 63]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "docs/adr/0187-decisions-by-date-and-tag-and-what-replaced-them.md",
+      "set": "repo",
+      "kind": "interface",
+      "standing": "proposed",
+      "units": [
+        {
+          "unit": "one place reads the front matter",
+          "rules": [
+            {
+              "id": "0187.1",
+              "subject": "decision that is the rule now",
+              "attribute": "read by",
+              "op": "=",
+              "value": "internal/query/decisions.go and packages/explorer/src/decisions.ts, by the same rules",
+              "quote": "`packages/explorer/src/decisions.ts` reads them by the same rules.",
+              "check": "ii-behaviour",
+              "lines": [31, 31]
+            }
+          ]
+        },
+        {
+          "unit": "atlas decisions",
+          "rules": [
+            {
+              "id": "0187.2",
+              "subject": "atlas decisions",
+              "attribute": "order",
+              "op": "=",
+              "value": "newest first, those without a date last",
+              "quote": "lists the decisions newest first",
+              "check": "ii-behaviour",
+              "lines": [32, 32]
+            }
+          ]
+        },
+        {
+          "unit": "search --tag",
+          "rules": [
+            {
+              "id": "0187.3",
+              "subject": "atlas search --tag",
+              "attribute": "filters",
+              "op": "=",
+              "value": "before ranking",
+              "quote": "It filters before ranking",
+              "check": "ii-behaviour",
+              "lines": [37, 37]
+            }
+          ]
+        },
+        {
+          "unit": "a replaced decision is never the rule now",
+          "rules": [
+            {
+              "id": "0187.4",
+              "subject": "replaced decision",
+              "attribute": "given as the rule now",
+              "op": "must-not",
+              "quote": "A replaced decision is never given as the rule now.",
+              "check": "ii-behaviour",
+              "lines": [39, 39]
+            }
+          ]
+        },
+        {
+          "unit": "Japanese",
+          "rules": [
+            {
+              "id": "0187.5",
+              "subject": "new line of text",
+              "attribute": "said in Japanese",
+              "op": "must",
+              "when": {
+                "flag": "--lang ja"
+              },
+              "quote": "Every new line of text is said in Japanese with `--lang ja`",
+              "check": "ii-behaviour",
+              "lines": [50, 50]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "docs/adr/0189-no-hash-of-a-detected-secret.md",
+      "set": "repo",
+      "kind": "security",
+      "standing": "proposed",
+      "units": [
+        {
+          "unit": "no hash of lines with a secret",
+          "rules": [
+            {
+              "id": "0189.1",
+              "subject": "evidence whose lines hold a detected secret",
+              "attribute": "contentHash",
+              "op": "must-not",
+              "quote": "The index holds no hash of lines a secret was detected in.",
+              "check": "ii-behaviour",
+              "note": "The index cannot tell which evidence held a secret; only the scan can.",
+              "lines": [33, 33]
+            }
+          ]
+        },
+        {
+          "unit": "unverifiable",
+          "rules": [
+            {
+              "id": "0189.2",
+              "subject": "evidence with no hash, read again",
+              "attribute": "outcome",
+              "op": "=",
+              "value": "unverifiable",
+              "quote": "Reading such evidence again has an",
+              "check": "ii-behaviour",
+              "lines": [41, 41]
+            }
+          ]
+        },
+        {
+          "unit": "the state holds no such hash",
+          "rules": [
+            {
+              "id": "0189.3",
+              "subject": "state of the run",
+              "attribute": "hash of a text with a secret",
+              "op": "must-not",
+              "quote": "The state holds no such hash either.",
+              "check": "ii-behaviour",
+              "lines": [54, 54]
+            }
+          ]
+        },
+        {
+          "unit": "a tag that is a hash",
+          "rules": [
+            {
+              "id": "0189.4",
+              "subject": "tag of a document with a secret",
+              "attribute": "form",
+              "op": "=",
+              "value": "as-of:<revision>",
+              "quote": "In its place stands the revision (`as-of:<revision>`)",
+              "check": "ii-behaviour",
+              "lines": [62, 63]
+            }
+          ]
+        },
+        {
+          "unit": "a hash is not a value",
+          "rules": [
+            {
+              "id": "0189.5",
+              "subject": "sha256: and 64 hexadecimal digits",
+              "attribute": "taken as a secret value",
+              "op": "must-not",
+              "when": {
+                "position": "not right after a word such as password"
+              },
+              "quote": "A hash is not a value.",
+              "check": "ii-behaviour",
+              "lines": [68, 68]
+            }
+          ]
+        },
+        {
+          "unit": "an index of other rules is written again",
+          "rules": [
+            {
+              "id": "0189.6",
+              "subject": "atlas doctor",
+              "attribute": "check secret-rules",
+              "op": "=",
+              "value": "fails until the next full index",
+              "quote": "`atlas doctor` fails `secret-rules`",
+              "check": "ii-behaviour",
+              "lines": [74, 74]
+            }
+          ]
+        },
+        {
+          "unit": "a value said again",
+          "rules": [
+            {
+              "id": "0189.7",
+              "subject": "value a document gives as a secret",
+              "attribute": "a secret wherever the document says it again",
+              "op": "must",
+              "quote": "A value the document gives as a secret is one wherever the same document says it again",
+              "check": "ii-behaviour",
+              "lines": [77, 77]
+            }
+          ]
+        },
+        {
+          "unit": "the records do not hold it",
+          "rules": [
+            {
+              "id": "0189.8",
+              "subject": "record whose ID holds a detected secret",
+              "attribute": "kept",
+              "op": "must-not",
+              "quote": "is left out (`secret_unredactable`)",
+              "check": "ii-behaviour",
+              "lines": [90, 90]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "docs/adr/0190-settled-records-no-current-one-reaches-fold-into-a-summary.md",
+      "set": "repo",
+      "kind": "behaviour",
+      "standing": "proposed",
+      "units": [
+        {
+          "unit": "live and settled by kind",
+          "rules": [
+            {
+              "id": "0190.1",
+              "subject": "decision record",
+              "attribute": "settled",
+              "op": "must",
+              "when": {
+                "edge": "another supersedes it"
+              },
+              "quote": "a decision record is live unless another supersedes it",
+              "check": "ii-behaviour",
+              "lines": [34, 34]
+            }
+          ]
+        },
+        {
+          "unit": "in use",
+          "rules": [
+            {
+              "id": "0190.2",
+              "subject": "supersedes edge",
+              "attribute": "puts a record in use",
+              "op": "must-not",
+              "quote": "`supersedes` puts nothing in use",
+              "check": "ii-behaviour",
+              "lines": [48, 48]
+            }
+          ]
+        },
+        {
+          "unit": "groups",
+          "rules": [
+            {
+              "id": "0190.3",
+              "subject": "fold group",
+              "attribute": "records held by a context",
+              "op": ">=",
+              "value": 2,
+              "quote": "A context folds a group of which it holds two or more records into one summary",
+              "check": "ii-behaviour",
+              "lines": [52, 52]
+            }
+          ]
+        },
+        {
+          "unit": "beside the records",
+          "rules": [
+            {
+              "id": "0190.4",
+              "subject": "edge of the index",
+              "attribute": "rewritten by folding",
+              "op": "must-not",
+              "quote": "No edge of the index is rewritten",
+              "check": "ii-behaviour",
+              "lines": [58, 59]
+            }
+          ]
+        },
+        {
+          "unit": "no model",
+          "rules": [
+            {
+              "id": "0190.5",
+              "subject": "fold summary",
+              "attribute": "written by a model",
+              "op": "must-not",
+              "quote": "No model writes a summary.",
+              "check": "ii-behaviour",
+              "lines": [64, 64]
+            }
+          ]
+        },
+        {
+          "unit": "the same while the same",
+          "rules": [
+            {
+              "id": "0190.6",
+              "subject": "fold summary",
+              "attribute": "ID",
+              "op": "=",
+              "value": "the first 16 digits of the SHA-256 of what it covers",
+              "quote": "its ID is the first 16 digits of it",
+              "check": "ii-behaviour",
+              "lines": [68, 68]
+            }
+          ]
+        },
+        {
+          "unit": "asked for",
+          "rules": [
+            {
+              "id": "0190.7",
+              "subject": "context",
+              "attribute": "folded",
+              "op": "must-not",
+              "when": {
+                "flag": "no --fold-settled"
+              },
+              "quote": "A context that was not asked is written as before.",
+              "check": "ii-behaviour",
+              "lines": [74, 74]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "examples/synthetic-aws-project/source/docs/adr/0003-rds-backup-retention.md",
+      "set": "aws",
+      "kind": "infrastructure",
+      "standing": "accepted",
+      "units": [
+        {
+          "unit": "Decision",
+          "rules": [
+            {
+              "id": "aws-0003.1",
+              "subject": "aws_db_instance.orders",
+              "attribute": "backup_retention_period",
+              "op": "=",
+              "value": 14,
+              "unit": "days",
+              "quote": "Set the backup retention period to 14 days.",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "aws",
+                "id": "claim:config:infra/var.backup_retention_days/default",
+                "pattern": "defaults to (?P<v>\\d+)\\.$",
+                "via": {
+                  "id": "claim:config:infra/aws_db_instance.orders/backup_retention_period/value",
+                  "pattern": "is var\\.backup_retention_days\\.$"
+                }
+              },
+              "lines": [12, 12]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "examples/synthetic-aws-project/source/docs/adr/0005-multi-az.md",
+      "set": "aws",
+      "kind": "infrastructure",
+      "standing": "accepted",
+      "units": [
+        {
+          "unit": "Decision",
+          "rules": [
+            {
+              "id": "aws-0005.1",
+              "subject": "aws_db_instance.orders",
+              "attribute": "multi_az",
+              "op": "=",
+              "value": true,
+              "quote": "Run the orders database as a Multi-AZ deployment.",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "aws",
+                "id": "claim:config:infra/aws_db_instance.orders/multi_az/value",
+                "pattern": "^multi_az is (?P<v>\\w+)\\.$"
+              },
+              "lines": [12, 12]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "examples/synthetic-aws-project/source/docs/requirements.md",
+      "set": "aws",
+      "kind": "requirement",
+      "standing": "requirement",
+      "units": [
+        {
+          "unit": "REQ-001",
+          "rules": [
+            {
+              "id": "aws-REQ-001.1",
+              "subject": "aws_db_instance.orders",
+              "attribute": "backup_retention_period",
+              "op": ">=",
+              "value": 14,
+              "unit": "days",
+              "quote": "Automated database backups must be retained for at least 14 days",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "aws",
+                "id": "claim:config:infra/var.backup_retention_days/default",
+                "pattern": "defaults to (?P<v>\\d+)\\.$",
+                "via": {
+                  "id": "claim:config:infra/aws_db_instance.orders/backup_retention_period/value",
+                  "pattern": "is var\\.backup_retention_days\\.$"
+                }
+              },
+              "note": "Which resource is 'automated database backups' is the reader's mapping; the requirement names no resource.",
+              "lines": [5, 5]
+            }
+          ]
+        },
+        {
+          "unit": "REQ-002",
+          "rules": [
+            {
+              "id": "aws-REQ-002.1",
+              "subject": "orders database",
+              "attribute": "survives the loss of one availability zone without manual intervention",
+              "op": "must",
+              "quote": "The orders database must survive the loss of one availability zone without manual intervention.",
+              "check": "ii-runtime",
+              "note": "An outcome; ADR 0005 turns it into multi_az = true, which aws-0005.1 checks.",
+              "lines": [11, 11]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "examples/synthetic-aws-project/source/issues/ORD-57.json",
+      "set": "aws",
+      "counted": false,
+      "kind": "infrastructure",
+      "standing": "proposal",
+      "units": [
+        {
+          "unit": "summary",
+          "rules": [
+            {
+              "id": "aws-ORD-57.1",
+              "subject": "aws_db_instance.orders",
+              "attribute": "backup_retention_period",
+              "op": "=",
+              "value": 35,
+              "unit": "days",
+              "quote": "Raise database backup retention to 35 days",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "aws",
+                "id": "claim:config:infra/var.backup_retention_days/default",
+                "pattern": "defaults to (?P<v>\\d+)\\.$"
+              },
+              "lines": [6, 6]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "examples/synthetic-variable-files-project/source/docs/adr/0002-production-backup-retention.md",
+      "set": "variable-files",
+      "kind": "infrastructure",
+      "standing": "accepted",
+      "units": [
+        {
+          "unit": "Decision",
+          "rules": [
+            {
+              "id": "vf-0002.1",
+              "subject": "aws_db_instance.ledger",
+              "attribute": "backup_retention_period",
+              "op": "=",
+              "value": 35,
+              "unit": "days",
+              "when": {
+                "environment": "prod"
+              },
+              "quote": "Set the backup retention period of the production database to 35 days.",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "variable-files",
+                "id": "claim:config:infra/env/prod.tfvars/backup_retention_days/value",
+                "pattern": "^backup_retention_days is (?P<v>\\d+) in "
+              },
+              "note": "The settings linker of ADR 0057 compares 35 with the default (7) and writes a conflict; ADR 0060 left that question to the owner.",
+              "lines": [13, 13]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "examples/synthetic-cloudformation-project/source/docs/adr/0001-orders-database-is-retained.md",
+      "set": "cloudformation",
+      "kind": "infrastructure",
+      "standing": "accepted",
+      "units": [
+        {
+          "unit": "Decision",
+          "rules": [
+            {
+              "id": "cfn-0001.1",
+              "subject": "OrdersDb",
+              "attribute": "DeletionPolicy",
+              "op": "=",
+              "value": "Retain",
+              "quote": "The orders database and the receipts bucket are kept when their stack is deleted",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "cloudformation",
+                "id": "claim:config:stacks/data.yaml/OrdersDb/DeletionPolicy/value",
+                "pattern": "is (?P<v>\\w+)\\.$"
+              },
+              "lines": [13, 13]
+            },
+            {
+              "id": "cfn-0001.2",
+              "subject": "Receipts",
+              "attribute": "DeletionPolicy",
+              "op": "=",
+              "value": "Retain",
+              "quote": "(`DeletionPolicy: Retain`)",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "cloudformation",
+                "id": "claim:config:stacks/data.yaml/Receipts/DeletionPolicy/value",
+                "pattern": "is (?P<v>\\w+)\\.$"
+              },
+              "lines": [14, 14]
+            },
+            {
+              "id": "cfn-0001.3",
+              "subject": "OrdersDb",
+              "attribute": "UpdateReplacePolicy",
+              "op": "=",
+              "value": "Snapshot",
+              "quote": "(`UpdateReplacePolicy: Snapshot`)",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "cloudformation",
+                "id": "claim:config:stacks/data.yaml/OrdersDb/UpdateReplacePolicy/value",
+                "pattern": "is (?P<v>\\w+)\\.$"
+              },
+              "lines": [15, 15]
+            },
+            {
+              "id": "cfn-0001.4",
+              "subject": "OrdersReplica",
+              "attribute": "DeletionPolicy",
+              "op": "!=",
+              "value": "Retain",
+              "quote": "The replica is not kept",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "cloudformation",
+                "id": "claim:config:stacks/data.yaml/OrdersReplica/DeletionPolicy/value",
+                "pattern": "is (?P<v>\\w+)\\.$"
+              },
+              "lines": [15, 15]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "examples/synthetic-aws-terraform-project/source/docs/adr/0001-orders-database-outlives-the-stack.md",
+      "set": "aws-terraform",
+      "kind": "infrastructure",
+      "standing": "accepted",
+      "units": [
+        {
+          "unit": "Decision",
+          "rules": [
+            {
+              "id": "awstf-0001.1",
+              "subject": "aws_db_instance.orders",
+              "attribute": "lifecycle.prevent_destroy",
+              "op": "=",
+              "value": true,
+              "quote": "`lifecycle.prevent_destroy` is set",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "aws-terraform",
+                "id": "claim:config:modules/data/aws_db_instance.orders/lifecycle.prevent_destroy/value",
+                "pattern": "is (?P<v>\\w+)\\.$"
+              },
+              "lines": [12, 12]
+            },
+            {
+              "id": "awstf-0001.2",
+              "subject": "aws_db_instance.orders",
+              "attribute": "deletion_protection",
+              "op": "=",
+              "value": true,
+              "quote": "deletion protection is on",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "aws-terraform",
+                "id": "claim:config:modules/data/aws_db_instance.orders/deletion_protection/value",
+                "pattern": "is (?P<v>\\w+)\\.$"
+              },
+              "lines": [13, 13]
+            },
+            {
+              "id": "awstf-0001.3",
+              "subject": "aws_db_instance.orders",
+              "attribute": "skip_final_snapshot",
+              "op": "=",
+              "value": false,
+              "quote": "a final snapshot is taken when it is replaced",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "aws-terraform",
+                "id": "claim:config:modules/data/aws_db_instance.orders/skip_final_snapshot/value",
+                "pattern": "is (?P<v>\\w+)\\.$"
+              },
+              "lines": [13, 13]
+            },
+            {
+              "id": "awstf-0001.4",
+              "subject": "aws_db_instance.orders",
+              "attribute": "backup_retention_period",
+              "op": "=",
+              "value": 35,
+              "unit": "days",
+              "when": {
+                "environment": "prod"
+              },
+              "quote": "Production keeps backups for 35 days",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "aws-terraform",
+                "id": "claim:config:env/prod/terraform.tfvars/backup_retention_days/value",
+                "pattern": "^backup_retention_days is (?P<v>\\d+) in "
+              },
+              "lines": [13, 14]
+            },
+            {
+              "id": "awstf-0001.5",
+              "subject": "aws_db_instance.orders",
+              "attribute": "backup_retention_period",
+              "op": "=",
+              "value": 7,
+              "unit": "days",
+              "when": {
+                "environment": "not prod"
+              },
+              "quote": "other environments keep the default of seven",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "aws-terraform",
+                "id": "claim:config:modules/data/var.backup_retention_days/default",
+                "pattern": "defaults to (?P<v>\\d+)\\.$"
+              },
+              "lines": [14, 14]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "examples/synthetic-japanese-project/source/docs/adr/0001-受注データベースに-rds-を使う.md",
+      "set": "japanese",
+      "kind": "infrastructure",
+      "standing": "accepted",
+      "units": [
+        {
+          "unit": "決定",
+          "rules": [
+            {
+              "id": "ja-0001.1",
+              "subject": "aws_db_instance.orders",
+              "attribute": "engine",
+              "op": "=",
+              "value": "postgres",
+              "quote": "受注データベースには Amazon RDS for PostgreSQL を使う。",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "japanese",
+                "id": "claim:config:infra/aws_db_instance.orders/engine/value",
+                "pattern": "^engine is \"(?P<v>\\w+)\"\\.$"
+              },
+              "lines": [13, 13]
+            },
+            {
+              "id": "ja-0001.2",
+              "subject": "aws_db_instance.orders",
+              "attribute": "multi_az",
+              "op": "=",
+              "value": true,
+              "quote": "マルチ AZ 構成にする。",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "japanese",
+                "id": "claim:config:infra/aws_db_instance.orders/multi_az/value",
+                "pattern": "^multi_az is (?P<v>\\w+)\\.$"
+              },
+              "lines": [13, 13]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "examples/synthetic-japanese-project/source/docs/adr/0002-バックアップの保持期間.md",
+      "set": "japanese",
+      "kind": "infrastructure",
+      "standing": "accepted",
+      "units": [
+        {
+          "unit": "決定",
+          "rules": [
+            {
+              "id": "ja-0002.1",
+              "subject": "aws_db_instance.orders",
+              "attribute": "backup_retention_period",
+              "op": "=",
+              "value": 14,
+              "unit": "days",
+              "when": {
+                "environment": "prod, stg"
+              },
+              "quote": "バックアップの保持期間を 14 日にする。本番と検証の両方に適用する。",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "japanese",
+                "id": "claim:config:infra/var.backup_retention_days/default",
+                "pattern": "defaults to (?P<v>\\d+)\\.$",
+                "via": {
+                  "id": "claim:config:infra/aws_db_instance.orders/backup_retention_period/value",
+                  "pattern": "is var\\.backup_retention_days\\.$"
+                }
+              },
+              "note": "The fixture has one root and no file of values per environment, so the default is what both get.",
+              "lines": [11, 11]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "examples/synthetic-japanese-project/source/docs/adr/0003-本番データベースの削除保護.md",
+      "set": "japanese",
+      "kind": "infrastructure",
+      "standing": "accepted",
+      "units": [
+        {
+          "unit": "決定",
+          "rules": [
+            {
+              "id": "ja-0003.1",
+              "subject": "aws_db_instance.orders",
+              "attribute": "deletion_protection",
+              "op": "=",
+              "value": true,
+              "when": {
+                "environment": "prod"
+              },
+              "quote": "本番の受注データベースでは削除保護を有効にする。",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "japanese",
+                "id": "claim:config:infra/aws_db_instance.orders/deletion_protection/value",
+                "pattern": "^deletion_protection is (?P<v>\\w+)\\.$"
+              },
+              "lines": [7, 7]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "examples/synthetic-japanese-project/source/docs/adr/0004-受注照会のキャッシュ.md",
+      "set": "japanese",
+      "kind": "infrastructure",
+      "standing": "proposal",
+      "units": [
+        {
+          "unit": "決定内容",
+          "rules": [
+            {
+              "id": "ja-0004.1",
+              "subject": "cache of order lookups",
+              "attribute": "time to live",
+              "op": "=",
+              "value": 5,
+              "unit": "minutes",
+              "quote": "受注照会の結果を ElastiCache for Redis に 5 分間キャッシュする。",
+              "check": "i",
+              "probe": {
+                "kind": "entity-type-exists",
+                "index": "japanese",
+                "typePrefix": "aws:elasticache"
+              },
+              "note": "A proposal: nothing is built, so there is nothing to compare yet. A cluster would be read by the Terraform extractor; the time to live is set in the application.",
+              "lines": [12, 12]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "examples/synthetic-japanese-project/source/docs/adr/0005-アクセスログの保存先.md",
+      "set": "japanese",
+      "kind": "infrastructure",
+      "standing": "replaced",
+      "replacedBy": [
+        {
+          "doc": "adr-0006",
+          "recorded": "status-line"
+        }
+      ],
+      "units": [
+        {
+          "unit": "決定",
+          "rules": [
+            {
+              "id": "ja-0005.1",
+              "subject": "ALB access logs",
+              "attribute": "stored in",
+              "op": "=",
+              "value": "aws_s3_bucket",
+              "quote": "ALB のアクセスログを S3 バケットに保存し",
+              "check": "i",
+              "probe": {
+                "kind": "entities-exist",
+                "index": "japanese",
+                "ids": ["resource:infra/aws_s3_bucket.access_logs"]
+              },
+              "lines": [13, 13]
+            },
+            {
+              "id": "ja-0005.2",
+              "subject": "ALB access logs",
+              "attribute": "retention",
+              "op": "=",
+              "value": 90,
+              "unit": "days",
+              "quote": "90 日で削除する。",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "japanese",
+                "id": "claim:config:infra/var.access_log_retention_days/default",
+                "pattern": "defaults to (?P<v>\\d+)\\.$"
+              },
+              "note": "The index states 90 as the default of a variable that nothing in the fixture reads; no lifecycle rule exists.",
+              "lines": [13, 13]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "examples/synthetic-japanese-project/source/docs/adr/0006-アクセスログの保存期間.md",
+      "set": "japanese",
+      "kind": "infrastructure",
+      "standing": "pending",
+      "units": [
+        {
+          "unit": "決定",
+          "rules": [
+            {
+              "id": "ja-0006.1",
+              "subject": "ALB access logs",
+              "attribute": "retention",
+              "op": "=",
+              "value": 365,
+              "unit": "days",
+              "quote": "ALB のアクセスログの保存期間を 365 日にする。",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "japanese",
+                "id": "claim:config:infra/var.access_log_retention_days/default",
+                "pattern": "defaults to (?P<v>\\d+)\\.$"
+              },
+              "lines": [11, 11]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "doc": "examples/synthetic-japanese-project/source/docs/要件定義.md",
+      "set": "japanese",
+      "kind": "requirement",
+      "standing": "requirement",
+      "units": [
+        {
+          "unit": "REQ-001",
+          "rules": [
+            {
+              "id": "ja-REQ-001.1",
+              "subject": "aws_db_instance.orders",
+              "attribute": "backup_retention_period",
+              "op": ">=",
+              "value": 14,
+              "unit": "days",
+              "quote": "受注データベースの自動バックアップを 14 日以上保持する。",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "japanese",
+                "id": "claim:config:infra/var.backup_retention_days/default",
+                "pattern": "defaults to (?P<v>\\d+)\\.$",
+                "via": {
+                  "id": "claim:config:infra/aws_db_instance.orders/backup_retention_period/value",
+                  "pattern": "is var\\.backup_retention_days\\.$"
+                }
+              },
+              "lines": [7, 7]
+            }
+          ]
+        },
+        {
+          "unit": "REQ-002",
+          "rules": [
+            {
+              "id": "ja-REQ-002.1",
+              "subject": "order lookup",
+              "attribute": "months a user can look back",
+              "op": ">=",
+              "value": 13,
+              "unit": "months",
+              "quote": "利用者は過去 13 か月分の受注を照会できる。",
+              "check": "ii-behaviour",
+              "lines": [11, 11]
+            }
+          ]
+        },
+        {
+          "unit": "NFR-001",
+          "rules": [
+            {
+              "id": "ja-NFR-001.1",
+              "subject": "production",
+              "attribute": "monthly availability, planned stops excluded",
+              "op": ">=",
+              "value": 99.9,
+              "unit": "percent",
+              "quote": "本番環境の月間稼働率は 99.9% 以上とする。",
+              "check": "ii-runtime",
+              "lines": [17, 17]
+            }
+          ]
+        },
+        {
+          "unit": "NFR-002",
+          "rules": [
+            {
+              "id": "ja-NFR-002.1",
+              "subject": "service",
+              "attribute": "time to recover from a failure",
+              "op": "<=",
+              "value": 1,
+              "unit": "hours",
+              "quote": "障害の発生から 1 時間以内にサービスを復旧する。",
+              "check": "ii-runtime",
+              "lines": [21, 21]
+            }
+          ]
+        },
+        {
+          "unit": "SEC-001",
+          "rules": [
+            {
+              "id": "ja-SEC-001.1",
+              "subject": "aws_db_instance.orders",
+              "attribute": "storage_encrypted",
+              "op": "=",
+              "value": true,
+              "quote": "受注データベースとバックアップは、保存時に暗号化する。",
+              "check": "i",
+              "probe": {
+                "kind": "claim",
+                "index": "japanese",
+                "id": "claim:config:infra/aws_db_instance.orders/storage_encrypted/value",
+                "pattern": "^storage_encrypted is (?P<v>\\w+)\\.$"
+              },
+              "note": "Backups of an RDS instance are encrypted when its storage is: a fact of the service the rule relies on.",
+              "lines": [25, 25]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
