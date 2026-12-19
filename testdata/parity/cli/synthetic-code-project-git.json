@@ -184,11 +184,11 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"file\": \".atlas/explorer.html\",\n  \"bytes\": 772189,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 51,\n    \"entities\": 47,\n    \"relationships\": 53,\n    \"claims\": 21\n  },\n  \"gaps\": 11,\n  \"sourceLinks\": 1,\n  \"evidenceText\": null\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"file\": \".atlas/explorer.html\",\n  \"bytes\": 778537,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 51,\n    \"entities\": 47,\n    \"relationships\": 53,\n    \"claims\": 21\n  },\n  \"gaps\": 11,\n  \"sourceLinks\": 1,\n  \"evidenceText\": null\n}\n",
   "stderr": "",
   "written": {
    "path": ".atlas/explorer.html",
-   "sha256": "96dd1db1531e2b7a55d1211b98075feca6fc99c6caf8acfccc6cdd85dfc85f27"
+   "sha256": "7871441d604d7b8ca9fb43260029b6486ba3b79defe87369f51f6386ed85340e"
   }
  },
  {
@@ -202,7 +202,7 @@
   "stderr": "",
   "written": {
    "path": ".atlas/explorer.html",
-   "sha256": "96dd1db1531e2b7a55d1211b98075feca6fc99c6caf8acfccc6cdd85dfc85f27"
+   "sha256": "7871441d604d7b8ca9fb43260029b6486ba3b79defe87369f51f6386ed85340e"
   }
  },
  {
@@ -215,11 +215,11 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"file\": \"shared/atlas.html\",\n  \"bytes\": 772140,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 51,\n    \"entities\": 47,\n    \"relationships\": 53,\n    \"claims\": 21\n  },\n  \"gaps\": 11,\n  \"sourceLinks\": 0,\n  \"evidenceText\": null\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"file\": \"shared/atlas.html\",\n  \"bytes\": 778488,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 51,\n    \"entities\": 47,\n    \"relationships\": 53,\n    \"claims\": 21\n  },\n  \"gaps\": 11,\n  \"sourceLinks\": 0,\n  \"evidenceText\": null\n}\n",
   "stderr": "",
   "written": {
    "path": "shared/atlas.html",
-   "sha256": "b398a6c80105b63d9c1142a89bac4faadb0f0e240fda3d8bdd503e90a9abb578"
+   "sha256": "bc580c6c5f18d7ce3b437e6f9b9bc32c85427d447c767bfc445dd267600bd3bf"
   }
  },
  {
@@ -235,7 +235,7 @@
   "stderr": "",
   "written": {
    "path": "shared/atlas.html",
-   "sha256": "14b90912e07a1dbe66f5e3a5c6b4c8b2e18b9d1a7e887dc2479fd43733896641"
+   "sha256": "191f422b4fbb269bf24482b448571a07c493e8fb6d4ad1da92977ecee305ad12"
   }
  },
  {
@@ -2912,11 +2912,11 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"file\": \".atlas/explorer.html\",\n  \"bytes\": 780705,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 51,\n    \"entities\": 47,\n    \"relationships\": 53,\n    \"claims\": 21\n  },\n  \"gaps\": 11,\n  \"sourceLinks\": 1,\n  \"evidenceText\": {\n    \"fetched\": 49,\n    \"stale\": 0,\n    \"withheld\": 0,\n    \"inaccessible\": 2,\n    \"skipped\": 0\n  }\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"file\": \".atlas/explorer.html\",\n  \"bytes\": 787053,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 51,\n    \"entities\": 47,\n    \"relationships\": 53,\n    \"claims\": 21\n  },\n  \"gaps\": 11,\n  \"sourceLinks\": 1,\n  \"evidenceText\": {\n    \"fetched\": 49,\n    \"stale\": 0,\n    \"withheld\": 0,\n    \"inaccessible\": 2,\n    \"skipped\": 0\n  }\n}\n",
   "stderr": "",
   "written": {
    "path": ".atlas/explorer.html",
-   "sha256": "13c56db1aabb57b32d006290e4eedb6ad15aae5f008bf7c5b110a6e62cdc4734"
+   "sha256": "2413b8a688186e50361f4ba2f6a5330572d66f64e992a4546e2b6f12d254582e"
   }
  },
  {
@@ -2931,7 +2931,7 @@
   "stderr": "",
   "written": {
    "path": ".atlas/explorer.html",
-   "sha256": "13c56db1aabb57b32d006290e4eedb6ad15aae5f008bf7c5b110a6e62cdc4734"
+   "sha256": "2413b8a688186e50361f4ba2f6a5330572d66f64e992a4546e2b6f12d254582e"
   }
  },
  {
@@ -2945,11 +2945,11 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"file\": \"quoted.html\",\n  \"bytes\": 780656,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 51,\n    \"entities\": 47,\n    \"relationships\": 53,\n    \"claims\": 21\n  },\n  \"gaps\": 11,\n  \"sourceLinks\": 0,\n  \"evidenceText\": {\n    \"fetched\": 49,\n    \"stale\": 0,\n    \"withheld\": 0,\n    \"inaccessible\": 2,\n    \"skipped\": 0\n  }\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"file\": \"quoted.html\",\n  \"bytes\": 787004,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 51,\n    \"entities\": 47,\n    \"relationships\": 53,\n    \"claims\": 21\n  },\n  \"gaps\": 11,\n  \"sourceLinks\": 0,\n  \"evidenceText\": {\n    \"fetched\": 49,\n    \"stale\": 0,\n    \"withheld\": 0,\n    \"inaccessible\": 2,\n    \"skipped\": 0\n  }\n}\n",
   "stderr": "",
   "written": {
    "path": "quoted.html",
-   "sha256": "c29fbc5a4688ddea8b7ecb2b355a7f72b3b2636093fa7b0b7dd14f97715b7d9d"
+   "sha256": "871c66293a3d2697cf19fffdcbe254d43c995160ac8126a7750c8cae323e98ca"
   }
  },
  {
@@ -2966,7 +2966,7 @@
   "stderr": "",
   "written": {
    "path": "quoted.html",
-   "sha256": "e4c0f9da4cccc253b8e5f83cca066d94330c91ae9368f0d96cbb0f9b1d525aed"
+   "sha256": "9cf9aa0eb40188622e4bdcf0a66bbad01d7d49f19c763bfb9799e412d2b6a141"
   }
  },
  {
@@ -3023,11 +3023,11 @@
   ],
   "now": "2026-11-27T00:00:00.000Z",
   "exitCode": 0,
-  "stdout": "{\n  \"ok\": true,\n  \"file\": \".atlas/explorer.html\",\n  \"bytes\": 780735,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 51,\n    \"entities\": 47,\n    \"relationships\": 53,\n    \"claims\": 21\n  },\n  \"gaps\": 11,\n  \"sourceLinks\": 1,\n  \"evidenceText\": {\n    \"fetched\": 48,\n    \"stale\": 1,\n    \"withheld\": 0,\n    \"inaccessible\": 2,\n    \"skipped\": 0\n  }\n}\n",
+  "stdout": "{\n  \"ok\": true,\n  \"file\": \".atlas/explorer.html\",\n  \"bytes\": 787083,\n  \"records\": {\n    \"sources\": 1,\n    \"evidence\": 51,\n    \"entities\": 47,\n    \"relationships\": 53,\n    \"claims\": 21\n  },\n  \"gaps\": 11,\n  \"sourceLinks\": 1,\n  \"evidenceText\": {\n    \"fetched\": 48,\n    \"stale\": 1,\n    \"withheld\": 0,\n    \"inaccessible\": 2,\n    \"skipped\": 0\n  }\n}\n",
   "stderr": "",
   "written": {
    "path": ".atlas/explorer.html",
-   "sha256": "a74b025ae150e3c9742da9170e2c27df76b5213301cc6906fae6d9e48af1b848"
+   "sha256": "4d2ad8a050983fec1d19620f88b586b92c96aa6a4cb527b9fdbcb6668b2fe742"
   }
  },
  {

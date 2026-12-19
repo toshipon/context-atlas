@@ -26,10 +26,13 @@ type frontMatter struct {
 	end                                     int
 	id, status, date                        frontValue
 	tags, supersedes, supersededBy, relates []frontValue
+	// The lines under `rules:`, read by readRules (ADR 0191).
+	rules []frontValue
 }
 
-// How far down the closing line is looked for: front matter is a header, not a document.
-const maxFrontMatterLines = 60
+// How far down the closing line is looked for: front matter is a header, not a document. The
+// rules of a record (ADR 0191) take several lines each.
+const maxFrontMatterLines = 200
 
 var (
 	frontKey  = regexp.MustCompile(`^([A-Za-z][A-Za-z_-]*)\s*:\s*(.*?)\s*$`)
@@ -50,9 +53,15 @@ func parseFrontMatter(lines []string) (frontMatter, bool) {
 		return out, false
 	}
 	var current *[]frontValue
+	inRules := false
 	for index := 1; index < len(lines) && index <= maxFrontMatterLines; index++ {
 		text := strings.TrimRight(lines[index], " \t\r")
 		number := index + 1
+		if inRules && text != "---" && text != "..." && (text == "" || text[0] == ' ' || text[0] == '\t' || text[0] == '-' || text[0] == '#') {
+			out.rules = append(out.rules, frontValue{text, number})
+			continue
+		}
+		inRules = false
 		if text == "---" || text == "..." {
 			if number == 2 {
 				// An empty block is a thematic break, not front matter.
@@ -88,6 +97,12 @@ func parseFrontMatter(lines []string) (frontMatter, bool) {
 			list = &out.supersededBy
 		case "relates", "related":
 			list = &out.relates
+		case "rules":
+			// A list of maps, on the lines below; anything on the line itself is not read.
+			inRules = value == ""
+			if value != "" && value != "[]" {
+				out.rules = append(out.rules, frontValue{"- " + value, number})
+			}
 		}
 		if list == nil {
 			continue

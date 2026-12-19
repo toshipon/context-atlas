@@ -130,3 +130,24 @@ describe('the marker of a secret redacted', () => {
     expect(said).not.toContain('[redacted]');
   });
 });
+
+describe('the sentences of the rules of a decision record (ADR 0191)', () => {
+  it('are said as the command line says them', async () => {
+    const file = fileURLToPath(
+      new URL('../../../internal/terms/testdata/rule-sentences.json', import.meta.url),
+    );
+    const cases = JSON.parse(await readFile(file, 'utf8')) as {
+      english: string;
+      japanese: string;
+    }[];
+    expect(cases.length).toBeGreaterThan(10);
+    for (const { english, japanese } of cases) {
+      const record = {
+        record: 'claim' as const,
+        id: 'claim:decision:adr-0001/rule/x',
+        type: 'decision',
+      };
+      expect(recordSentenceInJapanese(record, english)).toBe(japanese);
+    }
+  });
+});

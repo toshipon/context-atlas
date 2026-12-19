@@ -181,6 +181,26 @@ describe('the sentences of the command line in Japanese', () => {
         'internal/domaindocs/frontmatter.go',
         '"The record says it "+relation.Says',
       ],
+      'decision-rule': ['internal/domaindocs/rules.go', '"Rule `" + r.ID + "`: `"'],
+      'decision-rule-holds': ['internal/domaindocs/ruleslinker.go', '" holds: the index states `"'],
+      'decision-rule-conflict': [
+        'internal/domaindocs/ruleslinker.go',
+        '" does not hold: the index states `"',
+      ],
+      'decision-rule-differs': [
+        'internal/domaindocs/ruleslinker.go',
+        '" asks for what the index does not state: the index states `"',
+      ],
+      'decision-rule-unchecked': ['internal/domaindocs/ruleslinker.go', '" was not checked: "'],
+      'decision-rule-against': ['internal/domaindocs/ruleslinker.go', '" cannot both hold."'],
+      'decision-rule-replaces-nothing': [
+        'internal/domaindocs/ruleslinker.go',
+        '"`, and no rule of that ID was indexed."',
+      ],
+      'decision-rule-unread': [
+        'internal/domaindocs/rules.go',
+        '"A rule of the front matter, on line "',
+      ],
       'decision-relation-unresolved': [
         'internal/domaindocs/relations.go',
         '", and no decision record of that ID was indexed."',

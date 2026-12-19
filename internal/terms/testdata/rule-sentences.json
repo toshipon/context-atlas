@@ -1,0 +1,54 @@
+[
+  {
+    "english": "Rule `prod-backups`: `backup_retention_period` of `aws_db_instance.ledger` `=` `35` `days`, when `environment` is `prod`.",
+    "japanese": "決まり `prod-backups`：`aws_db_instance.ledger` の `backup_retention_period` が `=` `35` `days`（`environment` が `prod` のとき）。"
+  },
+  {
+    "english": "Rule `core-imports`: `imports` of `dir:internal/core` `in` `[internal/jstext, internal/jsonx]`; it replaces `adr-0002/imports`.",
+    "japanese": "決まり `core-imports`：`dir:internal/core` の `imports` が `in` `[internal/jstext, internal/jsonx]`。`adr-0002/imports` を置き換えます。"
+  },
+  {
+    "english": "Rule `no-go-sum`: `files` of `dir:.` `must-not`.",
+    "japanese": "決まり `no-go-sum`：`dir:.` の `files` が `must-not`。"
+  },
+  {
+    "english": "Rule `prod-backups` of adr-0002 holds: the index states `35` for `prod`.",
+    "japanese": "adr-0002 の決まり `prod-backups` は満たされています。インデックスの値は `35`（環境 `prod`）です。"
+  },
+  {
+    "english": "Rule `index-size` of adr-0003 does not hold: the index states `256 * 1024 * 1024`.",
+    "japanese": "adr-0003 の決まり `index-size` は満たされていません。インデックスの値は `256 * 1024 * 1024`です。"
+  },
+  {
+    "english": "Rule `port` of adr-0004 asks for what the index does not state: the index states `5432`.",
+    "japanese": "adr-0004 の決まり `port` は、インデックスとは違う値を求めています。インデックスの値は `5432`です。"
+  },
+  {
+    "english": "Rule `cache` of adr-0004 was not checked: nothing in the index is `cache of order lookups`.",
+    "japanese": "adr-0004 の決まり `cache` は照合していません。インデックスに `cache of order lookups` はありません。"
+  },
+  {
+    "english": "Rule `stg` of adr-0001 was not checked: no environment `stg` is in the index.",
+    "japanese": "adr-0001 の決まり `stg` は照合していません。インデックスに環境 `stg` はありません。"
+  },
+  {
+    "english": "Rule `size` of adr-0001 was not checked: rule `adr-0003/size` replaces it.",
+    "japanese": "adr-0001 の決まり `size` は照合していません。決まり `adr-0003/size` に置き換えられています。"
+  },
+  {
+    "english": "Rule `port` of adr-0001 and rule `port` of adr-0002 cannot both hold.",
+    "japanese": "adr-0001 の決まり `port` と adr-0002 の決まり `port` は両立しません。"
+  },
+  {
+    "english": "Rule `gone` of adr-0003 says it replaces `adr-0009/port`, and no rule of that ID was indexed.",
+    "japanese": "adr-0003 の決まり `gone` は `adr-0009/port` を置き換えるとしていますが、その ID の決まりは索引にありません。"
+  },
+  {
+    "english": "A rule of the front matter, on line 26, was not read: it has no `quote`.",
+    "japanese": "front matter の 26 行目の決まりは読みませんでした。`quote` がありません。"
+  },
+  {
+    "english": "A rule of the front matter, on line 9, was not read: its quote is in the Decision section 2 times.",
+    "japanese": "front matter の 9 行目の決まりは読みませんでした。quote が Decision の節に 2 回あります。"
+  }
+]

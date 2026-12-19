@@ -237,6 +237,68 @@ const RELATION_IN_JAPANESE: Readonly<Record<string, string>> = {
   'relates to': 'に関連する',
 };
 
+/** The environment a rule was compared in, in Japanese (ADR 0191). */
+const ruleEnvironmentJa = (environment: string): string =>
+  environment === '' ? '' : `（環境 \`${environment}\`）`;
+
+/** Why a rule was not compared, or not read, in Japanese (ADR 0191). */
+const RULE_REASONS_JA: readonly (readonly [RegExp, string])[] = [
+  [/^nothing in the index is `([^`]+)`$/, 'インデックスに `$1` はありません'],
+  [
+    /^`([^`]+)` names (\d+) entities of the index$/,
+    '`$1` に当たるエンティティがインデックスに $2 件あります',
+  ],
+  [
+    /^the index states no value of `([^`]+)` of `([^`]+)`$/,
+    'インデックスに `$2` の `$1` の値はありません',
+  ],
+  [/^no environment `([^`]+)` is in the index$/, 'インデックスに環境 `$1` はありません'],
+  [/^the condition `([^`]+)` is not compared$/, '条件 `$1` は照合しません'],
+  [
+    /^`([^`]+)` of a value is what a program does, which the index does not state$/,
+    '値の `$1` はプログラムの振る舞いで、インデックスにはありません',
+  ],
+  [
+    /^the index states `(.+)`, which cannot be compared with `(.+)`$/,
+    'インデックスの値 `$1` は `$2` と比べられません',
+  ],
+  [/^its record is superseded$/, '記録が置き換えられています'],
+  [/^rule `([^`]+)` replaces it$/, '決まり `$1` に置き換えられています'],
+  [/^the index holds no `([^`]+)` of `([^`]+)`$/, 'インデックスに `$2` の `$1` はありません'],
+  [
+    /^`([^`]+)` cannot be held to the `([^`]+)` of `([^`]+)`$/,
+    '`$1` は `$3` の `$2` には当てはめられません',
+  ],
+  [/^the line cannot be read$/, 'その行を読めません'],
+  [/^it has no `([^`]+)`$/, '`$1` がありません'],
+  [/^`([^`]+)` is not a key of a rule$/, '`$1` は決まりのキーではありません'],
+  [/^`([^`]+)` is written twice$/, '`$1` が 2 回書かれています'],
+  [
+    /^its `([^`]+)` is not a word, a number, a boolean or a list of them$/,
+    '`$1` が語、数、真偽値、それらのリストのどれでもありません',
+  ],
+  [/^its `([^`]+)` holds a backtick$/, '`$1` にバッククォートがあります'],
+  [/^its `id` is not one word$/, '`id` が 1 語ではありません'],
+  [/^its `op` is not one of (.+)$/, '`op` が $1 のどれでもありません'],
+  [/^its `when` is not a map$/, '`when` が対応表（map）ではありません'],
+  [
+    /^its `replaces` does not name a record and a rule$/,
+    '`replaces` が記録と決まりを指していません',
+  ],
+  [/^its `unit` has no `value`$/, '`unit` に対する `value` がありません'],
+  [/^its quote is not in the Decision section$/, 'quote が Decision の節にありません'],
+  [/^its quote is in the Decision section (\d+) times$/, 'quote が Decision の節に $1 回あります'],
+  [/^the record has no Decision section$/, '記録に Decision の節がありません'],
+  [/^another rule of the record has its `id`$/, '同じ記録のほかの決まりが同じ `id` を使っています'],
+];
+
+const ruleReasonJa = (reason: string): string | undefined => {
+  for (const [english, said] of RULE_REASONS_JA) {
+    if (english.test(reason)) return reason.replace(english, said);
+  }
+  return undefined;
+};
+
 const KINDS_OF_DOCUMENTS: Readonly<Record<string, string>> = {
   'a technical or non-functional document': '技術または非機能の文書',
   'a feature of operators': '運用者向けの機能',
@@ -664,6 +726,86 @@ export const JAPANESE_PATTERNS: readonly SentencePattern[] = [
       /^The record says it (supersedes|is superseded by|relates to) (\S+), and no decision record of that ID was indexed\.$/,
     japanese: (relation, other) =>
       `この記録は ${other} ${RELATION_IN_JAPANESE[relation] ?? ''}としていますが、その ID の決定記録は索引にありません。`,
+  },
+  {
+    id: 'decision-rule',
+    of: claimAbout('decision'),
+    english:
+      /^Rule `([^`]+)`: `([^`]+)` of `([^`]+)` `([^`]+)`(?: `([^`]*)`)?(?: `([^`]+)`)?((?:, when `[^`]+` is `[^`]+`(?: and `[^`]+` is `[^`]+`)*)?)(?:; it replaces `([^`]+)`)?\.$/,
+    japanese: (id, attribute, subject, op, value, unit, when, replaces) => {
+      let text = `決まり \`${id}\`：\`${subject}\` の \`${attribute}\` が \`${op}\``;
+      if (value !== '') text += ` \`${value}\``;
+      if (unit !== '') text += ` \`${unit}\``;
+      if (when !== '') {
+        const conditions = [...when.matchAll(/`([^`]+)` is `([^`]+)`/g)].map(
+          (pair) => `\`${pair[1] ?? ''}\` が \`${pair[2] ?? ''}\``,
+        );
+        text += `（${conditions.join('、')} のとき）`;
+      }
+      text += '。';
+      if (replaces !== '') text += `\`${replaces}\` を置き換えます。`;
+      return text;
+    },
+  },
+  {
+    id: 'decision-rule-holds',
+    of: claimAbout('decision'),
+    english: /^Rule `([^`]+)` of (\S+) holds: the index states `([^`]*)`(?: for `([^`]+)`)?\.$/,
+    japanese: (id, record, value, environment) =>
+      `${record} の決まり \`${id}\` は満たされています。インデックスの値は \`${value}\`${ruleEnvironmentJa(environment)}です。`,
+  },
+  {
+    id: 'decision-rule-conflict',
+    of: claimAbout('decision'),
+    english:
+      /^Rule `([^`]+)` of (\S+) does not hold: the index states `([^`]*)`(?: for `([^`]+)`)?\.$/,
+    japanese: (id, record, value, environment) =>
+      `${record} の決まり \`${id}\` は満たされていません。インデックスの値は \`${value}\`${ruleEnvironmentJa(environment)}です。`,
+  },
+  {
+    id: 'decision-rule-differs',
+    of: claimAbout('decision'),
+    english:
+      /^Rule `([^`]+)` of (\S+) asks for what the index does not state: the index states `([^`]*)`(?: for `([^`]+)`)?\.$/,
+    japanese: (id, record, value, environment) =>
+      `${record} の決まり \`${id}\` は、インデックスとは違う値を求めています。インデックスの値は \`${value}\`${ruleEnvironmentJa(environment)}です。`,
+  },
+  {
+    id: 'decision-rule-unchecked',
+    of: claimAbout('decision'),
+    english: /^Rule `([^`]+)` of (\S+) was not checked: (.+)\.$/,
+    japanese: (id, record, reason) => {
+      const said = ruleReasonJa(reason);
+      return said === undefined
+        ? undefined
+        : `${record} の決まり \`${id}\` は照合していません。${said}。`;
+    },
+  },
+  {
+    id: 'decision-rule-against',
+    of: claimAbout('decision'),
+    english: /^Rule `([^`]+)` of (\S+) and rule `([^`]+)` of (\S+) cannot both hold\.$/,
+    japanese: (id, record, other, otherRecord) =>
+      `${record} の決まり \`${id}\` と ${otherRecord} の決まり \`${other}\` は両立しません。`,
+  },
+  {
+    id: 'decision-rule-replaces-nothing',
+    of: claimAbout('decision'),
+    english:
+      /^Rule `([^`]+)` of (\S+) says it replaces `([^`]+)`, and no rule of that ID was indexed\.$/,
+    japanese: (id, record, replaced) =>
+      `${record} の決まり \`${id}\` は \`${replaced}\` を置き換えるとしていますが、その ID の決まりは索引にありません。`,
+  },
+  {
+    id: 'decision-rule-unread',
+    of: claimAbout('decision'),
+    english: /^A rule of the front matter, on line (\d+), was not read: (.+)\.$/,
+    japanese: (line, reason) => {
+      const said = ruleReasonJa(reason);
+      return said === undefined
+        ? undefined
+        : `front matter の ${line} 行目の決まりは読みませんでした。${said}。`;
+    },
   },
   {
     id: 'command-of',

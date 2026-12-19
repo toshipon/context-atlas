@@ -61,6 +61,58 @@ var relationInJapanese = map[string]string{
 	"relates to":       "に関連する",
 }
 
+// A condition of a rule (ADR 0191), as its sentence says it.
+var ruleConditionEn = regexp.MustCompile("`([^`]+)` is `([^`]+)`")
+
+func ruleEnvironmentJa(environment string) string {
+	if environment == "" {
+		return ""
+	}
+	return "（環境 `" + environment + "`）"
+}
+
+// Why a rule was not compared, or not read, in Japanese (ADR 0191).
+var ruleReasonsJa = []struct {
+	english *regexp.Regexp
+	said    string
+}{
+	{regexp.MustCompile("^nothing in the index is `([^`]+)`$"), "インデックスに `$1` はありません"},
+	{regexp.MustCompile("^`([^`]+)` names (\\d+) entities of the index$"), "`$1` に当たるエンティティがインデックスに $2 件あります"},
+	{regexp.MustCompile("^the index states no value of `([^`]+)` of `([^`]+)`$"), "インデックスに `$2` の `$1` の値はありません"},
+	{regexp.MustCompile("^no environment `([^`]+)` is in the index$"), "インデックスに環境 `$1` はありません"},
+	{regexp.MustCompile("^the condition `([^`]+)` is not compared$"), "条件 `$1` は照合しません"},
+	{regexp.MustCompile("^`([^`]+)` of a value is what a program does, which the index does not state$"), "値の `$1` はプログラムの振る舞いで、インデックスにはありません"},
+	{regexp.MustCompile("^the index states `(.+)`, which cannot be compared with `(.+)`$"), "インデックスの値 `$1` は `$2` と比べられません"},
+	{regexp.MustCompile("^its record is superseded$"), "記録が置き換えられています"},
+	{regexp.MustCompile("^rule `([^`]+)` replaces it$"), "決まり `$1` に置き換えられています"},
+	{regexp.MustCompile("^the index holds no `([^`]+)` of `([^`]+)`$"), "インデックスに `$2` の `$1` はありません"},
+	{regexp.MustCompile("^`([^`]+)` cannot be held to the `([^`]+)` of `([^`]+)`$"), "`$1` は `$3` の `$2` には当てはめられません"},
+	{regexp.MustCompile("^the line cannot be read$"), "その行を読めません"},
+	{regexp.MustCompile("^it has no `([^`]+)`$"), "`$1` がありません"},
+	{regexp.MustCompile("^`([^`]+)` is not a key of a rule$"), "`$1` は決まりのキーではありません"},
+	{regexp.MustCompile("^`([^`]+)` is written twice$"), "`$1` が 2 回書かれています"},
+	{regexp.MustCompile("^its `([^`]+)` is not a word, a number, a boolean or a list of them$"), "`$1` が語、数、真偽値、それらのリストのどれでもありません"},
+	{regexp.MustCompile("^its `([^`]+)` holds a backtick$"), "`$1` にバッククォートがあります"},
+	{regexp.MustCompile("^its `id` is not one word$"), "`id` が 1 語ではありません"},
+	{regexp.MustCompile("^its `op` is not one of (.+)$"), "`op` が $1 のどれでもありません"},
+	{regexp.MustCompile("^its `when` is not a map$"), "`when` が対応表（map）ではありません"},
+	{regexp.MustCompile("^its `replaces` does not name a record and a rule$"), "`replaces` が記録と決まりを指していません"},
+	{regexp.MustCompile("^its `unit` has no `value`$"), "`unit` に対する `value` がありません"},
+	{regexp.MustCompile("^its quote is not in the Decision section$"), "quote が Decision の節にありません"},
+	{regexp.MustCompile("^its quote is in the Decision section (\\d+) times$"), "quote が Decision の節に $1 回あります"},
+	{regexp.MustCompile("^the record has no Decision section$"), "記録に Decision の節がありません"},
+	{regexp.MustCompile("^another rule of the record has its `id`$"), "同じ記録のほかの決まりが同じ `id` を使っています"},
+}
+
+func ruleReasonJa(reason string) (string, bool) {
+	for _, one := range ruleReasonsJa {
+		if one.english.MatchString(reason) {
+			return one.english.ReplaceAllString(reason, one.said), true
+		}
+	}
+	return "", false
+}
+
 // said is a pattern that always says what it took.
 // commentNameJa is the name a comment is on, in Japanese: where it is first (the ninth
 // interviews).
@@ -317,6 +369,58 @@ var sentencePatterns = []sentencePattern{
 		japanese: said(func(p []string) string {
 			return "この記録は " + p[1] + " " + relationInJapanese[p[0]] + "としていますが、その ID の決定記録は索引にありません。"
 		})},
+	{id: "decision-rule", of: claimAbout("decision"), english: regexp.MustCompile("^Rule `([^`]+)`: `([^`]+)` of `([^`]+)` `([^`]+)`(?: `([^`]*)`)?(?: `([^`]+)`)?((?:, when `[^`]+` is `[^`]+`(?: and `[^`]+` is `[^`]+`)*)?)(?:; it replaces `([^`]+)`)?\\.$"),
+		japanese: said(func(p []string) string {
+			text := "決まり `" + p[0] + "`：`" + p[2] + "` の `" + p[1] + "` が `" + p[3] + "`"
+			if p[4] != "" {
+				text += " `" + p[4] + "`"
+			}
+			if p[5] != "" {
+				text += " `" + p[5] + "`"
+			}
+			if p[6] != "" {
+				var conditions []string
+				for _, pair := range ruleConditionEn.FindAllStringSubmatch(p[6], -1) {
+					conditions = append(conditions, "`"+pair[1]+"` が `"+pair[2]+"`")
+				}
+				text += "（" + strings.Join(conditions, "、") + " のとき）"
+			}
+			text += "。"
+			if p[7] != "" {
+				text += "`" + p[7] + "` を置き換えます。"
+			}
+			return text
+		})},
+	{id: "decision-rule-holds", of: claimAbout("decision"), english: regexp.MustCompile("^Rule `([^`]+)` of (\\S+) holds: the index states `([^`]*)`(?: for `([^`]+)`)?\\.$"),
+		japanese: said(func(p []string) string {
+			return p[1] + " の決まり `" + p[0] + "` は満たされています。インデックスの値は `" + p[2] + "`" + ruleEnvironmentJa(p[3]) + "です。"
+		})},
+	{id: "decision-rule-conflict", of: claimAbout("decision"), english: regexp.MustCompile("^Rule `([^`]+)` of (\\S+) does not hold: the index states `([^`]*)`(?: for `([^`]+)`)?\\.$"),
+		japanese: said(func(p []string) string {
+			return p[1] + " の決まり `" + p[0] + "` は満たされていません。インデックスの値は `" + p[2] + "`" + ruleEnvironmentJa(p[3]) + "です。"
+		})},
+	{id: "decision-rule-differs", of: claimAbout("decision"), english: regexp.MustCompile("^Rule `([^`]+)` of (\\S+) asks for what the index does not state: the index states `([^`]*)`(?: for `([^`]+)`)?\\.$"),
+		japanese: said(func(p []string) string {
+			return p[1] + " の決まり `" + p[0] + "` は、インデックスとは違う値を求めています。インデックスの値は `" + p[2] + "`" + ruleEnvironmentJa(p[3]) + "です。"
+		})},
+	{id: "decision-rule-unchecked", of: claimAbout("decision"), english: regexp.MustCompile("^Rule `([^`]+)` of (\\S+) was not checked: (.+)\\.$"),
+		japanese: func(p []string) (string, bool) {
+			reason, ok := ruleReasonJa(p[2])
+			return p[1] + " の決まり `" + p[0] + "` は照合していません。" + reason + "。", ok
+		}},
+	{id: "decision-rule-against", of: claimAbout("decision"), english: regexp.MustCompile("^Rule `([^`]+)` of (\\S+) and rule `([^`]+)` of (\\S+) cannot both hold\\.$"),
+		japanese: said(func(p []string) string {
+			return p[1] + " の決まり `" + p[0] + "` と " + p[3] + " の決まり `" + p[2] + "` は両立しません。"
+		})},
+	{id: "decision-rule-replaces-nothing", of: claimAbout("decision"), english: regexp.MustCompile("^Rule `([^`]+)` of (\\S+) says it replaces `([^`]+)`, and no rule of that ID was indexed\\.$"),
+		japanese: said(func(p []string) string {
+			return p[1] + " の決まり `" + p[0] + "` は `" + p[2] + "` を置き換えるとしていますが、その ID の決まりは索引にありません。"
+		})},
+	{id: "decision-rule-unread", of: claimAbout("decision"), english: regexp.MustCompile(`^A rule of the front matter, on line (\d+), was not read: (.+)\.$`),
+		japanese: func(p []string) (string, bool) {
+			reason, ok := ruleReasonJa(p[1])
+			return "front matter の " + p[0] + " 行目の決まりは読みませんでした。" + reason + "。", ok
+		}},
 	{id: "command-of", of: entityOf("capability"), english: regexp.MustCompile(`^A command of (.+), as the README shows it\.$`),
 		japanese: said(func(p []string) string {
 			return p[0] + " のコマンド。README に使い方が書かれています。"
