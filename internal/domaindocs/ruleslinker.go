@@ -289,6 +289,20 @@ func (x ruleIndex) compare(one *ruleAt) compared {
 	if len(candidates) == 0 {
 		return compared{reason: "nothing in the index is `" + rule.Subject + "`"}
 	}
+	// A name several sets of records share is the one beside the record (ADR 0186: a set of
+	// records that is not at the top of its source is named by where it is).
+	key := recordKey(one.record)
+	if scope := key[:strings.LastIndexByte(key, '/')+1]; len(candidates) > 1 && scope != "" {
+		var near []string
+		for _, candidate := range candidates {
+			if strings.HasPrefix(x.paths[candidate], scope) {
+				near = append(near, candidate)
+			}
+		}
+		if len(near) > 0 {
+			candidates = near
+		}
+	}
 	environment := rule.Environment()
 	if environment != "" && !x.hasEnvironment(environment) {
 		return compared{reason: "no environment `" + environment + "` is in the index"}

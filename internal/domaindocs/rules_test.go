@@ -285,3 +285,38 @@ func TestTwoRulesCanBothHoldOrNot(t *testing.T) {
 		t.Error("units")
 	}
 }
+
+// A name two sets of records share is the one beside the record whose rule names it.
+func TestTheSubjectOfARuleIsTheOneBesideItsRecord(t *testing.T) {
+	p := &settingsProject{documents: map[string]string{}}
+	for _, at := range []string{"shop", "bank"} {
+		p.entity("resource:"+at+"/db", "test:store", "db", "A store", evidenceOn(at+"/main.tf", 1))
+		p.entity("config:"+at+"/db/port", "configuration", "port", "port of db.", evidenceOn(at+"/main.tf", 2))
+		p.edge("part_of", "config:"+at+"/db/port", "resource:"+at+"/db")
+	}
+	p.claim("claim:config:shop/db/port/value", "config:shop/db/port", "port is 5432.", evidenceOn("shop/main.tf", 2))
+	p.claim("claim:config:bank/db/port/value", "config:bank/db/port", "port is 6000.", evidenceOn("bank/main.tf", 2))
+	decisions := recordsOf(t, map[string]string{
+		"bank/docs/adr/0001-a.md": record("accepted", "Port 6000.", "id: port; subject: db; attribute: port; op: '='; value: 6000"),
+		"docs/adr/0001-a.md":      record("accepted", "Port 6000.", "id: port; subject: db; attribute: port; op: '='; value: 6000"),
+	})
+	p.records.Evidence = append(p.records.Evidence, decisions.Evidence...)
+	p.records.Entities = append(p.records.Entities, decisions.Entities...)
+	p.records.Claims = append(p.records.Claims, decisions.Claims...)
+	result, err := NewRulesLinker().Link(pipeline.LinkInput{Records: p.records})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var said []string
+	for _, claim := range result.Claims {
+		said = append(said, claim.Statement)
+	}
+	sort.Strings(said)
+	want := []string{
+		"Rule `port` of adr-0001 was not checked: `db` names 2 entities of the index.",
+		"Rule `port` of bank/adr-0001 holds: the index states `6000`.",
+	}
+	if strings.Join(said, "\n") != strings.Join(want, "\n") {
+		t.Errorf("said:\n%s\nwant:\n%s", strings.Join(said, "\n"), strings.Join(want, "\n"))
+	}
+}
