@@ -8,7 +8,9 @@ number with its unit (ADR 0057). No rule exists that a machine evaluates.
 
 The hypothesis: most decision records and requirements can be written as rules, and many of those
 rules can be compared with what code and configuration say, mechanically. This page says what was
-measured. Nothing in the index or the command line changed; ADR 0191 is the proposal that follows.
+measured. Nothing in the index or the command line changed for the measurement; ADR 0191 is the
+proposal that followed, accepted on 2026-12-19 and built. The last section before the limits says
+what its linker makes of the same rules.
 
 ## The form of a rule
 
@@ -21,7 +23,7 @@ measured. Nothing in the index or the command line changed; ADR 0191 is the prop
 | `unit`      | When the value has one                                                          | `days`                                            |
 | `when`      | The condition the rule holds under                                              | `{"environment": "prod"}`                         |
 | `scope`     | Where it applies, when that is not the whole subject                            | (in `when` in this set)                           |
-| grounds     | The lines of the record it was read from (`quote`, `lines`)                     | `0002-production-backup-retention.md`, line 13    |
+| grounds     | The lines of the record it was read from (`quote`, `lines`)                     | `0002-production-backup-retention.md`, line 25    |
 | standing    | Of the record: accepted, proposed, replaced, a proposal not adopted, pending    | `accepted`                                        |
 | replacement | What replaced or changed the record, and where that is written                  | `{"doc": "adr-0010", "recorded": "front-matter"}` |
 
@@ -76,6 +78,10 @@ python3 docs/measurements/rules.py check repo="$W/repo" repo-full="$W/repo-full"
   japanese="$W/japanese" variable-files="$W/variable-files" \
   cloudformation="$W/cloudformation" aws-terraform="$W/aws-terraform"
 python3 docs/measurements/rules.py conflicts
+# last, for it writes front matter into the copies: the same rules checked by `atlas rules`
+python3 docs/measurements/rules.py linker ./atlas repo="$W/repo" repo-full="$W/repo-full" \
+  aws="$W/aws" japanese="$W/japanese" variable-files="$W/variable-files" \
+  cloudformation="$W/cloudformation" aws-terraform="$W/aws-terraform"
 ```
 
 The numbers below were taken at `ae8e698`.
@@ -231,7 +237,34 @@ the rule. The rules are right because a person named the subject.
 
 So a layer of rules is worth adding where the value lies in configuration and code, and as a
 check of the records against each other; it is not worth extending to behaviour, which tests
-already hold. ADR 0191 proposes the smallest such layer.
+already hold. ADR 0191 is the smallest such layer.
+
+## The same rules, checked by the linker of ADR 0191
+
+`rules.py linker` writes the rules of (i) whose probe is a value of the index (a setting, a constant,
+a set of imports or of edges) into the front matter of their records in the copies, indexes them
+again and reads `atlas rules --json`. Taken at `74b1ae8`, after the checks above, which it agrees
+with (absent 2, fail 8, pass 63):
+
+| what became of the rule | rules | what `rules.py check` said                     |
+| ----------------------- | ----: | ---------------------------------------------- |
+| holds                   |    31 | pass                                           |
+| does not hold           |     3 | fail: `0003.7`, `0010.4`, `0010.5`             |
+| a proposal differs      |     1 | fail: `ja-0006.1`, a record not adopted        |
+| not checked             |     2 | `ja-0005.2` pass, `0002.2` absent: superseded  |
+| not read                |     3 | pass: requirements documents, not read (below) |
+
+36 of the 40 agree with the check. The four that do not differ on purpose: three are of
+requirements documents, which ADR 0191 does not read rules from, and `ja-0005.2` is of a record
+another supersedes, which is not compared. The other 33 rules of (i) have probes that are not a
+value of the index (the layout of the index file, sets of entities, the fields of a record) and are
+not written.
+
+Of the 8 rules that fail, the linker finds the 4 that are values: `0003.7`, `0010.4` and `0010.5`
+do not hold, and `ja-0006.1` is a proposal that asks for another value. `0003.3`, `0010.9` (the
+layout of the file), `0006.1` (the entity types) and `0002.1` (a set of entities, of a replaced
+record) are not values it compares. So of the six stale sentences of accepted records, the linker
+finds three.
 
 ## Limits
 

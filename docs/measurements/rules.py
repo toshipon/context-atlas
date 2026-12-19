@@ -6,6 +6,9 @@
     python3 docs/measurements/rules.py check repo=<dir> aws=<dir> ...
                                                           # compare every rule of check i with an index
     python3 docs/measurements/rules.py conflicts          # rules that say different things of one subject
+    python3 docs/measurements/rules.py linker <atlas> repo=<dir> aws=<dir> ...
+                                                          # the same rules written as front matter (ADR 0191),
+                                                          # checked by `atlas rules`, beside what check says
 
 A <dir> is a directory that `atlas init` and `atlas index` were run in. Nothing here calls a model
 or the network; only the standard library is used.
@@ -16,6 +19,7 @@ import json
 import operator
 import os
 import re
+import subprocess
 import sys
 import unicodedata
 from collections import Counter, defaultdict
@@ -67,6 +71,13 @@ def normalized(text):
 
 
 def find(doc_text, quote):
+    # The words of the record, below its front matter, which may quote them as rules (ADR 0191).
+    skipped = 0
+    if doc_text.startswith("---\n"):
+        end = doc_text.find("\n---\n", 3)
+        if end >= 0:
+            skipped = doc_text[: end + 5].count("\n")
+            doc_text = "\n" * skipped + doc_text[end + 5 :]
     text, lines = normalized(doc_text)
     q, _ = normalized(quote)
     at = text.find(q)
@@ -511,6 +522,144 @@ def conflicts():
     return 0
 
 
+# ---------------------------------------------------------------- linker
+
+# What `atlas rules` says, as what `check` says: a rule that holds passes, one that does not
+# fails (a conflict of an adopted record, or a proposal that differs), one not checked is absent.
+AS_CHECK = {"holds": "pass", "conflict": "fail", "differs": "fail", "unchecked": "absent", "none": "absent"}
+
+
+def yaml_scalar(value):
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return json.dumps(value)
+    return "'" + str(value).replace("'", "''") + "'"
+
+
+def as_front_matter(rule):
+    """A rule of rules.json as ADR 0191 writes it, or the reason it cannot be written."""
+    p = rule["probe"]
+    kind = p["kind"]
+    out = {"id": rule["id"], "quote": rule["quote"], "op": rule["op"]}
+    value, when = rule.get("value"), rule.get("when")
+    if kind == "claim":
+        subject = p["id"][len("claim:") :].rsplit("/", 1)[0]
+        if subject.startswith("const:"):
+            out.update(subject=subject, attribute="value")
+            if rule.get("unit") in UNITS:
+                out["unit"] = rule["unit"]
+        elif p["id"].endswith("/default") and "via" not in p:
+            # The default of a variable the rule names in words of its own ("ALB access logs"):
+            # the variable is the subject.
+            out.update(subject=subject, attribute="value")
+        else:
+            out.update(subject=rule["subject"], attribute=rule["attribute"])
+            if rule.get("unit"):
+                out["unit"] = rule["unit"]
+        # What the measurement compared with: the value of the environment it read, or the default.
+        if when and not p["id"].endswith("/default") and "environment" in when:
+            out["when"] = {"environment": when["environment"]}
+    elif kind in ("imports-only", "imports-any"):
+        out.update(subject="dir:" + p["from"][len("file:") :].rstrip("/"), attribute="imports")
+        if kind == "imports-any" or p.get("allowPrefix") == p["from"]:
+            out["op"], value = "must-not", None
+        else:
+            out["op"], value = "in", [a[len("dir:") :] for a in p["allow"]]
+    elif kind == "no-edge-from":
+        out.update(subject=p["from"], attribute=p["type"], op="must-not")
+        value = None
+    else:
+        return None, f"a probe of kind {kind} is not a value of the index"
+    if value is not None:
+        out["value"] = value
+    return out, None
+
+
+def write_rules(path, rules):
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    lines = ["rules:"]
+    for rule in rules:
+        first = True
+        for key in ("id", "quote", "subject", "attribute", "op", "value", "unit", "when"):
+            if key not in rule:
+                continue
+            value = rule[key]
+            if isinstance(value, list):
+                said = "[" + ", ".join(yaml_scalar(v).strip("'") if isinstance(v, str) and "," not in v else yaml_scalar(v) for v in value) + "]"
+            elif isinstance(value, dict):
+                said = "{ " + ", ".join(f"{k}: {yaml_scalar(v)}" for k, v in value.items()) + " }"
+            else:
+                said = yaml_scalar(value)
+            lines.append(("  - " if first else "    ") + f"{key}: {said}")
+            first = False
+    block = "\n".join(lines) + "\n"
+    if text.startswith("---\n"):
+        head, sep, rest = text[4:].partition("\n---\n")
+        head = re.sub(r"(?m)^rules:\n(?:[ -].*\n?)*", "", head + "\n").rstrip("\n")
+        text = "---\n" + (head + "\n" if head else "") + block.rstrip("\n") + sep + rest
+    else:
+        text = "---\n" + block + "---\n\n" + text
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+def linker(args):
+    atlas, args = os.path.abspath(args[0]), args[1:]
+    directories = dict(arg.partition("=")[::2] for arg in args)
+    indexes = {name: Index(directory) for name, directory in directories.items()}
+    data = load()
+    written, skipped = defaultdict(lambda: defaultdict(list)), []
+    for doc in data["docs"]:
+        if not counted(doc):
+            continue
+        for _, rule in rules_of(doc):
+            if rule["check"] != "i":
+                continue
+            name = rule["probe"]["index"]
+            if name not in directories:
+                skipped.append((rule, doc, "no index " + name))
+                continue
+            front, why = as_front_matter(rule)
+            if front is None:
+                skipped.append((rule, doc, why))
+                continue
+            path = re.sub(r"^examples/[^/]+/source/", "", doc["doc"]) if name != "repo" and name != "repo-full" else doc["doc"]
+            written[name][path].append((front, rule, doc))
+    outcomes = {}
+    for name, docs in written.items():
+        for path, items in docs.items():
+            write_rules(os.path.join(directories[name], path), [front for front, _, _ in items])
+        subprocess.run([atlas, "index", "--dir", directories[name]], check=True, capture_output=True)
+        found = json.loads(subprocess.run([atlas, "rules", "--json", "--dir", directories[name]], check=True, capture_output=True, text=True).stdout)
+        for one in found["rules"]:
+            outcomes[(name, one["path"], one["id"])] = one
+        for one in found["unread"]:
+            outcomes[(name, one["path"], "unread")] = outcomes.get((name, one["path"], "unread"), []) + [one["said"]]
+    rows, same, results = [], Counter(), Counter()
+    for name, docs in written.items():
+        for path, items in docs.items():
+            for front, rule, doc in items:
+                checked, _ = probe(rule, indexes)
+                one = outcomes.get((name, path, rule["id"]))
+                if one is None:
+                    said = "not read: " + "; ".join(outcomes.get((name, path, "unread"), ["(no claim)"]))
+                    outcome = "not read"
+                else:
+                    outcome, said = one["outcome"], one["said"] or ""
+                agree = AS_CHECK.get(outcome) == checked
+                same["agree" if agree else "differ"] += 1
+                results[outcome] += 1
+                rows.append([rule["id"], doc["standing"], checked, outcome, "yes" if agree else "NO", said[:100]])
+    table(["rule", "standing", "check", "atlas rules", "same", "what atlas rules says"], rows)
+    print(f"\n{sum(same.values())} rules written as front matter: " + ", ".join(f"{k} {v}" for k, v in sorted(results.items())))
+    print("As check said: " + ", ".join(f"{k} {v}" for k, v in sorted(same.items())))
+    reasons = Counter(why for _, _, why in skipped)
+    print(f"{len(skipped)} rules of check i not written: " + "; ".join(f"{why} ({n})" for why, n in sorted(reasons.items())))
+    return 0
+
+
 def main(argv):
     if not argv:
         print(__doc__)
@@ -524,6 +673,8 @@ def main(argv):
         return check(rest)
     if command == "conflicts":
         return conflicts()
+    if command == "linker":
+        return linker(rest)
     print(__doc__)
     return 2
 

@@ -138,7 +138,7 @@
               "quote": "The whole knowledge index is one file, `atlas-index.json`",
               "check": "ii-value",
               "note": "A string constant: the extractor of constants states numbers only.",
-              "lines": [19, 19]
+              "lines": [27, 27]
             }
           ]
         },
@@ -157,7 +157,7 @@
                 "kind": "sorted-by-id",
                 "index": "repo"
               },
-              "lines": [21, 21]
+              "lines": [29, 29]
             },
             {
               "id": "0003.3",
@@ -171,7 +171,7 @@
                 "kind": "layout",
                 "index": "repo"
               },
-              "lines": [21, 22]
+              "lines": [29, 30]
             }
           ]
         },
@@ -191,7 +191,7 @@
                 "index": "repo",
                 "absent": ["generatedAt", "generated_at"]
               },
-              "lines": [24, 24]
+              "lines": [32, 32]
             }
           ]
         },
@@ -206,7 +206,7 @@
               "value": "temporary file in the same directory, renamed over the target",
               "quote": "write a temporary file in the same directory and rename it over the",
               "check": "ii-behaviour",
-              "lines": [25, 25]
+              "lines": [33, 33]
             }
           ]
         },
@@ -221,7 +221,7 @@
               "value": "read",
               "quote": "Reads refuse symbolic links",
               "check": "ii-behaviour",
-              "lines": [28, 28]
+              "lines": [36, 36]
             },
             {
               "id": "0003.7",
@@ -239,7 +239,7 @@
                 "pattern": "^MaxIndexBytes is (?P<v>.+) in ",
                 "unit": "B"
               },
-              "lines": [28, 28]
+              "lines": [36, 36]
             },
             {
               "id": "0003.8",
@@ -248,7 +248,7 @@
               "op": "must-not",
               "quote": "A load never returns an unvalidated index.",
               "check": "ii-behaviour",
-              "lines": [29, 29]
+              "lines": [37, 37]
             }
           ]
         },
@@ -263,7 +263,7 @@
               "quote": "There is no storage interface.",
               "check": "ii-value",
               "note": "Go type declarations are not extracted.",
-              "lines": [30, 30]
+              "lines": [38, 38]
             }
           ]
         }
@@ -291,7 +291,7 @@
                 "kind": "layout",
                 "index": "repo"
               },
-              "lines": [37, 37]
+              "lines": [46, 46]
             },
             {
               "id": "0028.2",
@@ -309,7 +309,7 @@
                 "pattern": "^MaxIndexBytes is (?P<v>.+) in ",
                 "unit": "B"
               },
-              "lines": [63, 63]
+              "lines": [72, 72]
             }
           ]
         }
@@ -1002,7 +1002,7 @@
                 "type": "depends_on",
                 "from": "package:github.com/toshipon/context-atlas"
               },
-              "lines": [30, 31]
+              "lines": [49, 50]
             },
             {
               "id": "0010.2",
@@ -1018,7 +1018,7 @@
                 "suffix": ".go",
                 "prefixes": ["internal/", "cmd/"]
               },
-              "lines": [31, 31]
+              "lines": [50, 50]
             },
             {
               "id": "0010.3",
@@ -1034,7 +1034,7 @@
                 "from": "file:internal/core/",
                 "allow": ["dir:internal/jstext", "dir:internal/jsonx", "dir:internal/schema"]
               },
-              "lines": [39, 39]
+              "lines": [58, 58]
             },
             {
               "id": "0010.4",
@@ -1051,7 +1051,7 @@
                 "allow": ["dir:internal/core"]
               },
               "note": "internal/archtest allows jstext, jsonx, jsmath and schema as well; the table does not say so.",
-              "lines": [43, 43]
+              "lines": [62, 62]
             },
             {
               "id": "0010.5",
@@ -1067,7 +1067,7 @@
                 "from": "file:internal/storage/",
                 "allow": ["dir:internal/core"]
               },
-              "lines": [40, 40]
+              "lines": [59, 59]
             },
             {
               "id": "0010.6",
@@ -1077,7 +1077,7 @@
               "quote": "domain packages import no `os`, `net`, `os/exec`, `time` or `syscall`",
               "check": "ii-value",
               "note": "Imports of the standard library are not extracted.",
-              "lines": [54, 54]
+              "lines": [73, 73]
             },
             {
               "id": "0010.7",
@@ -1086,7 +1086,7 @@
               "op": "must-not",
               "quote": "`core` and the code structure layer name no domain, source system, language or file format",
               "check": "ii-behaviour",
-              "lines": [54, 55]
+              "lines": [73, 74]
             }
           ]
         },
@@ -1101,7 +1101,7 @@
               "value": "what the Go schemas generate",
               "quote": "The Go schemas generate the same documents, and a test fails when",
               "check": "ii-behaviour",
-              "lines": [76, 76]
+              "lines": [95, 95]
             },
             {
               "id": "0010.9",
@@ -1115,7 +1115,7 @@
                 "kind": "layout",
                 "index": "repo"
               },
-              "lines": [86, 86]
+              "lines": [105, 105]
             },
             {
               "id": "0010.10",
@@ -1125,7 +1125,7 @@
               "value": "the order the TypeScript CLI wrote",
               "quote": "One JSON document, with keys in the order the",
               "check": "ii-behaviour",
-              "lines": [89, 89]
+              "lines": [108, 108]
             },
             {
               "id": "0010.11",
@@ -1135,7 +1135,7 @@
               "value": "packages/explorer/test/golden/",
               "quote": "a Go test holds the Go code to those",
               "check": "ii-behaviour",
-              "lines": [96, 96]
+              "lines": [115, 115]
             },
             {
               "id": "0010.12",
@@ -1149,7 +1149,7 @@
                 "index": "repo",
                 "ids": ["file:internal/explorerpage/explorer.template.html"]
               },
-              "lines": [100, 100]
+              "lines": [119, 119]
             }
           ]
         },
@@ -1164,7 +1164,7 @@
               "value": "testdata/parity/cli/",
               "quote": "The Go test replays each script against the Go CLI and compares bytes.",
               "check": "ii-behaviour",
-              "lines": [117, 118]
+              "lines": [136, 137]
             }
           ]
         },
@@ -1184,7 +1184,7 @@
                 "from": "file:packages/explorer/src/",
                 "allowPrefix": "file:packages/explorer/src/"
               },
-              "lines": [146, 147]
+              "lines": [165, 166]
             },
             {
               "id": "0010.15",
@@ -1200,7 +1200,7 @@
                 "type": "code:package",
                 "prefix": "package:@context-atlas/"
               },
-              "lines": [147, 148]
+              "lines": [166, 167]
             }
           ]
         },
@@ -1216,7 +1216,7 @@
               "quote": "gives one statically linked binary (`CGO_ENABLED=0`)",
               "check": "ii-value",
               "note": "Build flags live in the workflow and the documents, which are not read as configuration.",
-              "lines": [160, 160]
+              "lines": [179, 179]
             },
             {
               "id": "0010.17",
@@ -1230,7 +1230,7 @@
                 "index": "repo",
                 "ids": ["file:go.sum"]
               },
-              "lines": [163, 164]
+              "lines": [182, 183]
             },
             {
               "id": "0010.18",
@@ -1240,7 +1240,7 @@
               "quote": "Nothing is released.",
               "check": "ii-runtime",
               "note": "A release is a fact of the hosting service.",
-              "lines": [167, 167]
+              "lines": [186, 186]
             }
           ]
         },
@@ -1254,13 +1254,13 @@
               "op": "must-not",
               "quote": "Nothing needs it today.",
               "check": "ii-value",
-              "lines": [178, 178]
+              "lines": [197, 197]
             }
           ],
           "left": {
             "quote": "the order of preference is: a parser from the standard library where one exists",
             "why": "policy: an order to choose in, for a choice not made yet",
-            "lines": [181, 181]
+            "lines": [200, 200]
           }
         },
         {
@@ -1275,7 +1275,7 @@
               "quote": "Everything else is the same bytes.",
               "check": "ii-behaviour",
               "note": "23 rows, each a behaviour.",
-              "lines": [188, 188]
+              "lines": [207, 207]
             }
           ]
         },
@@ -1290,7 +1290,7 @@
               "value": "refuses it",
               "quote": "A source outside the project directory is refused.",
               "check": "ii-behaviour",
-              "lines": [219, 219]
+              "lines": [238, 238]
             }
           ]
         }
@@ -1820,7 +1820,7 @@
                 "id": "claim:const:internal/agent/reply.go/MaxAnswerExcerpts/value",
                 "pattern": "^MaxAnswerExcerpts is (?P<v>.+) in "
               },
-              "lines": [36, 36]
+              "lines": [43, 43]
             },
             {
               "id": "0048.2",
@@ -1836,7 +1836,7 @@
                 "id": "claim:const:internal/agent/explain.go/MaxExcerptLines/value",
                 "pattern": "^MaxExcerptLines is (?P<v>.+) in "
               },
-              "lines": [36, 36]
+              "lines": [43, 43]
             },
             {
               "id": "0048.3",
@@ -1846,7 +1846,7 @@
               "value": "one with agentExtraction true",
               "quote": "Only evidence of a source that opted in",
               "check": "ii-behaviour",
-              "lines": [37, 37]
+              "lines": [44, 44]
             }
           ]
         },
@@ -1860,7 +1860,7 @@
               "op": "must-not",
               "quote": "When nothing matches or nothing that matches may be read, no model is",
               "check": "ii-behaviour",
-              "lines": [39, 39]
+              "lines": [46, 46]
             }
           ]
         },
@@ -1875,7 +1875,7 @@
               "value": "the excerpts in one data block",
               "quote": "The model is shown the excerpts and nothing else of the project",
               "check": "ii-behaviour",
-              "lines": [41, 41]
+              "lines": [48, 48]
             }
           ]
         },
@@ -1892,7 +1892,7 @@
               },
               "quote": "keeps a sentence only",
               "check": "ii-behaviour",
-              "lines": [44, 44]
+              "lines": [51, 51]
             }
           ]
         },
@@ -1906,7 +1906,7 @@
               "op": "must-not",
               "quote": "An answer is never a record, never evidence and never kept in the index.",
               "check": "ii-behaviour",
-              "lines": [51, 52]
+              "lines": [58, 59]
             }
           ]
         },
@@ -1921,7 +1921,7 @@
               "value": "questions from standard input, one a line",
               "quote": "`atlas ask` with no question reads questions from standard input",
               "check": "ii-behaviour",
-              "lines": [63, 63]
+              "lines": [70, 70]
             }
           ]
         },
@@ -1942,7 +1942,7 @@
                 "id": "claim:const:internal/agent/reply.go/MaxAnswerTurns/value",
                 "pattern": "^MaxAnswerTurns is (?P<v>.+) in "
               },
-              "lines": [69, 69]
+              "lines": [76, 76]
             },
             {
               "id": "0048.10",
@@ -1958,7 +1958,7 @@
                 "id": "claim:const:internal/cli/ask.go/askEarlierSeeds/value",
                 "pattern": "^askEarlierSeeds is (?P<v>.+) in "
               },
-              "lines": [73, 73]
+              "lines": [80, 80]
             },
             {
               "id": "0048.11",
@@ -1974,7 +1974,7 @@
                 "id": "claim:const:internal/cli/serve.go/maxConversations/value",
                 "pattern": "^maxConversations is (?P<v>.+) in "
               },
-              "lines": [78, 78]
+              "lines": [85, 85]
             },
             {
               "id": "0048.12",
@@ -1983,7 +1983,7 @@
               "op": "must-not",
               "quote": "Nothing of a conversation is written to disk.",
               "check": "ii-behaviour",
-              "lines": [79, 79]
+              "lines": [86, 86]
             }
           ]
         },
@@ -1999,7 +1999,7 @@
               "quote": "`atlas ask` and `atlas serve` use `command` with `claude -p` when nothing is named.",
               "check": "ii-value",
               "note": "A list of strings in Go.",
-              "lines": [85, 86]
+              "lines": [92, 93]
             },
             {
               "id": "0048.14",
@@ -2008,7 +2008,7 @@
               "op": "must-not",
               "quote": "A configuration that names `model` is refused (`invalid_config`).",
               "check": "ii-behaviour",
-              "lines": [107, 108]
+              "lines": [114, 115]
             }
           ]
         },
@@ -2023,7 +2023,7 @@
               "value": "127.0.0.1",
               "quote": "it listens, and only on the loopback address, which is fixed and not an option.",
               "check": "ii-value",
-              "lines": [120, 121]
+              "lines": [127, 128]
             },
             {
               "id": "0048.16",
@@ -2039,7 +2039,7 @@
                 "id": "claim:const:internal/cli/serve.go/defaultServePort/value",
                 "pattern": "^defaultServePort is (?P<v>.+) in "
               },
-              "lines": [116, 116]
+              "lines": [123, 123]
             },
             {
               "id": "0048.17",
@@ -2049,7 +2049,7 @@
               "value": ["/", "/api/ask"],
               "quote": "Nothing else, and no file",
               "check": "ii-behaviour",
-              "lines": [117, 117]
+              "lines": [124, 124]
             },
             {
               "id": "0048.18",
@@ -2067,7 +2067,7 @@
                 "pattern": "^maxRequestBytes is (?P<v>.+) in ",
                 "unit": "B"
               },
-              "lines": [135, 135]
+              "lines": [142, 142]
             },
             {
               "id": "0048.19",
@@ -2084,7 +2084,7 @@
                 "id": "claim:const:internal/serve/serve.go/maxQuestionCharacters/value",
                 "pattern": "^maxQuestionCharacters is (?P<v>.+) in "
               },
-              "lines": [135, 135]
+              "lines": [142, 142]
             },
             {
               "id": "0048.20",
@@ -2096,7 +2096,7 @@
               },
               "quote": "A page on another site can reach `127.0.0.1` from the same browser.",
               "check": "ii-behaviour",
-              "lines": [125, 125]
+              "lines": [132, 132]
             }
           ]
         },
@@ -2111,7 +2111,7 @@
               "value": "inference, with [n] citations",
               "quote": "Each answer is marked as an inference",
               "check": "ii-behaviour",
-              "lines": [147, 148]
+              "lines": [154, 155]
             }
           ]
         }
@@ -3475,7 +3475,7 @@
                 "pattern": "^backup_retention_days is (?P<v>\\d+) in "
               },
               "note": "The settings linker of ADR 0057 compares 35 with the default (7) and writes a conflict; ADR 0060 left that question to the owner.",
-              "lines": [13, 13]
+              "lines": [25, 25]
             }
           ]
         }
@@ -3504,7 +3504,7 @@
                 "id": "claim:config:stacks/data.yaml/OrdersDb/DeletionPolicy/value",
                 "pattern": "is (?P<v>\\w+)\\.$"
               },
-              "lines": [13, 13]
+              "lines": [41, 41]
             },
             {
               "id": "cfn-0001.2",
@@ -3520,7 +3520,7 @@
                 "id": "claim:config:stacks/data.yaml/Receipts/DeletionPolicy/value",
                 "pattern": "is (?P<v>\\w+)\\.$"
               },
-              "lines": [14, 14]
+              "lines": [42, 42]
             },
             {
               "id": "cfn-0001.3",
@@ -3536,7 +3536,7 @@
                 "id": "claim:config:stacks/data.yaml/OrdersDb/UpdateReplacePolicy/value",
                 "pattern": "is (?P<v>\\w+)\\.$"
               },
-              "lines": [15, 15]
+              "lines": [43, 43]
             },
             {
               "id": "cfn-0001.4",
@@ -3552,7 +3552,7 @@
                 "id": "claim:config:stacks/data.yaml/OrdersReplica/DeletionPolicy/value",
                 "pattern": "is (?P<v>\\w+)\\.$"
               },
-              "lines": [15, 15]
+              "lines": [43, 43]
             }
           ]
         }
@@ -3581,7 +3581,7 @@
                 "id": "claim:config:modules/data/aws_db_instance.orders/lifecycle.prevent_destroy/value",
                 "pattern": "is (?P<v>\\w+)\\.$"
               },
-              "lines": [12, 12]
+              "lines": [49, 49]
             },
             {
               "id": "awstf-0001.2",
@@ -3597,7 +3597,7 @@
                 "id": "claim:config:modules/data/aws_db_instance.orders/deletion_protection/value",
                 "pattern": "is (?P<v>\\w+)\\.$"
               },
-              "lines": [13, 13]
+              "lines": [50, 50]
             },
             {
               "id": "awstf-0001.3",
@@ -3613,7 +3613,7 @@
                 "id": "claim:config:modules/data/aws_db_instance.orders/skip_final_snapshot/value",
                 "pattern": "is (?P<v>\\w+)\\.$"
               },
-              "lines": [13, 13]
+              "lines": [50, 50]
             },
             {
               "id": "awstf-0001.4",
@@ -3633,7 +3633,7 @@
                 "id": "claim:config:env/prod/terraform.tfvars/backup_retention_days/value",
                 "pattern": "^backup_retention_days is (?P<v>\\d+) in "
               },
-              "lines": [13, 14]
+              "lines": [50, 51]
             },
             {
               "id": "awstf-0001.5",
@@ -3653,7 +3653,7 @@
                 "id": "claim:config:modules/data/var.backup_retention_days/default",
                 "pattern": "defaults to (?P<v>\\d+)\\.$"
               },
-              "lines": [14, 14]
+              "lines": [51, 51]
             }
           ]
         }

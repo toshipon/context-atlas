@@ -1,20 +1,20 @@
 ---
 id: adr-0191
-status: proposed
-date: 2026-12-18
+status: accepted
+date: 2026-12-19
 tags: [decision-records, front-matter, conflicts]
 relates: [adr-0186, adr-0057, adr-0060, adr-0004]
 ---
 
 # ADR 0191: Rules in the front matter of a decision record, checked against the values the index holds
 
-- Status: proposed. Not implemented. The owner asked whether decisions could be held as rules a
-  machine checks, with the prose as their explanation, and asked for the hypothesis to be
-  measured before anything is built. What was measured is `docs/measurements/rules.md`. The
-  owner has not reviewed this record. No principle of `docs/architecture.md` would change: a rule
-  is an assertion with a status and the lines it was read from, read from a source document as
-  data and never executed.
-- Date: 2026-12-18
+- Status: accepted on 2026-12-19. The owner decided to build it as written here: the prose of
+  the record is the source of truth and the rules are in its front matter. It was first proposed
+  on 2026-12-18 after the measurement of `docs/measurements/rules.md`. No principle of
+  `docs/architecture.md` changes: a rule is an assertion with a status and the lines it was read
+  from, read from a source document as data and never executed. How it was built is in
+  "Implementation" below.
+- Date: 2026-12-18 (proposed), 2026-12-19 (accepted)
 - Builds on: ADR 0186 (front matter), ADR 0057 (decisions tied to settings, conflicts), ADR 0060
   (a value per environment), ADR 0004 (statuses and evidence).
 
@@ -146,7 +146,40 @@ each other. They are not worth extending to behaviour.
 
 - Whether requirements documents carry rules too (2 of the 36 documents were requirements, with 7
   rules; 3 of them can be compared today).
-- Whether this repository's own records get rules, and which: the 6 stale sentences the
-  measurement found are for the owner to rule on first.
+- Which more of this repository's own records get rules. A few were given rules as examples
+  (ADR 0003, 0010, 0028, 0048); three of them do not hold, and whether the sentences they quote
+  are corrected is for the owner to rule on.
 - Whether a rule may name the test that holds a behaviour (`heldBy`), so that a record of behaviour
   can say what checks it.
+
+## Implementation
+
+- `internal/domaindocs/rules.go` reads `rules:` and writes `claim:<record>/rule/<id>`; a statement
+  of the form ``Rule `id`: `attribute` of `subject` `op` `value` `unit`, when `k` is `v`; it
+replaces `ref`.`` is read back by the linker, so the linker needs nothing but claims. A rule
+  that cannot be read (a key that is not known, a missing key, an operator that is not known, a
+  quote that is not in the Decision section once) does not stop the run: it is the `unknown`
+  claim `claim:<record>/rule-unread/<line>`, which names the line of the front matter and why.
+  The reader of ADR 0186 reads up to 200 lines of front matter, up from 60.
+- `internal/domaindocs/ruleslinker.go` (`decision-rules`) runs after `decision-relations` and
+  writes one claim per rule, `…/rule/<id>/holds`, `…/conflict`, `…/differs` or `…/unchecked`. A
+  rule of an adopted record that holds is `confirmed_decision` with `decided_by` from the subject;
+  one of a proposal that holds is `confirmed_fact`; a proposal whose value is not the index's is
+  `differs`, of the proposal's standing, with no edge (ADR 0066). Two rules that cannot both hold
+  give `…/rule/<id>/against/<record>/<id>`; a `replaces` that names no rule gives
+  `…/replaces-nothing`. Only an adopted record replaces, and an edge that another linker already
+  wrote (ADR 0057) is not written twice.
+- The subject is an entity ID or a name; when several entities share the name, the one under the
+  directory of the record is taken, and a choice that is still not one is `unchecked`. A setting
+  is the configuration of the subject named by the attribute; `value` compares the subject's own
+  value. A value given by a variable is followed to the file of values of the environment `when`
+  names (ADR 0060), and to the default where that file sets nothing. Units of bytes (B, KiB, MiB,
+  GiB) are converted for `value` only. `imports`, `depends_on` and the other relationships compare
+  the set of their targets, outside the subject, with `in`, `not-in`, `contains`, `=`, `must` and
+  `must-not`.
+- `atlas rules` prints what became of each rule (`--json`, `--lang ja`; `--check` ends with 1 on a
+  rule that does not hold or two that cannot both hold), and the tool `rules` of `atlas mcp`
+  returns the same. The fixtures of variable files, AWS Terraform and CloudFormation carry ten
+  rules, held to `ground-truth/rules.json` by `internal/integration/rules_fixture_test.go`.
+- Requirements documents are not read for rules (above). ADR 0057 still ties a record to a
+  setting by its words, whatever the environment; where it and a rule disagree both claims stand.
