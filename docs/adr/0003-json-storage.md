@@ -1,6 +1,14 @@
 ---
 id: adr-0003
 date: 2026-11-27
+rules:
+  - id: index-size
+    quote: files over 64 MiB
+    subject: MaxIndexBytes
+    attribute: value
+    op: '<='
+    value: 64
+    unit: MiB
 ---
 
 # ADR 0003: JSON storage as a single canonical file

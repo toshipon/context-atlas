@@ -1,6 +1,15 @@
 ---
 id: adr-0028
 date: 2026-11-28
+rules:
+  - id: index-size
+    quote: A load refuses an index over 256 MiB
+    replaces: adr-0003/index-size
+    subject: MaxIndexBytes
+    attribute: value
+    op: '<='
+    value: 256
+    unit: MiB
 ---
 
 # ADR 0028: A real project in size: the index on disk, components by family, and what summarize sends

@@ -1,6 +1,25 @@
 ---
 id: adr-0010
 date: 2026-11-27
+rules:
+  - id: core-imports
+    quote: '`internal/core` | `packages/core` | the three above; no file, network, clock'
+    subject: internal/core
+    attribute: imports
+    op: in
+    value: [internal/jstext, internal/jsonx, internal/schema]
+  - id: storage-imports
+    quote: '`internal/storage` | `packages/storage-json` | `core`, `os`'
+    subject: internal/storage
+    attribute: imports
+    op: in
+    value: [internal/core]
+  - id: query-imports
+    quote: '`internal/query` | `packages/query` | `core`'
+    subject: internal/query
+    attribute: imports
+    op: in
+    value: [internal/core]
 ---
 
 # ADR 0010: Go for the indexer, the queries and the CLI

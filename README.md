@@ -133,6 +133,7 @@ go build -o atlas ./cmd/atlas               # one file, about 11 MB
 ./atlas search "retention" --tag storage --dir /path/to/project   # only records tagged storage
 ./atlas decisions --dir /path/to/project    # decisions newest first, their tags, what replaced each
 ./atlas decisions --tag storage --since 2026-01-01 --dir /path/to/project
+./atlas rules --dir /path/to/project        # the rules of the decisions, held to the configuration; --check exits 1 on a conflict
 ./atlas inspect <entity-id or path> --dir /path/to/project
 ./atlas context "why is retention 14 days" --dir /path/to/project
 ./atlas impact <entity-id or path> --dir /path/to/project
@@ -280,6 +281,29 @@ the same for a search. A decision another supersedes is never given as the rule 
 lists it under `replaced` with the decision that is, an impact says it apart from what was
 decided, `ask` tells the model, and the decision log of the explorer says it with a link
 (ADR 0187).
+
+A record may also say what it decides of a value as rules, under `rules:` in its front matter
+(ADR 0191), each with the words of its Decision section it rests on:
+
+```yaml
+rules:
+  - id: prod-backups
+    quote: Set the backup retention period of the production database to 35 days.
+    subject: aws_db_instance.ledger
+    attribute: backup_retention_period
+    op: '='
+    value: 35
+    unit: days
+    when: { environment: prod }
+```
+
+The author writes a rule and the review reads it beside the words it quotes; nothing derives one,
+and no model is asked. `atlas rules` (and the tool `rules`) holds each rule to the value the index
+states, of the environment it names: it holds (the setting is `decided_by` the record), it does
+not (a `conflict`, and the record `contradicts` the setting), a proposal asks for another value,
+or it was not checked and why. Two rules of adopted records that cannot both hold are a conflict
+too, unless one `replaces` the other. A rule that cannot be read stops nothing: `atlas rules`
+says on which line of which record it is.
 
 A page filed among decision records (under a page called Decisions or ADR), labelled `adr`, or
 titled `ADR 7: ...` is read as a decision record, as a file in `docs/adr/` is. Of a drive, Docs,

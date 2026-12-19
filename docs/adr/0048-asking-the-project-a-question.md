@@ -1,6 +1,13 @@
 ---
 id: adr-0048
 date: 2026-11-28
+rules:
+  - id: excerpt-lines
+    quote: at most 12 excerpts of at most 40 lines
+    subject: MaxExcerptLines
+    attribute: value
+    op: '<='
+    value: 40
 ---
 
 # ADR 0048: Asking the project a question, in the explorer and on the command line
