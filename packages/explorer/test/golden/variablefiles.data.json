@@ -107,13 +107,13 @@
         "availability": "available"
       },
       {
-        "id": "ev:docs/adr/0002-production-backup-retention.md#L1",
+        "id": "ev:docs/adr/0002-production-backup-retention.md#L13",
         "locator": {
           "sourceId": "src:ledger",
           "path": "docs/adr/0002-production-backup-retention.md",
           "lines": {
-            "start": 1,
-            "end": 1
+            "start": 13,
+            "end": 13
           }
         },
         "revision": "unversioned",
@@ -121,13 +121,13 @@
         "availability": "available"
       },
       {
-        "id": "ev:docs/adr/0002-production-backup-retention.md#L1-17",
+        "id": "ev:docs/adr/0002-production-backup-retention.md#L13-29",
         "locator": {
           "sourceId": "src:ledger",
           "path": "docs/adr/0002-production-backup-retention.md",
           "lines": {
-            "start": 1,
-            "end": 17
+            "start": 13,
+            "end": 29
           }
         },
         "revision": "unversioned",
@@ -136,43 +136,13 @@
         "availability": "available"
       },
       {
-        "id": "ev:docs/adr/0002-production-backup-retention.md#L11-13",
-        "locator": {
-          "sourceId": "src:ledger",
-          "path": "docs/adr/0002-production-backup-retention.md",
-          "lines": {
-            "start": 11,
-            "end": 13
-          }
-        },
-        "revision": "unversioned",
-        "capturedAt": "2026-11-27T00:00:00Z",
-        "summary": "Decision",
-        "availability": "available"
-      },
-      {
-        "id": "ev:docs/adr/0002-production-backup-retention.md#L15-17",
+        "id": "ev:docs/adr/0002-production-backup-retention.md#L15",
         "locator": {
           "sourceId": "src:ledger",
           "path": "docs/adr/0002-production-backup-retention.md",
           "lines": {
             "start": 15,
-            "end": 17
-          }
-        },
-        "revision": "unversioned",
-        "capturedAt": "2026-11-27T00:00:00Z",
-        "summary": "Consequences",
-        "availability": "available"
-      },
-      {
-        "id": "ev:docs/adr/0002-production-backup-retention.md#L3",
-        "locator": {
-          "sourceId": "src:ledger",
-          "path": "docs/adr/0002-production-backup-retention.md",
-          "lines": {
-            "start": 3,
-            "end": 3
+            "end": 15
           }
         },
         "revision": "unversioned",
@@ -181,18 +151,91 @@
         "availability": "available"
       },
       {
-        "id": "ev:docs/adr/0002-production-backup-retention.md#L6-9",
+        "id": "ev:docs/adr/0002-production-backup-retention.md#L18-21",
         "locator": {
           "sourceId": "src:ledger",
           "path": "docs/adr/0002-production-backup-retention.md",
           "lines": {
-            "start": 6,
-            "end": 9
+            "start": 18,
+            "end": 21
           }
         },
         "revision": "unversioned",
         "capturedAt": "2026-11-27T00:00:00Z",
         "summary": "Context",
+        "availability": "available"
+      },
+      {
+        "id": "ev:docs/adr/0002-production-backup-retention.md#L23-25",
+        "locator": {
+          "sourceId": "src:ledger",
+          "path": "docs/adr/0002-production-backup-retention.md",
+          "lines": {
+            "start": 23,
+            "end": 25
+          }
+        },
+        "revision": "unversioned",
+        "capturedAt": "2026-11-27T00:00:00Z",
+        "summary": "Decision",
+        "availability": "available"
+      },
+      {
+        "id": "ev:docs/adr/0002-production-backup-retention.md#L25",
+        "locator": {
+          "sourceId": "src:ledger",
+          "path": "docs/adr/0002-production-backup-retention.md",
+          "lines": {
+            "start": 25,
+            "end": 25
+          }
+        },
+        "revision": "unversioned",
+        "capturedAt": "2026-11-27T00:00:00Z",
+        "summary": "Rule prod-backups",
+        "availability": "available"
+      },
+      {
+        "id": "ev:docs/adr/0002-production-backup-retention.md#L27-29",
+        "locator": {
+          "sourceId": "src:ledger",
+          "path": "docs/adr/0002-production-backup-retention.md",
+          "lines": {
+            "start": 27,
+            "end": 29
+          }
+        },
+        "revision": "unversioned",
+        "capturedAt": "2026-11-27T00:00:00Z",
+        "summary": "Consequences",
+        "availability": "available"
+      },
+      {
+        "id": "ev:docs/adr/0002-production-backup-retention.md#L5",
+        "locator": {
+          "sourceId": "src:ledger",
+          "path": "docs/adr/0002-production-backup-retention.md",
+          "lines": {
+            "start": 5,
+            "end": 5
+          }
+        },
+        "revision": "unversioned",
+        "capturedAt": "2026-11-27T00:00:00Z",
+        "availability": "available"
+      },
+      {
+        "id": "ev:docs/adr/0002-production-backup-retention.md#L6",
+        "locator": {
+          "sourceId": "src:ledger",
+          "path": "docs/adr/0002-production-backup-retention.md",
+          "lines": {
+            "start": 6,
+            "end": 6
+          }
+        },
+        "revision": "unversioned",
+        "capturedAt": "2026-11-27T00:00:00Z",
         "availability": "available"
       },
       {
@@ -1466,7 +1509,7 @@
         "description": "ADR 0002: Production backup retention",
         "status": "confirmed_fact",
         "evidenceIds": [
-          "ev:docs/adr/0002-production-backup-retention.md#L1-17"
+          "ev:docs/adr/0002-production-backup-retention.md#L13-29"
         ],
         "confidence": 1,
         "assertedBy": {
@@ -1483,7 +1526,7 @@
         "description": "ADR 0002: Production backup retention › Context",
         "status": "confirmed_fact",
         "evidenceIds": [
-          "ev:docs/adr/0002-production-backup-retention.md#L6-9"
+          "ev:docs/adr/0002-production-backup-retention.md#L18-21"
         ],
         "confidence": 1,
         "assertedBy": {
@@ -1500,7 +1543,7 @@
         "description": "ADR 0002: Production backup retention › Decision",
         "status": "confirmed_fact",
         "evidenceIds": [
-          "ev:docs/adr/0002-production-backup-retention.md#L11-13"
+          "ev:docs/adr/0002-production-backup-retention.md#L23-25"
         ],
         "confidence": 1,
         "assertedBy": {
@@ -1517,7 +1560,7 @@
         "description": "ADR 0002: Production backup retention › Consequences",
         "status": "confirmed_fact",
         "evidenceIds": [
-          "ev:docs/adr/0002-production-backup-retention.md#L15-17"
+          "ev:docs/adr/0002-production-backup-retention.md#L27-29"
         ],
         "confidence": 1,
         "assertedBy": {
@@ -1655,7 +1698,7 @@
         "to": "config:infra/aws_db_instance.ledger/backup_retention_period",
         "status": "conflict",
         "evidenceIds": [
-          "ev:docs/adr/0002-production-backup-retention.md#L11-13",
+          "ev:docs/adr/0002-production-backup-retention.md#L23-25",
           "ev:infra/main.tf#L9",
           "ev:infra/variables.tf#L1-5"
         ],
@@ -1663,6 +1706,40 @@
         "assertedBy": {
           "kind": "extractor",
           "id": "settings-linker"
+        },
+        "createdAt": "2026-11-27T00:00:00Z",
+        "updatedAt": "2026-11-27T00:00:00Z"
+      },
+      {
+        "id": "rel:17/decision:adr-0002/references/config:infra/aws_db_instance.ledger/backup_retention_period",
+        "type": "references",
+        "from": "decision:adr-0002",
+        "to": "config:infra/aws_db_instance.ledger/backup_retention_period",
+        "status": "confirmed_fact",
+        "evidenceIds": [
+          "ev:docs/adr/0002-production-backup-retention.md#L6"
+        ],
+        "confidence": 1,
+        "assertedBy": {
+          "kind": "extractor",
+          "id": "reference-linker"
+        },
+        "createdAt": "2026-11-27T00:00:00Z",
+        "updatedAt": "2026-11-27T00:00:00Z"
+      },
+      {
+        "id": "rel:17/decision:adr-0002/references/resource:infra/aws_db_instance.ledger",
+        "type": "references",
+        "from": "decision:adr-0002",
+        "to": "resource:infra/aws_db_instance.ledger",
+        "status": "confirmed_fact",
+        "evidenceIds": [
+          "ev:docs/adr/0002-production-backup-retention.md#L5"
+        ],
+        "confidence": 1,
+        "assertedBy": {
+          "kind": "extractor",
+          "id": "reference-linker"
         },
         "createdAt": "2026-11-27T00:00:00Z",
         "updatedAt": "2026-11-27T00:00:00Z"
@@ -2129,13 +2206,47 @@
         "updatedAt": "2026-11-27T00:00:00Z"
       },
       {
+        "id": "rel:49/file:docs/adr/0002-production-backup-retention.md/references/config:infra/aws_db_instance.ledger/backup_retention_period",
+        "type": "references",
+        "from": "file:docs/adr/0002-production-backup-retention.md",
+        "to": "config:infra/aws_db_instance.ledger/backup_retention_period",
+        "status": "confirmed_fact",
+        "evidenceIds": [
+          "ev:docs/adr/0002-production-backup-retention.md#L6"
+        ],
+        "confidence": 1,
+        "assertedBy": {
+          "kind": "extractor",
+          "id": "reference-linker"
+        },
+        "createdAt": "2026-11-27T00:00:00Z",
+        "updatedAt": "2026-11-27T00:00:00Z"
+      },
+      {
         "id": "rel:49/file:docs/adr/0002-production-backup-retention.md/references/decision:adr-0002",
         "type": "references",
         "from": "file:docs/adr/0002-production-backup-retention.md",
         "to": "decision:adr-0002",
         "status": "confirmed_fact",
         "evidenceIds": [
-          "ev:docs/adr/0002-production-backup-retention.md#L1"
+          "ev:docs/adr/0002-production-backup-retention.md#L13"
+        ],
+        "confidence": 1,
+        "assertedBy": {
+          "kind": "extractor",
+          "id": "reference-linker"
+        },
+        "createdAt": "2026-11-27T00:00:00Z",
+        "updatedAt": "2026-11-27T00:00:00Z"
+      },
+      {
+        "id": "rel:49/file:docs/adr/0002-production-backup-retention.md/references/resource:infra/aws_db_instance.ledger",
+        "type": "references",
+        "from": "file:docs/adr/0002-production-backup-retention.md",
+        "to": "resource:infra/aws_db_instance.ledger",
+        "status": "confirmed_fact",
+        "evidenceIds": [
+          "ev:docs/adr/0002-production-backup-retention.md#L5"
         ],
         "confidence": 1,
         "assertedBy": {
@@ -2220,7 +2331,7 @@
         "to": "decision:adr-0002",
         "status": "inference",
         "evidenceIds": [
-          "ev:docs/adr/0002-production-backup-retention.md#L11-13"
+          "ev:docs/adr/0002-production-backup-retention.md#L23-25"
         ],
         "confidence": 0.8,
         "assertedBy": {
@@ -2271,7 +2382,7 @@
         "to": "section:src:ledger/docs/adr/0002-production-backup-retention.md:1",
         "status": "confirmed_fact",
         "evidenceIds": [
-          "ev:docs/adr/0002-production-backup-retention.md#L6-9"
+          "ev:docs/adr/0002-production-backup-retention.md#L18-21"
         ],
         "confidence": 1,
         "assertedBy": {
@@ -2288,7 +2399,7 @@
         "to": "section:src:ledger/docs/adr/0002-production-backup-retention.md:1",
         "status": "confirmed_fact",
         "evidenceIds": [
-          "ev:docs/adr/0002-production-backup-retention.md#L11-13"
+          "ev:docs/adr/0002-production-backup-retention.md#L23-25"
         ],
         "confidence": 1,
         "assertedBy": {
@@ -2305,7 +2416,7 @@
         "to": "section:src:ledger/docs/adr/0002-production-backup-retention.md:1",
         "status": "confirmed_fact",
         "evidenceIds": [
-          "ev:docs/adr/0002-production-backup-retention.md#L15-17"
+          "ev:docs/adr/0002-production-backup-retention.md#L27-29"
         ],
         "confidence": 1,
         "assertedBy": {
@@ -2377,7 +2488,7 @@
         "statement": "ADR 0002: Production backup retention decides 35 days; the configuration sets 7.",
         "status": "conflict",
         "evidenceIds": [
-          "ev:docs/adr/0002-production-backup-retention.md#L11-13",
+          "ev:docs/adr/0002-production-backup-retention.md#L23-25",
           "ev:infra/main.tf#L9",
           "ev:infra/variables.tf#L1-5"
         ],
@@ -2814,7 +2925,7 @@
         "statement": "Context: Month-end reconciliation can find an error up to four weeks after it was made. The default of 7 days is enough for dev and stg, where nothing is reconciled.",
         "status": "confirmed_fact",
         "evidenceIds": [
-          "ev:docs/adr/0002-production-backup-retention.md#L6-9"
+          "ev:docs/adr/0002-production-backup-retention.md#L18-21"
         ],
         "confidence": 1,
         "assertedBy": {
@@ -2832,12 +2943,51 @@
         "statement": "Set the backup retention period of the production database to 35 days.",
         "status": "confirmed_decision",
         "evidenceIds": [
-          "ev:docs/adr/0002-production-backup-retention.md#L11-13"
+          "ev:docs/adr/0002-production-backup-retention.md#L23-25"
         ],
         "confidence": 1,
         "assertedBy": {
           "kind": "extractor",
           "id": "decision-records"
+        },
+        "createdAt": "2026-11-27T00:00:00Z",
+        "updatedAt": "2026-11-27T00:00:00Z"
+      },
+      {
+        "id": "claim:decision:adr-0002/rule/prod-backups",
+        "subjectIds": [
+          "decision:adr-0002"
+        ],
+        "statement": "Rule `prod-backups`: `backup_retention_period` of `aws_db_instance.ledger` `=` `35` `days`, when `environment` is `prod`.",
+        "status": "confirmed_decision",
+        "evidenceIds": [
+          "ev:docs/adr/0002-production-backup-retention.md#L25"
+        ],
+        "confidence": 1,
+        "assertedBy": {
+          "kind": "extractor",
+          "id": "decision-records"
+        },
+        "createdAt": "2026-11-27T00:00:00Z",
+        "updatedAt": "2026-11-27T00:00:00Z"
+      },
+      {
+        "id": "claim:decision:adr-0002/rule/prod-backups/holds",
+        "subjectIds": [
+          "decision:adr-0002",
+          "config:infra/aws_db_instance.ledger/backup_retention_period"
+        ],
+        "statement": "Rule `prod-backups` of adr-0002 holds: the index states `35` for `prod`.",
+        "status": "confirmed_decision",
+        "evidenceIds": [
+          "ev:docs/adr/0002-production-backup-retention.md#L25",
+          "ev:infra/main.tf#L9",
+          "ev:infra/env/prod.tfvars#L7"
+        ],
+        "confidence": 1,
+        "assertedBy": {
+          "kind": "extractor",
+          "id": "decision-rules"
         },
         "createdAt": "2026-11-27T00:00:00Z",
         "updatedAt": "2026-11-27T00:00:00Z"
@@ -2850,7 +3000,7 @@
         "statement": "Recorded status: accepted.",
         "status": "confirmed_fact",
         "evidenceIds": [
-          "ev:docs/adr/0002-production-backup-retention.md#L3"
+          "ev:docs/adr/0002-production-backup-retention.md#L15"
         ],
         "confidence": 1,
         "assertedBy": {
@@ -4127,7 +4277,7 @@
         "answer": "c",
         "explanation": "The records say that these disagree. Neither side is called right: read the lines of both below, with the status of each record.",
         "matters": "Where the sources disagree, the one you read first may be the wrong one; knowing where, you check both before you act.",
-        "importance": 4,
+        "importance": 7,
         "entityIds": [
           "config:infra/aws_db_instance.ledger/backup_retention_period",
           "decision:adr-0002"
@@ -4137,7 +4287,7 @@
           "rel:17/decision:adr-0002/contradicts/config:infra/aws_db_instance.ledger/backup_retention_period"
         ],
         "evidenceIds": [
-          "ev:docs/adr/0002-production-backup-retention.md#L11-13",
+          "ev:docs/adr/0002-production-backup-retention.md#L23-25",
           "ev:infra/main.tf#L9",
           "ev:infra/variables.tf#L1-5"
         ],
@@ -4148,7 +4298,7 @@
           }
         ],
         "caveats": [],
-        "fingerprint": "67dfc3afe7e4f8f22f45e315fb38a40a"
+        "fingerprint": "379c791aeed2c8fe9f31097bac87a8ea"
       },
       {
         "id": "q:proposal-change:3e8a9fcabbe37b63",
@@ -4198,7 +4348,7 @@
         "answer": "c",
         "explanation": "The proposal asks to change this. The index records it as a proposal, not as a decision: it may never be accepted. The records are listed below with their status, and the lines they cite.",
         "matters": "Someone new hears of a proposal as if it were decided; knowing what it would change, and that it is still open, you neither build on it nor miss it.",
-        "importance": 4,
+        "importance": 7,
         "entityIds": [
           "config:infra/aws_db_instance.ledger/backup_retention_period",
           "issue:LED-12"
@@ -4415,9 +4565,9 @@
           "src:ledger/infra"
         ],
         "evidence": [
-          "ev:docs/adr/0002-production-backup-retention.md#L6-9",
-          "ev:docs/adr/0002-production-backup-retention.md#L11-13",
-          "ev:docs/adr/0002-production-backup-retention.md#L15-17"
+          "ev:docs/adr/0002-production-backup-retention.md#L18-21",
+          "ev:docs/adr/0002-production-backup-retention.md#L23-25",
+          "ev:docs/adr/0002-production-backup-retention.md#L27-29"
         ]
       },
       {
@@ -4497,7 +4647,7 @@
           "issue:LED-12"
         ],
         "evidence": [
-          "ev:docs/adr/0002-production-backup-retention.md#L11-13",
+          "ev:docs/adr/0002-production-backup-retention.md#L23-25",
           "ev:infra/main.tf#L9",
           "ev:infra/variables.tf#L1-5"
         ],
@@ -4609,7 +4759,7 @@
       "counts": {
         "code": 13,
         "test": 0,
-        "document": 2
+        "document": 3
       },
       "complete": false,
       "incomplete": [
@@ -4635,7 +4785,7 @@
       "counts": {
         "code": 13,
         "test": 0,
-        "document": 2
+        "document": 3
       },
       "complete": false,
       "incomplete": [
@@ -4648,7 +4798,7 @@
       "counts": {
         "code": 10,
         "test": 0,
-        "document": 2
+        "document": 3
       },
       "complete": false,
       "incomplete": [

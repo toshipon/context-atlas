@@ -1,3 +1,15 @@
+---
+rules:
+  - id: prod-backups
+    quote: Set the backup retention period of the production database to 35 days.
+    subject: aws_db_instance.ledger
+    attribute: backup_retention_period
+    op: '='
+    value: 35
+    unit: days
+    when: { environment: prod }
+---
+
 # ADR 0002: Production backup retention
 
 Status: accepted

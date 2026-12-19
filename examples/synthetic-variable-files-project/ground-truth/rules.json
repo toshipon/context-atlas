@@ -1,0 +1,12 @@
+{
+  "about": "Written by hand from the files of the fixture (ADR 0191): for each rule the front matter of a decision record carries, what the configuration says of it and so what checking it comes to. internal/integration/rules_fixture_test.go holds the index to it.",
+  "rules": [
+    {
+      "record": "decision:adr-0002",
+      "rule": "prod-backups",
+      "outcome": "holds",
+      "value": "35",
+      "because": "infra/main.tf sets backup_retention_period to var.backup_retention_days, and infra/env/prod.tfvars sets it to 35 in production"
+    }
+  ]
+}

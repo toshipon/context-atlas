@@ -1,0 +1,40 @@
+{
+  "about": "Written by hand from the files of the fixture (ADR 0191): for each rule the front matter of a decision record carries, what the configuration says of it and so what checking it comes to. internal/integration/rules_fixture_test.go holds the index to it.",
+  "rules": [
+    {
+      "record": "decision:adr-0001",
+      "rule": "default-backups",
+      "outcome": "holds",
+      "value": "7",
+      "because": "modules/data/variables.tf: backup_retention_days defaults to 7"
+    },
+    {
+      "record": "decision:adr-0001",
+      "rule": "deletion-protection",
+      "outcome": "holds",
+      "value": "true",
+      "because": "modules/data/main.tf: deletion_protection = true"
+    },
+    {
+      "record": "decision:adr-0001",
+      "rule": "final-snapshot",
+      "outcome": "holds",
+      "value": "false",
+      "because": "modules/data/main.tf: skip_final_snapshot = false"
+    },
+    {
+      "record": "decision:adr-0001",
+      "rule": "prevent-destroy",
+      "outcome": "holds",
+      "value": "true",
+      "because": "modules/data/main.tf: lifecycle { prevent_destroy = true }"
+    },
+    {
+      "record": "decision:adr-0001",
+      "rule": "prod-backups",
+      "outcome": "holds",
+      "value": "35",
+      "because": "env/prod/main.tf passes var.backup_retention_days to module.data, and env/prod/terraform.tfvars sets it to 35"
+    }
+  ]
+}

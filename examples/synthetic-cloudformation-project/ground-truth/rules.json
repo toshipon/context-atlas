@@ -1,0 +1,33 @@
+{
+  "about": "Written by hand from the files of the fixture (ADR 0191): for each rule the front matter of a decision record carries, what the configuration says of it and so what checking it comes to. internal/integration/rules_fixture_test.go holds the index to it.",
+  "rules": [
+    {
+      "record": "decision:adr-0001",
+      "rule": "orders-retained",
+      "outcome": "holds",
+      "value": "Retain",
+      "because": "stacks/data.yaml: OrdersDb has DeletionPolicy: Retain"
+    },
+    {
+      "record": "decision:adr-0001",
+      "rule": "orders-snapshot",
+      "outcome": "holds",
+      "value": "Snapshot",
+      "because": "stacks/data.yaml: OrdersDb has UpdateReplacePolicy: Snapshot"
+    },
+    {
+      "record": "decision:adr-0001",
+      "rule": "receipts-retained",
+      "outcome": "holds",
+      "value": "Retain",
+      "because": "stacks/data.yaml: Receipts has DeletionPolicy: Retain"
+    },
+    {
+      "record": "decision:adr-0001",
+      "rule": "replica-not-kept",
+      "outcome": "holds",
+      "value": "Delete",
+      "because": "stacks/data.yaml: OrdersReplica has DeletionPolicy: Delete"
+    }
+  ]
+}

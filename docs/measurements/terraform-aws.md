@@ -17,20 +17,20 @@ go test ./internal/integration -run TestAWSTerraformFixture -v
 Before: `origin/main` at `8007a2f`, where the AWS vocabulary had three types and one
 relationship. After: ADR 0017 built. Both with `"tfvars": true`, which `origin/main` had.
 
-| Measure                                                    | Before          | After                                     |
-| ---------------------------------------------------------- | --------------- | ----------------------------------------- |
-| Entities: in the tables / extracted / correct              | 305 / 305 / 287 | 305 / 305 / 305                           |
-| Entities correct when the type is left out                 | 305             | 305                                       |
-| Edges: in the tables / extracted / correct                 | 430 / 404 / 404 | 430 / 430 / 430                           |
-| Edges of the AWS vocabulary found, of 29                   | 3               | 29                                        |
-| Of them, only true through a module call, of 7             | 3               | 7                                         |
-| Edges between two directories                              | 70              | 74                                        |
-| References dropped because nothing declares what they name | 0               | 0                                         |
-| Comments, values, switches a claim states, of 13, 14, 3    | 13, 14, 3       | 13, 14, 3                                 |
-| Values that must be withheld, found in the index           | 0               | 0                                         |
-| Files a right answer rests on that a context cites, of 35  | 29              | 28 (30 at 16,000 tokens, before ADR 0075) |
-| Questions whose context cites every such file, of 13       | 7               | 6 (8 before ADR 0075)                     |
-| Queries with the entity in the first five / first, of 20   | 19 / 13         | 20 / 13 (19 / 13 before ADR 0023)         |
+| Measure                                                    | Before          | After                             |
+| ---------------------------------------------------------- | --------------- | --------------------------------- |
+| Entities: in the tables / extracted / correct              | 305 / 305 / 287 | 305 / 305 / 305                   |
+| Entities correct when the type is left out                 | 305             | 305                               |
+| Edges: in the tables / extracted / correct                 | 430 / 404 / 404 | 430 / 430 / 430                   |
+| Edges of the AWS vocabulary found, of 29                   | 3               | 29                                |
+| Of them, only true through a module call, of 7             | 3               | 7                                 |
+| Edges between two directories                              | 70              | 74                                |
+| References dropped because nothing declares what they name | 0               | 0                                 |
+| Comments, values, switches a claim states, of 13, 14, 3    | 13, 14, 3       | 13, 14, 3                         |
+| Values that must be withheld, found in the index           | 0               | 0                                 |
+| Files a right answer rests on that a context cites, of 35  | 29              | 30 (28 before ADR 0191)           |
+| Questions whose context cites every such file, of 13       | 7               | 8 (6 before ADR 0191)             |
+| Queries with the entity in the first five / first, of 20   | 19 / 13         | 20 / 13 (19 / 13 before ADR 0023) |
 
 The 18 entities of the wrong type before were of the 14 types that are new; the 26 edges
 missing were all of the vocabulary. The three found before were a security group attached to a
@@ -49,9 +49,12 @@ the one relationship the vocabulary had.
   vocabulary names. What the edges add is their meaning, which `atlas inspect` and
   `atlas impact` print (`aws:attached_to`, `[inference]` where it was worked out through a
   call).
-- **The five files not cited** are the variable file for three questions (q03, q11, q12),
-  `modules/data/main.tf` for q04 and `env/prod/variables.tf` for q10. Every context was cut by
-  its limits; why these files and not others was not measured.
+- **The three files not cited** are the variable file for q11, `modules/data/main.tf` for q04
+  and `env/prod/variables.tf` for q10. Every context was cut by its limits; why these files and
+  not others was not measured. Five were not cited after ADR 0075 halved the budget of a
+  context (28 files, 6 questions); ADR 0191 gave ADR 0001 of the fixture rules, and the
+  settings they hold now `decided_by` the record, so the contexts of q03 and q12 reach the
+  variable file of production through them.
 - **Search:** of the seven queries not answered first, six are second or third, behind
   entities that hold the same words (`orders database` finds the decision record about it and
   its file first). For `CPUUtilization alarm` the first five are values of the alarm

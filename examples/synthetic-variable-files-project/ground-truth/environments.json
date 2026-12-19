@@ -46,6 +46,14 @@
       "reasons": [
         {
           "entity": "decision:adr-0002",
+          "status": "confirmed_decision"
+        },
+        {
+          "entity": "decision:adr-0002",
+          "status": "confirmed_fact"
+        },
+        {
+          "entity": "decision:adr-0002",
           "status": "inference"
         },
         {

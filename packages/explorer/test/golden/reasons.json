@@ -637,9 +637,23 @@
       },
       {
         "entity": "decision:adr-0002",
+        "status": "confirmed_fact",
+        "records": [
+          "rel:17/decision:adr-0002/references/config:infra/aws_db_instance.ledger/backup_retention_period"
+        ]
+      },
+      {
+        "entity": "decision:adr-0002",
         "status": "inference",
         "records": [
           "rel:59/config:infra/aws_db_instance.ledger/backup_retention_period/decided_by/decision:adr-0002"
+        ]
+      },
+      {
+        "entity": "decision:adr-0002",
+        "status": "confirmed_decision",
+        "records": [
+          "claim:decision:adr-0002/rule/prod-backups/holds"
         ]
       },
       {
@@ -677,9 +691,23 @@
       },
       {
         "entity": "decision:adr-0002",
+        "status": "confirmed_fact",
+        "records": [
+          "rel:17/decision:adr-0002/references/config:infra/aws_db_instance.ledger/backup_retention_period"
+        ]
+      },
+      {
+        "entity": "decision:adr-0002",
         "status": "inference",
         "records": [
           "rel:59/config:infra/aws_db_instance.ledger/backup_retention_period/decided_by/decision:adr-0002"
+        ]
+      },
+      {
+        "entity": "decision:adr-0002",
+        "status": "confirmed_decision",
+        "records": [
+          "claim:decision:adr-0002/rule/prod-backups/holds"
         ]
       },
       {

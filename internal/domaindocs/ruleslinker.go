@@ -19,8 +19,8 @@ const rulesLinkerID = "decision-rules"
 // the extractors wrote, so an update writes what a full rebuild writes.
 //
 // Of each rule it writes one claim, `claim:<record>/rule/<id>/<outcome>`:
-//   - `holds`: the index states a value the rule allows. The subject is `decided_by` the
-//     record when the record is adopted;
+//   - `holds`: the index states a value the rule allows: `confirmed_decision` of an adopted
+//     record, whose subject is then `decided_by` it, and `confirmed_fact` of another;
 //   - `conflict`: the record is adopted and the index states a value the rule does not allow.
 //     The record `contradicts` the subject; neither side is called right;
 //   - `differs`: the same, of a record that is not adopted: it asks for what is not so;
@@ -196,10 +196,13 @@ func (RulesLinker) Link(input pipeline.LinkInput) (core.ExtractionResult, error)
 			}
 			out.Claim(one.claim.ID+"/unchecked", subjects, said+" was not checked: "+reason+".", pipeline.Asserted{Status: core.Unknown})
 		case outcome.holds:
+			// Of an adopted record, what is so is what was decided; of another, only what is so.
 			asserted := cited(one.claim.EvidenceIDs, outcome.evidence)
-			out.Claim(one.claim.ID+"/holds", subjects, said+" holds: the index states `"+outcome.value+"`"+where+".", asserted)
 			if one.adopted {
 				asserted.Status = core.ConfirmedDecision
+			}
+			out.Claim(one.claim.ID+"/holds", subjects, said+" holds: the index states `"+outcome.value+"`"+where+".", asserted)
+			if one.adopted {
 				edge("decided_by", outcome.subject, one.record, asserted)
 			}
 		case one.adopted:

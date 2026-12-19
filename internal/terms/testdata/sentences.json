@@ -3587,6 +3587,8 @@
 {"record":"claim","type":"decision","english":"Recorded status: Accepted.","pattern":"decision-status","japanese":"記録された状態：Accepted。"},
 {"record":"claim","type":"decision","english":"Recorded status: accepted.","pattern":"decision-status","japanese":"記録された状態：accepted。"},
 {"record":"claim","type":"decision","english":"Recorded status: 承認済み.","pattern":"decision-status","japanese":"記録された状態：承認済み。"},
+{"record":"claim","type":"decision","english":"Rule `prod-backups` of adr-0002 holds: the index states `35` for `prod`.","pattern":"decision-rule-holds","japanese":"adr-0002 の決まり `prod-backups` は満たされています。インデックスの値は `35`（環境 `prod`）です。"},
+{"record":"claim","type":"decision","english":"Rule `prod-backups`: `backup_retention_period` of `aws_db_instance.ledger` `=` `35` `days`, when `environment` is `prod`.","pattern":"decision-rule","japanese":"決まり `prod-backups`：`aws_db_instance.ledger` の `backup_retention_period` が `=` `35` `days`（`environment` が `prod` のとき）。"},
 {"record":"claim","type":"decision","english":"Run the orders database as a Multi-AZ deployment.","japanese":"Run the orders database as a Multi-AZ deployment."},
 {"record":"claim","type":"decision","english":"Set the backup retention period of the production database to 35 days.","japanese":"Set the backup retention period of the production database to 35 days."},
 {"record":"claim","type":"decision","english":"Set the backup retention period to 14 days.","japanese":"Set the backup retention period to 14 days."},

@@ -1,3 +1,31 @@
+---
+rules:
+  - id: orders-retained
+    quote: The orders database and the receipts bucket are kept when their stack is deleted
+    subject: OrdersDb
+    attribute: DeletionPolicy
+    op: '='
+    value: Retain
+  - id: receipts-retained
+    quote: '(`DeletionPolicy: Retain`)'
+    subject: Receipts
+    attribute: DeletionPolicy
+    op: '='
+    value: Retain
+  - id: orders-snapshot
+    quote: '(`UpdateReplacePolicy: Snapshot`)'
+    subject: OrdersDb
+    attribute: UpdateReplacePolicy
+    op: '='
+    value: Snapshot
+  - id: replica-not-kept
+    quote: The replica is not kept
+    subject: OrdersReplica
+    attribute: DeletionPolicy
+    op: '!='
+    value: Retain
+---
+
 # ADR 0001: The orders database is retained
 
 - Status: accepted

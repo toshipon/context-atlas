@@ -34,9 +34,10 @@ func TestAWSTerraformFixture(t *testing.T) {
 		Dangling: 0,
 		Comments: 13, Values: 14, Switches: 3,
 		Repeated: 0,
-		// 30, 8, 30 and 8 before ADR 0075 halved the default budget of a context.
-		Files: 35, FilesRecalled: 28, QuestionsComplete: 6, QuestionsCut: 13,
-		FilesByLines: 28, QuestionsCompleteByLines: 6,
+		// 30, 8, 30 and 8 before ADR 0075 halved the default budget of a context; 28, 6, 28 and 6
+		// before ADR 0191, whose rules tie the settings of ADR 0001 to it (q03, q12).
+		Files: 35, FilesRecalled: 30, QuestionsComplete: 8, QuestionsCut: 13,
+		FilesByLines: 30, QuestionsCompleteByLines: 8,
 		// 19 and 13 before what the parts of an entity say was searched (ADR 0023).
 		SearchTop5: 20, SearchTop1: 13,
 	})
