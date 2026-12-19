@@ -80,6 +80,22 @@
       }
     },
     {
+      "name": "rules",
+      "title": "The rules of the decision records, checked",
+      "description": "The rules the decision records carry in their front matter (ADR 0191), each held to the value the index states: whether it holds, does not hold (a disagreement between the record and the configuration or the code), differs as a proposal, or was not checked and why; the pairs of rules that cannot both hold, and the rules that could not be read with the line they are on. It takes no argument, reads no source and uses no model.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "inspect",
       "title": "Inspect one entity",
       "description": "Everything the index says about one entity, and on what basis: who asserted it, its evidence locators, the claims about it and the entities it is connected to. Argument: `entityId`, as `search` returns it.",

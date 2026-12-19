@@ -239,7 +239,7 @@ const RELATION_IN_JAPANESE: Readonly<Record<string, string>> = {
 
 /** The environment a rule was compared in, in Japanese (ADR 0191). */
 const ruleEnvironmentJa = (environment: string): string =>
-  environment === '' ? '' : `（環境 \`${environment}\`）`;
+  environment === '' ? ' ' : `（環境 \`${environment}\`）`;
 
 /** Why a rule was not compared, or not read, in Japanese (ADR 0191). */
 const RULE_REASONS_JA: readonly (readonly [RegExp, string])[] = [

@@ -50,7 +50,7 @@ claude mcp add --scope project context-atlas -- atlas mcp
 
 The tools appear as `mcp__context-atlas__search`, `mcp__context-atlas__inspect`,
 `mcp__context-atlas__context`, `mcp__context-atlas__impact`,
-`mcp__context-atlas__quiz_material`, `mcp__context-atlas__features` and `mcp__context-atlas__decisions`. All seven declare that
+`mcp__context-atlas__quiz_material`, `mcp__context-atlas__features`, `mcp__context-atlas__decisions` and `mcp__context-atlas__rules`. All eight declare that
 they only read.
 
 ## The skill

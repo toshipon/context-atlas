@@ -17,11 +17,11 @@
   },
   {
     "english": "Rule `index-size` of adr-0003 does not hold: the index states `256 * 1024 * 1024`.",
-    "japanese": "adr-0003 の決まり `index-size` は満たされていません。インデックスの値は `256 * 1024 * 1024`です。"
+    "japanese": "adr-0003 の決まり `index-size` は満たされていません。インデックスの値は `256 * 1024 * 1024` です。"
   },
   {
     "english": "Rule `port` of adr-0004 asks for what the index does not state: the index states `5432`.",
-    "japanese": "adr-0004 の決まり `port` は、インデックスとは違う値を求めています。インデックスの値は `5432`です。"
+    "japanese": "adr-0004 の決まり `port` は、インデックスとは違う値を求めています。インデックスの値は `5432` です。"
   },
   {
     "english": "Rule `cache` of adr-0004 was not checked: nothing in the index is `cache of order lookups`.",

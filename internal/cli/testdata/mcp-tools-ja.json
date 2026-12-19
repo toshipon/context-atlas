@@ -80,6 +80,22 @@
       }
     },
     {
+      "name": "rules",
+      "title": "決定の記録の決まりを照合する",
+      "description": "決定の記録が front matter に持つ決まり（ADR 0191）を、インデックスの値と照らした結果です。満たすか、満たさないか（記録と設定やコードの食い違い）、提案として違う値を求めるか、照合していないか（その理由）を返します。両立しない決まりの組と、読めなかった決まり（その行）も返します。引数はなく、ソースを読まず、モデルも使いません。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "inspect",
       "title": "1 つのエンティティを調べる",
       "description": "1 つのエンティティについてインデックスが持っていることすべてと、その根拠です。誰が記録したか、根拠の所在、それについての主張、つながっているエンティティを返します。引数：`entityId`（`search` が返すもの）。",

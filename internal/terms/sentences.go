@@ -66,7 +66,7 @@ var ruleConditionEn = regexp.MustCompile("`([^`]+)` is `([^`]+)`")
 
 func ruleEnvironmentJa(environment string) string {
 	if environment == "" {
-		return ""
+		return " "
 	}
 	return "（環境 `" + environment + "`）"
 }

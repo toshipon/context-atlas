@@ -313,7 +313,8 @@ func TestJapaneseChangesOnlyTheTextForAPerson(t *testing.T) {
 	// 6797 and 6408 before ADR 0187: the help lists atlas decisions, in four runs, said in Japanese.
 	// 6801 and 6412 before ADR 0189: status --verify says how much evidence no hash can verify, and
 	// inspect says it of one it lists, both said in Japanese: one line more, and one that was not.
-	if want := (struct{ Lines, Said int }{6802, 6414}); same != want {
+	// 6802 and 6414 before ADR 0191: the help lists atlas rules, in four runs, said in Japanese.
+	if want := (struct{ Lines, Said int }{6806, 6418}); same != want {
 		t.Errorf("lines of text, and those said in Japanese: %+v, want %+v", same, want)
 	}
 }

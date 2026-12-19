@@ -6,13 +6,14 @@ answer how the project is built, why something was decided or what a change woul
 retrieves. You write the answer.
 
 Use the `context-atlas` MCP tools when they are available: `search`, `inspect`, `context`,
-`impact`, `quiz_material`, `features`, `decisions`. Otherwise run the commands, which print the same
+`impact`, `quiz_material`, `features`, `decisions`, `rules`. Otherwise run the commands, which print the same
 documents:
 
 ```sh
 atlas search "<words>" --json           # entities, and the IDs everything else takes
 atlas features --json                   # what the system does, feature by feature
 atlas decisions --json                  # the decisions newest first; --tag <tag>, --since <YYYY-MM-DD>
+atlas rules --json                      # the rules of the decisions, held to what the index states
 atlas context "<question>" --json       # bounded context for a question; --seed <entity-id> to start from an entity
 atlas inspect <entity-id> --json        # one entity: its claims, its edges, its evidence locators
 atlas impact <entity-id> --json         # what depends on an entity; run it before recommending a change

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3XFOj/SIgl00V5DohVPG+A00aKNy3KhSst0mjEGvJDQ='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-r0snR24GxbbNzzycei8KpY0r59WAaXx6mwlsfJOFxZo='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Context Atlas</title>
@@ -4137,7 +4137,7 @@ footer {
 		"is superseded by": "に置き換えられた",
 		"relates to": "に関連する"
 	};
-	const ruleEnvironmentJa = (environment) => environment === "" ? "" : `（環境 \`${environment}\`）`;
+	const ruleEnvironmentJa = (environment) => environment === "" ? " " : `（環境 \`${environment}\`）`;
 	const RULE_REASONS_JA = [
 		[/^nothing in the index is `([^`]+)`$/, "インデックスに `$1` はありません"],
 		[/^`([^`]+)` names (\d+) entities of the index$/, "`$1` に当たるエンティティがインデックスに $2 件あります"],
