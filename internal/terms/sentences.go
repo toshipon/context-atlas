@@ -408,6 +408,11 @@ var sentencePatterns = []sentencePattern{
 			reason, ok := ruleReasonJa(p[2])
 			return p[1] + " の決まり `" + p[0] + "` は照合していません。" + reason + "。", ok
 		}},
+	{id: "decision-rule-replaced", of: claimAbout("decision"), english: regexp.MustCompile("^Rule `([^`]+)` of (\\S+) is not held to the index: (.+)\\.$"),
+		japanese: func(p []string) (string, bool) {
+			reason, ok := ruleReasonJa(p[2])
+			return p[1] + " の決まり `" + p[0] + "` は置き換え済みで、インデックスの値とは照らしません。" + reason + "。", ok
+		}},
 	{id: "decision-rule-against", of: claimAbout("decision"), english: regexp.MustCompile("^Rule `([^`]+)` of (\\S+) and rule `([^`]+)` of (\\S+) cannot both hold\\.$"),
 		japanese: said(func(p []string) string {
 			return p[1] + " の決まり `" + p[0] + "` と " + p[3] + " の決まり `" + p[2] + "` は両立しません。"

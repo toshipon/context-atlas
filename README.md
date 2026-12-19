@@ -302,7 +302,9 @@ and no model is asked. `atlas rules` (and the tool `rules`) holds each rule to t
 states, of the environment it names: it holds (the setting is `decided_by` the record), it does
 not (a `conflict`, and the record `contradicts` the setting), a proposal asks for another value,
 or it was not checked and why. Two rules of adopted records that cannot both hold are a conflict
-too, unless one `replaces` the other. A rule that cannot be read stops nothing: `atlas rules`
+too, unless one `replaces` the other. A rule another `replaces`, or of a record another
+supersedes, is shown as `replaced` and is not held to the index, and `--check` does not fail on it.
+A rule that cannot be read stops nothing: `atlas rules`
 says on which line of which record it is.
 
 A page filed among decision records (under a page called Decisions or ADR), labelled `adr`, or

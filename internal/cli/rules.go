@@ -262,7 +262,7 @@ func rulesText(found rulesFound, words recordWords) []string {
 		}
 	}
 	lines = append(lines, "", number(len(found.rules))+" rules: "+number(found.counts["holds"])+" hold, "+number(found.counts["conflict"])+" do not hold, "+
-		number(found.counts["differs"])+" of proposals differ, "+number(found.counts["unchecked"])+" not checked; "+
+		number(found.counts["differs"])+" of proposals differ, "+number(found.counts["unchecked"])+" not checked, "+number(found.counts["replaced"])+" replaced; "+
 		number(len(found.between))+" pairs cannot both hold; "+number(len(found.unread))+" not read")
 	return lines
 }

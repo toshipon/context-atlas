@@ -526,7 +526,7 @@ def conflicts():
 
 # What `atlas rules` says, as what `check` says: a rule that holds passes, one that does not
 # fails (a conflict of an adopted record, or a proposal that differs), one not checked is absent.
-AS_CHECK = {"holds": "pass", "conflict": "fail", "differs": "fail", "unchecked": "absent", "none": "absent"}
+AS_CHECK = {"holds": "pass", "conflict": "fail", "differs": "fail", "unchecked": "absent", "replaced": "absent", "none": "absent"}
 
 
 def yaml_scalar(value):

@@ -192,6 +192,10 @@ describe('the sentences of the command line in Japanese', () => {
         '" asks for what the index does not state: the index states `"',
       ],
       'decision-rule-unchecked': ['internal/domaindocs/ruleslinker.go', '" was not checked: "'],
+      'decision-rule-replaced': [
+        'internal/domaindocs/ruleslinker.go',
+        '" is not held to the index: "',
+      ],
       'decision-rule-against': ['internal/domaindocs/ruleslinker.go', '" cannot both hold."'],
       'decision-rule-replaces-nothing': [
         'internal/domaindocs/ruleslinker.go',

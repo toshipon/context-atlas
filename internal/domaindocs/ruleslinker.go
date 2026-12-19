@@ -24,7 +24,10 @@ const rulesLinkerID = "decision-rules"
 //   - `conflict`: the record is adopted and the index states a value the rule does not allow.
 //     The record `contradicts` the subject; neither side is called right;
 //   - `differs`: the same, of a record that is not adopted: it asks for what is not so;
-//   - `unchecked`: the index holds nothing to compare with, and the claim says why.
+//   - `unchecked`: the index holds nothing to compare with, and the claim says why;
+//   - `replaced`: another rule `replaces` it, or another record supersedes its record, whatever
+//     the standing of the one that replaces it (as `supersedes` is, ADR 0186). It is not held
+//     to the index: a value that moved on is no conflict.
 //
 // Two rules of adopted records that are not replaced, of one subject, attribute and condition,
 // that cannot both hold give a `conflict` claim that cites both.
@@ -38,7 +41,7 @@ func NewRulesLinker() pipeline.Linker { return RulesLinker{} }
 func (RulesLinker) LinkerID() string { return rulesLinkerID }
 
 // RuleOutcomes are the outcomes of a rule, as the last part of the ID of their claims.
-var RuleOutcomes = []string{"holds", "conflict", "differs", "unchecked"}
+var RuleOutcomes = []string{"holds", "conflict", "differs", "unchecked", "replaced"}
 
 // What a status says of a record that was replaced.
 var replacedStatus = jstext.MustCompile(`^(?:superseded|replaced|deprecated|廃止|置き換え|置換)`, "i")
@@ -48,7 +51,8 @@ type ruleAt struct {
 	claim    *core.Claim
 	record   string
 	adopted  bool
-	replaced string // the rule that replaces it, or "superseded"
+	replaced string   // the rule that replaces it, or "superseded"
+	why      []string // the evidence of what replaced it
 }
 
 type ruleIndex struct {
@@ -109,7 +113,7 @@ func (RulesLinker) Link(input pipeline.LinkInput) (core.ExtractionResult, error)
 	for i := range records.Claims {
 		index.claims[records.Claims[i].ID] = &records.Claims[i]
 	}
-	superseded := map[string]bool{}
+	superseded := map[string][]string{} // record -> the evidence of the edges that supersede it
 	for i := range records.Relationships {
 		edge := &records.Relationships[i]
 		index.edgeIDs[edge.ID] = true
@@ -118,7 +122,7 @@ func (RulesLinker) Link(input pipeline.LinkInput) (core.ExtractionResult, error)
 		from, to := index.entities[edge.From], index.entities[edge.To]
 		switch {
 		case edge.Type == "supersedes":
-			superseded[edge.To] = true
+			superseded[edge.To] = append(superseded[edge.To], edge.EvidenceIDs...)
 		case from == nil || to == nil || from.Type != "configuration":
 		case edge.Type == "part_of" && to.Type != "configuration":
 			index.parts[edge.To] = append(index.parts[edge.To], edge.From)
@@ -129,13 +133,15 @@ func (RulesLinker) Link(input pipeline.LinkInput) (core.ExtractionResult, error)
 		}
 	}
 
-	// Which rules are replaced: by a rule of an adopted record that says so, or with their record.
+	// Which rules are replaced: by a rule that says so, or with their record.
 	byKey := map[string]*ruleAt{}
 	for _, one := range rules {
 		byKey[strings.TrimPrefix(one.record, "decision:")+"/"+one.rule.ID] = one
-		if status := index.claims["claim:"+one.record+"/status"]; superseded[one.record] ||
-			(status != nil && replacedStatus.MatchString(strings.TrimPrefix(status.Statement, "Recorded status: "))) {
-			one.replaced = "superseded"
+		status := index.claims["claim:"+one.record+"/status"]
+		if by, ok := superseded[one.record]; ok {
+			one.replaced, one.why = "superseded", by
+		} else if status != nil && replacedStatus.MatchString(strings.TrimPrefix(status.Statement, "Recorded status: ")) {
+			one.replaced, one.why = "superseded", status.EvidenceIDs
 		}
 	}
 	out := pipeline.NewRecordBuilder(rulesLinkerID, core.SourceItem{}, "")
@@ -172,12 +178,24 @@ func (RulesLinker) Link(input pipeline.LinkInput) (core.ExtractionResult, error)
 				pipeline.Asserted{Status: core.Unknown})
 			continue
 		}
-		if one.adopted && one.replaced == "" && target.replaced == "" {
-			target.replaced = strings.TrimPrefix(one.record, "decision:") + "/" + one.rule.ID
+		// A rule replaced in its turn still replaces the one before it; a superseded record's do not.
+		if one.replaced != "superseded" && target.replaced == "" && target != one {
+			target.replaced, target.why = strings.TrimPrefix(one.record, "decision:")+"/"+one.rule.ID, one.claim.EvidenceIDs
 		}
 	}
 
 	for _, one := range rules {
+		if one.replaced != "" {
+			reason := "its record is superseded"
+			if one.replaced != "superseded" {
+				reason = "rule `" + one.replaced + "` replaces it"
+			}
+			asserted := cited(one.claim.EvidenceIDs, one.why)
+			asserted.Status = core.ConfirmedFact
+			out.Claim(one.claim.ID+"/replaced", []string{one.record},
+				"Rule `"+one.rule.ID+"` of "+recordKey(one.record)+" is not held to the index: "+reason+".", asserted)
+			continue
+		}
 		outcome := index.compare(one)
 		subjects := []string{one.record}
 		if outcome.subject != "" {
@@ -274,12 +292,6 @@ type compared struct {
 
 func (x ruleIndex) compare(one *ruleAt) compared {
 	rule := one.rule
-	if one.replaced == "superseded" {
-		return compared{reason: "its record is superseded"}
-	}
-	if one.replaced != "" {
-		return compared{reason: "rule `" + one.replaced + "` replaces it"}
-	}
 	for _, pair := range rule.When {
 		if pair[0] != "environment" {
 			return compared{reason: "the condition `" + pair[0] + "` is not compared"}

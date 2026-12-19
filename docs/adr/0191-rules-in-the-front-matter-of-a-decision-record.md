@@ -108,7 +108,11 @@ each other. They are not worth extending to behaviour.
    - it does not hold: a claim of the status `conflict` citing both lines, and a `contradicts`
      edge from the record to the subject, as ADR 0057 writes one. Neither side is called right;
    - the index holds no value to compare: an `unknown` claim that says the rule was not checked
-     and why.
+     and why;
+   - it is replaced (decision 5): it is not compared with the index at all. A claim says it is
+     `replaced` and by what, citing its lines and those of what replaced it; it is no conflict,
+     and `atlas rules --check` does not fail on it. A value that moved on is expected not to
+     agree with a rule that was replaced.
 
    It works from the claims the extractors wrote, as `decision-relations` does (ADR 0186,
    decision 3), so an update writes what a full rebuild writes.
@@ -116,7 +120,10 @@ each other. They are not worth extending to behaviour.
 5. **Rules are held to each other.** Two rules of records that are not replaced, with the same
    subject, attribute and condition, that cannot both hold give a `conflict` claim citing both.
    A rule that another `replaces`, and every rule of a record another supersedes (ADR 0186), is
-   not compared. A proposal is compared with nothing: it is what it asks (ADR 0066).
+   replaced: it is compared neither with other rules nor with the index (decision 4). A
+   `replaces` counts whatever the standing of the record that says it, as `supersedes` does
+   (ADR 0186), unless that record is itself superseded. A proposal is compared with no other
+   rule: it is what it asks (ADR 0066).
 
 6. **Behaviour is not written as rules.** What a program does is held by its tests. A rule whose
    value would be a sentence is not written.
@@ -162,13 +169,15 @@ replaces `ref`.`` is read back by the linker, so the linker needs nothing but cl
   claim `claim:<record>/rule-unread/<line>`, which names the line of the front matter and why.
   The reader of ADR 0186 reads up to 200 lines of front matter, up from 60.
 - `internal/domaindocs/ruleslinker.go` (`decision-rules`) runs after `decision-relations` and
-  writes one claim per rule, `…/rule/<id>/holds`, `…/conflict`, `…/differs` or `…/unchecked`. A
+  writes one claim per rule, `…/rule/<id>/holds`, `…/conflict`, `…/differs`, `…/unchecked` or
+  `…/replaced`. A
   rule of an adopted record that holds is `confirmed_decision` with `decided_by` from the subject;
   one of a proposal that holds is `confirmed_fact`; a proposal whose value is not the index's is
   `differs`, of the proposal's standing, with no edge (ADR 0066). Two rules that cannot both hold
   give `…/rule/<id>/against/<record>/<id>`; a `replaces` that names no rule gives
-  `…/replaces-nothing`. Only an adopted record replaces, and an edge that another linker already
-  wrote (ADR 0057) is not written twice.
+  `…/replaces-nothing`. A replaced rule is `…/replaced`, `confirmed_fact`, citing its lines and the
+  lines of the rule or the `supersedes` that replaced it; it gets no edge. An edge that another
+  linker already wrote (ADR 0057) is not written twice.
 - The subject is an entity ID or a name; when several entities share the name, the one under the
   directory of the record is taken, and a choice that is still not one is `unchecked`. A setting
   is the configuration of the subject named by the attribute; `value` compares the subject's own
@@ -178,7 +187,7 @@ replaces `ref`.`` is read back by the linker, so the linker needs nothing but cl
   the set of their targets, outside the subject, with `in`, `not-in`, `contains`, `=`, `must` and
   `must-not`.
 - `atlas rules` prints what became of each rule (`--json`, `--lang ja`; `--check` ends with 1 on a
-  rule that does not hold or two that cannot both hold), and the tool `rules` of `atlas mcp`
+  rule that does not hold or two that cannot both hold, never on one that is replaced), and the tool `rules` of `atlas mcp`
   returns the same. The fixtures of variable files, AWS Terraform and CloudFormation carry ten
   rules, held to `ground-truth/rules.json` by `internal/integration/rules_fixture_test.go`.
 - Requirements documents are not read for rules (above). ADR 0057 still ties a record to a

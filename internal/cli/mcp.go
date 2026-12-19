@@ -151,13 +151,13 @@ var agentTools = []agentTool{
 		name:     "rules",
 		document: "the document `atlas rules --json` prints.",
 		title:    "The rules of the decision records, checked",
-		description: "The rules the decision records carry in their front matter (ADR 0191), each held to the value the index states: whether it holds, does not hold (a disagreement between the record and the configuration or the code), differs as a proposal, or was not checked and why; " +
+		description: "The rules the decision records carry in their front matter (ADR 0191), each held to the value the index states: whether it holds, does not hold (a disagreement between the record and the configuration or the code), differs as a proposal, was not checked and why, or was replaced by another rule or record and is not held to it; " +
 			"the pairs of rules that cannot both hold, and the rules that could not be read with the line they are on. It takes no argument, reads no source and uses no model.",
 		arguments: schema.Object(),
 		run: func(_ *project, opened *openedIndex, _ jsonx.Object) (jsonx.Object, []string, *core.Failure) {
 			data, _ := rulesOf(opened)
 			return data, []string{
-				"`rules` are the rules of the records, each with its `record`, the `path` and `lines` it quotes, and its `outcome`: `holds`, `conflict` (an adopted record says one thing and the index states another; neither is called right), `differs` (a proposal asks for another value), `unchecked` (`said` says why) or `none`.",
+				"`rules` are the rules of the records, each with its `record`, the `path` and `lines` it quotes, and its `outcome`: `holds`, `conflict` (an adopted record says one thing and the index states another; neither is called right), `differs` (a proposal asks for another value), `unchecked` (`said` says why), `replaced` (another rule replaces it, or another record supersedes its record; not held to the index) or `none`.",
 				"A rule is the record's, written by its author; the record's text stays the source of truth. `cannotBothHold` are pairs of rules of adopted records that contradict each other, and `unread` the rules that were not read, with the line.",
 			}, nil
 		},

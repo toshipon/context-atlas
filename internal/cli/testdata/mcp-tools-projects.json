@@ -114,7 +114,7 @@
     {
       "name": "rules",
       "title": "The rules of the decision records, checked",
-      "description": "Reads one project: `project` is its ID, as `list_projects` names it. The rules the decision records carry in their front matter (ADR 0191), each held to the value the index states: whether it holds, does not hold (a disagreement between the record and the configuration or the code), differs as a proposal, or was not checked and why; the pairs of rules that cannot both hold, and the rules that could not be read with the line they are on. It takes no argument, reads no source and uses no model.",
+      "description": "Reads one project: `project` is its ID, as `list_projects` names it. The rules the decision records carry in their front matter (ADR 0191), each held to the value the index states: whether it holds, does not hold (a disagreement between the record and the configuration or the code), differs as a proposal, was not checked and why, or was replaced by another rule or record and is not held to it; the pairs of rules that cannot both hold, and the rules that could not be read with the line they are on. It takes no argument, reads no source and uses no model.",
       "inputSchema": {
         "type": "object",
         "properties": {

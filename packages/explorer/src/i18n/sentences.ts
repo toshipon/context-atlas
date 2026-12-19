@@ -782,6 +782,17 @@ export const JAPANESE_PATTERNS: readonly SentencePattern[] = [
     },
   },
   {
+    id: 'decision-rule-replaced',
+    of: claimAbout('decision'),
+    english: /^Rule `([^`]+)` of (\S+) is not held to the index: (.+)\.$/,
+    japanese: (id, record, reason) => {
+      const said = ruleReasonJa(reason);
+      return said === undefined
+        ? undefined
+        : `${record} の決まり \`${id}\` は置き換え済みで、インデックスの値とは照らしません。${said}。`;
+    },
+  },
+  {
     id: 'decision-rule-against',
     of: claimAbout('decision'),
     english: /^Rule `([^`]+)` of (\S+) and rule `([^`]+)` of (\S+) cannot both hold\.$/,

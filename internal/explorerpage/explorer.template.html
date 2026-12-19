@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-r0snR24GxbbNzzycei8KpY0r59WAaXx6mwlsfJOFxZo='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DQTJMwe/FB0WehUmw58Qy9cdR0l6viAwInnlHX3+3qA='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Context Atlas</title>
@@ -4562,6 +4562,15 @@ footer {
 			japanese: (id, record, reason) => {
 				const said = ruleReasonJa(reason);
 				return said === void 0 ? void 0 : `${record} の決まり \`${id}\` は照合していません。${said}。`;
+			}
+		},
+		{
+			id: "decision-rule-replaced",
+			of: claimAbout("decision"),
+			english: /^Rule `([^`]+)` of (\S+) is not held to the index: (.+)\.$/,
+			japanese: (id, record, reason) => {
+				const said = ruleReasonJa(reason);
+				return said === void 0 ? void 0 : `${record} の決まり \`${id}\` は置き換え済みで、インデックスの値とは照らしません。${said}。`;
 			}
 		},
 		{

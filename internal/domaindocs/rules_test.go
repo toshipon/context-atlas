@@ -247,13 +247,41 @@ func TestRulesAreHeldToEachOther(t *testing.T) {
 	}
 	want := []string{
 		"claim:decision:adr-0001/rule/port/against/decision:adr-0002/port conflict: Rule `port` of adr-0001 and rule `port` of adr-0002 cannot both hold.",
-		"claim:decision:adr-0001/rule/size/unchecked unknown: Rule `size` of adr-0001 was not checked: rule `adr-0003/size` replaces it.",
+		"claim:decision:adr-0001/rule/size/replaced confirmed_fact: Rule `size` of adr-0001 is not held to the index: rule `adr-0003/size` replaces it.",
 		"claim:decision:adr-0003/rule/gone/replaces-nothing unknown: Rule `gone` of adr-0003 says it replaces `adr-0009/port`, and no rule of that ID was indexed.",
 		"claim:decision:adr-0003/rule/size/conflict conflict: Rule `size` of adr-0003 does not hold: the index states `16 * 1024 * 1024`.",
-		"claim:decision:adr-0005/rule/port/unchecked unknown: Rule `port` of adr-0005 was not checked: its record is superseded.",
+		"claim:decision:adr-0005/rule/port/replaced confirmed_fact: Rule `port` of adr-0005 is not held to the index: its record is superseded.",
 	}
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Errorf("outcomes:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+	}
+}
+
+// A rule another replaces is not held to the index whatever the standing of the record that
+// replaces it, as a record another supersedes is not (ADR 0186): a value that moved on is no
+// conflict. The rule that replaces it is held to the index as any other.
+func TestARuleAProposalReplacesIsNotHeldToTheIndex(t *testing.T) {
+	result := rulesProject(t, map[string]string{
+		"docs/adr/0001-a.md": record("accepted", "Sizes of 16 MiB.", "id: size; subject: MaxBytes; attribute: value; op: '<='; value: 8; unit: MiB"),
+		"docs/adr/0002-b.md": record("proposed", "Sizes of 16 MiB.", "id: size; subject: MaxBytes; attribute: value; op: '<='; value: 16; unit: MiB; replaces: adr-0001/size"),
+	})
+	var got []string
+	for _, line := range outcomes(result) {
+		if strings.Contains(line, "/size/") {
+			got = append(got, line)
+		}
+	}
+	want := []string{
+		"claim:decision:adr-0001/rule/size/replaced confirmed_fact: Rule `size` of adr-0001 is not held to the index: rule `adr-0002/size` replaces it.",
+		"claim:decision:adr-0002/rule/size/holds confirmed_fact: Rule `size` of adr-0002 holds: the index states `16 * 1024 * 1024`.",
+	}
+	if strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Errorf("outcomes:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+	}
+	for _, edge := range result.Relationships {
+		if edge.From == "decision:adr-0001" || edge.To == "decision:adr-0001" {
+			t.Errorf("an edge of the replaced rule: %s %s %s", edge.From, edge.Type, edge.To)
+		}
 	}
 }
 

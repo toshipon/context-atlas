@@ -32,8 +32,12 @@
     "japanese": "adr-0001 の決まり `stg` は照合していません。インデックスに環境 `stg` はありません。"
   },
   {
-    "english": "Rule `size` of adr-0001 was not checked: rule `adr-0003/size` replaces it.",
-    "japanese": "adr-0001 の決まり `size` は照合していません。決まり `adr-0003/size` に置き換えられています。"
+    "english": "Rule `size` of adr-0001 is not held to the index: rule `adr-0003/size` replaces it.",
+    "japanese": "adr-0001 の決まり `size` は置き換え済みで、インデックスの値とは照らしません。決まり `adr-0003/size` に置き換えられています。"
+  },
+  {
+    "english": "Rule `port` of adr-0005 is not held to the index: its record is superseded.",
+    "japanese": "adr-0005 の決まり `port` は置き換え済みで、インデックスの値とは照らしません。記録が置き換えられています。"
   },
   {
     "english": "Rule `port` of adr-0001 and rule `port` of adr-0002 cannot both hold.",
