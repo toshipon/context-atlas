@@ -243,7 +243,7 @@ already hold. ADR 0191 is the smallest such layer.
 
 `rules.py linker` writes the rules of (i) whose probe is a value of the index (a setting, a constant,
 a set of imports or of edges) into the front matter of their records in the copies, indexes them
-again and reads `atlas rules --json`. Taken at `74b1ae8`, after the checks above, which it agrees
+again and reads `atlas rules --json`. Taken at `db517bd`, after the checks above, which it agrees
 with (absent 2, fail 8, pass 63):
 
 | what became of the rule | rules | what `rules.py check` said                     |
@@ -251,12 +251,12 @@ with (absent 2, fail 8, pass 63):
 | holds                   |    31 | pass                                           |
 | does not hold           |     3 | fail: `0003.7`, `0010.4`, `0010.5`             |
 | a proposal differs      |     1 | fail: `ja-0006.1`, a record not adopted        |
-| not checked             |     2 | `ja-0005.2` pass, `0002.2` absent: superseded  |
+| replaced                |     2 | `ja-0005.2` pass, `0002.2` absent: superseded  |
 | not read                |     3 | pass: requirements documents, not read (below) |
 
 36 of the 40 agree with the check. The four that do not differ on purpose: three are of
 requirements documents, which ADR 0191 does not read rules from, and `ja-0005.2` is of a record
-another supersedes, which is not compared. The other 33 rules of (i) have probes that are not a
+another supersedes, which is `replaced` and not held to the index. The other 33 rules of (i) have probes that are not a
 value of the index (the layout of the index file, sets of entities, the fields of a record) and are
 not written.
 
@@ -264,7 +264,9 @@ Of the 8 rules that fail, the linker finds the 4 that are values: `0003.7`, `001
 do not hold, and `ja-0006.1` is a proposal that asks for another value. `0003.3`, `0010.9` (the
 layout of the file), `0006.1` (the entity types) and `0002.1` (a set of entities, of a replaced
 record) are not values it compares. So of the six stale sentences of accepted records, the linker
-finds three.
+finds three. `0003.7` is a conflict here because `rules.json` does not say that a rule of ADR 0028
+replaces it; in the front matter of this repository, `adr-0028/index-size` says
+`replaces: adr-0003/index-size`, and `atlas rules` shows that rule of ADR 0003 as `replaced`.
 
 ## Limits
 
