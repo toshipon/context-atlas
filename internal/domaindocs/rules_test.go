@@ -320,3 +320,34 @@ func TestTheSubjectOfARuleIsTheOneBesideItsRecord(t *testing.T) {
 		t.Errorf("said:\n%s\nwant:\n%s", strings.Join(said, "\n"), strings.Join(want, "\n"))
 	}
 }
+
+// A value written out is the same in every environment, so a rule of an environment the index
+// does not know holds to it; a variable is a subject of its own; a shift is a number.
+func TestValuesARuleIsHeldTo(t *testing.T) {
+	result := rulesProject(t, map[string]string{
+		"docs/adr/0001-a.md": record("accepted", "Values.",
+			"id: port; subject: db; attribute: port; op: '='; value: 5432; when: { environment: stg }",
+			"id: days; subject: config:var.log_days; attribute: value; op: '>='; value: 7",
+			"id: days-prod; subject: var.log_days; attribute: value; op: '='; value: 30; when: { environment: prod }",
+		),
+	})
+	var got []string
+	for _, line := range outcomes(result) {
+		if strings.HasPrefix(line, "claim:") {
+			got = append(got, line)
+		}
+	}
+	want := []string{
+		"claim:decision:adr-0001/rule/days-prod/holds confirmed_decision: Rule `days-prod` of adr-0001 holds: the index states `30` for `prod`.",
+		"claim:decision:adr-0001/rule/days/holds confirmed_decision: Rule `days` of adr-0001 holds: the index states `7`.",
+		"claim:decision:adr-0001/rule/port/holds confirmed_decision: Rule `port` of adr-0001 holds: the index states `5432` for `stg`.",
+	}
+	if strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Errorf("outcomes:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+	}
+	for value, want := range map[string]string{"16 << 10": "16384", "256 * 1024 * 1024": "268435456", "2 * 3 << 1": "12", `"x"`: "x", "var.a": "var.a"} {
+		if got := normalValue(value); got != want {
+			t.Errorf("%s is %s, want %s", value, got, want)
+		}
+	}
+}

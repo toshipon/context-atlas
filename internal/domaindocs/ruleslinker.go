@@ -307,10 +307,11 @@ func (x ruleIndex) compare(one *ruleAt) compared {
 		}
 	}
 	environment := rule.Environment()
-	if environment != "" && !x.hasEnvironment(environment) {
-		return compared{reason: "no environment `" + environment + "` is in the index"}
-	}
+	missing := environment != "" && !x.hasEnvironment(environment)
 	if kind := x.edgeType(rule.Attribute); kind != "" {
+		if missing {
+			return compared{reason: "no environment `" + environment + "` is in the index"}
+		}
 		if len(candidates) > 1 {
 			return compared{reason: "`" + rule.Subject + "` names " + strconv.Itoa(len(candidates)) + " entities of the index"}
 		}
@@ -322,7 +323,7 @@ func (x ruleIndex) compare(one *ruleAt) compared {
 	// The setting: the subject itself when the attribute is its value, else its part of that name.
 	var settings []string
 	for _, candidate := range candidates {
-		if rule.Attribute == "value" && x.claims["claim:"+candidate+"/value"] != nil {
+		if rule.Attribute == "value" && (x.claims["claim:"+candidate+"/value"] != nil || x.claims["claim:"+candidate+"/default"] != nil) {
 			settings = append(settings, candidate)
 			continue
 		}
@@ -339,7 +340,20 @@ func (x ruleIndex) compare(one *ruleAt) compared {
 		return compared{reason: "`" + rule.Subject + "` names " + strconv.Itoa(len(settings)) + " entities of the index"}
 	}
 	setting := settings[0]
-	value, evidence, ok := x.valueOf(setting, environment, 0)
+	// A value read through a variable may be another in each environment; one written out is the
+	// same in all of them.
+	var value string
+	var evidence []string
+	var ok bool
+	throughVariable := x.claims["claim:"+setting+"/value"] == nil
+	if throughVariable {
+		value, evidence, ok = x.variable(setting, environment, 1, &throughVariable)
+	} else {
+		value, evidence, ok = x.valueOf(setting, environment, 0, &throughVariable)
+	}
+	if missing && throughVariable {
+		return compared{reason: "no environment `" + environment + "` is in the index", subject: setting}
+	}
 	if !ok {
 		return compared{reason: "the index states no value of `" + rule.Attribute + "` of `" + rule.Subject + "`", subject: setting}
 	}
@@ -476,7 +490,7 @@ func inEnvironment(path, environment string) bool {
 // valueOf is the value of a setting, in an environment when one is named: what it is set to,
 // or, when that is a variable it reads, what the environment sets the variable to, else the
 // variable's default.
-func (x ruleIndex) valueOf(id, environment string, depth int) (string, []string, bool) {
+func (x ruleIndex) valueOf(id, environment string, depth int, throughVariable *bool) (string, []string, bool) {
 	stated := x.claims["claim:"+id+"/value"]
 	if stated == nil || depth > 8 || !strings.HasPrefix(stated.Status, "confirmed_") {
 		return "", nil, false
@@ -490,19 +504,20 @@ func (x ruleIndex) valueOf(id, environment string, depth int) (string, []string,
 		if x.entities[variable].Name != value {
 			continue
 		}
-		set, evidence, ok := x.variable(variable, environment, depth+1)
+		*throughVariable = true
+		set, evidence, ok := x.variable(variable, environment, depth+1, throughVariable)
 		return set, append(append([]string{}, stated.EvidenceIDs...), evidence...), ok
 	}
 	return value, stated.EvidenceIDs, true
 }
 
-func (x ruleIndex) variable(id, environment string, depth int) (string, []string, bool) {
+func (x ruleIndex) variable(id, environment string, depth int, throughVariable *bool) (string, []string, bool) {
 	if environment != "" {
 		for _, target := range x.dependsOn[id] {
 			if !inEnvironment(x.paths[target], environment) {
 				continue
 			}
-			if value, evidence, ok := x.valueOf(target, environment, depth); ok {
+			if value, evidence, ok := x.valueOf(target, environment, depth, throughVariable); ok {
 				return value, evidence, true
 			}
 		}
@@ -515,20 +530,28 @@ func (x ruleIndex) variable(id, environment string, depth int) (string, []string
 	return "", nil, false
 }
 
-var product = regexp.MustCompile(`^\d+(?:\s*\*\s*\d+)*$`)
+// A number worked out of numbers, as a constant of code is often written: `16 << 10`,
+// `256 * 1024 * 1024`. Go gives `*` and `<<` one precedence, from the left.
+var product = regexp.MustCompile(`^\d+(?:\s*(?:\*|<<)\s*\d+)*$`)
+var productPart = regexp.MustCompile(`\*|<<|\d+`)
 
-// normalValue is a value as the index states it, without the quotes of a string, and a product
-// of numbers multiplied out.
+// normalValue is a value as the index states it, without the quotes of a string, and a number
+// worked out of numbers worked out.
 func normalValue(value string) string {
 	value = strings.TrimSpace(value)
 	if unquoted, err := strconv.Unquote(value); err == nil && strings.HasPrefix(value, `"`) {
 		return unquoted
 	}
-	if product.MatchString(value) && strings.Contains(value, "*") {
-		total := 1.0
-		for _, factor := range strings.Split(value, "*") {
-			number, _ := strconv.ParseFloat(strings.TrimSpace(factor), 64)
-			total *= number
+	if product.MatchString(value) && strings.ContainsAny(value, "*<") {
+		parts := productPart.FindAllString(value, -1)
+		total, _ := strconv.ParseFloat(parts[0], 64)
+		for i := 1; i+1 < len(parts); i += 2 {
+			number, _ := strconv.ParseFloat(parts[i+1], 64)
+			if parts[i] == "*" {
+				total *= number
+			} else {
+				total *= math.Pow(2, number)
+			}
 		}
 		return strconv.FormatFloat(total, 'f', -1, 64)
 	}

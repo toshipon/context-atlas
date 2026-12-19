@@ -99,7 +99,7 @@ var ruleReasonsJa = []struct {
 	{regexp.MustCompile("^its `replaces` does not name a record and a rule$"), "`replaces` が記録と決まりを指していません"},
 	{regexp.MustCompile("^its `unit` has no `value`$"), "`unit` に対する `value` がありません"},
 	{regexp.MustCompile("^its quote is not in the Decision section$"), "quote が Decision の節にありません"},
-	{regexp.MustCompile("^its quote is in the Decision section (\\d+) times$"), "quote が Decision の節に $1 回あります"},
+	{regexp.MustCompile(`^its quote is in the Decision section (\d+) times$`), "quote が Decision の節に $1 回あります"},
 	{regexp.MustCompile("^the record has no Decision section$"), "記録に Decision の節がありません"},
 	{regexp.MustCompile("^another rule of the record has its `id`$"), "同じ記録のほかの決まりが同じ `id` を使っています"},
 }
