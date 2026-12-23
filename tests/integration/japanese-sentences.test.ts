@@ -205,6 +205,19 @@ describe('the sentences of the command line in Japanese', () => {
         'internal/domaindocs/rules.go',
         '"A rule of the front matter, on line "',
       ],
+      'decision-test': ['internal/domaindocs/heldby.go', '"The record names the test `"+name'],
+      'decision-test-there': [
+        'internal/domaindocs/heldby.go',
+        '"`; what it checks and whether it passes were not read."',
+      ],
+      'decision-test-not-found': [
+        'internal/domaindocs/heldby.go',
+        '"` the record names was not found: "',
+      ],
+      'decision-test-unread': [
+        'internal/domaindocs/heldby.go',
+        '"An entry of `held_by` in the front matter, on line "',
+      ],
       'decision-relation-unresolved': [
         'internal/domaindocs/relations.go',
         '", and no decision record of that ID was indexed."',

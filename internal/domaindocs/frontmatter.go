@@ -26,6 +26,8 @@ type frontMatter struct {
 	end                                     int
 	id, status, date                        frontValue
 	tags, supersedes, supersededBy, relates []frontValue
+	// The tests the record names (ADR 0194).
+	heldBy []frontValue
 	// The lines under `rules:`, read by readRules (ADR 0191).
 	rules []frontValue
 }
@@ -97,6 +99,8 @@ func parseFrontMatter(lines []string) (frontMatter, bool) {
 			list = &out.supersededBy
 		case "relates", "related":
 			list = &out.relates
+		case "held_by":
+			list = &out.heldBy
 		case "rules":
 			// A list of maps, on the lines below; anything on the line itself is not read.
 			inRules = value == ""
