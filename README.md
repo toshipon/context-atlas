@@ -307,6 +307,19 @@ supersedes, is shown as `replaced` and is not held to the index, and `--check` d
 A rule that cannot be read stops nothing: `atlas rules`
 says on which line of which record it is.
 
+What a program does is no rule: its tests hold it. A record may name them, under `held_by:`
+(ADR 0194), each as a path and the name of a test:
+
+```yaml
+held_by:
+  - internal/storage/storage_test.go#TestSaveIndex
+```
+
+Atlas looks up whether the file has a test of that name (Go, TypeScript, JavaScript and Python).
+When the test is taken away or gets another name, that is a gap, on `#/gaps` with the others. That a
+test is there does not say that the decision is kept: what it checks and whether it passes are not
+read.
+
 A page filed among decision records (under a page called Decisions or ADR), labelled `adr`, or
 titled `ADR 7: ...` is read as a decision record, as a file in `docs/adr/` is. Of a drive, Docs,
 Sheets (the first sheet), Slides and text files are read; anything else is listed and says that

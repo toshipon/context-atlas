@@ -269,6 +269,13 @@ const RULE_REASONS_JA: readonly (readonly [RegExp, string])[] = [
     /^`([^`]+)` cannot be held to the `([^`]+)` of `([^`]+)`$/,
     '`$1` は `$3` の `$2` には当てはめられません',
   ],
+  [/^`([^`]+)` is not in the index$/, '`$1` はインデックスにありません'],
+  [
+    /^the names of the tests of `([^`]+)` are not read$/,
+    '`$1` のテストの名前は読み取りの対象外です',
+  ],
+  [/^`([^`]+)` could not be read$/, '`$1` を読めませんでした'],
+  [/^`([^`]+)` has no test of that name$/, '`$1` にその名前のテストはありません'],
   [/^the line cannot be read$/, 'その行を読めません'],
   [/^it has no `([^`]+)`$/, '`$1` がありません'],
   [/^`([^`]+)` is not a key of a rule$/, '`$1` は決まりのキーではありません'],
@@ -817,6 +824,39 @@ export const JAPANESE_PATTERNS: readonly SentencePattern[] = [
         ? undefined
         : `front matter の ${line} 行目の決まりは読みませんでした。${said}。`;
     },
+  },
+  {
+    id: 'decision-test',
+    of: claimAbout('decision'),
+    english: /^The record names the test `([^`]+)` of `([^`]+)`\.$/,
+    japanese: (name, path) => `この記録はテスト \`${name}\`（\`${path}\`）の名前を挙げています。`,
+  },
+  {
+    id: 'decision-test-there',
+    of: claimAbout('decision'),
+    english:
+      /^The test `([^`]+)` the record names is in `([^`]+)`; what it checks and whether it passes were not read\.$/,
+    japanese: (name, path) =>
+      `記録が挙げたテスト \`${name}\` は \`${path}\` にあります。何を確かめるテストか、通るかどうかは読んでいません。`,
+  },
+  {
+    id: 'decision-test-not-found',
+    of: claimAbout('decision'),
+    english: /^The test `([^`]+)` the record names was not found: (.+)\.$/,
+    japanese: (name, reason) => {
+      const said = ruleReasonJa(reason);
+      return said === undefined
+        ? undefined
+        : `記録が挙げたテスト \`${name}\` は見つかりません。${said}。`;
+    },
+  },
+  {
+    id: 'decision-test-unread',
+    of: claimAbout('decision'),
+    english:
+      /^An entry of `held_by` in the front matter, on line (\d+), was not read: it is not a path, `#` and the name of a test\.$/,
+    japanese: (line) =>
+      `front matter の ${line} 行目の \`held_by\` の項目は読みませんでした。「パス#テストの名前」の形ではありません。`,
   },
   {
     id: 'command-of',

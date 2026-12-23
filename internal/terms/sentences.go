@@ -87,6 +87,10 @@ var ruleReasonsJa = []struct {
 	{regexp.MustCompile("^rule `([^`]+)` replaces it$"), "決まり `$1` に置き換えられています"},
 	{regexp.MustCompile("^the index holds no `([^`]+)` of `([^`]+)`$"), "インデックスに `$2` の `$1` はありません"},
 	{regexp.MustCompile("^`([^`]+)` cannot be held to the `([^`]+)` of `([^`]+)`$"), "`$1` は `$3` の `$2` には当てはめられません"},
+	{regexp.MustCompile("^`([^`]+)` is not in the index$"), "`$1` はインデックスにありません"},
+	{regexp.MustCompile("^the names of the tests of `([^`]+)` are not read$"), "`$1` のテストの名前は読み取りの対象外です"},
+	{regexp.MustCompile("^`([^`]+)` could not be read$"), "`$1` を読めませんでした"},
+	{regexp.MustCompile("^`([^`]+)` has no test of that name$"), "`$1` にその名前のテストはありません"},
 	{regexp.MustCompile("^the line cannot be read$"), "その行を読めません"},
 	{regexp.MustCompile("^it has no `([^`]+)`$"), "`$1` がありません"},
 	{regexp.MustCompile("^`([^`]+)` is not a key of a rule$"), "`$1` は決まりのキーではありません"},
@@ -426,6 +430,23 @@ var sentencePatterns = []sentencePattern{
 			reason, ok := ruleReasonJa(p[1])
 			return "front matter の " + p[0] + " 行目の決まりは読みませんでした。" + reason + "。", ok
 		}},
+	{id: "decision-test", of: claimAbout("decision"), english: regexp.MustCompile("^The record names the test `([^`]+)` of `([^`]+)`\\.$"),
+		japanese: said(func(p []string) string {
+			return "この記録はテスト `" + p[0] + "`（`" + p[1] + "`）の名前を挙げています。"
+		})},
+	{id: "decision-test-there", of: claimAbout("decision"), english: regexp.MustCompile("^The test `([^`]+)` the record names is in `([^`]+)`; what it checks and whether it passes were not read\\.$"),
+		japanese: said(func(p []string) string {
+			return "記録が挙げたテスト `" + p[0] + "` は `" + p[1] + "` にあります。何を確かめるテストか、通るかどうかは読んでいません。"
+		})},
+	{id: "decision-test-not-found", of: claimAbout("decision"), english: regexp.MustCompile("^The test `([^`]+)` the record names was not found: (.+)\\.$"),
+		japanese: func(p []string) (string, bool) {
+			reason, ok := ruleReasonJa(p[1])
+			return "記録が挙げたテスト `" + p[0] + "` は見つかりません。" + reason + "。", ok
+		}},
+	{id: "decision-test-unread", of: claimAbout("decision"), english: regexp.MustCompile("^An entry of `held_by` in the front matter, on line (\\d+), was not read: it is not a path, `#` and the name of a test\\.$"),
+		japanese: said(func(p []string) string {
+			return "front matter の " + p[0] + " 行目の `held_by` の項目は読みませんでした。「パス#テストの名前」の形ではありません。"
+		})},
 	{id: "command-of", of: entityOf("capability"), english: regexp.MustCompile(`^A command of (.+), as the README shows it\.$`),
 		japanese: said(func(p []string) string {
 			return p[0] + " のコマンド。README に使い方が書かれています。"
