@@ -26,8 +26,8 @@ type frontMatter struct {
 	end                                     int
 	id, status, date                        frontValue
 	tags, supersedes, supersededBy, relates []frontValue
-	// The lines under `rules:`, read by readRules (ADR 0191).
-	rules []frontValue
+	// The lines under `rules:` and `revisit:`, read by readMaps (ADR 0191, 0192).
+	rules, revisit []frontValue
 }
 
 // How far down the closing line is looked for: front matter is a header, not a document. The
@@ -53,15 +53,15 @@ func parseFrontMatter(lines []string) (frontMatter, bool) {
 		return out, false
 	}
 	var current *[]frontValue
-	inRules := false
+	var maps *[]frontValue // the list of maps whose lines these are
 	for index := 1; index < len(lines) && index <= maxFrontMatterLines; index++ {
 		text := strings.TrimRight(lines[index], " \t\r")
 		number := index + 1
-		if inRules && text != "---" && text != "..." && (text == "" || text[0] == ' ' || text[0] == '\t' || text[0] == '-' || text[0] == '#') {
-			out.rules = append(out.rules, frontValue{text, number})
+		if maps != nil && text != "---" && text != "..." && (text == "" || text[0] == ' ' || text[0] == '\t' || text[0] == '-' || text[0] == '#') {
+			*maps = append(*maps, frontValue{text, number})
 			continue
 		}
-		inRules = false
+		maps = nil
 		if text == "---" || text == "..." {
 			if number == 2 {
 				// An empty block is a thematic break, not front matter.
@@ -97,11 +97,16 @@ func parseFrontMatter(lines []string) (frontMatter, bool) {
 			list = &out.supersededBy
 		case "relates", "related":
 			list = &out.relates
-		case "rules":
+		case "rules", "revisit":
 			// A list of maps, on the lines below; anything on the line itself is not read.
-			inRules = value == ""
-			if value != "" && value != "[]" {
-				out.rules = append(out.rules, frontValue{"- " + value, number})
+			into := &out.rules
+			if key == "revisit" {
+				into = &out.revisit
+			}
+			if value == "" {
+				maps = into
+			} else if value != "[]" {
+				*into = append(*into, frontValue{"- " + value, number})
 			}
 		}
 		if list == nil {

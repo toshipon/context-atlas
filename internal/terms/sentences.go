@@ -90,6 +90,9 @@ var ruleReasonsJa = []struct {
 	{regexp.MustCompile("^the line cannot be read$"), "その行を読めません"},
 	{regexp.MustCompile("^it has no `([^`]+)`$"), "`$1` がありません"},
 	{regexp.MustCompile("^`([^`]+)` is not a key of a rule$"), "`$1` は決まりのキーではありません"},
+	{regexp.MustCompile("^`([^`]+)` is not a key of an entry of `revisit`$"), "`$1` は `revisit` の項目のキーではありません"},
+	{regexp.MustCompile("^its `when` is not a sentence on one line$"), "`when` が 1 行の文ではありません"},
+	{regexp.MustCompile("^its `about` is not a name or a list of names$"), "`about` が名前でも、名前のリストでもありません"},
 	{regexp.MustCompile("^`([^`]+)` is written twice$"), "`$1` が 2 回書かれています"},
 	{regexp.MustCompile("^its `([^`]+)` is not a word, a number, a boolean or a list of them$"), "`$1` が語、数、真偽値、それらのリストのどれでもありません"},
 	{regexp.MustCompile("^its `([^`]+)` holds a backtick$"), "`$1` にバッククォートがあります"},
@@ -425,6 +428,20 @@ var sentencePatterns = []sentencePattern{
 		japanese: func(p []string) (string, bool) {
 			reason, ok := ruleReasonJa(p[1])
 			return "front matter の " + p[0] + " 行目の決まりは読みませんでした。" + reason + "。", ok
+		}},
+	{id: "decision-revisit", of: claimAbout("decision"), english: regexp.MustCompile("^The record says to look at it again, about (`[^`]+`(?:, `[^`]+`)*), when: (.+)$"),
+		japanese: said(func(p []string) string {
+			return "この記録を見直す条件（対象：" + strings.ReplaceAll(p[0], "`, `", "`、`") + "）：" + p[1]
+		})},
+	{id: "decision-revisit-not-followed", of: claimAbout("decision"), english: regexp.MustCompile("^The record says to look at it again about `([^`]+)`, which is not followed: (.+)\\.$"),
+		japanese: func(p []string) (string, bool) {
+			reason, ok := ruleReasonJa(p[1])
+			return "見直す条件の対象 `" + p[0] + "` は追っていません。" + reason + "。", ok
+		}},
+	{id: "decision-revisit-unread", of: claimAbout("decision"), english: regexp.MustCompile("^An entry of `revisit` in the front matter, on line (\\d+), was not read: (.+)\\.$"),
+		japanese: func(p []string) (string, bool) {
+			reason, ok := ruleReasonJa(p[1])
+			return "front matter の " + p[0] + " 行目の `revisit` の項目は読みませんでした。" + reason + "。", ok
 		}},
 	{id: "command-of", of: entityOf("capability"), english: regexp.MustCompile(`^A command of (.+), as the README shows it\.$`),
 		japanese: said(func(p []string) string {

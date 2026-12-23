@@ -533,7 +533,7 @@ func lastRunOf(p *project) *query.LastRun {
 	if hash, present := hashOfIndexFile(p); !ok || !present || hash != header.index {
 		return nil
 	}
-	return &query.LastRun{At: header.indexedAt, Mode: header.mode, First: header.first, Removed: header.removed, Values: header.values, StaleReasons: header.stale}
+	return &query.LastRun{At: header.indexedAt, Mode: header.mode, First: header.first, Removed: header.removed, Values: header.values, StaleReasons: header.stale, Revisit: header.revisit}
 }
 
 // openFor opens the index of a project as an export of it is drawn from: only its confirmed

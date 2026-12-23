@@ -42,8 +42,9 @@ type ruleValue struct {
 }
 
 type writtenRule struct {
-	line   int
-	fields map[string]*ruleValue
+	// The first line and the last, a comment under it included.
+	line, end int
+	fields    map[string]*ruleValue
 	// The first thing that could not be read, and on which line.
 	problem     string
 	problemLine int
@@ -68,7 +69,11 @@ type Rule struct {
 }
 
 // readRules reads the lines under `rules:`.
-func readRules(lines []frontValue) []*writtenRule {
+func readRules(lines []frontValue) []*writtenRule { return readMaps(lines, ruleKeys, "a rule") }
+
+// readMaps reads a list of maps with the keys given; of is what a map is, as a reader is told
+// of a key it does not have.
+func readMaps(lines []frontValue, keys map[string]bool, of string) []*writtenRule {
 	var out []*writtenRule
 	var current *writtenRule
 	itemIndent, keyIndent := -1, -1
@@ -84,8 +89,8 @@ func readRules(lines []frontValue) []*writtenRule {
 			return
 		}
 		name := found[1]
-		if !ruleKeys[name] {
-			current.fail(line, "`"+name+"` is not a key of a rule")
+		if !keys[name] {
+			current.fail(line, "`"+name+"` is not a key of "+of)
 			return
 		}
 		if current.fields[name] != nil {
@@ -107,6 +112,9 @@ func readRules(lines []frontValue) []*writtenRule {
 	for _, raw := range lines {
 		text := strings.TrimRight(raw.value, " \t\r")
 		trimmed := strings.TrimLeft(text, " ")
+		if strings.HasPrefix(trimmed, "#") && current != nil && len(text)-len(trimmed) > itemIndent {
+			current.end = raw.line
+		}
 		if trimmed == "" || strings.HasPrefix(trimmed, "#") {
 			continue
 		}
@@ -121,7 +129,7 @@ func readRules(lines []frontValue) []*writtenRule {
 		indent := len(text) - len(trimmed)
 		if item := ruleItemLine.FindStringSubmatch(trimmed); item != nil && (itemIndent < 0 || indent == itemIndent) {
 			itemIndent = indent
-			current = &writtenRule{line: raw.line, fields: map[string]*ruleValue{}}
+			current = &writtenRule{line: raw.line, end: raw.line, fields: map[string]*ruleValue{}}
 			out = append(out, current)
 			open, openKey = nil, ""
 			keyIndent = -1
@@ -135,6 +143,7 @@ func readRules(lines []frontValue) []*writtenRule {
 			orphan(raw.line)
 			continue
 		}
+		current.end = raw.line
 		if keyIndent < 0 && indent > itemIndent {
 			keyIndent = indent
 		}
