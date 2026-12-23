@@ -337,9 +337,23 @@ export const en = {
       changes: (count: number): string => `New or changed since the index before (${n(count)})`,
       first: 'Changes since the index before: this is the first index',
       reasons: (count: number): string => `Reasons that may be out of date (${String(count)})`,
+      revisit: (count: number): string =>
+        `Conditions to look at a decision again that may have been touched (${n(count)})`,
     },
     reasonsLead:
       'Comments next to a value that may no longer say what the value is: a value that changed while the comment did not, and a comment that reads as the other of the value now (to check). Setting the value back or writing the comment again takes it off the list.',
+    revisitLead:
+      'A decision record says when to look at it again and what that hangs on. What it hangs on changed. Whether the condition is met is not judged: read it and decide. Editing the lines of the entry in the record, a comment is enough, or changing back what changed takes it off the list.',
+    revisitValue: (setting: string, from: string, to: string): string =>
+      from === ''
+        ? `${setting} was not set, and is ${to} now`
+        : to === ''
+          ? `${setting} was ${from}, and is not set now`
+          : `${setting} ${from} → ${to}`,
+    revisitWithheld: (setting: string): string => `${setting} changed; the value is withheld`,
+    revisitLines: 'its lines changed',
+    revisitReplaced: (by: string): string => `replaced by ${by}`,
+    revisitGone: 'nothing in the index has this name any more',
     staleReasonRow: (setting: string, from: string, to: string): string =>
       `${setting}: the value changed ${from} → ${to} and the comment next to it did not.`,
     commentsNotRead: (count: number): string =>

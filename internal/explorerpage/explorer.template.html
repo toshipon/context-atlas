@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DQTJMwe/FB0WehUmw58Qy9cdR0l6viAwInnlHX3+3qA='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-v2wTzjrIGcgdgfKfOj55Zk7BqKntsjXNcMnfxxTAGWw='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Context Atlas</title>
@@ -3130,9 +3130,16 @@ footer {
 				unknowns: (fillable, coverage) => coverage === 0 ? `Unknowns: ${n$1(fillable)} fillable` : `Unknowns: ${n$1(fillable)} fillable (${n$1(coverage)} about what the tool does not read, apart)`,
 				changes: (count) => `New or changed since the index before (${n$1(count)})`,
 				first: "Changes since the index before: this is the first index",
-				reasons: (count) => `Reasons that may be out of date (${String(count)})`
+				reasons: (count) => `Reasons that may be out of date (${String(count)})`,
+				revisit: (count) => `Conditions to look at a decision again that may have been touched (${n$1(count)})`
 			},
 			reasonsLead: "Comments next to a value that may no longer say what the value is: a value that changed while the comment did not, and a comment that reads as the other of the value now (to check). Setting the value back or writing the comment again takes it off the list.",
+			revisitLead: "A decision record says when to look at it again and what that hangs on. What it hangs on changed. Whether the condition is met is not judged: read it and decide. Editing the lines of the entry in the record, a comment is enough, or changing back what changed takes it off the list.",
+			revisitValue: (setting, from, to) => from === "" ? `${setting} was not set, and is ${to} now` : to === "" ? `${setting} was ${from}, and is not set now` : `${setting} ${from} → ${to}`,
+			revisitWithheld: (setting) => `${setting} changed; the value is withheld`,
+			revisitLines: "its lines changed",
+			revisitReplaced: (by) => `replaced by ${by}`,
+			revisitGone: "nothing in the index has this name any more",
 			staleReasonRow: (setting, from, to) => `${setting}: the value changed ${from} → ${to} and the comment next to it did not.`,
 			commentsNotRead: (count) => `${n$1(count)} comments next to a flag read as neither on nor off and were not checked.`,
 			atOddsRow: (setting, from, to) => `To check: the comment next to ${setting} reads as ${from}, and the value is ${to}.`,
@@ -4153,6 +4160,9 @@ footer {
 		[/^the line cannot be read$/, "その行を読めません"],
 		[/^it has no `([^`]+)`$/, "`$1` がありません"],
 		[/^`([^`]+)` is not a key of a rule$/, "`$1` は決まりのキーではありません"],
+		[/^`([^`]+)` is not a key of an entry of `revisit`$/, "`$1` は `revisit` の項目のキーではありません"],
+		[/^its `when` is not a sentence on one line$/, "`when` が 1 行の文ではありません"],
+		[/^its `about` is not a name or a list of names$/, "`about` が名前でも、名前のリストでもありません"],
 		[/^`([^`]+)` is written twice$/, "`$1` が 2 回書かれています"],
 		[/^its `([^`]+)` is not a word, a number, a boolean or a list of them$/, "`$1` が語、数、真偽値、それらのリストのどれでもありません"],
 		[/^its `([^`]+)` holds a backtick$/, "`$1` にバッククォートがあります"],
@@ -4592,6 +4602,30 @@ footer {
 			japanese: (line, reason) => {
 				const said = ruleReasonJa(reason);
 				return said === void 0 ? void 0 : `front matter の ${line} 行目の決まりは読みませんでした。${said}。`;
+			}
+		},
+		{
+			id: "decision-revisit",
+			of: claimAbout("decision"),
+			english: /^The record says to look at it again, about (`[^`]+`(?:, `[^`]+`)*), when: (.+)$/,
+			japanese: (about, when) => `この記録を見直す条件（対象：${about.replaceAll("`, `", "`、`")}）：${when}`
+		},
+		{
+			id: "decision-revisit-not-followed",
+			of: claimAbout("decision"),
+			english: /^The record says to look at it again about `([^`]+)`, which is not followed: (.+)\.$/,
+			japanese: (name, reason) => {
+				const said = ruleReasonJa(reason);
+				return said === void 0 ? void 0 : `見直す条件の対象 \`${name}\` は追っていません。${said}。`;
+			}
+		},
+		{
+			id: "decision-revisit-unread",
+			of: claimAbout("decision"),
+			english: /^An entry of `revisit` in the front matter, on line (\d+), was not read: (.+)\.$/,
+			japanese: (line, reason) => {
+				const said = ruleReasonJa(reason);
+				return said === void 0 ? void 0 : `front matter の ${line} 行目の \`revisit\` の項目は読みませんでした。${said}。`;
 			}
 		},
 		{
@@ -5040,9 +5074,16 @@ footer {
 				unknowns: (fillable, coverage) => coverage === 0 ? `不明点：埋められる ${n(fillable)} 件` : `不明点：埋められる ${n(fillable)} 件（ツールが読まない部分 ${n(coverage)} 件は別）`,
 				changes: (count) => `前回の index から新しく・変わった記録（${n(count)}）`,
 				first: "前回の index からの差分：初回の index です",
-				reasons: (count) => `理由が古い可能性（${n(count)} 件）`
+				reasons: (count) => `理由が古い可能性（${n(count)} 件）`,
+				revisit: (count) => `決定を見直す条件に触れたかもしれないもの（${n(count)} 件）`
 			},
 			reasonsLead: "値の横のコメントが、いまの値とずれているかもしれないものです。値が変わってコメントが変わっていないもの、コメントの言う値といまの値が逆のもの（要確認）を挙げます。値を戻すか、コメントを書き直すと消えます。",
+			revisitLead: "決定記録が「こうなったら見直す」と書いた条件の、対象が変わったものです。条件を満たしたかどうかは判定していません。読んで判断してください。記録のその項目の行を書き換える（コメントを足すだけでもかまいません）か、変わったものを元に戻すと消えます。",
+			revisitValue: (setting, from, to) => from === "" ? `${setting} が新しく ${to} に設定されました` : to === "" ? `${setting} の設定（${from}）がなくなりました` : `${setting} ${from} → ${to}`,
+			revisitWithheld: (setting) => `${setting} が変わりました。値は伏せています`,
+			revisitLines: "その行が変わりました",
+			revisitReplaced: (by) => `${by} に置き換えられました`,
+			revisitGone: "この名前のものがインデックスになくなりました",
 			staleReasonRow: (setting, from, to) => `${setting}：値が ${from} → ${to} に変わり、横のコメントは変わっていません。`,
 			commentsNotRead: (count) => `オンともオフとも読めなかったフラグのコメントが ${n(count)} 件あり、確かめていません。`,
 			atOddsRow: (setting, from, to) => `要確認：${setting} の横のコメントは ${from} と読めますが、値は ${to} です。`,
@@ -12061,6 +12102,24 @@ footer {
 			"data-comments-not-read": unread
 		}, words.audit.commentsNotRead(unread)));
 	}
+	function revisitSection(lookup, audit) {
+		const { words } = lookup;
+		const changes = audit.lastRun?.revisit ?? [];
+		if (changes.length === 0) return null;
+		const said = (one) => {
+			if (one.kind === "gone") return words.audit.revisitGone;
+			if (one.kind === "replaced") return words.audit.revisitReplaced(one.to ?? "");
+			if (one.kind === "lines") return words.audit.revisitLines;
+			return one.withheld === true ? words.audit.revisitWithheld(one.setting ?? "") : words.audit.revisitValue(one.setting ?? "", one.from ?? "", one.to ?? "");
+		};
+		return sectionView("audit-revisit", words.audit.section.revisit(changes.length), h("p", { class: "meaning" }, words.audit.revisitLead), [...new Set(changes.map((one) => one.claimId))].map((claimId) => {
+			const record = recordOf(lookup, claimId);
+			return h("div", {
+				class: "audit-row",
+				"data-revisit-record": claimId
+			}, record === void 0 ? h("code", {}, claimId) : recordLine(lookup, record), changes.filter((one) => one.claimId === claimId).map((one) => h("p", { class: "notice" }, h("code", {}, one.about), " ", said(one), one.at !== void 0 && [" ", h("code", {}, one.at)])));
+		}));
+	}
 	function auditView(lookup, section) {
 		const { words } = lookup;
 		const audit = lookup.data.audit;
@@ -12075,6 +12134,7 @@ footer {
 			"data-audit": section ?? "all"
 		}, headView("audit", words.audit.title, h("p", { class: "meaning" }, words.audit.lead), section !== void 0 && h("p", {}, h("a", { href: hrefOf({ page: "audit" }) }, words.audit.showAll))), audit === void 0 ? h("p", { class: "notice" }, words.audit.absent) : [
 			statusCards(lookup, void 0, false),
+			section === void 0 && revisitSection(lookup, audit),
 			section === void 0 && reasonsSection(lookup, audit),
 			sections.map((name) => name === "changes" ? changesSection$1(lookup, audit) : kindSection(lookup, audit, name, section === void 0))
 		]);

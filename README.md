@@ -307,6 +307,22 @@ supersedes, is shown as `replaced` and is not held to the index, and `--check` d
 A rule that cannot be read stops nothing: `atlas rules`
 says on which line of which record it is.
 
+A record may also say when it is to be looked at again, under `revisit:` (ADR 0192): the condition in
+prose, and the names of what in the index it hangs on (a setting, a resource, a constant, a file,
+another record):
+
+```yaml
+revisit:
+  - when: Backups are kept for less than four weeks
+    about: aws_db_instance.ledger.backup_retention_period
+```
+
+When what it hangs on changed, `atlas status --changes` and `#/gaps` of the explorer say what
+changed, and that the condition **may** have been touched. Whether it is met is for a person to
+say. It stays on the list until the lines of the entry are edited (a comment such as
+`# looked at 2026-12-23` is enough), the change is undone, or the record is superseded. A name
+nothing in the index has is a gap.
+
 A page filed among decision records (under a page called Decisions or ADR), labelled `adr`, or
 titled `ADR 7: ...` is read as a decision record, as a file in `docs/adr/` is. Of a drive, Docs,
 Sheets (the first sheet), Slides and text files are read; anything else is listed and says that

@@ -11,6 +11,7 @@ import {
   type ExplorerData,
   type VElement,
 } from '../src/index.ts';
+import type { RevisitJson } from '../src/data.ts';
 
 /**
  * Where to pick up, and what is open (ADR 0077): the counts the Overview opens with, and the page
@@ -484,5 +485,50 @@ describe('the reasons that may be out of date', () => {
     expect(
       elementsOf(none).some((element) => element.attrs['data-section'] === 'audit-reasons'),
     ).toBe(false);
+  });
+});
+
+/** The conditions to look at a decision again whose objects changed (ADR 0192). */
+describe('the conditions to look at a decision again', () => {
+  const [first = '', second = ''] = built.index.claims.slice(0, 2).map((claim) => claim.id);
+  const run = built.audit?.lastRun ?? { at: '2026-12-23T00:00:00Z', mode: 'update' as const };
+  const sectionOf = (revisit: readonly RevisitJson[]): VElement | undefined => {
+    const data: ExplorerData = {
+      ...built,
+      audit: { ...(built.audit ?? { items: [] }), lastRun: { ...run, revisit } },
+    };
+    return elementsOf(pageView(createLookup(data, 'ja'), { page: 'audit' })).find(
+      (element) => element.attrs['data-section'] === 'audit-revisit',
+    );
+  };
+
+  it('are listed once each with what changed, and are not said to be met', () => {
+    const section = sectionOf([
+      { claimId: first, about: 'db.keep', kind: 'value', setting: 'keep', from: '35', to: '14' },
+      { claimId: first, about: 'db.port', kind: 'value', setting: 'port', to: '1' },
+      { claimId: first, about: 'db.pass', kind: 'value', setting: 'pass', withheld: true },
+      { claimId: second, about: 'adr-0002', kind: 'replaced', to: 'adr-0003' },
+      { claimId: second, about: 'runbook.md', kind: 'lines', at: 'runbook.md' },
+      { claimId: second, about: 'cache', kind: 'gone' },
+    ]);
+    if (section === undefined) throw new Error('no section');
+    const text = textOf(section);
+    for (const said of [
+      '決定を見直す条件に触れたかもしれないもの（6 件）',
+      '条件を満たしたかどうかは判定していません',
+      'keep 35 → 14',
+      'port が新しく 1 に設定されました',
+      '値は伏せています',
+      'adr-0003 に置き換えられました',
+      'この名前のものがインデックスになくなりました',
+    ]) {
+      expect(text).toContain(said);
+    }
+    const rows = elementsOf(section).filter((one) => 'data-revisit-record' in one.attrs);
+    expect(rows.map((one) => one.attrs['data-revisit-record'])).toEqual([first, second]);
+  });
+
+  it('are no section when nothing changed', () => {
+    expect(sectionOf([])).toBeUndefined();
   });
 });

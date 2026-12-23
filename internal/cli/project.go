@@ -846,6 +846,8 @@ func openProject(directory string, io IO) (*project, *core.Failure) {
 	// The rules of decision records, held to the values the index states and to each other,
 	// once the edges between records are made (ADR 0191).
 	out.linkers = append(out.linkers, domaindocs.NewRulesLinker())
+	// What the conditions to look at a decision again hang on (ADR 0192).
+	out.linkers = append(out.linkers, domaindocs.NewRevisitLinker())
 	return out, nil
 }
 
