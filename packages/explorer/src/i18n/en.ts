@@ -350,7 +350,7 @@ export const en = {
         : to === ''
           ? `${setting} was ${from}, and is not set now`
           : `${setting} ${from} → ${to}`,
-    revisitWithheld: (setting: string): string => `${setting} changed; the value is withheld`,
+    revisitWithheld: (setting: string): string => `${setting} changed; its value is not shown`,
     revisitLines: 'its lines changed',
     revisitReplaced: (by: string): string => `replaced by ${by}`,
     revisitGone: 'nothing in the index has this name any more',

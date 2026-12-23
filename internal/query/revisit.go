@@ -81,7 +81,7 @@ func (r Revisit) Line() string {
 	case r.Kind == RevisitSource:
 		return about + ": its document changed since the index was built (" + r.At + ")"
 	case r.Withheld:
-		return about + ": " + r.Setting + " changed; the value is withheld (" + r.At + ")"
+		return about + ": " + r.Setting + " changed; its value is not shown (" + r.At + ")"
 	case r.From == "":
 		return about + ": " + r.Setting + " was not set, is " + r.To + " now (" + r.At + ")"
 	case r.To == "":

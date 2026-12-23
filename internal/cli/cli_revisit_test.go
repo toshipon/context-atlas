@@ -188,8 +188,37 @@ func TestAWithheldValueUnderAConditionIsNotSaid(t *testing.T) {
 			t.Errorf("%s says a value that is withheld: %s", name, text)
 		}
 	}
-	if said := p.revisits(); !strings.Contains(said, "`var.partner_region`: var.partner_region changed; the value is withheld") {
+	if said := p.revisits(); !strings.Contains(said, "`var.partner_region`: var.partner_region changed; its value is not shown") {
 		t.Errorf("it does not say that it changed: %s", said)
+	}
+}
+
+// A change an earlier run kept holds values: when they are withheld later, or other rules say what
+// a secret is, neither what the value was nor what it is stays anywhere.
+func TestAValueWithheldLaterLeavesTheConditionsKept(t *testing.T) {
+	files := []string{
+		"infra/main.tf", "variable \"partner_region\" {\n  type    = string\n  default = \"north-side\"\n}\n",
+		"docs/adr/0001-orders.md", "---\nstatus: accepted\nrevisit:\n  - when: The partner moves\n    about: var.partner_region\n---\n\n# ADR 0001: Orders\n\n## Decision\n\nOne partner.\n",
+	}
+	for name, change := range map[string]func(p *testProject){
+		"declared sensitive": func(p *testProject) { p.replace("infra/main.tf", "= string\n", "= string\n  sensitive = true\n") },
+		"no longer stated":   func(p *testProject) { p.replace("infra/main.tf", "  default = \"south-side\"\n", "") },
+		"other rules of secrets": func(p *testProject) {
+			p.replace(".atlas/atlas-state.jsonl", `"secretRules":"`, `"secretRules":"before-`)
+		},
+	} {
+		p := builtProject(t, files...)
+		p.replace("infra/main.tf", "north-side", "south-side")
+		p.index()
+		if said := p.revisits(); !strings.Contains(said, "north-side") {
+			t.Fatalf("%s: a value that is not withheld is said: %s", name, said)
+		}
+		change(p)
+		p.index()
+		said, state := p.revisits(), strings.SplitN(p.read(".atlas/atlas-state.jsonl"), "\n", 2)[0]
+		if !strings.Contains(said, "its value is not shown") || strings.Contains(said+state, "north-side") || strings.Contains(said+state, "south-side") {
+			t.Errorf("%s: %s\n%s", name, said, state)
+		}
 	}
 }
 

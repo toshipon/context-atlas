@@ -311,7 +311,7 @@ export const ja: Words = {
         : to === ''
           ? `${setting} の設定（${from}）がなくなりました`
           : `${setting} ${from} → ${to}`,
-    revisitWithheld: (setting: string): string => `${setting} が変わりました。値は伏せています`,
+    revisitWithheld: (setting: string): string => `${setting} が変わりました。値は表示しません`,
     revisitLines: 'その行が変わりました',
     revisitReplaced: (by: string): string => `${by} に置き換えられました`,
     revisitGone: 'この名前のものがインデックスになくなりました',

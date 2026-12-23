@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-v2wTzjrIGcgdgfKfOj55Zk7BqKntsjXNcMnfxxTAGWw='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6oDGHxokN0YoaKaqAR2O6/dFPJddi2BoxyGKfUfNAq0='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Context Atlas</title>
@@ -3136,7 +3136,7 @@ footer {
 			reasonsLead: "Comments next to a value that may no longer say what the value is: a value that changed while the comment did not, and a comment that reads as the other of the value now (to check). Setting the value back or writing the comment again takes it off the list.",
 			revisitLead: "A decision record says when to look at it again and what that hangs on. What it hangs on changed. Whether the condition is met is not judged: read it and decide. Editing the lines of the entry in the record, a comment is enough, or changing back what changed takes it off the list.",
 			revisitValue: (setting, from, to) => from === "" ? `${setting} was not set, and is ${to} now` : to === "" ? `${setting} was ${from}, and is not set now` : `${setting} ${from} → ${to}`,
-			revisitWithheld: (setting) => `${setting} changed; the value is withheld`,
+			revisitWithheld: (setting) => `${setting} changed; its value is not shown`,
 			revisitLines: "its lines changed",
 			revisitReplaced: (by) => `replaced by ${by}`,
 			revisitGone: "nothing in the index has this name any more",
@@ -5080,7 +5080,7 @@ footer {
 			reasonsLead: "値の横のコメントが、いまの値とずれているかもしれないものです。値が変わってコメントが変わっていないもの、コメントの言う値といまの値が逆のもの（要確認）を挙げます。値を戻すか、コメントを書き直すと消えます。",
 			revisitLead: "決定記録が「こうなったら見直す」と書いた条件の、対象が変わったものです。条件を満たしたかどうかは判定していません。読んで判断してください。記録のその項目の行を書き換える（コメントを足すだけでもかまいません）か、変わったものを元に戻すと消えます。",
 			revisitValue: (setting, from, to) => from === "" ? `${setting} が新しく ${to} に設定されました` : to === "" ? `${setting} の設定（${from}）がなくなりました` : `${setting} ${from} → ${to}`,
-			revisitWithheld: (setting) => `${setting} が変わりました。値は伏せています`,
+			revisitWithheld: (setting) => `${setting} が変わりました。値は表示しません`,
 			revisitLines: "その行が変わりました",
 			revisitReplaced: (by) => `${by} に置き換えられました`,
 			revisitGone: "この名前のものがインデックスになくなりました",

@@ -6,6 +6,7 @@ import (
 
 	"github.com/toshipon/context-atlas/internal/core"
 	"github.com/toshipon/context-atlas/internal/domaindocs"
+	"github.com/toshipon/context-atlas/internal/pipeline"
 	"github.com/toshipon/context-atlas/internal/query"
 )
 
@@ -142,6 +143,32 @@ func (f followed) said(claimID string) (query.SettingValue, bool) {
 	return query.SettingValue{ClaimID: claimID, At: at, Setting: "status", Value: strings.TrimSuffix(status, ".")}, true
 }
 
+// unsaid says that the index still has what a value was of and states no value of it: it may be
+// one that is withheld now, so what it was is not said either.
+func (f followed) unsaid(claimID string) bool {
+	if _, is := f.said(claimID); is {
+		return false
+	}
+	of := strings.TrimPrefix(claimID, "claim:")
+	at := strings.LastIndexByte(of, '/')
+	return at > 0 && f.entities[of[:at]] != nil
+}
+
+// judgedAgain are the changes an earlier run kept, without their values when other rules said
+// then what a secret is: a value those let through may be one now (ADR 0099, decision 8).
+func judgedAgain(kept []query.Revisit, rules string) []query.Revisit {
+	if rules == pipeline.SecretRulesVersion {
+		return kept
+	}
+	out := slices.Clone(kept)
+	for i := range out {
+		if out[i].Kind == query.RevisitValue {
+			out[i].From, out[i].To, out[i].Withheld = "", "", true
+		}
+	}
+	return out
+}
+
 func isDecision(target string) bool { return strings.HasPrefix(target, "decision:") }
 
 // lines are the evidence that is an entity: of a decision record what was decided, of anything
@@ -195,6 +222,9 @@ func changesUnder(before, after followed, target string) []query.Revisit {
 			}
 		case was && is && old.Value != now.Value:
 			out = append(out, one)
+		case after.unsaid(id) || before.unsaid(id):
+			one.From, one.To, one.Withheld = "", "", true
+			came = append(came, one)
 		case was != is:
 			came = append(came, one)
 		}
@@ -241,8 +271,9 @@ func (f followed) still(one query.Revisit, targets []string) (query.Revisit, boo
 	}
 	switch {
 	case one.Withheld:
-		return one, is && now.Hash != one.Mark
-	case now.Withheld:
+		// Without a hash of what it was, only a person can take it off.
+		return one, one.Mark == "" || !is || now.Hash != one.Mark
+	case now.Withheld || f.unsaid(one.Part):
 		one.From, one.To, one.Withheld = "", "", true
 		return one, true
 	case now.Value == one.From:

@@ -346,7 +346,7 @@ var indexCommand = command{
 		var revisit []query.Revisit
 		if text, found := storage.LoadState(in.project.atlasDirectory); found {
 			if last, _, ok := readState(text); ok {
-				earlier, revisit = last.stale, last.revisit
+				earlier, revisit = last.stale, judgedAgain(last.revisit, last.secretRules)
 			}
 		}
 		header := stateHeader{build: build, indexedAt: now, mode: mode, secretRules: pipeline.SecretRulesVersion, remembered: memory.Documents(), values: changes, first: first, removed: removed,

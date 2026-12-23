@@ -38,8 +38,8 @@ with the conditions under which it is to be made again.
    what changed. Neither the command line nor the page says that it is met.
 4. **What counts as a change** of what `about` names, from one run to the next:
    - a value, of the setting itself, of a setting of the resource or the file, or of a variable
-     or a file of values it is set through: what it was and what it is. A value that is withheld
-     is said to have changed and not to what;
+     or a file of values it is set through: what it was and what it is. A value that is withheld,
+     or that the index does not state, is said to have changed and not to what;
    - of another decision: its status, that another record supersedes it, or the lines of its
      Decision section;
    - of anything else, when no value under it changed: its lines;
@@ -54,6 +54,10 @@ with the conditions under which it is to be made again.
    comment under it, such as `# looked at 2026-12-23`, is enough), when the change is undone, and
    when the record is superseded. Said once only, in the run that made the change, it would be
    missed by whoever did not read that run.
+
+7. **A value kept from an earlier run is judged again.** When it is withheld now, when the index no
+   longer states it, or when the rules that say what a secret is are others, neither what it was
+   nor what it is stays in the state or is shown (ADR 0099).
 
 ## Alternatives
 
