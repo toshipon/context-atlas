@@ -222,6 +222,27 @@ func TestAValueWithheldLaterLeavesTheConditionsKept(t *testing.T) {
 	}
 }
 
+// The same when the setting no longer reads the variable that is withheld now.
+func TestAValueWithheldAndNoLongerReadIsNotSaid(t *testing.T) {
+	p := builtProject(t, revisitFiles...)
+	p.replace(revisitValues, "35", "14")
+	p.replace("infra/variables.tf", "default = 7", "default = 8")
+	p.index()
+	if said := p.revisits(); !strings.Contains(said, "35 → 14") || !strings.Contains(said, "7 → 8") {
+		t.Fatalf("before: %s", said)
+	}
+	p.replace("infra/variables.tf", "  type    = number\n", "  type    = number\n  sensitive = true\n")
+	p.replace("infra/main.tf", "var.backup_days", "30")
+	p.index()
+	said, state := p.revisits(), strings.SplitN(p.read(".atlas/atlas-state.jsonl"), "\n", 2)[0]
+	_, kept, _ := strings.Cut(state, `"revisit":`)
+	for _, value := range []string{"35", "14", `"7"`, `"8"`, "was 7"} {
+		if strings.Contains(said, value) || strings.Contains(kept, value) {
+			t.Errorf("a value that is withheld is said (%s): %s\n%s", value, said, kept)
+		}
+	}
+}
+
 func TestAnUpdateOfConditionsWritesWhatAFullRebuildWrites(t *testing.T) {
 	p := builtProject(t, revisitFiles...)
 	p.settle()

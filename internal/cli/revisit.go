@@ -266,6 +266,8 @@ func (f followed) still(one query.Revisit, targets []string) (query.Revisit, boo
 		return one, false
 	}
 	now, is := f.said(one.Part)
+	// Told before what the condition no longer reads is left out: a value is withheld wherever it is.
+	withheld := now.Withheld || f.unsaid(one.Part)
 	if is && !slices.Contains(f.valuesOf(one.Target), one.Part) && !isDecision(one.Target) {
 		now, is = query.SettingValue{}, false
 	}
@@ -273,7 +275,7 @@ func (f followed) still(one query.Revisit, targets []string) (query.Revisit, boo
 	case one.Withheld:
 		// Without a hash of what it was, only a person can take it off.
 		return one, one.Mark == "" || !is || now.Hash != one.Mark
-	case now.Withheld || f.unsaid(one.Part):
+	case withheld:
 		one.From, one.To, one.Withheld = "", "", true
 		return one, true
 	case now.Value == one.From:
