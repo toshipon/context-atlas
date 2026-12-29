@@ -37,6 +37,25 @@ import (
 	"github.com/toshipon/context-atlas/internal/workitem"
 )
 
+// testReaders read the names of the tests of the languages the code is read in (ADR 0194).
+var testReaders = []domaindocs.TestReader{
+	testReader(languages.GoTests{}), testReader(languages.EcmascriptTests{}), testReader(languages.PythonTests{}),
+}
+
+func testReader(of interface {
+	AppliesTo(path string) bool
+	Tests(content core.UntrustedText) []domaincode.Declared
+}) domaindocs.TestReader {
+	return domaindocs.TestReader{AppliesTo: of.AppliesTo, Tests: func(content core.UntrustedText) []domaindocs.TestName {
+		declared := of.Tests(content)
+		out := make([]domaindocs.TestName, len(declared))
+		for i, one := range declared {
+			out[i] = domaindocs.TestName{Name: one.Name, Line: one.Line}
+		}
+		return out
+	}}
+}
+
 // fileDescribers read what a file says of itself and what it declares.
 var fileDescribers = []domaincode.FileDescriber{languages.GoFile{}, languages.EcmascriptFile{}}
 
@@ -846,6 +865,8 @@ func openProject(directory string, io IO) (*project, *core.Failure) {
 	// The rules of decision records, held to the values the index states and to each other,
 	// once the edges between records are made (ADR 0191).
 	out.linkers = append(out.linkers, domaindocs.NewRulesLinker())
+	// The tests decision records name, looked up in the files that declare them (ADR 0194).
+	out.linkers = append(out.linkers, domaindocs.NewHeldByLinker(testReaders))
 	return out, nil
 }
 

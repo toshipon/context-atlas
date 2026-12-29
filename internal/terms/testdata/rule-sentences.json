@@ -54,5 +54,33 @@
   {
     "english": "A rule of the front matter, on line 9, was not read: its quote is in the Decision section 2 times.",
     "japanese": "front matter の 9 行目の決まりは読みませんでした。quote が Decision の節に 2 回あります。"
+  },
+  {
+    "english": "The record names the test `TestKeep` of `src/queue_test.go`.",
+    "japanese": "この記録はテスト `TestKeep`（`src/queue_test.go`）の名前を挙げています。"
+  },
+  {
+    "english": "The test `TestKeep` the record names is in `src/queue_test.go`; what it checks and whether it passes were not read.",
+    "japanese": "記録が挙げたテスト `TestKeep` は `src/queue_test.go` にあります。何を確かめるテストか、通るかどうかは読んでいません。"
+  },
+  {
+    "english": "The test `TestKeep` the record names was not found: `src/queue_test.go` is not in the index.",
+    "japanese": "記録が挙げたテスト `TestKeep` は見つかりません。`src/queue_test.go` はインデックスにありません。"
+  },
+  {
+    "english": "The test `TestKeep` the record names was not found: `src/queue_test.go` has no test of that name.",
+    "japanese": "記録が挙げたテスト `TestKeep` は見つかりません。`src/queue_test.go` にその名前のテストはありません。"
+  },
+  {
+    "english": "The test `keeps` the record names was not found: the names of the tests of `src/queue.rb` are not read.",
+    "japanese": "記録が挙げたテスト `keeps` は見つかりません。`src/queue.rb` のテストの名前は読み取りの対象外です。"
+  },
+  {
+    "english": "The test `keeps` the record names was not found: `src/queue.test.ts` could not be read.",
+    "japanese": "記録が挙げたテスト `keeps` は見つかりません。`src/queue.test.ts` を読めませんでした。"
+  },
+  {
+    "english": "An entry of `held_by` in the front matter, on line 4, was not read: it is not a path, `#` and the name of a test.",
+    "japanese": "front matter の 4 行目の `held_by` の項目は読みませんでした。「パス#テストの名前」の形ではありません。"
   }
 ]

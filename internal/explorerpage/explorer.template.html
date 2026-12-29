@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DQTJMwe/FB0WehUmw58Qy9cdR0l6viAwInnlHX3+3qA='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-H79wBsLzk2KmBh/o4oq/ZuPB6V0jf0MM/RhbrvOTgzU='; style-src 'sha256-lZtFon+G2KKtxEmnIa0WreMjpzgbmYNN5+cDBsjn1rE='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Context Atlas</title>
@@ -4150,6 +4150,10 @@ footer {
 		[/^rule `([^`]+)` replaces it$/, "決まり `$1` に置き換えられています"],
 		[/^the index holds no `([^`]+)` of `([^`]+)`$/, "インデックスに `$2` の `$1` はありません"],
 		[/^`([^`]+)` cannot be held to the `([^`]+)` of `([^`]+)`$/, "`$1` は `$3` の `$2` には当てはめられません"],
+		[/^`([^`]+)` is not in the index$/, "`$1` はインデックスにありません"],
+		[/^the names of the tests of `([^`]+)` are not read$/, "`$1` のテストの名前は読み取りの対象外です"],
+		[/^`([^`]+)` could not be read$/, "`$1` を読めませんでした"],
+		[/^`([^`]+)` has no test of that name$/, "`$1` にその名前のテストはありません"],
 		[/^the line cannot be read$/, "その行を読めません"],
 		[/^it has no `([^`]+)`$/, "`$1` がありません"],
 		[/^`([^`]+)` is not a key of a rule$/, "`$1` は決まりのキーではありません"],
@@ -4593,6 +4597,33 @@ footer {
 				const said = ruleReasonJa(reason);
 				return said === void 0 ? void 0 : `front matter の ${line} 行目の決まりは読みませんでした。${said}。`;
 			}
+		},
+		{
+			id: "decision-test",
+			of: claimAbout("decision"),
+			english: /^The record names the test `([^`]+)` of `([^`]+)`\.$/,
+			japanese: (name, path) => `この記録はテスト \`${name}\`（\`${path}\`）の名前を挙げています。`
+		},
+		{
+			id: "decision-test-there",
+			of: claimAbout("decision"),
+			english: /^The test `([^`]+)` the record names is in `([^`]+)`; what it checks and whether it passes were not read\.$/,
+			japanese: (name, path) => `記録が挙げたテスト \`${name}\` は \`${path}\` にあります。何を確かめるテストか、通るかどうかは読んでいません。`
+		},
+		{
+			id: "decision-test-not-found",
+			of: claimAbout("decision"),
+			english: /^The test `([^`]+)` the record names was not found: (.+)\.$/,
+			japanese: (name, reason) => {
+				const said = ruleReasonJa(reason);
+				return said === void 0 ? void 0 : `記録が挙げたテスト \`${name}\` は見つかりません。${said}。`;
+			}
+		},
+		{
+			id: "decision-test-unread",
+			of: claimAbout("decision"),
+			english: /^An entry of `held_by` in the front matter, on line (\d+), was not read: it is not a path, `#` and the name of a test\.$/,
+			japanese: (line) => `front matter の ${line} 行目の \`held_by\` の項目は読みませんでした。「パス#テストの名前」の形ではありません。`
 		},
 		{
 			id: "command-of",

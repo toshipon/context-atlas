@@ -354,6 +354,7 @@ func readRecord(item core.SourceItem, content string, start int, front *frontMat
 	if front != nil {
 		frontMatterRecords(records, id, *front)
 		ruleRecords(records, outline, id, *front, decision, standing, confidence)
+		heldByRecords(records, id, *front)
 	}
 
 	context := sectionMatching(contextSection)

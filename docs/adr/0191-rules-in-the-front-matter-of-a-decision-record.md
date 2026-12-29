@@ -157,7 +157,7 @@ each other. They are not worth extending to behaviour.
   (ADR 0003, 0010, 0028, 0048); three of them do not hold, and whether the sentences they quote
   are corrected is for the owner to rule on.
 - Whether a rule may name the test that holds a behaviour (`heldBy`), so that a record of behaviour
-  can say what checks it.
+  can say what checks it. ADR 0194 proposes to name tests beside the rules, not in them.
 
 ## Implementation
 
