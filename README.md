@@ -145,6 +145,7 @@ go build -o atlas ./cmd/atlas               # one file, about 11 MB
 ./atlas features --dir /path/to/project   # the features the documents name
 ./atlas export --format feature-map --out docs/features --dir /path/to/project   # as Markdown to keep
 ./atlas export --format wiki --out docs/wiki --lang ja --dir /path/to/project   # the wiki as Markdown, with Mermaid
+./atlas export --format questions --out questions.md --dir /path/to/project   # what does not agree and what is not recorded, as questions to send to a person
 ./atlas summarize --provider command --dry-run --dir /path/to/project   # what would be sent
 ./atlas summarize --provider command --command "claude -p" --allow-network --lang ja --dir /path/to/project
 ./atlas ask "who sends the invoices?" --allow-network --dir /path/to/project   # an answer, every sentence cited

@@ -90,9 +90,9 @@ func mermaidText(text string) string {
 		"\r", " ", "\n", " ", "\u2028", " ", "\u2029", " ").Replace(text)
 }
 
-// markdownText is text of a source or of a model as Markdown shows it: on one line, with no tag of
+// MarkdownText is text of a source or of a model as Markdown shows it: on one line, with no tag of
 // HTML, link or image in it. What it quotes in backticks stays code.
-func markdownText(text string) string {
+func MarkdownText(text string) string {
 	text = strings.NewReplacer("\r", " ", "\n", " ", "\u2028", " ", "\u2029", " ").Replace(text)
 	// Markdown shows what is inside a span of code as it is, so only what is outside is escaped
 	// (ADR 0096): `<file>` in backticks stays <file>. A span is found as CommonMark finds one: a
@@ -167,8 +167,8 @@ var entity = regexp.MustCompile(`^&([A-Za-z][A-Za-z0-9]*|#[0-9]{1,7}|#[xX][0-9a-
 
 func isLetter(c byte) bool { return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' }
 
-// codeText is text inside a code span: no backtick in it can end the span.
-func codeText(text string) string {
+// CodeText is text inside a code span: no backtick in it can end the span.
+func CodeText(text string) string {
 	return strings.NewReplacer("`", "'", "\r", " ", "\n", " ").Replace(text)
 }
 
@@ -380,7 +380,7 @@ func Markdown(plan Plan, graph *core.Graph, written Written, language string) []
 		if page == nil {
 			return ""
 		}
-		return "[" + page.Number + " " + markdownText(title(*page)) + "](./" + files[id] + ")"
+		return "[" + page.Number + " " + MarkdownText(title(*page)) + "](./" + files[id] + ")"
 	}
 	where := func(evidenceID string) string {
 		resolved := graph.Evidence(evidenceID)
@@ -392,13 +392,13 @@ func Markdown(plan Plan, graph *core.Graph, written Written, language string) []
 		if locator.Lines != nil {
 			at += ":" + strconv.Itoa(locator.Lines.Start) + "-" + strconv.Itoa(locator.Lines.End)
 		}
-		return "`" + codeText(at) + "`"
+		return "`" + CodeText(at) + "`"
 	}
 	name := func(id string) string {
 		if entity := graph.Entity(id); entity != nil {
-			return markdownText(entity.Name)
+			return MarkdownText(entity.Name)
 		}
-		return markdownText(id)
+		return MarkdownText(id)
 	}
 	contents := []string{"# " + words["contents"], "", "> " + words["notice"], ""}
 	if len(written.Explanations) > 0 {
@@ -418,7 +418,7 @@ func Markdown(plan Plan, graph *core.Graph, written Written, language string) []
 		}
 		contents = append(contents, indent+"- "+link(page.ID))
 		var notes []string
-		lines := []string{"# " + page.Number + " " + markdownText(title(page)), ""}
+		lines := []string{"# " + page.Number + " " + MarkdownText(title(page)), ""}
 		// The files a page rests on, each once with the lines of it.
 		var paths []string
 		ranges := map[string][]string{}
@@ -445,7 +445,7 @@ func Markdown(plan Plan, graph *core.Graph, written Written, language string) []
 		if len(paths) > 0 {
 			lines = append(lines, "<details><summary>"+words["sources"]+"</summary>", "")
 			for _, path := range paths {
-				lines = append(lines, "- `"+codeText(path)+"` "+strings.Join(ranges[path], ", "))
+				lines = append(lines, "- `"+CodeText(path)+"` "+strings.Join(ranges[path], ", "))
 			}
 			lines = append(lines, "", "</details>", "")
 		}
@@ -463,18 +463,18 @@ func Markdown(plan Plan, graph *core.Graph, written Written, language string) []
 				if sentence.Heading != heading {
 					flush()
 					heading, paragraph = sentence.Heading, sentence.Paragraph
-					lines = append(lines, under+" "+markdownText(heading), "")
+					lines = append(lines, under+" "+MarkdownText(heading), "")
 				} else if sentence.Paragraph != paragraph {
 					flush()
 					paragraph = sentence.Paragraph
 				}
 				marks := ""
 				for _, citation := range sentence.Citations {
-					notes = append(notes, "`"+codeText(citation.Path)+":"+strconv.Itoa(citation.Start)+"-"+strconv.Itoa(citation.End)+"`"+map[bool]string{true: "", false: " — " + markdownText(citation.Quote)}[citation.Quote == ""])
+					notes = append(notes, "`"+CodeText(citation.Path)+":"+strconv.Itoa(citation.Start)+"-"+strconv.Itoa(citation.End)+"`"+map[bool]string{true: "", false: " — " + MarkdownText(citation.Quote)}[citation.Quote == ""])
 					marks += "[^" + strconv.Itoa(len(notes)) + "]"
 				}
 				// What a model wrote is text: no tag of HTML or link in it is read as one.
-				text = append(text, markdownText(sentence.Text)+marks+map[string]string{"ja": "", "en": " "}[language])
+				text = append(text, MarkdownText(sentence.Text)+marks+map[string]string{"ja": "", "en": " "}[language])
 			}
 			flush()
 		}
@@ -483,7 +483,7 @@ func Markdown(plan Plan, graph *core.Graph, written Written, language string) []
 			if changed := written.Changed[page.ID]; written.Stale[page.ID] != "" && len(changed) > 0 {
 				named := make([]string, len(changed))
 				for i, path := range changed {
-					named[i] = "`" + codeText(path) + "`"
+					named[i] = "`" + CodeText(path) + "`"
 				}
 				lines = append(lines, ">", "> "+strings.Replace(words["stale"], "{sources}", strings.Join(named, words["and"]), 1))
 			}
@@ -515,14 +515,14 @@ func Markdown(plan Plan, graph *core.Graph, written Written, language string) []
 					var names []string
 					for _, box := range plan.Operations.Boxes {
 						if box.Layer == layer.ID {
-							names = append(names, markdownText(boxLabel(box, words)))
+							names = append(names, MarkdownText(boxLabel(box, words)))
 						}
 					}
 					title := layer.Title
 					if title == "" {
 						title = words["role:"+layer.Role]
 					}
-					lines = append(lines, "- **"+markdownText(title)+"**: "+strings.Join(names, ", "))
+					lines = append(lines, "- **"+MarkdownText(title)+"**: "+strings.Join(names, ", "))
 				}
 				lines = append(lines, "")
 			}
@@ -543,7 +543,7 @@ func Markdown(plan Plan, graph *core.Graph, written Written, language string) []
 				var decisions []string
 				for _, id := range page.Records {
 					if entity := graph.Entity(id); entity != nil && (entity.Type == "decision" || entity.Type == domaindocs.SectionDecisionType) {
-						decisions = append(decisions, "- **"+markdownText(entity.Name)+"**: "+markdownText(entity.Description)+" "+where(firstOf(entity.EvidenceIDs)))
+						decisions = append(decisions, "- **"+MarkdownText(entity.Name)+"**: "+MarkdownText(entity.Description)+" "+where(firstOf(entity.EvidenceIDs)))
 					}
 				}
 				if len(decisions) > 0 {
@@ -570,9 +570,9 @@ func Markdown(plan Plan, graph *core.Graph, written Written, language string) []
 				}
 				lines = append(lines, "```mermaid", FlowMermaid(flow), "```", "", "## "+words["steps"], "")
 				for i, step := range flow.Steps {
-					said := markdownText(step.Text)
+					said := MarkdownText(step.Text)
 					if flow.Kind == "sequence" {
-						said = markdownText(flow.Participants[step.From]) + " → " + markdownText(flow.Participants[step.To]) + ": " + said
+						said = MarkdownText(flow.Participants[step.From]) + " → " + MarkdownText(flow.Participants[step.To]) + ": " + said
 					}
 					lines = append(lines, strconv.Itoa(i+1)+". "+said+" "+where(step.EvidenceID))
 				}
@@ -582,7 +582,7 @@ func Markdown(plan Plan, graph *core.Graph, written Written, language string) []
 			var entries []string
 			for _, id := range page.Records {
 				if entity := graph.Entity(id); entity != nil && entity.Type == "features:entry" {
-					entries = append(entries, "- "+markdownText(entity.Description)+": `"+codeText(entity.Name)+"` "+where(firstOf(entity.EvidenceIDs)))
+					entries = append(entries, "- "+MarkdownText(entity.Description)+": `"+CodeText(entity.Name)+"` "+where(firstOf(entity.EvidenceIDs)))
 				}
 			}
 			if len(entries) > 0 {
@@ -604,7 +604,7 @@ func Markdown(plan Plan, graph *core.Graph, written Written, language string) []
 							continue
 						}
 						// A package and a file are named by their path; a decision record by its title, where it is.
-						line := "- `" + codeText(entity.Name) + "`"
+						line := "- `" + CodeText(entity.Name) + "`"
 						if row.key == "decisions" {
 							line += " " + where(firstOf(entity.EvidenceIDs))
 						}
@@ -618,7 +618,7 @@ func Markdown(plan Plan, graph *core.Graph, written Written, language string) []
 				var listed []string
 				for _, box := range plan.Architecture.Boxes {
 					if layer := plan.Architecture.LayerOf(box.Layer); layer != nil && layer.Role == role {
-						listed = append(listed, "- "+markdownText(box.Label)+map[bool]string{true: "", false: " (" + markdownText(boxDetail(box, words)) + ")"}[box.Detail == ""]+" "+where(firstOf(box.Evidence)))
+						listed = append(listed, "- "+MarkdownText(box.Label)+map[bool]string{true: "", false: " (" + MarkdownText(boxDetail(box, words)) + ")"}[box.Detail == ""]+" "+where(firstOf(box.Evidence)))
 					}
 				}
 				if len(listed) > 0 {
@@ -638,7 +638,7 @@ func Markdown(plan Plan, graph *core.Graph, written Written, language string) []
 			lines = append(lines, "## "+words["terms"], "")
 			for _, id := range page.Records {
 				if entity := graph.Entity(id); entity != nil {
-					lines = append(lines, "- **"+markdownText(entity.Name)+"**: "+markdownText(entity.Description)+" "+where(firstOf(entity.EvidenceIDs)))
+					lines = append(lines, "- **"+MarkdownText(entity.Name)+"**: "+MarkdownText(entity.Description)+" "+where(firstOf(entity.EvidenceIDs)))
 				}
 			}
 			lines = append(lines, "")

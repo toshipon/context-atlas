@@ -1209,12 +1209,12 @@ func environmentsDrawingMarkdown(environments Environments, language string) []s
 	}
 	header, rule := "| "+words["module"]+" |", "|---|"
 	for _, env := range envs {
-		header += " " + markdownText(env.Label) + " |"
+		header += " " + MarkdownText(env.Label) + " |"
 		rule += "---|"
 	}
 	lines = append(lines, header, rule)
 	for _, module := range modules {
-		row := "| " + markdownText(module.Label) + " |"
+		row := "| " + MarkdownText(module.Label) + " |"
 		for _, env := range envs {
 			if calls[env.ID+"\n"+module.ID] {
 				row += " ✓ |"
@@ -1234,25 +1234,25 @@ func environmentsMarkdown(environments Environments, language string, heading st
 	if words == nil {
 		words = environmentWords["en"]
 	}
-	cellText := func(text string) string { return strings.ReplaceAll(markdownText(text), "|", "\\|") }
+	cellText := func(text string) string { return strings.ReplaceAll(MarkdownText(text), "|", "\\|") }
 	var lines []string
 	if len(environments.Families) > 0 {
 		lines = append(lines, "## "+heading, "")
 		for _, family := range environments.Families {
 			for _, environment := range family.Environments {
-				lines = append(lines, "- `"+codeText(environment.Path)+"`"+words["open"]+markdownText(environment.Name)+words["close"])
+				lines = append(lines, "- `"+CodeText(environment.Path)+"`"+words["open"]+MarkdownText(environment.Name)+words["close"])
 			}
 		}
 		lines = append(lines, "")
 	}
 	lines = append(lines, environmentsDrawingMarkdown(environments, language)...)
 	for _, family := range environments.Families {
-		lines = append(lines, "## "+words["differ"]+words["open"]+markdownText(family.Path)+words["close"], "")
+		lines = append(lines, "## "+words["differ"]+words["open"]+MarkdownText(family.Path)+words["close"], "")
 		var unread []string
 		for _, file := range environments.Unread {
 			for _, environment := range family.Environments {
 				if file.SourceID == environment.SourceID && strings.HasPrefix(file.Path, environment.Path+"/") {
-					unread = append(unread, "`"+codeText(file.Path)+"`")
+					unread = append(unread, "`"+CodeText(file.Path)+"`")
 					break
 				}
 			}
@@ -1275,7 +1275,7 @@ func environmentsMarkdown(environments Environments, language string, heading st
 			}
 			lines = append(lines, header+" "+words["why"]+" |", rule+"---|")
 			for _, row := range family.Rows {
-				line := "| `" + codeText(row.Label) + "` |"
+				line := "| `" + CodeText(row.Label) + "` |"
 				for _, c := range row.Cells {
 					// The value, with where it is set in small type; a statement of another form
 					// as it is (2026-11-30 interview).
@@ -1286,7 +1286,7 @@ func environmentsMarkdown(environments Environments, language string, heading st
 							said = append(said, cellText(statement))
 							continue
 						}
-						shown := "`" + strings.ReplaceAll(codeText(found[1]), "|", "\\|") + "`"
+						shown := "`" + strings.ReplaceAll(CodeText(found[1]), "|", "\\|") + "`"
 						if i < len(c.Where) && c.Where[i] != "" {
 							shown += " <sub>" + cellText(c.Where[i]) + "</sub>"
 						}
@@ -1344,7 +1344,7 @@ func environmentsMarkdown(environments Environments, language string, heading st
 	if len(environments.Apart) > 0 {
 		lines = append(lines, "## "+words["apart"], "")
 		for _, root := range environments.Apart {
-			lines = append(lines, "- `"+codeText(root.Path)+"`"+words["colon"]+words["apart:"+root.Reason])
+			lines = append(lines, "- `"+CodeText(root.Path)+"`"+words["colon"]+words["apart:"+root.Reason])
 		}
 		lines = append(lines, "")
 	}

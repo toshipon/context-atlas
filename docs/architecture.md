@@ -261,7 +261,9 @@ else: it can load nothing and connect to nothing. With `--confirmed-only` the pa
 confirmed records, the relationships between them and the evidence they cite, and no generated
 text; `--format snapshot` writes a record of an export for an audit: when, the build and revision
 of the tool, the SHA-256 of the index file, the records by status and what checking every evidence
-hash against the sources found (ADR 0077).
+hash against the sources found (ADR 0077); `--format questions` writes the disagreements and
+the unknowns of the index as questions to send to a person, with whom to ask and the answer left
+empty (ADR 0193).
 
 In the browser every page is a tree of elements and text built from the document. The Overview
 opens with the project: what it is for (the `project` entities and what is said about them),

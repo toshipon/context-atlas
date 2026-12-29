@@ -50,12 +50,12 @@ func TestALabelIsTextInMermaid(t *testing.T) {
 // file reads `<name>` and `->`, not `&lt;name&gt;` and `-&gt;`; a backslash goes only where
 // Markdown would otherwise read a tag, an entity, a link or a quote.
 func TestTextIsTextInMarkdown(t *testing.T) {
-	if got := markdownText("<img src=x onerror=a>[link](http://x)\n# heading &"); got != `\<img src=x onerror=a>\[link\](http://x) # heading &` {
+	if got := MarkdownText("<img src=x onerror=a>[link](http://x)\n# heading &"); got != `\<img src=x onerror=a>\[link\](http://x) # heading &` {
 		t.Errorf("markdown: %q", got)
 	}
 	// What is between backticks is code, and Markdown shows it as it is (ADR 0096). A backtick
 	// without its pair starts no code.
-	if got := markdownText("`--out <file>` & <b> `[x]` a`b <c>"); got != "`--out <file>` & \\<b> `[x]` a\\`b \\<c>" {
+	if got := MarkdownText("`--out <file>` & <b> `[x]` a`b <c>"); got != "`--out <file>` & \\<b> `[x]` a\\`b \\<c>" {
 		t.Errorf("markdown with code: %q", got)
 	}
 	// Only a span CommonMark reads as code is left as it is, and outside one every backslash and
@@ -74,11 +74,11 @@ func TestTextIsTextInMarkdown(t *testing.T) {
 		"> not a quote":                    "\\> not a quote",
 		"</b><!-- c --><?x?>":              "\\</b>\\<!-- c -->\\<?x?>",
 	} {
-		if got := markdownText(given); got != want {
+		if got := MarkdownText(given); got != want {
 			t.Errorf("markdown of %q: %q, want %q", given, got, want)
 		}
 	}
-	if got := codeText("a`b\nc"); got != "a'b c" {
+	if got := CodeText("a`b\nc"); got != "a'b c" {
 		t.Errorf("code: %q", got)
 	}
 	if got := mermaidText("a\u2028b`[c]{d}%e<f>"); got != "a b#96;#91;c#93;#123;d#125;#37;e#lt;f#gt;" {

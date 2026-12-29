@@ -589,7 +589,7 @@ var exploreCommand = command{
 var exportCommand = command{
 	name:    "export",
 	summary: "Write the explorer as one file to share, with no link to this machine, or the structure for draw.io",
-	usage:   "atlas export --out <file|directory> [--format html|drawio|feature-map|wiki|snapshot|audit-pack] [--confirmed-only] [--level components|resources] [--evidence-text] [--seed <id>]... [--depth <n>] [--max-entities <n>] [--rules-as-boxes] [--force]",
+	usage:   "atlas export --out <file|directory> [--format html|drawio|feature-map|wiki|snapshot|audit-pack|questions] [--confirmed-only] [--level components|resources] [--evidence-text] [--seed <id>]... [--depth <n>] [--max-entities <n>] [--rules-as-boxes] [--force]",
 	options: map[string]option{
 		"evidence-text": {}, "confirmed-only": {}, "force": {}, "out": {takesValue: true}, "format": {takesValue: true}, "level": {takesValue: true},
 		"seed": {takesValue: true, multiple: true}, "depth": {takesValue: true}, "max-entities": {takesValue: true}, "rules-as-boxes": {},
@@ -603,14 +603,14 @@ var exportCommand = command{
 		if !given {
 			format = "html"
 		}
-		if format != "html" && format != "drawio" && format != "feature-map" && format != "wiki" && format != "snapshot" && format != "audit-pack" {
-			return nil, fail(usage, "--format is html, drawio, feature-map, wiki, snapshot or audit-pack")
+		if format != "html" && format != "drawio" && format != "feature-map" && format != "wiki" && format != "snapshot" && format != "audit-pack" && format != "questions" {
+			return nil, fail(usage, "--format is html, drawio, feature-map, wiki, snapshot, audit-pack or questions")
 		}
 		if in.arguments.flags["force"] && format != "audit-pack" {
 			return nil, fail(usage, "--force is for --format audit-pack")
 		}
 		confirmedOnly := in.arguments.flags["confirmed-only"]
-		if confirmedOnly && format == "feature-map" {
+		if confirmedOnly && (format == "feature-map" || format == "questions") {
 			return nil, fail(usage, "--confirmed-only is for --format html, drawio, wiki, snapshot or audit-pack")
 		}
 		if format != "drawio" {
@@ -636,6 +636,12 @@ var exportCommand = command{
 		}
 		if format == "audit-pack" {
 			return writeAuditPack(in, file, shown, confirmedOnly)
+		}
+		if format == "questions" {
+			if in.arguments.flags["evidence-text"] {
+				return nil, fail(usage, "--evidence-text is for --format html")
+			}
+			return writeQuestions(in, file, shown)
 		}
 		if format == "snapshot" {
 			if in.arguments.flags["evidence-text"] {
