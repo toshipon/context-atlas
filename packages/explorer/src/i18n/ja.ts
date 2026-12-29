@@ -298,9 +298,23 @@ export const ja: Words = {
       changes: (count: number): string => `前回の index から新しく・変わった記録（${n(count)}）`,
       first: '前回の index からの差分：初回の index です',
       reasons: (count: number): string => `理由が古い可能性（${n(count)} 件）`,
+      revisit: (count: number): string =>
+        `決定を見直す条件に触れたかもしれないもの（${n(count)} 件）`,
     },
     reasonsLead:
       '値の横のコメントが、いまの値とずれているかもしれないものです。値が変わってコメントが変わっていないもの、コメントの言う値といまの値が逆のもの（要確認）を挙げます。値を戻すか、コメントを書き直すと消えます。',
+    revisitLead:
+      '決定記録が「こうなったら見直す」と書いた条件の、対象が変わったものです。条件を満たしたかどうかは判定していません。読んで判断してください。記録のその項目の行を書き換える（コメントを足すだけでもかまいません）か、変わったものを元に戻すと消えます。',
+    revisitValue: (setting: string, from: string, to: string): string =>
+      from === ''
+        ? `${setting} が新しく ${to} に設定されました`
+        : to === ''
+          ? `${setting} の設定（${from}）がなくなりました`
+          : `${setting} ${from} → ${to}`,
+    revisitWithheld: (setting: string): string => `${setting} が変わりました。値は表示しません`,
+    revisitLines: 'その行が変わりました',
+    revisitReplaced: (by: string): string => `${by} に置き換えられました`,
+    revisitGone: 'この名前のものがインデックスになくなりました',
     staleReasonRow: (setting: string, from: string, to: string): string =>
       `${setting}：値が ${from} → ${to} に変わり、横のコメントは変わっていません。`,
     commentsNotRead: (count: number): string =>

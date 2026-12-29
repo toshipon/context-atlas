@@ -551,7 +551,10 @@ belongs to the index; since ADR 0172 also `values`, each value of a setting the 
 since ADR 0176 also `staleReasons` when some reason may be out of date: `claimId` (the claim of a comment next to a
 value that changed while the comment did not), `setting`, `from` (the value it was written next to) and `to` (the
 value now), said beside that reason on the page of a setting, in the comparison of environments and on page 6 of
-the wiki, and listed with `atOdds` in the section of `#/gaps` of reasons that may be out of date), `atOdds`
+the wiki, and listed with `atOdds` in the section of `#/gaps` of reasons that may be out of date);
+since ADR 0192 also `revisit` when what a condition to look at a decision again hangs on changed: `claimId` (the
+claim of the condition), `about` (the name it gives), `kind` (`value`, `lines`, `replaced` or `gone`), and where
+they are known `at`, `setting`, `from` and `to`, or `withheld: true`, never whether the condition is met), `atOdds`
 when a comment next to a flag reads as the other of its value (`claimId` of the comment, `setting`, `from` what
 the comment reads as, `to` the value; to be checked, ADR 0183), `commentsNotRead` when some comment next to a
 flag reads as neither on nor off, or as both, and was not checked (how many; the ninth interviews), and `items`, each a conflict, proposal or unknown

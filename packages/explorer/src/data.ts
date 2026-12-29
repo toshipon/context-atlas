@@ -681,6 +681,8 @@ export interface AuditJson {
     readonly values?: readonly ValueChangeJson[];
     /** The reasons that may be out of date (ADR 0176); absent when none is. */
     readonly staleReasons?: readonly StaleReasonJson[];
+    /** What changed under the conditions to look at a decision again (ADR 0192); absent when none. */
+    readonly revisit?: readonly RevisitJson[];
   };
   /**
    * The comments next to a flag that say it is on where its value is false, or the other way: to
@@ -717,6 +719,23 @@ export interface StaleReasonJson {
   readonly setting: string;
   readonly from: string;
   readonly to: string;
+}
+
+/**
+ * A change to what a condition to look at a decision again hangs on (ADR 0192): the claim of the
+ * condition, the name it gives and what changed. It never says that the condition is met.
+ */
+export interface RevisitJson {
+  readonly claimId: string;
+  readonly about: string;
+  readonly kind: 'value' | 'lines' | 'replaced' | 'gone';
+  readonly at?: string;
+  readonly setting?: string;
+  /** Absent when it was not set before. */
+  readonly from?: string;
+  /** Absent when it is not set now; of a replaced decision, the record that took its place. */
+  readonly to?: string;
+  readonly withheld?: boolean;
 }
 
 /** A conflict, a proposal or an unknown, with what bears on what it is about. */

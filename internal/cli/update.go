@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -51,6 +52,9 @@ type stateHeader struct {
 	// The reasons that may be out of date: a comment next to a value that changed while the
 	// comment did not, carried from run to run (ADR 0176).
 	stale []query.ValueChange
+	// What changed under the conditions to look at a decision again, carried from run to run
+	// (ADR 0192).
+	revisit []query.Revisit
 	// The version of the rules secrets were looked for by (ADR 0099, decision 8).
 	secretRules string
 }
@@ -76,6 +80,9 @@ func (h stateHeader) text() string {
 	if len(h.stale) > 0 {
 		header = append(header, jsonx.Member{Key: "staleReasons", Value: valueChangesJSON(h.stale)})
 	}
+	if len(h.revisit) > 0 {
+		header = append(header, jsonx.Member{Key: "revisit", Value: revisitJSON(h.revisit, true)})
+	}
 	return jsonx.Stringify(header, 0)
 }
 
@@ -87,12 +94,12 @@ func valueChangesJSON(changes []query.ValueChange) []any {
 	return out
 }
 
-// valueChangesOfRun are the values of settings a run changed, from the index before it to the
-// index it wrote (ADR 0172); none when there was no index before it or a graph does not build.
-func valueChangesOfRun(p *project, before, after *core.Index) []query.ValueChange {
+// sidesOfRun are the index before a run and the index it wrote, each with the values it states of
+// its settings (ADR 0172); nothing when there was no index before it or a graph does not build.
+func sidesOfRun(p *project, before, after *core.Index) (runSide, runSide) {
 	registry, failure := p.registry()
 	if before == nil || failure != nil {
-		return nil
+		return runSide{}, runSide{}
 	}
 	// The index before may be one an earlier version wrote, with what is withheld now (ADR 0099,
 	// decision 7): what it said is read by the judgment the index is written with.
@@ -100,11 +107,11 @@ func valueChangesOfRun(p *project, before, after *core.Index) []query.ValueChang
 	old, issues := core.BuildGraph(before, registry)
 	now, nowIssues := core.BuildGraph(after, registry)
 	if issues != nil || nowIssues != nil {
-		return nil
+		return runSide{}, runSide{}
 	}
 	// Nothing of it is written but whether a value changed: any key compares.
 	key := []byte("run")
-	return query.ValueChanges(query.SettingValues(before, old, withholdsIn(old), key), query.SettingValues(after, now, withholdsIn(now), key))
+	return runSide{before, query.SettingValues(before, old, withholdsIn(old), key)}, runSide{after, query.SettingValues(after, now, withholdsIn(now), key)}
 }
 
 // readState splits a state file into its header and what was remembered, as text. The last
@@ -142,6 +149,8 @@ func readState(text string) (stateHeader, string, bool) {
 	header.values = query.ValueChangesOf(values)
 	stale, _ := object.Get("staleReasons")
 	header.stale = query.ValueChangesOf(stale)
+	revisit, _ := object.Get("revisit")
+	header.revisit = query.RevisitsOf(revisit)
 	if header.build == "" || header.index == "" || (header.mode != modeUpdate && header.mode != modeFull) {
 		return stateHeader{}, "", false
 	}
@@ -330,16 +339,18 @@ var indexCommand = command{
 		// What was remembered is kept for the index just written. If it cannot be kept, the old
 		// state goes: it belongs to an index that is no longer there.
 		documents := report.Documents
-		changes := valueChangesOfRun(in.project, previous, index)
+		sideBefore, sideAfter := sidesOfRun(in.project, previous, index)
+		changes := query.ValueChanges(sideBefore.values, sideAfter.values)
 		// The reasons the run before found may be out of date, carried on (ADR 0176).
 		var earlier []query.ValueChange
+		var revisit []query.Revisit
 		if text, found := storage.LoadState(in.project.atlasDirectory); found {
 			if last, _, ok := readState(text); ok {
-				earlier = last.stale
+				earlier, revisit = last.stale, judgedAgain(last.revisit, last.secretRules)
 			}
 		}
 		header := stateHeader{build: build, indexedAt: now, mode: mode, secretRules: pipeline.SecretRulesVersion, remembered: memory.Documents(), values: changes, first: first, removed: removed,
-			stale: query.StaleReasons(earlier, changes, previous, index)}
+			stale: query.StaleReasons(earlier, changes, previous, index), revisit: revisitsOfRun(revisit, sideBefore, sideAfter)}
 		header.documents.listed, header.documents.read, header.documents.extracted, header.documents.reused = documents.Listed, documents.Read, documents.Extracted, documents.Reused
 		hash, hashed := hashOfIndexFile(in.project)
 		header.index = hash
@@ -699,6 +710,17 @@ func changesSince(in input, opened *openedIndex, allowNetwork bool) (jsonx.Objec
 		{Key: "upToDate", Value: upToDate},
 	}
 
+	// The conditions to look at a decision again that a change may have touched: of an earlier run,
+	// and since the index was built (ADR 0192). Said only when there is one.
+	var revisits []query.Revisit
+	if last := lastRunOf(p); last != nil {
+		revisits = slices.Clone(last.Revisit)
+	}
+	revisits = append(revisits, revisitsOfSources(opened, stale)...)
+	if len(revisits) > 0 {
+		data = append(data, jsonx.Member{Key: "revisit", Value: revisitJSON(revisits, false)})
+	}
+
 	text := []string{"Since the index was built: " + countOf(len(changed), "document", "documents") + " changed, " + number(len(added)) + " added, " + number(len(removed)) + " removed"}
 	show := func(label string, list []documentRef) {
 		for _, ref := range list[:min(len(list), maxListedIDs)] {
@@ -734,6 +756,9 @@ func changesSince(in input, opened *openedIndex, allowNetwork bool) (jsonx.Objec
 		text = append(text, "The index is up to date with its sources.")
 	} else if len(changed)+len(added)+len(removed) > 0 {
 		text = append(text, `Run "atlas index" to bring the index up to date.`)
+	}
+	if len(revisits) > 0 {
+		text = append(text, revisitLines(opened.index, revisits)...)
 	}
 	return data, text, nil
 }

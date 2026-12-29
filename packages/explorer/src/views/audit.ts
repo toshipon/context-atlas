@@ -3,7 +3,7 @@
  * lists every conflict, proposal and unknown with what bears on it. What bears on a record is
  * worked out by the command line (`audit` of the data document); this only shows it.
  */
-import type { AssertionRecord, AuditItemJson, AuditJson } from '../data.ts';
+import type { AssertionRecord, AuditItemJson, AuditJson, RevisitJson } from '../data.ts';
 import { sentencePatternOf } from '../i18n/sentences.ts';
 import type { Lookup } from '../lookup.ts';
 import { placesOf } from '../places.ts';
@@ -631,6 +631,49 @@ function reasonsSection(lookup: Lookup, audit: AuditJson): Child {
   );
 }
 
+/**
+ * What changed under the conditions to look at a decision again (ADR 0192), each condition once
+ * with its changes; nothing when nothing did.
+ */
+function revisitSection(lookup: Lookup, audit: AuditJson): Child {
+  const { words } = lookup;
+  const changes = audit.lastRun?.revisit ?? [];
+  if (changes.length === 0) return null;
+  const said = (one: RevisitJson): string => {
+    if (one.kind === 'gone') return words.audit.revisitGone;
+    if (one.kind === 'replaced') return words.audit.revisitReplaced(one.to ?? '');
+    if (one.kind === 'lines') return words.audit.revisitLines;
+    return one.withheld === true
+      ? words.audit.revisitWithheld(one.setting ?? '')
+      : words.audit.revisitValue(one.setting ?? '', one.from ?? '', one.to ?? '');
+  };
+  return sectionView(
+    'audit-revisit',
+    words.audit.section.revisit(changes.length),
+    h('p', { class: 'meaning' }, words.audit.revisitLead),
+    [...new Set(changes.map((one) => one.claimId))].map((claimId) => {
+      const record = recordOf(lookup, claimId);
+      return h(
+        'div',
+        { class: 'audit-row', 'data-revisit-record': claimId },
+        record === undefined ? h('code', {}, claimId) : recordLine(lookup, record),
+        changes
+          .filter((one) => one.claimId === claimId)
+          .map((one) =>
+            h(
+              'p',
+              { class: 'notice' },
+              h('code', {}, one.about),
+              ' ',
+              said(one),
+              one.at !== undefined && [' ', h('code', {}, one.at)],
+            ),
+          ),
+      );
+    }),
+  );
+}
+
 /** Every conflict, proposal and unknown with what bears on it, or one section of them. */
 export function auditView(lookup: Lookup, section?: AuditSection): VElement {
   const { words } = lookup;
@@ -652,6 +695,7 @@ export function auditView(lookup: Lookup, section?: AuditSection): VElement {
       : [
           // The cards count and link; what each record says is in its row below, once (Y4).
           statusCards(lookup, undefined, false),
+          section === undefined && revisitSection(lookup, audit),
           section === undefined && reasonsSection(lookup, audit),
           sections.map((name) =>
             name === 'changes'

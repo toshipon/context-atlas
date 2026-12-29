@@ -54,5 +54,33 @@
   {
     "english": "A rule of the front matter, on line 9, was not read: its quote is in the Decision section 2 times.",
     "japanese": "front matter の 9 行目の決まりは読みませんでした。quote が Decision の節に 2 回あります。"
+  },
+  {
+    "english": "The record says to look at it again, about `aws_db_instance.orders`, `adr-0002`, when: Backups are kept for less than four weeks",
+    "japanese": "この記録を見直す条件（対象：`aws_db_instance.orders`、`adr-0002`）：Backups are kept for less than four weeks"
+  },
+  {
+    "english": "The record says to look at it again about `aws_db_instance.orders`, which is not followed: nothing in the index is `aws_db_instance.orders`.",
+    "japanese": "見直す条件の対象 `aws_db_instance.orders` は追っていません。インデックスに `aws_db_instance.orders` はありません。"
+  },
+  {
+    "english": "The record says to look at it again about `main`, which is not followed: `main` names 12 entities of the index.",
+    "japanese": "見直す条件の対象 `main` は追っていません。`main` に当たるエンティティがインデックスに 12 件あります。"
+  },
+  {
+    "english": "An entry of `revisit` in the front matter, on line 12, was not read: it has no `when`.",
+    "japanese": "front matter の 12 行目の `revisit` の項目は読みませんでした。`when` がありません。"
+  },
+  {
+    "english": "An entry of `revisit` in the front matter, on line 9, was not read: `until` is not a key of an entry of `revisit`.",
+    "japanese": "front matter の 9 行目の `revisit` の項目は読みませんでした。`until` は `revisit` の項目のキーではありません。"
+  },
+  {
+    "english": "An entry of `revisit` in the front matter, on line 5, was not read: its `when` is not a sentence on one line.",
+    "japanese": "front matter の 5 行目の `revisit` の項目は読みませんでした。`when` が 1 行の文ではありません。"
+  },
+  {
+    "english": "An entry of `revisit` in the front matter, on line 6, was not read: its `about` is not a name or a list of names.",
+    "japanese": "front matter の 6 行目の `revisit` の項目は読みませんでした。`about` が名前でも、名前のリストでもありません。"
   }
 ]

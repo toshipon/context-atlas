@@ -272,6 +272,15 @@ const RULE_REASONS_JA: readonly (readonly [RegExp, string])[] = [
   [/^the line cannot be read$/, 'その行を読めません'],
   [/^it has no `([^`]+)`$/, '`$1` がありません'],
   [/^`([^`]+)` is not a key of a rule$/, '`$1` は決まりのキーではありません'],
+  [
+    /^`([^`]+)` is not a key of an entry of `revisit`$/,
+    '`$1` は `revisit` の項目のキーではありません',
+  ],
+  [/^its `when` is not a sentence on one line$/, '`when` が 1 行の文ではありません'],
+  [
+    /^its `about` is not a name or a list of names$/,
+    '`about` が名前でも、名前のリストでもありません',
+  ],
   [/^`([^`]+)` is written twice$/, '`$1` が 2 回書かれています'],
   [
     /^its `([^`]+)` is not a word, a number, a boolean or a list of them$/,
@@ -816,6 +825,35 @@ export const JAPANESE_PATTERNS: readonly SentencePattern[] = [
       return said === undefined
         ? undefined
         : `front matter の ${line} 行目の決まりは読みませんでした。${said}。`;
+    },
+  },
+  {
+    id: 'decision-revisit',
+    of: claimAbout('decision'),
+    english: /^The record says to look at it again, about (`[^`]+`(?:, `[^`]+`)*), when: (.+)$/,
+    japanese: (about, when) =>
+      `この記録を見直す条件（対象：${about.replaceAll('`, `', '`、`')}）：${when}`,
+  },
+  {
+    id: 'decision-revisit-not-followed',
+    of: claimAbout('decision'),
+    english: /^The record says to look at it again about `([^`]+)`, which is not followed: (.+)\.$/,
+    japanese: (name, reason) => {
+      const said = ruleReasonJa(reason);
+      return said === undefined
+        ? undefined
+        : `見直す条件の対象 \`${name}\` は追っていません。${said}。`;
+    },
+  },
+  {
+    id: 'decision-revisit-unread',
+    of: claimAbout('decision'),
+    english: /^An entry of `revisit` in the front matter, on line (\d+), was not read: (.+)\.$/,
+    japanese: (line, reason) => {
+      const said = ruleReasonJa(reason);
+      return said === undefined
+        ? undefined
+        : `front matter の ${line} 行目の \`revisit\` の項目は読みませんでした。${said}。`;
     },
   },
   {

@@ -24,6 +24,8 @@ type LastRun struct {
 	Values []ValueChange
 	// The reasons that may be out of date, by the claim of each (ADR 0176).
 	StaleReasons []ValueChange
+	// What changed under the conditions to look at a decision again (ADR 0192).
+	Revisit []Revisit
 }
 
 // The kinds of what is open, in the order a reader is shown them.
@@ -153,6 +155,14 @@ func Audit(index *core.Index, graph *core.Graph, rules AuditRules, last *LastRun
 				stale[i] = reason.StaleJSON()
 			}
 			run = append(run, jsonx.Member{Key: "staleReasons", Value: stale})
+		}
+		// Only a run after which a condition may have been touched says which (ADR 0192).
+		if len(last.Revisit) > 0 {
+			revisit := make([]any, len(last.Revisit))
+			for i, one := range last.Revisit {
+				revisit[i] = one.JSON()
+			}
+			run = append(run, jsonx.Member{Key: "revisit", Value: revisit})
 		}
 		out = append(out, jsonx.Member{Key: "lastRun", Value: run})
 	}

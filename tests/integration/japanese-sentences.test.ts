@@ -205,6 +205,18 @@ describe('the sentences of the command line in Japanese', () => {
         'internal/domaindocs/rules.go',
         '"A rule of the front matter, on line "',
       ],
+      'decision-revisit': [
+        'internal/domaindocs/revisit.go',
+        '"The record says to look at it again, about `"',
+      ],
+      'decision-revisit-not-followed': [
+        'internal/domaindocs/revisit.go',
+        '"The record says to look at it again about `"+one.Name+"`, which is not followed: "',
+      ],
+      'decision-revisit-unread': [
+        'internal/domaindocs/revisit.go',
+        '"An entry of `revisit` in the front matter, on line "',
+      ],
       'decision-relation-unresolved': [
         'internal/domaindocs/relations.go',
         '", and no decision record of that ID was indexed."',
