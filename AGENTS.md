@@ -67,6 +67,12 @@ CI runs the Go commands and `pnpm check`. Both must be green before a commit.
 - Prefer deleting to adding. A new package, interface or option needs a consumer that exists now.
   A new Go dependency needs an ADR.
 - Report only what you ran. Quote the command and its output. Mark anything else as unverified.
+- Before you submit a document in Japanese (documentation, an ADR, the body of an issue or a pull
+  request, a report), revise it with the skill `yomiyasu:yomiyasu` and run the checks that come
+  with it. The document holds the revised text only: no list of what was changed and no record of
+  the checks. Short replies in a chat, code, logs and quotations are exempt. Where the skill cannot
+  be used, say in the body of the pull request or in the report of the work that the text was not
+  revised.
 - `core`, `pipeline`, `query` and the domains reach no file, network, process or clock;
   `internal/archtest` reads their imports.
 - The index format is defined by what the first implementation wrote, in JavaScript. Where text
